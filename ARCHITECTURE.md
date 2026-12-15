@@ -6,11 +6,11 @@
 
 Consider a panel that compares two records. The application reports a mismatch and supplies the available actions. A user selects **Review**. A dialog opens, places focus on the review content and presents the supplied details.
 
-| Responsibility | Owner |
-| --- | --- |
-| Dialog surface, focus indicator, spacing, button variants and compact layout | [JSY CSS](https://github.com/24vlh/jsy-css) |
-| Accessible names, keyboard interaction, focus movement, close requests and focus restoration | JSY Angular |
-| What the mismatch means, who may act, whether to allow dismissal, when to retry and what to save | Application |
+| Responsibility                                                                                   | Owner                                       |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Dialog surface, focus indicator, spacing, button variants and compact layout                     | [JSY CSS](https://github.com/24vlh/jsy-css) |
+| Accessible names, keyboard interaction, focus movement, close requests and focus restoration     | JSY Angular                                 |
+| What the mismatch means, who may act, whether to allow dismissal, when to retry and what to save | Application                                 |
 
 If the user requests a retry, the component emits the record identifier. The application performs the operation and supplies pending, success or failure state. A mismatch alone can never cause a component to change a record, grant permission or start another operation.
 
@@ -32,15 +32,15 @@ Keep all reusable styling in CSS. No component stylesheets, private selectors, h
 
 ## One package
 
-Build `@24vlh/jsy-angular` with `ng-packagr` in partial compilation mode following the [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format). Publish a single package with explicit entry points. Start with the root. Add secondary entry points as the corresponding groups are implemented and tested.
+Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build:library`) in partial compilation mode following the [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format). Publish a single package with explicit entry points. Start with the root. Add secondary entry points as the corresponding groups are implemented and tested.
 
-| Import | Intended use |
-| --- | --- |
-| `@24vlh/jsy-angular` | Common primitives, links, tabs, disclosures, dialogs and other shared controls |
-| `@24vlh/jsy-angular/forms` | Form integration, validation presentation and coordinated fields |
-| `@24vlh/jsy-angular/content` | Editorial collections, navigation and reading tools |
-| `@24vlh/jsy-angular/media` | Galleries, players and playlists |
-| `@24vlh/jsy-angular/operations` | Application shells, panes, metrics, status, progress and review controls |
+| Import                          | Intended use                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| `@24vlh/jsy-angular`            | Common primitives, links, tabs, disclosures, dialogs and other shared controls |
+| `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields               |
+| `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                            |
+| `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                               |
+| `@24vlh/jsy-angular/operations` | Application shells, panes, metrics, status, progress and review controls       |
 
 Secondary entries can use the root. Keep the root independent of them and avoid circular imports between groups. Export supported symbols explicitly. Keep demonstration services and fixtures outside the library. Importing a button must never initialise a player, load a dashboard or require a forms adapter.
 
@@ -48,12 +48,12 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 
 ## Documentation and tests
 
-| Location | Responsibility |
-| --- | --- |
-| `projects/jsy-angular/` | Library sources, secondary entries and explicit public APIs |
-| `projects/docs/` | Angular documentation and test application, routes, examples and synthetic data |
-| `tests/` | Installed consumer checks, browser journeys and accessibility tests |
-| `scripts/` | Build, local preview and verification commands |
+| Location                | Responsibility                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `projects/jsy-angular/` | Library sources, secondary entries and explicit public APIs                     |
+| `projects/docs/`        | Angular documentation and test application, routes, examples and synthetic data |
+| `tests/`                | Installed consumer checks, browser journeys and accessibility tests             |
+| `scripts/`              | Build, local preview and verification commands                                  |
 
 The planned `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 

@@ -1,0 +1,33 @@
+{
+  "name": "jsy-angular-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || ^26.0.0"
+  },
+  "scripts": {
+    "format": "biome format --write .",
+    "lint": "biome check .",
+    "privacy": "node scripts/privacy.mjs",
+    "boundaries": "node scripts/boundaries.mjs",
+    "typecheck": "ngc -p tsconfig.json --noEmit",
+    "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
+    "build": "ng build jsy-angular",
+    "verify:package": "node scripts/verify-package.mjs",
+    "check": "pnpm privacy && pnpm lint && pnpm boundaries && pnpm test && pnpm typecheck && pnpm build && pnpm run verify:package"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/compiler-cli": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@biomejs/biome": "2.6.11",
+    "rxjs": "7.8.2",
+    "tar": "8.1.8",
+    "tslib": "2.9.1",
+    "typescript": "6.0.2"
+  }
+}

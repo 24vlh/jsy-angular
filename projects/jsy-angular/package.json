@@ -1,0 +1,14 @@
+{
+  "name": "@24vlh/jsy-angular",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "peerDependencies": {
+    "@24vlh/jsy-css": "0.0.0",
+    "@angular/core": "^22.3.3",
+    "@angular/common": "^22.3.3"
+  }
+}
