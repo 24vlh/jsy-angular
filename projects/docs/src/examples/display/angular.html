@@ -1,0 +1,65 @@
+<div class="jsy-stack">
+  <article class="jsy-card" [jsySurface]="settings()">
+    <div class="jsy-card__body">
+      <h3>Harbour morning</h3>
+      <p>The tide is out. A narrow path across the sand leads to the lighthouse.</p>
+      @if (expanded()) { <p>From the tower, the old pier looks like a pencil line on the water.</p> }
+      <button jsyButton type="button" variant="primary" [attr.aria-expanded]="expanded()"
+        (click)="expanded.set(!expanded())">{{ expanded() ? "Show less" : "Read more" }}</button>
+    </div>
+  </article>
+  <form class="jsy-stack" aria-label="Preview settings" [jsyDisplayControls]="settings()"
+    (changeRequested)="request($event)" (resetRequested)="reset()">
+    <fieldset class="jsy-segmented" aria-label="Appearance">
+      <label><input type="radio" name="appearance" value="light">Light</label>
+      <label><input type="radio" name="appearance" value="dark">Dark</label>
+      <label><input type="radio" name="appearance" value="contrast">Contrast</label>
+      <label><input type="radio" name="appearance" value="system">System</label>
+    </fieldset>
+    <div class="jsy-cluster">
+      <label class="jsy-field">
+        <span class="jsy-field__label">Theme colour</span>
+        <select class="jsy-select" name="theme">
+          <option value="blue">Blue</option>
+          <option value="rust">Rust</option>
+          <option value="green">Green</option>
+          <option value="teal">Teal</option>
+          <option value="indigo">Indigo</option>
+          <option value="violet">Violet</option>
+        </select>
+      </label>
+      <label class="jsy-field">
+        <span class="jsy-field__label">Density</span>
+        <select class="jsy-select" name="density">
+          <option value="regular">Regular</option>
+          <option value="compact">Compact</option>
+        </select>
+      </label>
+      <label class="jsy-field">
+        <span class="jsy-field__label">Text size</span>
+        <select class="jsy-select" name="scale">
+          <option value="100">100%</option>
+          <option value="125">125%</option>
+          <option value="150">150%</option>
+          <option value="200">200%</option>
+        </select>
+      </label>
+    </div>
+    <div class="jsy-cluster">
+      <button jsyButton type="reset">Reset preview</button>
+      <label class="jsy-choice">
+        <input class="jsy-checkbox" type="checkbox" #confirm
+          (change)="confirming.set(confirm.checked); pending.set(null)"> Confirm changes
+      </label>
+    </div>
+    @if (pending(); as next) {
+      <div class="jsy-stack">
+        <p role="status">Apply {{ next.appearance }}, {{ next.theme }}, {{ next.density }}, {{ next.scale }}%?</p>
+        <div class="jsy-cluster">
+          <button jsyButton variant="primary" type="button" (click)="decide(next); confirm.focus()">Apply change</button>
+          <button jsyButton type="button" (click)="pending.set(null); confirm.focus()">Cancel</button>
+        </div>
+      </div>
+    }
+  </form>
+</div>

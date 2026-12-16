@@ -1,10 +1,12 @@
+import { JsySurface } from "@24vlh/jsy-angular";
 import { Component } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Comparison } from "./comparison";
 import { ReadingList } from "./examples/buttons/angular";
 import { ReportEditor } from "./examples/dialogs/angular";
-import { TitleCheck } from "./examples/fields/angular";
-import { NativeButtons, NativeDialogs, NativeFields } from "./native";
+import { ReadingPreview } from "./examples/display/angular";
+import { ReportFields } from "./examples/fields/angular";
+import { NativeButtons, NativeDialogs, NativeDisplay, NativeFields } from "./native";
 
 @Component({
   imports: [Comparison, ReportEditor, NativeDialogs],
@@ -21,15 +23,22 @@ export class Dialogs {}
 export class Buttons {}
 
 @Component({
-  imports: [Comparison, TitleCheck, NativeFields],
+  imports: [Comparison, ReportFields, NativeFields],
   templateUrl: "./fields.html",
   host: { class: "jsy-stack" },
 })
 export class Fields {}
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, JsySurface],
   templateUrl: "./start.html",
   host: { class: "jsy-stack" },
 })
 export class Start {}
+
+@Component({
+  imports: [Comparison, ReadingPreview, NativeDisplay],
+  templateUrl: "./surfaces.html",
+  host: { class: "jsy-stack" },
+})
+export class Surfaces {}

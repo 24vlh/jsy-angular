@@ -1,4 +1,5 @@
 import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import {
   Component,
   computed,
@@ -11,7 +12,7 @@ import {
 
 @Component({
   selector: "report-editor",
-  imports: [JsyButton, JsyDialog],
+  imports: [JsyButton, JsyDialog, JsyField, JsyFieldControl],
   templateUrl: "./angular.html",
 })
 export class ReportEditor {

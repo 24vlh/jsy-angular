@@ -1,0 +1,19 @@
+<h1>Display settings</h1>
+<p>Give each article its own appearance, theme colour, density and text size. Try dark mode on one side and compact spacing on the other. The controls above the page still change the guide.</p>
+<guide-comparison example="display">
+  <native-display native/>
+  <reading-preview angular/>
+  <h2 class="guide-doc-title">One page, independent settings</h2>
+  <div>
+    <p>Expand an article and change its settings. The article stays open. Choose <strong>System</strong> to follow the device appearance. Contrast uses a fixed action colour and remembers your chosen theme.</p>
+    <p>Enable <strong>Confirm changes</strong>. Each choice proposes one change to the current settings. The controls show the accepted values until you apply the proposal. Cancel leaves the article unchanged. Reset preview cancels a pending choice and restores only that article’s display.</p>
+    <details class="jsy-disclosure">
+      <summary>JsySurface and JsyDisplayControls</summary>
+      <div class="jsy-disclosure__body">
+        <p>Bind a full or partial settings object to <code>jsySurface</code>. Omit a setting to inherit it from the surrounding surface. For example, <code>[jsySurface]="{{ "{ density: 'compact' }" }}"</code> changes only spacing.</p>
+        <p>Use a separate native form for each set of controls. Bind the full accepted settings to <code>jsyDisplayControls</code>. Use radio buttons or single selects named <code>appearance</code>, <code>theme</code>, <code>density</code> or <code>scale</code>. Supply labels and a choice for each accepted value.</p>
+        <p><code>changeRequested</code> supplies a new settings object. Accept it by updating the bound value. <code>resetRequested</code> lets the host choose the defaults. The guide stores preferences in this browser. The previews keep theirs only while this page is open.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

@@ -4,7 +4,8 @@
   "private": true,
   "sideEffects": false,
   "exports": {
-    ".": "./src/public-api.ts"
+    ".": "./src/public-api.ts",
+    "./forms": "./src/forms/public-api.ts"
   },
   "peerDependencies": {
     "@24vlh/jsy-css": "0.0.0",

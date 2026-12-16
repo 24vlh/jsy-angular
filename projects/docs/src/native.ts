@@ -1,10 +1,11 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject } from "@angular/core";
 import { mount as buttons } from "./examples/buttons/native.js";
 import { mount as dialogs } from "./examples/dialogs/native.js";
+import { mount as display } from "./examples/display/native.js";
 import { mount as fields } from "./examples/fields/native.js";
 
 // Host the plain HTML and JavaScript files unchanged in the comparison.
-function mountExample(mount: typeof dialogs | typeof buttons | typeof fields) {
+function mountExample(mount: typeof dialogs | typeof buttons | typeof fields | typeof display) {
   const root = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const destroy = inject(DestroyRef);
   afterNextRender(() => {
@@ -29,5 +30,12 @@ export class NativeButtons {
 export class NativeFields {
   constructor() {
     mountExample(fields);
+  }
+}
+
+@Component({ selector: "native-display", templateUrl: "./examples/display/native.html" })
+export class NativeDisplay {
+  constructor() {
+    mountExample(display);
   }
 }

@@ -16,6 +16,9 @@ const expected = [
   "fesm2022/24vlh-jsy-angular.mjs",
   "types/24vlh-jsy-angular.d.ts",
   "fesm2022/24vlh-jsy-angular.mjs.map",
+  "fesm2022/24vlh-jsy-angular-forms.mjs",
+  "types/24vlh-jsy-angular-forms.d.ts",
+  "fesm2022/24vlh-jsy-angular-forms.mjs.map",
 ];
 
 function checkManifest(pkg) {
@@ -37,6 +40,7 @@ function checkManifest(pkg) {
   });
   assert.deepEqual(pkg.exports, {
     ".": { default: `./${expected[1]}`, types: `./${expected[2]}` },
+    "./forms": { default: `./${expected[4]}`, types: `./${expected[5]}` },
     "./package.json": { default: "./package.json" },
   });
 }
@@ -95,10 +99,10 @@ async function verifyConsumer() {
 
 async function checkInstallation(cwd) {
   const consumer = createRequire(join(cwd, "package.json"));
-  const library = createRequire(consumer.resolve(packageName));
+  const entriesToCheck = [packageName, `${packageName}/forms`];
   const css = "@24vlh/jsy-css/foundation.css";
   for (const id of [
-    packageName,
+    ...entriesToCheck,
     css,
     "@angular/core",
     "@angular/common",
@@ -110,8 +114,11 @@ async function checkInstallation(cwd) {
       `Missing isolated install of ${id}`,
     );
   }
-  for (const peer of [css, "@angular/core", "@angular/common"]) {
-    assert.equal(library.resolve(peer), consumer.resolve(peer));
+  for (const entry of entriesToCheck) {
+    const library = createRequire(consumer.resolve(entry));
+    for (const peer of [css, "@angular/core", "@angular/common"]) {
+      assert.equal(library.resolve(peer), consumer.resolve(peer));
+    }
   }
   for (const [name, file] of [
     [packageName, "dist/jsy-angular.tgz"],

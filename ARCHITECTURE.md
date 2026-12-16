@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-The root entry provides standalone directives for buttons and dialogs. The guide consumes the two locked preview archives. The secondary entries below describe possible additions.
+The root entry provides buttons, dialogs and display controls. The `forms` entry provides field feedback. The guide installs one Angular archive and one CSS archive. Content, media and operations remain proposals.
 
 ## How an interaction crosses the boundary
 
@@ -20,6 +20,8 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - Keep keyboard focus, active tabs and other transient interaction state close to the control. Document who owns each value, the default, the events emitted and how cancellation works. Treat caller data as read-only.
 - `button[jsyButton]` maps `variant` to default, primary, quiet or ink. Native `type`, accessible names and form behaviour belong to the markup. Either `busy` or `disabled` disables the control. Busy also sets `aria-busy`. There is no second activation event.
 - `dialog[jsyDialog]` takes `opened` and `titleId`. Set `descriptionId`, `initialFocus` and `returnTarget` when needed. The native modal handles focus containment. Native cancellation emits `closeRequested("cancel")` and calling the exported directive’s `requestClose()` emits `closeRequested("button")`. Keep the dialog mounted and set `opened` to false to accept. The directive closes it, restores focus to the opener or fallback and emits `closed`. Direct native close commands and dialog-method forms bypass that agreement.
+- `jsy-field` supplies the label, optional hint and active error for one projected input, select or textarea marked `jsyFieldControl`. Reserve a unique `controlId` and its `-hint` and `-error` suffixes. The directive combines any supplied description IDs with the current messages. The native element keeps its value, constraints and events. The host clears obsolete feedback and ignores stale responses.
+- `[jsySurface]` maps the supplied subset of `JsyDisplaySettings` to a JSY CSS surface. Inheritance and system appearance follow CSS. `form[jsyDisplayControls]` takes the accepted settings and emits `changeRequested` for a supported choice or `resetRequested` on reset. Use form-local radios and single selects. The host picks which choices to offer, whether to accept a change and which settings to restore. The controls reflect the accepted settings after rendering.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -33,7 +35,7 @@ Keep all reusable styling in CSS. No component stylesheets, private selectors, h
 
 ## One package
 
-Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build:library`) in partial compilation mode following the [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format). Publish a single package with explicit entry points. Start with the root. Add secondary entry points as the corresponding groups are implemented and tested.
+Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build:library`) in partial compilation mode following the [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format). Publish a single package with explicit entry points. Add secondary entry points as the corresponding groups are implemented and tested.
 
 | Import                          | Intended use                                                                   |
 | ------------------------------- | ------------------------------------------------------------------------------ |
@@ -58,7 +60,7 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 
 The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 
-The reading-list control, labelled field and report editor use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check actual directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
+The reading-list control, labelled fields, article previews and report editor use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
 
 ## Compatibility and releases
 

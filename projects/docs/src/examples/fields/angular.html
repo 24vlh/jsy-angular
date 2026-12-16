@@ -1,18 +1,29 @@
-<form class="jsy-stack" novalidate (submit)="check($event, title)" (reset)="result.set('idle')">
-  <div class="jsy-field">
-    <label class="jsy-field__label" for="report-title">Report title</label>
-    <input #title class="jsy-text-input" id="report-title" required maxlength="60"
-      [attr.aria-invalid]="result() === 'invalid' ? 'true' : null"
-      [attr.aria-describedby]="result() === 'invalid' ? 'hint error' : 'hint'"
-      (input)="result.set('idle')">
-    <span class="jsy-field__hint" id="hint">Use 3 to 60 characters.</span>
-    @if (result() === "invalid") {
-      <p class="jsy-field__error" role="alert" id="error">Enter at least 3 characters.</p>
-    }
-  </div>
-  <div class="jsy-cluster">
-    <button jsyButton type="submit" variant="primary">Check title</button>
-    <button jsyButton type="reset" variant="quiet">Clear</button>
-  </div>
-  <span role="status">{{ result() === "valid" ? "Title accepted." : "" }}</span>
-</form>
+<div class="jsy-stack">
+  <form class="jsy-stack" aria-label="Title check" novalidate
+    (submit)="checkTitle($event, title)" (reset)="titleState.set('idle')">
+    <jsy-field controlId="report-title" label="Report title" hint="Use 3 to 60 characters."
+      [error]="titleState() === 'invalid' ? 'Enter at least 3 characters.' : null">
+      <input jsyFieldControl #title class="jsy-text-input" required maxlength="60"
+        (input)="titleState.set('idle')">
+    </jsy-field>
+    <div class="jsy-cluster">
+      <button jsyButton type="submit" variant="primary">Check title</button>
+      <button jsyButton type="reset" variant="quiet">Clear</button>
+      <span role="status">{{ titleState() === "valid" ? "Title accepted." : "" }}</span>
+    </div>
+  </form>
+
+  <form class="jsy-stack" aria-label="Code check" novalidate
+    (submit)="checkCode($event, code)" (reset)="invalidate()">
+    <jsy-field controlId="report-code" label="Report code"
+      hint="BAY-01 is taken. Try BAY-02 instead." [error]="codeError()">
+      <input jsyFieldControl #code class="jsy-text-input" required maxlength="20"
+        (input)="invalidate()">
+    </jsy-field>
+    <div class="jsy-cluster">
+      <button jsyButton type="submit" variant="primary" [busy]="codeState() === 'pending'">Check code</button>
+      <button jsyButton type="reset" variant="quiet">Clear code</button>
+      <span role="status">{{ codeState() === "pending" ? "Checking…" : codeState() === "valid" ? "Code available." : "" }}</span>
+    </div>
+  </form>
+</div>

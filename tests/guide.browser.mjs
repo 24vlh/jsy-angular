@@ -33,7 +33,9 @@ async function consumer(build, options = {}) {
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.slice(1);
-    const file = ["", "buttons", "dialogs", "fields", "start"].includes(path) ? "index.html" : path;
+    const file = ["", "buttons", "dialogs", "fields", "display", "start"].includes(path)
+      ? "index.html"
+      : path;
     if (url.origin !== origin || !files.has(file)) {
       errors.push(url.href);
       return route.abort();
@@ -98,6 +100,13 @@ async function expectOwner(locator, name) {
   );
 }
 
+async function expectField(field) {
+  assert.ok(
+    await field.evaluate((node) => window.ng.getComponent(node) instanceof window.installedFields),
+  );
+  await expectOwner(field.locator("input"), "JsyFieldControl");
+}
+
 async function ownership() {
   const { page } = await consumer("audit");
   await visit(page, "dialogs", "Dialogs");
@@ -106,6 +115,7 @@ async function ownership() {
   await opener.click();
   const dialog = page.getByRole("dialog");
   await expectOwner(dialog, "JsyDialog");
+  await expectField(dialog.locator("jsy-field"));
   const save = button(dialog, "Save title");
   await expectOwner(save, "JsyButton");
   await dialog.evaluate((element) => {
@@ -149,6 +159,15 @@ async function ownership() {
   await visit(page, "fields", "Labelled fields");
   await expectOwner(button(angular(page), "Check title"), "JsyButton");
   await expectOwner(button(angular(page), "Clear"), "JsyButton");
+  const fields = angular(page).locator("jsy-field");
+  assert.equal(await fields.count(), 2);
+  for (const field of await fields.all()) await expectField(field);
+
+  await visit(page, "display", "Display settings");
+  await expectOwner(page.locator(".guide"), "JsySurface");
+  await expectOwner(page.locator("guide-display form"), "JsyDisplayControls");
+  await expectOwner(angular(page).locator("article"), "JsySurface");
+  await expectOwner(angular(page).locator("form"), "JsyDisplayControls");
   await page.close();
 }
 
@@ -257,11 +276,171 @@ async function controls(page) {
   await button(angular(page), "Edit title").waitFor();
 }
 
+async function feedback() {
+  const { page } = await consumer("docs");
+  await page.clock.install();
+  await visit(page, "fields", "Labelled fields");
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+
+  for (const scope of [native(page), angular(page)]) {
+    const title = scope.getByRole("textbox", { name: "Report title" });
+    const code = scope.getByRole("textbox", { name: "Report code" });
+    const id = await code.getAttribute("id");
+    const submit = button(scope, "Check code");
+    const status = scope.getByRole("form", { name: "Code check" }).getByRole("status");
+    const submitCode = async (value) => {
+      await code.fill(value);
+      await page.clock.runFor(50);
+      await code.press("Enter");
+      await page.clock.runFor(50);
+      assert.ok(await submit.isDisabled());
+      assert.equal(await submit.getAttribute("aria-busy"), "true");
+      assert.equal(await status.textContent(), "Checking…");
+    };
+
+    await title.fill("  X ");
+    await title.press("Enter");
+    await page.clock.runFor(50);
+    await scope.locator("label").filter({ hasText: "Report code" }).click();
+    assert.ok(await focused(code));
+    await code.press("Enter");
+    await page.clock.runFor(50);
+    assert.equal(await scope.getByRole("alert").count(), 2);
+    assert.equal(await code.getAttribute("aria-describedby"), `${id}-hint ${id}-error`);
+    assert.equal(await scope.locator(`#${id}-error`).textContent(), "Enter a report code.");
+    assert.equal(await code.getAttribute("aria-invalid"), "true");
+
+    await submitCode("BAY-01");
+    await submitCode("BAY-02");
+    await page.clock.runFor(500);
+    assert.equal(await status.textContent(), "Code available.");
+    await page.clock.runFor(1600);
+    assert.equal(await status.textContent(), "Code available.");
+    assert.equal(await code.getAttribute("aria-invalid"), null);
+    assert.equal(await code.getAttribute("aria-describedby"), `${id}-hint`);
+    assert.equal(await scope.getByRole("alert").count(), 1);
+
+    await submitCode("BAY-01");
+    await button(scope, "Clear code").click();
+    await page.clock.runFor(50);
+    assert.equal(await code.inputValue(), "");
+    assert.ok(await submit.isEnabled());
+    await code.fill("BAY-01");
+    await page.clock.runFor(2000);
+    assert.equal(await status.textContent(), "");
+    assert.equal(await code.getAttribute("aria-invalid"), null);
+    await submitCode("bay-01");
+    await title.focus();
+    await page.clock.runFor(2000);
+    assert.ok(await focused(title));
+    assert.equal(await scope.locator(`#${id}-error`).textContent(), "This code is already in use.");
+    await button(scope, "Clear code").click();
+    await page.clock.runFor(50);
+    assert.equal(await title.getAttribute("aria-invalid"), "true");
+    assert.equal(await code.getAttribute("aria-describedby"), `${id}-hint`);
+    await submitCode("BAY-01");
+  }
+  await page.clock.resume();
+  await page.getByRole("link", { name: "Buttons", exact: true }).click();
+  await button(angular(page), "Save for later").waitFor();
+  await page.goBack();
+  await angular(page).getByRole("textbox", { name: "Report code" }).waitFor();
+  await page.clock.fastForward(2500);
+  assert.equal(await page.getByRole("alert").count(), 0);
+  await page.close();
+}
+
+async function displaySettings() {
+  const { page } = await consumer("docs", { colorScheme: "light" });
+  await visit(page, "display", "Display settings");
+  const guide = page.locator("guide-display");
+  const current = async (scope, appearance, theme = "blue", density = "regular", scale = "100") => {
+    await scope
+      .locator(
+        `article[data-jsy-appearance="${appearance}"][data-jsy-theme="${theme}"][data-jsy-density="${density}"][data-jsy-scale="${scale}"]`,
+      )
+      .waitFor();
+    assert.deepEqual(
+      await scope.locator("form").evaluate((form) => Object.fromEntries(new FormData(form))),
+      { appearance, theme, density, scale },
+    );
+  };
+  const backdrop = (scope) =>
+    scope.locator("article").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const light = await backdrop(native(page));
+  for (const [scope, other] of [
+    [native(page), angular(page)],
+    [angular(page), native(page)],
+  ]) {
+    const mode = (value) => scope.locator(`[name=appearance][value=${value}]`);
+    const select = (name, value) => scope.locator(`select[name=${name}]`).selectOption(value);
+    const confirm = scope.getByRole("checkbox", { name: "Confirm changes" });
+    await current(scope, "light");
+    const initial = await styles(button(scope, "Read more"));
+    await button(scope, "Read more").click();
+    await mode("light").press("ArrowRight");
+    await current(scope, "dark");
+    const dark = await backdrop(scope);
+    assert.notEqual(dark, light);
+    assert.ok(await focused(mode("dark")));
+    await select("theme", "violet");
+    await current(scope, "dark", "violet");
+    await select("density", "compact");
+    await current(scope, "dark", "violet", "compact");
+    await select("scale", "125");
+    await current(scope, "dark", "violet", "compact", "125");
+    const changed = await styles(button(scope, "Show less"));
+    assert.notEqual(changed[0], initial[0]);
+    assert.notEqual(changed[2], initial[2]);
+    await current(other, "light");
+    assert.deepEqual(await styles(button(other, "Read more")), initial);
+    assert.ok(await guide.locator("[name=appearance][value=light]").isChecked());
+    assert.equal(await page.evaluate(() => localStorage.length), 0);
+
+    await confirm.check();
+    await mode("contrast").click();
+    await button(scope, "Cancel").waitFor();
+    await current(scope, "dark", "violet", "compact", "125");
+    await button(scope, "Cancel").press("Enter");
+    await button(scope, "Cancel").waitFor({ state: "hidden" });
+    assert.ok(await focused(confirm));
+    await current(scope, "dark", "violet", "compact", "125");
+    await mode("system").click();
+    await button(scope, "Apply change").click();
+    await current(scope, "system", "violet", "compact", "125");
+    assert.equal(await backdrop(scope), light);
+    await page.emulateMedia({ colorScheme: "dark" });
+    assert.equal(await backdrop(scope), dark);
+    assert.equal(await backdrop(other), light);
+    await page.emulateMedia({ colorScheme: "light" });
+    await select("theme", "rust");
+    await button(scope, "Cancel").waitFor();
+    await current(scope, "system", "violet", "compact", "125");
+    await button(scope, "Reset preview").click();
+    await current(scope, "light");
+    assert.ok(await confirm.isChecked());
+    assert.equal(await button(scope, "Cancel").count(), 0);
+    await button(scope, "Show less").click();
+  }
+  await guide.locator("[name=appearance][value=dark]").check();
+  await page.locator(".guide[data-jsy-appearance=dark]").waitFor();
+  await angular(page).locator("[name=appearance][value=contrast]").click();
+  await button(angular(page), "Apply change").click();
+  await current(angular(page), "contrast");
+  await current(native(page), "light");
+  await page.reload();
+  await page.locator(".guide[data-jsy-appearance=dark]").waitFor();
+  await current(angular(page), "light");
+  await current(native(page), "light");
+  await page.close();
+}
+
 async function documentation(page) {
   const fixtures = [
     ["dialogs", "Dialogs"],
     ["buttons", "Buttons"],
     ["fields", "Labelled fields"],
+    ["display", "Display settings"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -288,7 +467,7 @@ async function documentation(page) {
     );
     assert.equal(
       await page.getByRole("link", { name: /Local CSS reference/ }).getAttribute("href"),
-      `http://127.0.0.1:4201/${path}.html`,
+      `http://127.0.0.1:4201/${path === "display" ? "colour" : path}.html`,
     );
     await fits(page);
   }
@@ -297,11 +476,11 @@ async function documentation(page) {
   await page.locator("#theme-violet").check();
   await page.locator("input[name=density]").last().check();
   await page.locator("select").selectOption("125");
-  await page.locator('guide-app[data-jsy-scale="125"]').waitFor();
+  await page.locator('.guide[data-jsy-scale="125"]').waitFor();
   await page.reload();
   await page
     .locator(
-      'guide-app[data-jsy-appearance=dark][data-jsy-theme=violet][data-jsy-density=compact][data-jsy-scale="125"]',
+      '.guide[data-jsy-appearance=dark][data-jsy-theme=violet][data-jsy-density=compact][data-jsy-scale="125"]',
     )
     .waitFor();
   const compact = page.locator("main [data-jsy-density=compact] a");
@@ -310,14 +489,14 @@ async function documentation(page) {
   assert.deepEqual(before, await styles(regular));
   await page.locator("input[name=density]").first().check();
   // A checked native radio precedes the render of the accepted guide setting.
-  await page.locator("guide-app[data-jsy-density=regular]").waitFor();
+  await page.locator(".guide[data-jsy-density=regular]").waitFor();
   assert.deepEqual(await styles(compact), before);
   const height = (link) => link.evaluate((el) => parseFloat(getComputedStyle(el).minHeight));
   assert.ok((await height(regular)) > (await height(compact)));
   await button(page, "Reset").click();
   await page
     .locator(
-      'guide-app[data-jsy-appearance=light][data-jsy-theme=blue][data-jsy-density=regular][data-jsy-scale="100"]',
+      '.guide[data-jsy-appearance=light][data-jsy-theme=blue][data-jsy-density=regular][data-jsy-scale="100"]',
     )
     .waitFor();
   assert.equal(await page.locator("select").inputValue(), "100");
@@ -333,10 +512,16 @@ async function narrow() {
   await visit(page, "dialogs", "Dialogs");
   await button(page, "Display").tap();
   await page.locator("select").selectOption("200");
-  await page.locator('guide-app[data-jsy-scale="200"]').waitFor();
+  await page.locator('.guide[data-jsy-scale="200"]').waitFor();
   await button(page, "Display").tap();
   await page.locator("guide-display").waitFor({ state: "hidden" });
-  for (const name of ["Dialogs", "Buttons", "Labelled fields", "Getting started"]) {
+  for (const name of [
+    "Dialogs",
+    "Buttons",
+    "Labelled fields",
+    "Display settings",
+    "Getting started",
+  ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await button(page, "Browse").tap();
     await page.getByRole("link", { name, exact: true }).tap();
@@ -379,33 +564,63 @@ async function selective() {
   assert.equal(await control.textContent(), "Count 2");
   const code = await readFile("dist/button/browser/main.js", "utf8");
   assert.match(code, /jsyButton/);
-  assert.doesNotMatch(code, /jsyDialog|closeRequested|showModal|jsy-field|guide-app/);
+  assert.doesNotMatch(
+    code,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|guide-app/,
+  );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
   assert.match(inputs, /node_modules\/@24vlh\/jsy-angular\//);
   assert.doesNotMatch(
     inputs,
-    /node_modules\/@angular\/(?:forms|router)\/|projects\/jsy-angular\/src/,
+    /node_modules\/@angular\/(?:forms|router)\/|jsy-angular-forms|projects\/jsy-angular\/src/,
   );
   await page.close();
 
   const { page: full } = await consumer("docs");
   await visit(full, "dialogs", "Dialogs");
   await button(angular(full), "Edit title").click();
-  const parts = ["dialog:modal", "dialog:modal input", "dialog:modal button[type=submit]"];
+  await checkImports(full, [
+    "dialog:modal",
+    "dialog:modal input",
+    "dialog:modal button[type=submit]",
+  ]);
+
+  await visit(full, "fields", "Labelled fields");
+  await button(angular(full), "Check title").click();
+  await angular(full).getByRole("alert").waitFor();
+  await checkImports(full, [
+    "#report-title",
+    "#report-title-hint",
+    "#report-title-error",
+    'report-fields form[aria-label="Title check"] button[type=submit]',
+  ]);
+
+  await visit(full, "display", "Display settings");
+  await checkImports(full, [
+    "reading-preview article",
+    "reading-preview article button",
+    "reading-preview fieldset",
+    "reading-preview [name=theme]",
+    "reading-preview .jsy-checkbox",
+  ]);
+  await full.close();
+}
+
+// Load only the files a reader would copy from the implementation section.
+async function checkImports(full, parts) {
+  const block = await full.locator("guide-comparison > section pre code").last().textContent();
+  const files = Array.from(block.matchAll(/@24vlh\/jsy-css\/([\w/-]+\.css)/g), (match) => match[1]);
+  assert.equal(files[0], "foundation.css");
+  assert.ok(!files.includes("all.css"));
   const measure = () => Promise.all(parts.map((sel) => styles(full.locator(sel))));
   const before = await measure();
-  await full.evaluate(async () => {
+  await full.evaluate(async (files) => {
     const all = document.querySelector('[href="/css/all.css"]');
-    for (const file of [
-      "foundation",
-      "components/button",
-      "components/dialog",
-      "components/field",
-    ]) {
+    for (const file of files) {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = `/css/${file}.css`;
+      link.href = `/css/${file}`;
       const ready = new Promise((resolve, reject) => {
         link.onload = resolve;
         link.onerror = reject;
@@ -414,9 +629,8 @@ async function selective() {
       await ready;
     }
     all.remove();
-  });
+  }, files);
   assert.deepEqual(await measure(), before);
-  await full.close();
 }
 
 try {
@@ -427,6 +641,11 @@ try {
   await documentation(page);
   await page.close();
   console.log("Native and Angular controls, recovery, navigation, settings and copies passed.");
+  await feedback();
+  await displaySettings();
+  console.log(
+    "Field relationships, stale responses, independent settings and confirmation passed.",
+  );
   await narrow();
   await selective();
   assert.deepEqual(errors, []);

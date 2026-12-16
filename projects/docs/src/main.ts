@@ -1,4 +1,4 @@
-import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyButton, JsySurface } from "@24vlh/jsy-angular";
 import { Component, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import {
@@ -10,7 +10,7 @@ import {
   withInMemoryScrolling,
 } from "@angular/router";
 import { Display, Preferences } from "./display";
-import { Buttons, Dialogs, Fields, Start } from "./pages";
+import { Buttons, Dialogs, Fields, Start, Surfaces } from "./pages";
 
 const pages = [
   {
@@ -18,6 +18,12 @@ const pages = [
     label: "Getting started",
     component: Start,
     icon: "M4 3h12l4 4v14H4zM15 3v6h5M8 13h8M8 17h5",
+  },
+  {
+    path: "display",
+    label: "Display settings",
+    component: Surfaces,
+    icon: "M3 4h18v13H3zM8 21h8M12 17v4M7 8v5M10 10h7",
   },
   { path: "buttons", label: "Buttons", component: Buttons, icon: "M2 5h20v13H2zM7 11h10" },
   {
@@ -45,15 +51,8 @@ const routes: Routes = [
 
 @Component({
   selector: "guide-app",
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Display, JsyButton],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Display, JsyButton, JsySurface],
   templateUrl: "./app.html",
-  host: {
-    class: "jsy guide",
-    "[attr.data-jsy-appearance]": "display.settings().appearance",
-    "[attr.data-jsy-theme]": "display.settings().theme",
-    "[attr.data-jsy-density]": "display.settings().density",
-    "[attr.data-jsy-scale]": "display.settings().scale",
-  },
 })
 class Guide {
   readonly display = new Preferences();

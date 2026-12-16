@@ -5,6 +5,8 @@
   <a class="jsy-button jsy-button--primary" routerLink="/dialogs">Try the report editor</a>
   <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
   <a class="jsy-button" routerLink="/buttons">Compare buttons</a>
+  <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+  <a class="jsy-button" routerLink="/display">Adjust two previews</a>
 </div>
 <h2 class="guide-doc-title">Run the preview</h2>
 <p>Use the Angular repository’s Node and pnpm versions. The commands below fetch and verify the pinned CSS build and start the guide with the two preview archives. Neither package has a registry release.</p>
@@ -13,7 +15,7 @@ pnpm css
 pnpm dev</code></pre>
 <h2 class="guide-doc-title">Use one CSS installation</h2>
 <p>Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the smaller imports listed on each page. The optional <code>fonts.css</code> supplies the guide typeface. Apply <code>class="jsy"</code> to the containing surface.</p>
-<div class="jsy jsy-card" data-jsy-density="compact">
+<div class="jsy-card" [jsySurface]="{density:'compact'}">
   <div class="jsy-card__body">
     <h3>Compact example</h3>
     <p>Change the theme above and the colour follows it. This surface keeps compact spacing even when the guide uses regular spacing.</p>

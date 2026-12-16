@@ -1,47 +1,57 @@
-import { JsyButton } from "@24vlh/jsy-angular";
+import {
+  JSY_DISPLAY_OPTIONS,
+  JsyButton,
+  JsyDisplayControls,
+  type JsyDisplaySettings,
+} from "@24vlh/jsy-angular";
 import { Component, input, signal } from "@angular/core";
 
-const defaults = { appearance: "light", theme: "blue", density: "regular", scale: "100" };
-const choices = {
-  appearance: ["light", "dark", "contrast", "system"],
-  theme: ["rust", "blue", "green", "teal", "indigo", "violet"],
-  density: ["regular", "compact"],
-  scale: ["100", "125", "150", "200"],
+const defaults: JsyDisplaySettings = {
+  appearance: "light",
+  theme: "blue",
+  density: "regular",
+  scale: "100",
 };
-type Option = keyof typeof defaults;
 
-function restore() {
-  const values = { ...defaults };
+function restore(): JsyDisplaySettings {
   try {
-    const saved = JSON.parse(localStorage.getItem("jsy-angular-guide") ?? "{}");
-    for (const key of Object.keys(defaults) as Option[]) {
-      if (choices[key].includes(saved[key])) values[key] = saved[key];
+    const saved: unknown = JSON.parse(localStorage.getItem("jsy-angular-guide") ?? "{}");
+    if (saved && typeof saved === "object") {
+      const values = { ...defaults };
+      for (const key of Object.keys(defaults) as (keyof JsyDisplaySettings)[]) {
+        const value: unknown = Reflect.get(saved, key);
+        const choices: readonly string[] = JSY_DISPLAY_OPTIONS[key];
+        if (typeof value === "string" && choices.includes(value)) {
+          Object.assign(values, { [key]: value });
+        }
+      }
+      return values;
     }
   } catch {
     /* Storage is optional in the guide. */
   }
-  return values;
+  return defaults;
 }
 
 export class Preferences {
   readonly settings = signal(restore());
-  change(values: Partial<typeof defaults>) {
-    this.settings.update((current) => ({ ...current, ...values }));
+  change(next: JsyDisplaySettings) {
+    this.settings.set(next);
     try {
-      localStorage.setItem("jsy-angular-guide", JSON.stringify(this.settings()));
+      localStorage.setItem("jsy-angular-guide", JSON.stringify(next));
     } catch {
-      /* Retain the current session when persistence is unavailable. */
+      /* Keep the active settings if storage is unavailable. */
     }
   }
 }
 
 @Component({
   selector: "guide-display",
-  imports: [JsyButton],
+  imports: [JsyButton, JsyDisplayControls],
   templateUrl: "./display.html",
 })
 export class Display {
   readonly preferences = input.required<Preferences>();
-  readonly choices = choices;
+  readonly choices = JSY_DISPLAY_OPTIONS;
   readonly defaults = defaults;
 }

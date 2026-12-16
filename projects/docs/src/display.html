@@ -1,10 +1,10 @@
 @let prefs = preferences();
-@let settings = prefs.settings();
-<div class="guide-row guide-preferences">
+<form class="guide-row guide-preferences" aria-label="Guide settings"
+  [jsyDisplayControls]="prefs.settings()" (changeRequested)="prefs.change($event)"
+  (resetRequested)="prefs.change(defaults)">
   <fieldset class="jsy-segmented" aria-label="Appearance">
     @for (mode of choices.appearance; track mode) {
-      <label><input type="radio" name="appearance" [checked]="mode===settings.appearance"
-        (change)="prefs.change({appearance:mode})">{{mode}}</label>
+      <label><input type="radio" name="appearance" [value]="mode">{{mode}}</label>
     }
   </fieldset>
   <fieldset class="guide-swatches" aria-label="Theme colour">
@@ -12,22 +12,21 @@
     @for (colour of choices.theme; track colour) {
       <label class="jsy guide-colour" for="theme-{{colour}}" [attr.data-jsy-theme]="colour" [title]="colour"><span class="jsy-sr-only">{{colour}}</span>
         <input type="radio" name="theme" id="theme-{{colour}}" [attr.aria-label]="colour"
-          [checked]="colour===settings.theme" (change)="prefs.change({theme:colour})">
+          [value]="colour">
       </label>
     }
   </fieldset>
   <fieldset class="jsy-segmented" aria-label="Density">
     @for (density of choices.density; track density) {
-      <label><input type="radio" name="density" [checked]="density===settings.density"
-        (change)="prefs.change({density})">{{density}}</label>
+      <label><input type="radio" name="density" [value]="density">{{density}}</label>
     }
   </fieldset>
   <label class="guide-size"><strong>Text size</strong>
-    <select class="jsy-select" #size (change)="prefs.change({scale:size.value})">
+    <select class="jsy-select" name="scale">
       @for (scale of choices.scale; track scale) {
-        <option [selected]="scale===settings.scale" [value]="scale">{{scale}}%</option>
+        <option [value]="scale">{{scale}}%</option>
       }
     </select>
   </label>
-  <button jsyButton type="button" variant="quiet" (click)="prefs.change(defaults)">Reset</button>
-</div>
+  <button jsyButton type="reset" variant="quiet">Reset</button>
+</form>

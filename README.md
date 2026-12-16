@@ -1,6 +1,6 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry exports `JsyButton`, `JsyDialog` and their types. Both packages are private build previews in public source repositories. No registry installation or publication is required.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs and display controls. Import field feedback from `@24vlh/jsy-angular/forms` in the same package. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
 ## Try the guide
 
@@ -16,11 +16,12 @@ pnpm dev
 
 - [Dialogs](http://127.0.0.1:4200/dialogs) lets you edit a report title. Press Escape after editing to see how the host declines dismissal. Save, inspect the simulated failure and retry. Focus returns to the opener.
 - [Buttons](http://127.0.0.1:4200/buttons) shows a native submit action with separate busy and disabled inputs.
-- [Labelled fields](http://127.0.0.1:4200/fields) shows a native label, hint, validation error and reset. The example owns the validation rule.
+- [Labelled fields](http://127.0.0.1:4200/fields) shows how to present errors without losing a hint. Check `BAY-01`, then check `BAY-02` before the first reply arrives. Only the latest result applies.
+- [Display settings](http://127.0.0.1:4200/display) lets you compare two articles with different settings. Enable **Confirm changes** to apply or cancel a choice. Reset one preview and the other keeps its settings.
 
 Each page compares independent HTML and Angular examples, shows the running source and lists the required CSS files. The guide stores display preferences locally when available. The examples keep data in memory.
 
-## Use the directives
+## Use the controls
 
 Import the standalone directives from `@24vlh/jsy-angular`. The app loads `@24vlh/jsy-css/all.css` or the foundation and individual component styles. A single button needs only `foundation.css` and `components/button.css`.
 
@@ -31,6 +32,10 @@ Import the standalone directives from `@24vlh/jsy-angular`. The app loads `@24vl
   </button>
 </div>
 ```
+
+Import `JsyField` and `JsyFieldControl` from `@24vlh/jsy-angular/forms`. Use `foundation.css` and `components/field.css` for the [label, native input and messages](projects/docs/src/examples/fields/angular.html). Supply a unique control ID. The application decides when to validate, what to display and where to move focus on submit. This entry needs no Angular Forms dependency.
+
+`JsySurface` applies CSS settings to its element. For example, `[jsySurface]="{ density: 'compact' }"` sets the spacing and inherits the surrounding colours and text size. Bind `JsyDisplayControls` to a separate form for each preview. The [example host](projects/docs/src/examples/display/angular.ts) handles proposed changes, confirmation and reset.
 
 The [report editor template](projects/docs/src/examples/dialogs/angular.html) and [host component](projects/docs/src/examples/dialogs/angular.ts) show how to open a native modal, supply its name, accept or decline a close request and handle a failed operation. See the [architecture](ARCHITECTURE.md) for the responsibility and packaging boundaries.
 

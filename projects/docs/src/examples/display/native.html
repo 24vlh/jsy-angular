@@ -1,0 +1,61 @@
+<div class="jsy-stack">
+  <article class="jsy jsy-card" data-jsy-appearance="light" data-jsy-theme="blue"
+    data-jsy-density="regular" data-jsy-scale="100">
+    <div class="jsy-card__body">
+      <h3>Harbour morning</h3>
+      <p>The tide is out. A narrow path across the sand leads to the lighthouse.</p>
+      <p hidden>From the tower, the old pier looks like a pencil line on the water.</p>
+      <button class="jsy-button jsy-button--primary" type="button" aria-expanded="false">Read more</button>
+    </div>
+  </article>
+  <form class="jsy-stack" aria-label="Preview settings">
+    <fieldset class="jsy-segmented" aria-label="Appearance">
+      <label><input type="radio" name="appearance" value="light" checked>Light</label>
+      <label><input type="radio" name="appearance" value="dark">Dark</label>
+      <label><input type="radio" name="appearance" value="contrast">Contrast</label>
+      <label><input type="radio" name="appearance" value="system">System</label>
+    </fieldset>
+    <div class="jsy-cluster">
+      <label class="jsy-field">
+        <span class="jsy-field__label">Theme colour</span>
+        <select class="jsy-select" name="theme">
+          <option value="blue">Blue</option>
+          <option value="rust">Rust</option>
+          <option value="green">Green</option>
+          <option value="teal">Teal</option>
+          <option value="indigo">Indigo</option>
+          <option value="violet">Violet</option>
+        </select>
+      </label>
+      <label class="jsy-field">
+        <span class="jsy-field__label">Density</span>
+        <select class="jsy-select" name="density">
+          <option value="regular">Regular</option>
+          <option value="compact">Compact</option>
+        </select>
+      </label>
+      <label class="jsy-field">
+        <span class="jsy-field__label">Text size</span>
+        <select class="jsy-select" name="scale">
+          <option value="100">100%</option>
+          <option value="125">125%</option>
+          <option value="150">150%</option>
+          <option value="200">200%</option>
+        </select>
+      </label>
+    </div>
+    <div class="jsy-cluster">
+      <button class="jsy-button" type="reset">Reset preview</button>
+      <label class="jsy-choice">
+        <input class="jsy-checkbox" type="checkbox"> Confirm changes
+      </label>
+    </div>
+    <div class="jsy-stack" hidden>
+      <p role="status"></p>
+      <div class="jsy-cluster">
+        <button class="jsy-button jsy-button--primary" type="button">Apply change</button>
+        <button class="jsy-button" type="button">Cancel</button>
+      </div>
+    </div>
+  </form>
+</div>
