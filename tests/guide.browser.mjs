@@ -500,6 +500,28 @@ async function documentation(page) {
     )
     .waitFor();
   assert.equal(await page.locator("select").inputValue(), "100");
+
+  // Exercise all four controls in a single turn so no render can separate them.
+  const stored = await page.locator("guide-display form").evaluate((form) => {
+    form.querySelector('input[value="dark"]').click();
+    form.querySelector("#theme-violet").click();
+    form.querySelector('input[value="compact"]').click();
+    const scale = form.querySelector("select");
+    scale.value = "125";
+    scale.dispatchEvent(new Event("change", { bubbles: true }));
+    return JSON.parse(localStorage.getItem("jsy-angular-guide"));
+  });
+  assert.deepEqual(stored, {
+    appearance: "dark",
+    theme: "violet",
+    density: "compact",
+    scale: "125",
+  });
+  await page
+    .locator(
+      '.guide[data-jsy-appearance=dark][data-jsy-theme=violet][data-jsy-density=compact][data-jsy-scale="125"]',
+    )
+    .waitFor();
 }
 
 async function narrow() {

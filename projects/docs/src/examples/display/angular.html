@@ -8,7 +8,7 @@
         (click)="expanded.set(!expanded())">{{ expanded() ? "Show less" : "Read more" }}</button>
     </div>
   </article>
-  <form class="jsy-stack" aria-label="Preview settings" [jsyDisplayControls]="settings()"
+  <form class="jsy-stack" aria-label="Preview settings" [jsyDisplayControls]="settings"
     (changeRequested)="request($event)" (resetRequested)="reset()">
     <fieldset class="jsy-segmented" aria-label="Appearance">
       <label><input type="radio" name="appearance" value="light">Light</label>

@@ -1,6 +1,6 @@
 @let prefs = preferences();
 <form class="guide-row guide-preferences" aria-label="Guide settings"
-  [jsyDisplayControls]="prefs.settings()" (changeRequested)="prefs.change($event)"
+  [jsyDisplayControls]="prefs.settings" (changeRequested)="prefs.change($event)"
   (resetRequested)="prefs.change(defaults)">
   <fieldset class="jsy-segmented" aria-label="Appearance">
     @for (mode of choices.appearance; track mode) {

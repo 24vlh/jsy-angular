@@ -35,7 +35,7 @@ Import the standalone directives from `@24vlh/jsy-angular`. The app loads `@24vl
 
 Import `JsyField` and `JsyFieldControl` from `@24vlh/jsy-angular/forms`. Use `foundation.css` and `components/field.css` for the [label, native input and messages](projects/docs/src/examples/fields/angular.html). Supply a unique control ID. The application decides when to validate, what to display and where to move focus on submit. This entry needs no Angular Forms dependency.
 
-`JsySurface` applies CSS settings to its element. For example, `[jsySurface]="{ density: 'compact' }"` sets the spacing and inherits the surrounding colours and text size. Bind `JsyDisplayControls` to a separate form for each preview. The [example host](projects/docs/src/examples/display/angular.ts) handles proposed changes, confirmation and reset.
+`JsySurface` applies CSS settings to its element. For example, `[jsySurface]="{ density: 'compact' }"` sets the spacing and inherits the surrounding colours and text size. Pass the accepted settings signal to `[jsyDisplayControls]="settings"` on a separate form for each preview. The [example host](projects/docs/src/examples/display/angular.ts) handles proposed changes, confirmation and reset.
 
 The [report editor template](projects/docs/src/examples/dialogs/angular.html) and [host component](projects/docs/src/examples/dialogs/angular.ts) show how to open a native modal, supply its name, accept or decline a close request and handle a failed operation. See the [architecture](ARCHITECTURE.md) for the responsibility and packaging boundaries.
 

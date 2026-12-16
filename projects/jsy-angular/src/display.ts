@@ -5,6 +5,7 @@ import {
   inject,
   input,
   output,
+  type Signal,
   signal,
 } from "@angular/core";
 
@@ -55,7 +56,9 @@ function choice(control: Element | null): control is HTMLInputElement | HTMLSele
   },
 })
 export class JsyDisplayControls {
-  readonly jsyDisplayControls = input.required<JsyDisplaySettings>();
+  // A second native change can arrive before Angular renders the first one.
+  // Read the host's accepted value at the time of each request.
+  readonly jsyDisplayControls = input.required<Signal<JsyDisplaySettings>>();
   readonly changeRequested = output<JsyDisplaySettings>();
   readonly resetRequested = output<void>();
   private readonly form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
@@ -65,7 +68,8 @@ export class JsyDisplayControls {
   constructor() {
     afterRenderEffect(() => {
       this.revision();
-      this.restore(this.jsyDisplayControls());
+      const settings = this.jsyDisplayControls();
+      this.restore(settings());
     });
   }
 
@@ -74,7 +78,8 @@ export class JsyDisplayControls {
     if (!(target instanceof Element) || !choice(target) || target.form !== this.form) return;
     const { name, value } = target;
     if (!setting(name)) return;
-    const accepted = this.jsyDisplayControls();
+    const settings = this.jsyDisplayControls();
+    const accepted = settings();
     // Reconcile after the host renders. Even a declined request changes native
     // controls, so refresh them when the accepted settings stay the same.
     this.revision.update((value) => value + 1);

@@ -11,7 +11,7 @@
       <summary>JsySurface and JsyDisplayControls</summary>
       <div class="jsy-disclosure__body">
         <p>Bind a full or partial settings object to <code>jsySurface</code>. Omit a setting to inherit it from the surrounding surface. For example, <code>[jsySurface]="{{ "{ density: 'compact' }" }}"</code> changes only spacing.</p>
-        <p>Use a separate native form for each set of controls. Bind the full accepted settings to <code>jsyDisplayControls</code>. Use radio buttons or single selects named <code>appearance</code>, <code>theme</code>, <code>density</code> or <code>scale</code>. Supply labels and a choice for each accepted value.</p>
+        <p>Use a separate native form for each set of controls. Pass the signal itself to <code>[jsyDisplayControls]="settings"</code> and its current value to <code>[jsySurface]="settings()"</code>. Each request reads the latest accepted settings, even when several choices arrive before the next render. Use radio buttons or single selects named <code>appearance</code>, <code>theme</code>, <code>density</code> or <code>scale</code>. Supply labels and a choice for each accepted value.</p>
         <p><code>changeRequested</code> supplies a new settings object. Accept it by updating the bound value. <code>resetRequested</code> lets the host choose the defaults. The guide stores preferences in this browser. The previews keep theirs only while this page is open.</p>
       </div>
     </details>
