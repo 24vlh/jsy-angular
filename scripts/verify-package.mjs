@@ -65,7 +65,6 @@ async function verifyConsumer() {
   const cwd = resolve("projects/docs");
   // Refresh only on explicit adoption. CI installs the reviewed pair offline.
   const flags = [
-    "--offline",
     "--ignore-scripts",
     "--strict-peer-dependencies",
     "--config.auto-install-peers=false",
@@ -73,11 +72,20 @@ async function verifyConsumer() {
   const lock = join(cwd, "pnpm-lock.yaml");
   const previous = process.argv.includes("--adopt") ? await readFile(lock) : null;
   try {
-    if (previous) {
-      await rm(lock);
-      await run("pnpm", ["install", ...flags, "--lockfile-only", "--no-frozen-lockfile"], { cwd });
-    }
-    await run("pnpm", ["install", ...flags, "--frozen-lockfile"], { cwd });
+    // The tools installation cached the tarballs. Check registry policy metadata
+    // for the consumer lock without unlinking packages used by a running preview.
+    if (previous) await rm(lock);
+    await run(
+      "pnpm",
+      [
+        "install",
+        ...flags,
+        "--lockfile-only",
+        previous ? "--no-frozen-lockfile" : "--frozen-lockfile",
+      ],
+      { cwd },
+    );
+    await run("pnpm", ["install", ...flags, "--offline", "--frozen-lockfile"], { cwd });
     await checkInstallation(cwd);
   } catch (error) {
     if (previous) await writeFile(lock, previous);
