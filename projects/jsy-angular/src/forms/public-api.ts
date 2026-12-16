@@ -1,5 +1,6 @@
 export { JsyDateTime, type JsyDateTimeEdit, type JsyDateTimeParts } from "./date-time";
 export { JsyField, JsyFieldControl } from "./field";
+export { JsyFormStep, JsyGuidedForm, type JsyReviewRequest } from "./guided-form";
 export type { JsyInputIssue } from "./native-input";
 export { JsyQuantity, type JsyQuantityEdit } from "./quantity";
 export {

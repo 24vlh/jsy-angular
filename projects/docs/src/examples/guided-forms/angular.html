@@ -1,0 +1,101 @@
+<div class="jsy-stack">
+  <form jsyGuidedForm #flow="jsyGuidedForm" aria-label="Report plan" novalidate
+    progressLabel="Report steps" [currentId]="current()" [revision]="revision()"
+    [allowedSteps]="allowed()" (stepRequested)="navigate($event)"
+    [canReview]="current() === (team() ? 'folder' : 'details')" (reviewRequested)="check($event)"
+    (cancelRequested)="cancelled()" (submit)="advance($event)">
+    <section jsyFormStep="details" stepLabel="Details" class="jsy-stack">
+      <h3 tabindex="-1">Report details</h3>
+      <jsy-field controlId="plan-name" label="Report name" [error]="nameError()">
+        <input jsyFieldControl #title class="jsy-text-input" name="title" required maxlength="60"
+          placeholder="Harbour notes" [value]="draft().name" (input)="edit({name: title.value})">
+      </jsy-field>
+      <jsy-field controlId="plan-target" label="Destination">
+        <select jsyFieldControl #target class="jsy-select" name="destination"
+          [value]="draft().destination" (change)="edit({destination: target.value})">
+          <option>Team folder</option>
+          <option>This device</option>
+        </select>
+      </jsy-field>
+      <fieldset class="jsy-choices">
+        <legend>Optional extras</legend>
+        <div class="jsy-cluster">
+          @for (extra of ["Map", "Chart"]; track extra) {
+            <label class="jsy-choice">
+              <input type="checkbox" class="jsy-checkbox" #choice name="extras" [value]="extra"
+                [checked]="draft().extras.includes(extra)" (change)="toggle(extra, choice.checked)">
+              {{ extra }}
+            </label>
+          }
+        </div>
+      </fieldset>
+    </section>
+    @if (team()) {
+      <section jsyFormStep="folder" stepLabel="Folder" class="jsy-stack">
+        <h3 tabindex="-1">Choose a team folder</h3>
+        <p>{{ draft().name }} · {{ draft().extras.join(", ") || "No extras" }}</p>
+        <jsy-field controlId="plan-folder" label="Team folder" [error]="folderError()">
+          <select jsyFieldControl #folder class="jsy-select" name="folder" required
+            [value]="draft().folder" (change)="edit({folder: folder.value})">
+            <option value="">Select a folder</option>
+            <option>North desk</option>
+            <option>South desk</option>
+          </select>
+        </jsy-field>
+      </section>
+    }
+    @if (current() === "saved") {
+      <section jsyFormStep="saved" stepLabel="Saved" class="jsy-stack">
+        <h3 tabindex="-1">Plan saved</h3>
+        <p>{{ saved()?.summary }}</p>
+        <p>The plan stays on this page. No files were written.</p>
+      </section>
+    } @else {
+      <section jsyFormStep="review" stepLabel="Review" class="jsy-stack">
+        <h3 tabindex="-1">Review your plan</h3>
+        <p>{{ reviewed()?.summary }}</p>
+        <div class="jsy-cluster">
+          <button jsyButton type="button" (click)="flow.requestStep('details')">Edit details</button>
+          @if (team()) {
+            <button jsyButton type="button" (click)="flow.requestStep('folder')">Edit folder</button>
+          }
+        </div>
+      </section>
+    }
+    <div class="jsy-cluster">
+      @if (current() === "folder") {
+        <button jsyButton type="button" (click)="flow.requestStep('details')">Back</button>
+      }
+      @if (current() === "saved") {
+        <button jsyButton type="button" (click)="flow.requestStep('details')">Edit plan</button>
+      } @else {
+        <button #advanceButton jsyButton type="submit" variant="primary" [busy]="flow.pending()">
+          {{ current() === "review" ? "Save plan" : team() && current() === "details" ? "Continue" : "Review plan" }}
+        </button>
+        @if (flow.pending()) {
+          <button jsyButton type="button" (click)="flow.cancel()">Cancel check</button>
+        }
+      }
+      <span role="status">{{ flow.pending() ? "Checking name…" : status() }}</span>
+    </div>
+    @if (saved() && current() !== "saved") {
+      <div class="jsy-cluster">
+        <p><strong>Last saved</strong>&nbsp;{{ saved()?.summary }}</p>
+        <button jsyButton type="button" variant="quiet" (click)="restore()">Restore saved plan</button>
+      </div>
+    }
+  </form>
+  <details #importer class="jsy-disclosure">
+    <summary>Import a plan</summary>
+    <div class="jsy-disclosure__body jsy-stack">
+      <jsy-field controlId="plan-source" label="Plan JSON" [error]="importError()"
+        hint="Importing replaces the draft. The last saved plan stays available on this page.">
+        <textarea jsyFieldControl #source class="jsy-textarea" rows="8" spellcheck="false"
+          [value]="sample" (input)="importError.set(null)"></textarea>
+      </jsy-field>
+      <div>
+        <button jsyButton type="button" (click)="load(source, importer)">Import plan</button>
+      </div>
+    </div>
+  </details>
+</div>

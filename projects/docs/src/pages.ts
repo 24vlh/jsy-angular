@@ -7,6 +7,7 @@ import { VisitEditor } from "./examples/date-time/angular";
 import { ReportEditor } from "./examples/dialogs/angular";
 import { ReadingPreview } from "./examples/display/angular";
 import { ReportFields } from "./examples/fields/angular";
+import { ReportPlan } from "./examples/guided-forms/angular";
 import { StationCommands } from "./examples/menus/angular";
 import { ReportResults } from "./examples/notifications/angular";
 import { DepthEditor } from "./examples/quantities/angular";
@@ -18,6 +19,7 @@ import {
   NativeDialogs,
   NativeDisplay,
   NativeFields,
+  NativeGuidedForms,
   NativeMenus,
   NativeNotifications,
   NativeQuantities,
@@ -101,3 +103,10 @@ export class Quantities {}
   host: { class: "jsy-stack" },
 })
 export class DateTime {}
+
+@Component({
+  imports: [Comparison, ReportPlan, NativeGuidedForms],
+  templateUrl: "./guided-forms.html",
+  host: { class: "jsy-stack" },
+})
+export class GuidedForms {}

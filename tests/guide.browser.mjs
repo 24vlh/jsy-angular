@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
@@ -48,6 +49,7 @@ async function consumer(build, options = {}) {
       "searchable-selection",
       "quantities",
       "date-time",
+      "guided-forms",
       "start",
     ].includes(path)
       ? "index.html"
@@ -290,6 +292,17 @@ async function ownership() {
     { date: "2027-06-08", time: "00:00", dateIssue: null, timeIssue: null },
     "time",
   ]);
+  await visit(page, "guided-forms", "Guided forms");
+  const plan = angular(page).locator("report-plan");
+  await expectComponent(plan.locator("form"), "JsyGuidedForm");
+  for (const step of await plan.locator("form section").all())
+    await expectOwner(step, "JsyFormStep");
+  for (const field of await plan.locator("jsy-field").all()) {
+    await expectComponent(field, "JsyField");
+    await expectOwner(field.locator("input, select, textarea"), "JsyFieldControl");
+  }
+  await expectOwner(button(plan, "Continue"), "JsyButton");
+  await checkGuideRequests(plan);
   await page.close();
 }
 
@@ -565,6 +578,7 @@ async function interactionExamples() {
     ["searchable-selection", "Searchable selection", checkSearch],
     ["quantities", "Quantity input", checkQuantity],
     ["date-time", "Date and time", checkDateTime],
+    ["guided-forms", "Guided forms", checkGuidedForm],
   ]) {
     const { page } = await consumer("docs");
     await page.clock.install();
@@ -587,6 +601,7 @@ async function documentation(page) {
     ["searchable-selection", "Searchable selection"],
     ["quantities", "Quantity input"],
     ["date-time", "Date and time"],
+    ["guided-forms", "Guided forms"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -594,8 +609,9 @@ async function documentation(page) {
       [native(page), "native"],
       [angular(page), "angular"],
     ]) {
-      await scope.locator("summary").click();
+      await scope.locator("guide-source summary").click();
       const names = [`${file}.html`, file === "angular" ? "angular.ts" : "native.js"];
+      if (path === "guided-forms") names.push("plan.js");
       for (const [index, name] of names.entries()) {
         const code = scope.locator("pre code").nth(index);
         await code.waitFor();
@@ -672,6 +688,13 @@ async function documentation(page) {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/guided-forms/native.html`);
+  await page.getByLabel("Report name").fill("Dawn report");
+  const folder = page.getByLabel("Team folder", { exact: true });
+  await folder.selectOption("South desk");
+  assert.equal(await folder.inputValue(), "South desk");
+  assert.equal(await page.getByRole("button").count(), 0);
+  assert.ok(await page.getByRole("checkbox", { name: "Map" }).isChecked());
   await page.goto(`${origin}/examples/quantities/native.html`);
   const depth = page.getByRole("spinbutton", { name: "Water depth (m)" });
   await depth.press("ArrowUp");
@@ -721,6 +744,7 @@ async function narrow() {
     "Searchable selection",
     "Quantity input",
     "Date and time",
+    "Guided forms",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -767,7 +791,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -862,6 +886,21 @@ async function selective() {
     "#visit-hint",
     "visit-editor button[type=submit]",
   ]);
+  await visit(full, "guided-forms", "Guided forms");
+  await button(angular(full), "Continue").click();
+  await full.locator("#plan-name-error").waitFor();
+  await checkImports(full, [
+    "report-plan .jsy-steps",
+    "report-plan [aria-current=step]",
+    "report-plan [aria-current=step] .jsy-steps__number",
+    "#plan-name",
+    "#plan-name-error",
+    "#plan-target",
+    "report-plan fieldset",
+    'report-plan [value="Map"]',
+    "report-plan button[type=submit]",
+    "report-plan summary",
+  ]);
   await full.close();
 }
 
@@ -905,7 +944,9 @@ try {
     "Field relationships, stale responses, independent settings and confirmation passed.",
   );
   await interactionExamples();
-  console.log("Announcements, tabs, commands, search, quantity and date/time interactions passed.");
+  console.log(
+    "Announcements, tabs, commands, search, quantity, date/time and guided form interactions passed.",
+  );
   await nativeFallbacks();
   await narrow();
   await selective();

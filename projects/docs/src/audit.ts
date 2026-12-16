@@ -13,6 +13,8 @@ import {
   JsyDateTime,
   JsyField,
   JsyFieldControl,
+  JsyFormStep,
+  JsyGuidedForm,
   JsyQuantity,
   JsySearchSelect,
 } from "@24vlh/jsy-angular/forms";
@@ -20,6 +22,7 @@ import "./main";
 
 Object.assign(window, {
   installedComponents: {
+    JsyGuidedForm,
     JsyQuantity,
     JsyDateTime,
     JsyCommandMenu,
@@ -28,5 +31,12 @@ Object.assign(window, {
     JsyAnnouncements,
     JsyTabs,
   },
-  installedDirectives: { JsyButton, JsyDialog, JsyDisplayControls, JsySurface, JsyFieldControl },
+  installedDirectives: {
+    JsyFormStep,
+    JsyButton,
+    JsyDialog,
+    JsyDisplayControls,
+    JsySurface,
+    JsyFieldControl,
+  },
 });

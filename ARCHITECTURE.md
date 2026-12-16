@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity and date/time controls. The guide installs one Angular archive and one CSS archive. Content, media and operations remain proposals.
+The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time and guided forms. The guide installs one Angular archive and one CSS archive. Content, media and operations remain proposals.
 
 ## How an interaction crosses the boundary
 
@@ -29,6 +29,8 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - `jsy-quantity` keeps the draft in a native number input. Named buttons step using the browser’s constraints and retain focus at a limit. `valueChanged` supplies the number or null and a native validity issue. The host decides whether to accept the reading. Changing a bound rechecks the current edit without writing over it.
 - `jsy-date-time` groups two native fields with a shared hint and individual errors. `partsChanged` supplies the date and time strings, with null for each missing part and separate validity issues. The host sets required parts, handles availability and chooses any time zone policy.
 - Both controls expose the current edit through `read()`. Native form submission reads the edited fields. Check validity before accepting the values. A form reset restores the values supplied by the host.
+- `form[jsyGuidedForm]` builds an ordered list from projected `section[jsyFormStep]` elements. The host chooses branches, step IDs, allowed destinations and the accepted step. Navigation requests leave the draft and route with the host. The form focuses a new heading or the first invalid field after rendering. Focus outside the form stays where the user placed it.
+- A guided form accepts one review request at a time. The host increments the draft revision on every edit, including a change of destination. A cancelled request, a superseded revision or a changed step invalidates its reply. Pass the original request to `finishReview` before applying a result. The host confirms only a matching reviewed revision and validates replacement data before changing any part of the draft.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -67,7 +69,7 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 
 The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 
-The reading-list control, labelled fields, article previews, report editor, results, station tabs, menus, searchable selection, quantity and date/time examples use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
+The reading-list control, labelled fields, article previews, report editor, results, station tabs, menus, searchable selection, quantity, date/time and guided form examples use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
 
 ## Compatibility and releases
 

@@ -1,0 +1,25 @@
+<h1>Guided forms</h1>
+<p>Build a report plan and check it before saving. Choose <strong>Team folder</strong> to add a folder step or <strong>This device</strong> to go straight to review. Each example keeps its own plan in memory until you leave the page.</p>
+<guide-comparison example="guided-forms">
+  <native-guided-forms native/>
+  <report-plan angular/>
+  <h2 class="guide-doc-title">Try a change of destination</h2>
+  <div>
+    <p>Enter <strong>Harbour notes</strong>, choose <strong>Chart</strong> and continue. Select <strong>South desk</strong> and review the plan. Choose <strong>Edit details</strong> and change the destination to <strong>This device</strong>. Check that the folder disappears from the steps and the new review.</p>
+    <p>Choose <strong>Save plan</strong>, then <strong>Edit plan</strong>. The last save stays visible below your draft. Choose <strong>Restore saved plan</strong> to discard later edits. Both destinations are examples. Saving writes no files and sends nothing.</p>
+    <h3>Correct a rejected name</h3>
+    <p>Try <strong>Tide log</strong>. The name check takes two seconds and returns you to the name field. Try again and choose <strong>Cancel check</strong> or change the name before the reply arrives. Review the corrected name. An earlier reply cannot change the new plan.</p>
+    <h3>Test a replacement</h3>
+    <p>Open <strong>Import a plan</strong> and import the sample. It sets the name to Sunrise survey, chooses North desk and clears both extras. Open the import again. Change <code>"version": 1</code> to <code>"version": 2</code> in the JSON and try importing again. Check that the report still has no extras and that North desk remains selected.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyGuidedForm and JsyFormStep</summary>
+      <div class="jsy-disclosure__body">
+        <p>Apply <code>jsyGuidedForm</code> to a native form. Add a <code>progressLabel</code> and one <code>section</code> per step with a unique <code>jsyFormStep</code> ID, a short <code>stepLabel</code> and a heading with <code>tabindex="-1"</code>. The ordered list follows the sections in your template. Render only eligible branches.</p>
+        <p>Bind <code>currentId</code> to the accepted step. List allowed destinations in <code>allowedSteps</code>. Call <code>requestStep(id)</code> and handle <code>stepRequested</code> to accept or decline. Focus moves after acceptance. To report errors, show the first affected step, bind the field errors and call <code>focusError()</code>.</p>
+        <p>Increment <code>revision</code> for every draft or destination change. Set <code>canReview</code> when the step permits review. Call <code>requestReview()</code> and handle <code>reviewRequested</code>. Use <code>pending()</code> for progress and <code>cancel()</code> to invalidate a request and emit <code>cancelRequested</code>.</p>
+        <p>Pass the original request to <code>finishReview(request)</code>. Only apply the reply if it returns true. Confirm the reviewed revision again on save. Your application owns the plan format, routes, validation, storage and confirmation.</p>
+        <p>Copy <code>plan.js</code> alongside either example. It contains the sample and its import rules. With scripts disabled, the HTML example keeps both sets of fields available for editing.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

@@ -122,6 +122,10 @@
   border-block-start: 1px solid var(--jsy-color-border);
   padding-block: var(--jsy-row-padding);
 }
+.guide-example-body:has(.jsy-disclosure:last-child) + .guide-example-code .guide-source {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
 .guide-source > summary {
   font-weight: 600;
   color: var(--jsy-color-action);

@@ -15,6 +15,7 @@ import {
   DateTime,
   Dialogs,
   Fields,
+  GuidedForms,
   Menus,
   Notifications,
   Quantities,
@@ -85,6 +86,12 @@ const pages = [
     label: "Date and time",
     component: DateTime,
     icon: "M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3",
+  },
+  {
+    path: "guided-forms",
+    label: "Guided forms",
+    component: GuidedForms,
+    icon: "M9 5h12M9 12h12M9 19h12M2 5l1 1 3-3M2 12l1 1 3-3M2 19h3",
   },
 ];
 const routes: Routes = [
