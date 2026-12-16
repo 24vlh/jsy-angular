@@ -47,12 +47,26 @@ function checkManifest(pkg) {
 
 export async function inspectArchive(archive) {
   const missing = new Set(expected.map((name) => `package/${name}`));
+  // The two public entries share one generated button module. Require the exact
+  // same module in both imports, the archive and its corresponding source map.
+  let shared;
+  const imports = [];
   for await (const item of entries(archive, { strict: true })) {
+    const button = /^package\/fesm2022\/(button-[\w-]{8}\.mjs)(\.map)?$/.exec(item.path);
+    if (button && !shared) {
+      missing.add(`package/fesm2022/${button[1]}`);
+      missing.add(`package/fesm2022/${button[1]}.map`);
+      shared = button[1];
+    }
     if (item.type !== "File" || !missing.delete(item.path))
       throw new Error("Unexpected archive entry");
     if (item.uname || item.gname) throw new Error("Archive includes ownership metadata");
     const content = await item.bytes();
     assertPublicFile(item.path, content);
+    if (item.path.endsWith(".mjs") && !button) {
+      const match = /from "\.\/(button-[\w-]{8}\.mjs)"/.exec(new TextDecoder().decode(content));
+      imports.push(match?.[1]);
+    }
     if (item.path.endsWith(".map")) {
       const map = JSON.parse(new TextDecoder().decode(content));
       for (const source of map.sources)
@@ -62,6 +76,11 @@ export async function inspectArchive(archive) {
       checkManifest(JSON.parse(new TextDecoder().decode(content)));
   }
   assert.equal(missing.size, 0, "Missing archive entries");
+  assert.ok(shared, "Missing shared button");
+  assert.ok(
+    imports.length === 2 && imports.every((name) => name === shared),
+    "Button module mismatch",
+  );
 }
 
 async function verifyConsumer() {

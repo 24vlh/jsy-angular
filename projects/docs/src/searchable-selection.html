@@ -1,0 +1,19 @@
+<h1>Searchable selection</h1>
+<p>Find one station without losing the current choice. Type <strong>pier</strong>, then replace it with <strong>outer</strong> before the first reply arrives. Only Outer pier should remain. Press Enter to select it.</p>
+<guide-comparison example="searchable-selection">
+  <native-search native/>
+  <station-search angular/>
+  <h2 class="guide-doc-title">Searching and choosing</h2>
+  <div>
+    <p>Open the list with the arrow button or use Up and Down. Focus stays in the field. The arrows skip the offline station. Enter accepts the highlighted option or a single available match. Escape and Tab discard unconfirmed text.</p>
+    <p>Try <strong>east</strong> for an unavailable result or <strong>lake</strong> for no matches. While the list updates, earlier matches remain visible but cannot be chosen. Clear choice removes the accepted station. Restore station returns to North basin.</p>
+    <details class="jsy-disclosure">
+      <summary>JsySearchSelect</summary>
+      <div class="jsy-disclosure__body">
+        <p>Supply a unique <code>controlId</code>, visible label, browse label and loading message. Bind <code>selected</code> to the accepted option or null. Each option has a stable ID, a label and an optional disabled state. A clear label enables the optional clear button.</p>
+        <p>Use <code>queryChanged</code> to start a search. Return the same <code>resultId</code> with the options and status text. Check the ID and the selected option again when <code>selectionRequested</code> arrives. Handle <code>cleared</code> in the application. Call <code>close()</code> to abandon an edit during a reset.</p>
+        <p>The plain HTML starts with a native select. The enhanced examples submit only the accepted value. Matching, data access, cancellation and permission to change the value belong to the host.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

@@ -1,0 +1,33 @@
+<div class="jsy-stack">
+  <div class="jsy-field">
+    <label class="jsy-field__label" for="plain-station">Station</label>
+    <select class="jsy-select" name="station" id="plain-station">
+      <option value="north">North basin</option>
+      <option value="east" disabled>East channel (offline)</option>
+      <option value="inner">Inner pier</option>
+      <option value="outer">Outer pier</option>
+      <option value="south">South quay</option>
+      <option value="harbour">Harbour entrance</option>
+    </select>
+    <div class="jsy-combobox" hidden>
+      <input class="jsy-text-input" id="plain-search" autocomplete="off" role="combobox"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="plain-options"
+        aria-describedby="plain-hint">
+      <button class="jsy-button" type="button" tabindex="-1" aria-label="Browse stations"
+        aria-controls="plain-options" aria-haspopup="listbox" aria-expanded="false">
+        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="jsy-combobox__list" id="plain-options" role="listbox" aria-label="Station" hidden></div>
+    </div>
+    <span class="jsy-field__hint" id="plain-hint" hidden>Type a name or browse the list. Enter selects and Escape cancels.</span>
+  </div>
+  <div class="jsy-cluster" hidden>
+    <button class="jsy-button jsy-button--quiet" type="button" data-clear>Clear choice</button>
+    <button class="jsy-button" type="button" data-restore>Restore station</button>
+    <span role="status"></span>
+  </div>
+  <div data-current hidden>
+    <span>Selected station</span>
+    <h3>North basin</h3>
+  </div>
+</div>

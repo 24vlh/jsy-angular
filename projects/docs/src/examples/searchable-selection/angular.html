@@ -1,0 +1,15 @@
+<div class="jsy-stack">
+  <jsy-search-select #picker controlId="report-station" label="Station"
+    hint="Type a name or browse the list. Enter selects and Escape cancels."
+    browseLabel="Browse stations" clearLabel="Clear choice" loadingLabel="Finding stations…"
+    [selected]="selected()" [results]="results()" (queryChanged)="find($event)"
+    (selectionRequested)="accept($event)" (cleared)="selected.set(null)">
+    <svg browseIcon class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    <button jsyButton type="button" (click)="picker.close(); selected.set(stations[0])">Restore station</button>
+  </jsy-search-select>
+  <input type="hidden" name="station" [value]="selected()?.id ?? ''">
+  <div>
+    <span>Selected station</span>
+    <h3>{{ selected()?.label ?? "None" }}</h3>
+  </div>
+</div>

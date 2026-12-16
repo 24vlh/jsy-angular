@@ -1,6 +1,6 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements and tabs. Import field feedback from `@24vlh/jsy-angular/forms` in the same package. Both packages are private build previews in public source repositories. No registry installation or publication is required.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback and searchable selection from `@24vlh/jsy-angular/forms` in the same package. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
 ## Try the guide
 
@@ -20,6 +20,8 @@ pnpm dev
 - [Display settings](http://127.0.0.1:4200/display) lets you compare two articles with different settings. Enable **Confirm changes** to apply or cancel a choice. Reset one preview and the other keeps its settings.
 - [Result announcements](http://127.0.0.1:4200/notifications) shows two simultaneous results. Retry the export, dismiss the notices by keyboard and pause a timed reading.
 - [Tabs](http://127.0.0.1:4200/tabs) lets you compare automatic and manual selection. Close Activity while the readings load. Focus moves to Notes and the previous reply stays out of that view.
+- [Command menus](http://127.0.0.1:4200/menus) keeps the primary action separate. Enable **Refresh while open** to see a command become unavailable without losing focus.
+- [Searchable selection](http://127.0.0.1:4200/searchable-selection) keeps the accepted station while you type. Replace `pier` with `outer` to try searches that finish in reverse order.
 
 Each page compares independent HTML and Angular examples, shows the running source and lists the required CSS files. The guide stores display preferences locally when available. The examples keep data in memory.
 
@@ -42,6 +44,10 @@ Import `JsyField` and `JsyFieldControl` from `@24vlh/jsy-angular/forms`. Use `fo
 Give `JsyAnnouncements` stable result IDs, text, a region label and a focusable return target. The [report example](projects/docs/src/examples/notifications/angular.ts) handles dismissal and retry. Load the foundation, button, notice and toast styles.
 
 Give `JsyTabs` an ordered list, a unique ID prefix, the accepted key and a [template for the active view](projects/docs/src/examples/tabs/angular.html). Use the foundation and tabs styles. The [host](projects/docs/src/examples/tabs/angular.ts) can decline a selection and owns the lifetime of the data.
+
+Give `JsyCommandMenu` a labelled trigger, a unique menu ID and commands with stable IDs. The [station example](projects/docs/src/examples/menus/angular.html) projects a primary button and a trigger icon. Use the foundation, button, popover and menu styles. Include the icon styles when showing an icon.
+
+Import `JsySearchSelect` from `@24vlh/jsy-angular/forms`. Pass the accepted option separately from the result list. The [search host](projects/docs/src/examples/searchable-selection/angular.ts) returns the request ID with each result and validates the choice. Use the foundation, button, field and combobox styles.
 
 The [report editor template](projects/docs/src/examples/dialogs/angular.html) and [host component](projects/docs/src/examples/dialogs/angular.ts) show how to open a native modal, supply its name, accept or decline a close request and handle a failed operation. See the [architecture](ARCHITECTURE.md) for the responsibility and packaging boundaries.
 

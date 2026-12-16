@@ -3,8 +3,9 @@ import { mount as buttons } from "./examples/buttons/native.js";
 import { mount as dialogs } from "./examples/dialogs/native.js";
 import { mount as display } from "./examples/display/native.js";
 import { mount as fields } from "./examples/fields/native.js";
-
+import { mount as menus } from "./examples/menus/native.js";
 import { mount as notifications } from "./examples/notifications/native.js";
+import { mount as search } from "./examples/searchable-selection/native.js";
 import { mount as tabs } from "./examples/tabs/native.js";
 
 // Host the plain HTML and JavaScript files unchanged in the comparison.
@@ -58,5 +59,22 @@ export class NativeNotifications {
 export class NativeTabs {
   constructor() {
     mountExample(tabs);
+  }
+}
+
+@Component({ selector: "native-menus", templateUrl: "./examples/menus/native.html" })
+export class NativeMenus {
+  constructor() {
+    mountExample(menus);
+  }
+}
+
+@Component({
+  selector: "native-search",
+  templateUrl: "./examples/searchable-selection/native.html",
+})
+export class NativeSearch {
+  constructor() {
+    mountExample(search);
   }
 }

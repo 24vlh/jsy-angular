@@ -1,19 +1,22 @@
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { create } from "tar";
 import { verifyCss } from "../scripts/css.mjs";
 import { inspectArchive } from "../scripts/verify-package.mjs";
 
-async function candidate(t, file, content) {
+async function candidate(t, file, content, ...extra) {
   const cwd = await mkdtemp(join(tmpdir(), "jsy-check-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
-  await mkdir(join(cwd, "package"));
-  await writeFile(join(cwd, "package", file), content);
+  const paths = [file, ...extra].map((name) => join("package", name));
+  for (const path of paths) {
+    await mkdir(join(cwd, dirname(path)), { recursive: true });
+    await writeFile(join(cwd, path), content);
+  }
   const archive = join(cwd, "test.tgz");
-  await create({ cwd, file: archive, gzip: true, portable: true }, [`package/${file}`]);
+  await create({ cwd, file: archive, gzip: true, portable: true }, paths);
   return readFile(archive);
 }
 
@@ -22,6 +25,16 @@ test("unlisted files cannot enter an archive", async (t) => {
     inspectArchive(await candidate(t, "notes.md", "none")),
     /Unexpected archive entry/,
   );
+});
+
+test("a second generated button module is rejected", async (t) => {
+  const archive = await candidate(
+    t,
+    "fesm2022/button-12345678.mjs",
+    "export {};",
+    "fesm2022/button-abcdef01.mjs",
+  );
+  await assert.rejects(inspectArchive(archive), /Unexpected archive entry/);
 });
 
 test("restricted content fails even in an allowed file", async (t) => {

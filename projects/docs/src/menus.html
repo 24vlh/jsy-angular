@@ -1,0 +1,18 @@
+<h1>Command menus</h1>
+<p>Keep the frequent action one click away. Use <strong>Select all</strong> to add every station, or open the arrow and choose <strong>Add by status</strong>, then <strong>Delayed</strong> to add just East channel.</p>
+<guide-comparison example="menus">
+  <native-menus native/>
+  <station-commands angular/>
+  <h2 class="guide-doc-title">When a command changes</h2>
+  <div>
+    <p>Enable <strong>Refresh while open</strong> and open the menu. After a short delay, Add latest station becomes unavailable. Focus stays on that command so you can read the reason. Neither Enter nor a click runs it. Close the menu to end the simulated refresh.</p>
+    <p>Use Up, Down, Home, End or type the first letters of a command. Right opens the submenu and Left returns. Those arrows reverse in a right-to-left layout. Escape returns one level or closes the menu. Tab leaves without making a selection.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyCommandMenu</summary>
+      <div class="jsy-disclosure__body">
+        <p>Give the menu a unique <code>menuId</code>, an accessible <code>label</code> and a <code>backLabel</code>. Each command has a stable, unique ID and a label. Add <code>children</code> for a submenu or <code>disabledReason</code> to explain why an item cannot run.</p>
+        <p>Supply a primary button and enable <code>split</code> for two joined controls. An optional <code>triggerIcon</code> replaces the visible trigger text. <code>openChanged</code> reports the popup state. Only an enabled leaf emits <code>commandRequested</code>. The host checks availability and performs the action.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

@@ -10,7 +10,17 @@ import {
   withInMemoryScrolling,
 } from "@angular/router";
 import { Display, Preferences } from "./display";
-import { Buttons, Dialogs, Fields, Notifications, Start, Surfaces, Tabs } from "./pages";
+import {
+  Buttons,
+  Dialogs,
+  Fields,
+  Menus,
+  Notifications,
+  SearchableSelection,
+  Start,
+  Surfaces,
+  Tabs,
+} from "./pages";
 
 const pages = [
   {
@@ -49,6 +59,18 @@ const pages = [
     label: "Tabs",
     component: Tabs,
     icon: "M3 9h18v11H3zM3 9V4h6v5M9 5h6v4M15 5h6v4",
+  },
+  {
+    path: "menus",
+    label: "Command menus",
+    component: Menus,
+    icon: "M3 4h18v16H3zM7 8h10M7 12h10M7 16h6",
+  },
+  {
+    path: "searchable-selection",
+    label: "Searchable selection",
+    component: SearchableSelection,
+    icon: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10l2 2 4-4",
   },
 ];
 const routes: Routes = [

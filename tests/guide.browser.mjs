@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 
 const origin = "http://127.0.0.1:4200";
@@ -42,6 +43,8 @@ async function consumer(build, options = {}) {
       "display",
       "notifications",
       "tabs",
+      "menus",
+      "searchable-selection",
       "start",
     ].includes(path)
       ? "index.html"
@@ -202,6 +205,41 @@ async function ownership() {
   assert.ok(await focused(button(results, "Dismiss Export stopped")));
   await visit(page, "tabs", "Tabs");
   await expectComponent(angular(page).locator("jsy-tabs"), "JsyTabs");
+
+  await visit(page, "menus", "Command menus");
+  await expectComponent(angular(page).locator("jsy-command-menu"), "JsyCommandMenu");
+  await expectOwner(button(angular(page), "Selection commands"), "JsyButton");
+  await visit(page, "searchable-selection", "Searchable selection");
+  await expectComponent(angular(page).locator("jsy-search-select"), "JsySearchSelect");
+  await expectField(angular(page).locator("jsy-field"));
+  await expectOwner(button(angular(page), "Browse stations"), "JsyButton");
+
+  // Bypass the example's stale-response guard to exercise the installed picker.
+  const search = angular(page).locator("station-search");
+  const input = search.getByRole("combobox");
+  await button(search, "Browse stations").click();
+  await search.getByRole("option", { name: "South quay" }).waitFor();
+  await search.evaluate((node) => {
+    window.older = window.ng.getComponent(node).results();
+  });
+  await input.fill("pier");
+  await search.getByText("2 found").waitFor();
+  await input.press("ArrowDown");
+  await search.locator("[aria-selected=true]").waitFor();
+  await search.evaluate((node) => {
+    const host = window.ng.getComponent(node);
+    const snapshot = host.results();
+    host.results.set({ ...snapshot, options: snapshot.options.slice(1), status: "Option removed" });
+  });
+  await search.getByText("Option removed").waitFor();
+  assert.equal(await input.getAttribute("aria-activedescendant"), null);
+  await search.evaluate((node) => {
+    const host = window.ng.getComponent(node);
+    host.results.set(window.older);
+    window.ng.applyChanges(host);
+  });
+  assert.deepEqual(await search.getByRole("option").allTextContents(), ["Outer pier"]);
+  await input.press("Escape");
   await page.close();
 }
 
@@ -469,10 +507,12 @@ async function displaySettings() {
   await page.close();
 }
 
-async function resultsAndTabs() {
+async function interactionExamples() {
   for (const [path, title, check] of [
     ["notifications", "Result announcements", checkResults],
     ["tabs", "Tabs", checkTabs],
+    ["menus", "Command menus", checkMenu],
+    ["searchable-selection", "Searchable selection", checkSearch],
   ]) {
     const { page } = await consumer("docs");
     await page.clock.install();
@@ -491,6 +531,8 @@ async function documentation(page) {
     ["display", "Display settings"],
     ["tabs", "Tabs"],
     ["notifications", "Result announcements"],
+    ["menus", "Command menus"],
+    ["searchable-selection", "Searchable selection"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -574,6 +616,20 @@ async function documentation(page) {
     .waitFor();
 }
 
+async function nativeFallbacks() {
+  const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/searchable-selection/native.html`);
+  const select = page.getByRole("combobox", { name: "Station" });
+  await select.selectOption("outer");
+  assert.equal(await select.inputValue(), "outer");
+  await page.goto(`${origin}/examples/menus/native.html`);
+  const east = page.getByRole("checkbox", { name: "East channel" });
+  await east.check();
+  assert.ok(await east.isChecked());
+  assert.equal(await page.getByRole("button").count(), 0);
+  await page.close();
+}
+
 async function narrow() {
   const { page } = await consumer("docs", {
     viewport: { width: 320, height: 710 },
@@ -594,6 +650,8 @@ async function narrow() {
     "Display settings",
     "Result announcements",
     "Tabs",
+    "Command menus",
+    "Searchable selection",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -640,7 +698,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -694,6 +752,31 @@ async function selective() {
     "jsy-tabs .jsy-status",
     "station-views label:first-child input",
   ]);
+  await visit(full, "menus", "Command menus");
+  // Swapping stylesheets reflows the guide around the controls. Keep the
+  // pointer away from the sample so both measurements have the same hover state.
+  await full.mouse.move(0, 0);
+  await button(angular(full), "Selection commands").press("Enter");
+  await angular(full).getByRole("menu").waitFor();
+  await angular(full).locator("[role=menuitem]:focus").waitFor();
+  await checkImports(full, [
+    "jsy-command-menu [popovertarget]",
+    "jsy-command-menu .jsy-icon",
+    "jsy-command-menu .jsy-menu",
+    "jsy-command-menu [role=menuitem]:first-child",
+    "station-commands .jsy-status--warning",
+    "station-commands label input >> nth=0",
+  ]);
+  await visit(full, "searchable-selection", "Searchable selection");
+  await button(angular(full), "Browse stations").press("Enter");
+  await angular(full).getByRole("listbox").waitFor();
+  await checkImports(full, [
+    "#report-station",
+    "#report-station-options",
+    "jsy-search-select [role=option]:first-child",
+    "jsy-search-select .jsy-icon",
+    "jsy-search-select [aria-haspopup=listbox]",
+  ]);
   await full.close();
 }
 
@@ -736,8 +819,9 @@ try {
   console.log(
     "Field relationships, stale responses, independent settings and confirmation passed.",
   );
-  await resultsAndTabs();
-  console.log("Simultaneous results, expiry, controlled tabs and delayed panel responses passed.");
+  await interactionExamples();
+  console.log("Announcements, tabs, refreshed commands and out-of-order search responses passed.");
+  await nativeFallbacks();
   await narrow();
   await selective();
   assert.deepEqual(errors, []);

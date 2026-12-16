@@ -53,6 +53,8 @@ class Source {
 }
 
 const dependencies = {
+  menus: ["button", "choice", "icon", "status", "popover", "menu"],
+  "searchable-selection": ["button", "icon", "field", "combobox"],
   notifications: ["button", "choice", "notice", "toast"],
   tabs: ["button", "choice", "status", "tabs"],
   display: ["button", "card", "segmented", "field", "choice"],
@@ -80,11 +82,15 @@ export class Comparison {
       display: "JsyButton, JsyDisplayControls, type JsyDisplaySettings, JsySurface",
       dialogs: "JsyButton, JsyDialog",
       buttons: "JsyButton",
+      menus: "JsyButton, type JsyCommand, JsyCommandMenu",
+      "searchable-selection": "JsyButton",
       fields: "JsyButton",
       notifications: "type JsyAnnouncement, JsyAnnouncements, JsyButton",
       tabs: "JsyButton, type JsyTab, JsyTabs",
     };
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
+    if (example === "searchable-selection")
+      return `${root}\nimport { type JsySearchChoice, type JsySearchOption, type JsySearchQuery, type JsySearchResults, JsySearchSelect } from "@24vlh/jsy-angular/forms";`;
     return example === "fields" || example === "dialogs"
       ? `${root}\nimport { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`
       : root;

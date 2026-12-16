@@ -6,14 +6,18 @@ import { ReadingList } from "./examples/buttons/angular";
 import { ReportEditor } from "./examples/dialogs/angular";
 import { ReadingPreview } from "./examples/display/angular";
 import { ReportFields } from "./examples/fields/angular";
+import { StationCommands } from "./examples/menus/angular";
 import { ReportResults } from "./examples/notifications/angular";
+import { StationSearch } from "./examples/searchable-selection/angular";
 import { StationViews } from "./examples/tabs/angular";
 import {
   NativeButtons,
   NativeDialogs,
   NativeDisplay,
   NativeFields,
+  NativeMenus,
   NativeNotifications,
+  NativeSearch,
   NativeTabs,
 } from "./native";
 
@@ -65,3 +69,17 @@ export class Notifications {}
   host: { class: "jsy-stack" },
 })
 export class Tabs {}
+
+@Component({
+  imports: [Comparison, StationCommands, NativeMenus],
+  templateUrl: "./menus.html",
+  host: { class: "jsy-stack" },
+})
+export class Menus {}
+
+@Component({
+  imports: [Comparison, StationSearch, NativeSearch],
+  templateUrl: "./searchable-selection.html",
+  host: { class: "jsy-stack" },
+})
+export class SearchableSelection {}
