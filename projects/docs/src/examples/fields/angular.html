@@ -1,0 +1,18 @@
+<form class="jsy-stack" novalidate (submit)="check($event, title)" (reset)="result.set('idle')">
+  <div class="jsy-field">
+    <label class="jsy-field__label" for="report-title">Report title</label>
+    <input #title class="jsy-text-input" id="report-title" required maxlength="60"
+      [attr.aria-invalid]="result() === 'invalid' ? 'true' : null"
+      [attr.aria-describedby]="result() === 'invalid' ? 'hint error' : 'hint'"
+      (input)="result.set('idle')">
+    <span class="jsy-field__hint" id="hint">Use 3 to 60 characters.</span>
+    @if (result() === "invalid") {
+      <p class="jsy-field__error" role="alert" id="error">Enter at least 3 characters.</p>
+    }
+  </div>
+  <div class="jsy-cluster">
+    <button jsyButton type="submit" variant="primary">Check title</button>
+    <button jsyButton type="reset" variant="quiet">Clear</button>
+  </div>
+  <span role="status">{{ result() === "valid" ? "Title accepted." : "" }}</span>
+</form>

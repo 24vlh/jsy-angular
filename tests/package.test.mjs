@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { create } from "tar";
+import { verifyCss } from "../scripts/css.mjs";
 import { inspectArchive } from "../scripts/verify-package.mjs";
 
 async function candidate(t, file, content) {
@@ -36,4 +37,13 @@ test("a package with a different identity fails", async (t) => {
     inspectArchive(await candidate(t, "package.json", '{"name":"other"}')),
     assert.AssertionError,
   );
+});
+
+test("reject a missing or substituted CSS archive before installation", async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), "jsy-css-check-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const file = join(cwd, "preview.tgz");
+  await assert.rejects(verifyCss(file), { code: "ENOENT" });
+  await writeFile(file, "different build");
+  await assert.rejects(verifyCss(file), /Unexpected JSY CSS archive/);
 });

@@ -1,0 +1,16 @@
+<form class="jsy-stack" (submit)="toggle($event)">
+  <div>
+    <h3>A walk along the pier</h3>
+    <span role="status">{{ busy() ? "Updating list…" : saved() ? "Saved to reading list" : "6 min read" }}</span>
+  </div>
+  <div>
+    <button jsyButton type="submit" [variant]="saved() ? 'default' : 'primary'"
+      [busy]="busy()" [disabled]="locked()">
+      {{ saved() ? "Remove from list" : "Save for later" }}
+    </button>
+  </div>
+  <label class="jsy-choice">
+    <input #lock type="checkbox" class="jsy-checkbox" (change)="locked.set(lock.checked)">
+    Disable this button
+  </label>
+</form>

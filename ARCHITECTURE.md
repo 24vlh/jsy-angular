@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-**Proposed contract for review.** The paths and examples below describe the target for the first implementation.
+The root entry provides standalone directives for buttons and dialogs. The guide consumes the two locked preview archives. The secondary entries below describe possible additions.
 
 ## How an interaction crosses the boundary
 
@@ -12,13 +12,14 @@ Consider a panel that compares two records. The application reports a mismatch a
 | Accessible names, keyboard interaction, focus movement, close requests and focus restoration     | JSY Angular                                 |
 | What the mismatch means, who may act, whether to allow dismissal, when to retry and what to save | Application                                 |
 
-If the user requests a retry, the component emits the record identifier. The application performs the operation and supplies pending, success or failure state. A mismatch alone can never cause a component to change a record, grant permission or start another operation.
+In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the application handles the form submission, simulates a failed request and keeps the draft for retry. Neither directive interprets a report, starts a request or writes a preference.
 
 ## Component contracts
 
 - Prefer native controls. Use `Jsy` for exported class names, `jsyButton`-style attributes on native elements and `jsy-` element names for composite controls. Use standalone declarations, strict templates, typed inputs and outputs, and stable identifiers. Provide projection slots for content and actions.
 - Keep keyboard focus, active tabs and other transient interaction state close to the control. Document who owns each value, the default, the events emitted and how cancellation works. Treat caller data as read-only.
-- A controlled dialog receives `opened` and emits `closeRequested` with a reason. It remains open until the caller accepts. Restore focus after close, with a fallback if the opener disappeared.
+- `button[jsyButton]` maps `variant` to default, primary, quiet or ink. Native `type`, accessible names and form behaviour belong to the markup. Either `busy` or `disabled` disables the control. Busy also sets `aria-busy`. There is no second activation event.
+- `dialog[jsyDialog]` takes `opened` and `titleId`. Set `descriptionId`, `initialFocus` and `returnTarget` when needed. The native modal handles focus containment. Native cancellation emits `closeRequested("cancel")` and calling the exported directive’s `requestClose()` emits `closeRequested("button")`. Keep the dialog mounted and set `opened` to false to accept. The directive closes it, restores focus to the opener or fallback and emits `closed`. Direct native close commands and dialog-method forms bypass that agreement.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -55,15 +56,15 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 | `tests/`                | Installed consumer checks, browser journeys and accessibility tests             |
 | `scripts/`              | Build, local preview and verification commands                                  |
 
-The planned `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
+The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 
-Provide a website example and an operational panel. In the panel, open a review with the keyboard, reject dismissal, simulate a failed retry, retry successfully and return focus. Verify loading, empty and stale data, narrow windows, zoom, reduced motion and keyboard-only use. Assert that the component leaves input records unchanged. Check that the actual shared component handled the interaction.
+The reading-list control, labelled field and report editor use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check actual directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
 
 ## Compatibility and releases
 
 Build and pack the library. Install that archive and an exact CSS version in a clean consumer with its own lockfile. Before a CSS release exists, use a separately built CSS archive pinned to a specific build and checksum. Fail the check if the archive is unavailable or its checksum differs. Keep both builds independent of sibling directories and source aliases.
 
-Test the minimum supported peers and the current supported combination. Record exact versions in the test results. Compile a button-only application and inspect delivered code, styles and network requests. Then run the full guide against the installed packages. Check the package contents, declarations and source maps for unintended material.
+The preview tests Angular core, common, platform-browser and router at 22.3.3, the minimum and current locked combination. Test additional supported combinations before widening the tested range. Record exact versions in the test results. Compile a button-only application and inspect delivered code, styles and network requests. Then run the full guide against the installed packages. Check the package contents, declarations and source maps for unintended material.
 
 Version Angular independently. Use a patch for compatible fixes, a minor release for additions and a major release for breaking contracts or removal of supported peers. Test any new CSS requirement before changing its peer range. A CSS-only fix does not require an Angular release.
 

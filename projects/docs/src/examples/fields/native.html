@@ -1,0 +1,14 @@
+<form class="jsy-stack" novalidate>
+  <div class="jsy-field">
+    <label class="jsy-field__label" for="native-title">Report title</label>
+    <input class="jsy-text-input" id="native-title" required maxlength="60"
+      aria-describedby="native-hint">
+    <span class="jsy-field__hint" id="native-hint">Use 3 to 60 characters.</span>
+    <p class="jsy-field__error" role="alert" id="native-error" hidden>Enter at least 3 characters.</p>
+  </div>
+  <div class="jsy-cluster">
+    <button type="submit" class="jsy-button jsy-button--primary">Check title</button>
+    <button type="reset" class="jsy-button jsy-button--quiet">Clear</button>
+  </div>
+  <span role="status"></span>
+</form>

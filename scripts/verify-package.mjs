@@ -1,16 +1,22 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { entries } from "tar";
+import { cssArchive, verifyCss } from "./css.mjs";
 import { assertPublicFile } from "./privacy.mjs";
 
 const run = promisify(execFile);
 const packageName = "@24vlh/jsy-angular";
-const expected = ["package.json", "fesm2022/24vlh-jsy-angular.mjs", "types/24vlh-jsy-angular.d.ts"];
+const expected = [
+  "package.json",
+  "fesm2022/24vlh-jsy-angular.mjs",
+  "types/24vlh-jsy-angular.d.ts",
+  "fesm2022/24vlh-jsy-angular.mjs.map",
+];
 
 function checkManifest(pkg) {
   assert.equal(pkg.name, packageName);
@@ -43,43 +49,77 @@ export async function inspectArchive(archive) {
     if (item.uname || item.gname) throw new Error("Archive includes ownership metadata");
     const content = await item.bytes();
     assertPublicFile(item.path, content);
+    if (item.path.endsWith(".map")) {
+      const map = JSON.parse(new TextDecoder().decode(content));
+      for (const source of map.sources)
+        assert.match(source, /^(?:\.\.\/)+projects\/jsy-angular\/src\/[\w/-]+\.ts$/);
+    }
     if (item.path === "package/package.json")
       checkManifest(JSON.parse(new TextDecoder().decode(content)));
   }
   assert.equal(missing.size, 0, "Missing archive entries");
 }
 
-async function verifyConsumer(archive) {
-  const cwd = await mkdtemp(join(tmpdir(), "jsy-consumer-"));
+async function verifyConsumer() {
+  console.log("CSS peer SHA-256", await verifyCss());
+  const cwd = resolve("projects/docs");
+  // Refresh only on explicit adoption. CI installs the reviewed pair offline.
+  const flags = [
+    "--offline",
+    "--ignore-scripts",
+    "--strict-peer-dependencies",
+    "--config.auto-install-peers=false",
+  ];
+  const lock = join(cwd, "pnpm-lock.yaml");
+  const previous = process.argv.includes("--adopt") ? await readFile(lock) : null;
   try {
-    // This preview has no runtime code that uses peers. Resolve only the local archive.
-    await writeFile(
-      join(cwd, "package.json"),
-      JSON.stringify({ private: true, dependencies: { [packageName]: "file:./preview.tgz" } }),
+    if (previous) {
+      await rm(lock);
+      await run("pnpm", ["install", ...flags, "--lockfile-only", "--no-frozen-lockfile"], { cwd });
+    }
+    await run("pnpm", ["install", ...flags, "--frozen-lockfile"], { cwd });
+    await checkInstallation(cwd);
+  } catch (error) {
+    if (previous) await writeFile(lock, previous);
+    throw error;
+  }
+}
+
+async function checkInstallation(cwd) {
+  const consumer = createRequire(join(cwd, "package.json"));
+  const library = createRequire(consumer.resolve(packageName));
+  const css = "@24vlh/jsy-css/foundation.css";
+  for (const id of [
+    packageName,
+    css,
+    "@angular/core",
+    "@angular/common",
+    "@angular/platform-browser",
+    "@angular/router",
+  ]) {
+    assert.ok(
+      consumer.resolve(id).startsWith(join(cwd, "node_modules/")),
+      `Missing isolated install of ${id}`,
     );
-    await writeFile(join(cwd, "preview.tgz"), archive);
-    await run(
-      "pnpm",
-      [
-        "install",
-        "--offline",
-        "--store-dir",
-        "./store",
-        "--state-dir",
-        "./state",
-        "--ignore-scripts",
-        "--no-frozen-lockfile",
-        "--config.auto-install-peers=false",
-      ],
-      { cwd },
-    );
-    await run(
-      process.execPath,
-      ["--input-type=module", "-e", "await import('@24vlh/jsy-angular');"],
-      { cwd },
-    );
-  } finally {
-    await rm(cwd, { recursive: true, force: true });
+  }
+  for (const peer of [css, "@angular/core", "@angular/common"]) {
+    assert.equal(library.resolve(peer), consumer.resolve(peer));
+  }
+  for (const [name, file] of [
+    [packageName, "dist/jsy-angular.tgz"],
+    ["@24vlh/jsy-css", cssArchive],
+  ]) {
+    for await (const item of entries(await readFile(file), { strict: true })) {
+      const path = join(cwd, "node_modules", name, item.path.slice("package/".length));
+      const bytes = await readFile(path);
+      assert.ok(
+        bytes.equals(await item.bytes()),
+        `Installed content differs from ${name}. Run pnpm adopt after reviewing changes.`,
+      );
+    }
+  }
+  for (const name of ["core", "common", "platform-browser", "router"]) {
+    console.log("Installed", name, consumer(`@angular/${name}/package.json`).version);
   }
 }
 
@@ -88,7 +128,7 @@ if (import.meta.main) {
   await run("pnpm", ["--dir", "dist/jsy-angular", "pack", "--ignore-scripts", "--out", filename]);
   const archive = await readFile(filename);
   await inspectArchive(archive);
-  await verifyConsumer(archive);
+  await verifyConsumer();
   console.log(
     "Verified",
     packageName,

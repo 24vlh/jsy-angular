@@ -22,6 +22,82 @@
           }
         }
       }
+    },
+    "docs": {
+      "projectType": "application",
+      "root": "projects/docs",
+      "sourceRoot": "projects/docs/src",
+      "prefix": "guide",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "projects/docs/tsconfig.json",
+            "browser": "projects/docs/src/main.ts",
+            "index": "projects/docs/src/index.html",
+            "outputPath": "dist/docs",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": ["projects/docs/src/guide.css"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/docs/node_modules/@24vlh/jsy-css",
+                "output": "css",
+                "ignore": ["package.json"]
+              },
+              {
+                "glob": "**/*.{html,ts,js}",
+                "input": "projects/docs/src/examples",
+                "output": "examples"
+              }
+            ]
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "outputPath": "dist/development"
+            },
+            "button": {
+              "browser": "projects/docs/button/main.ts",
+              "tsConfig": "projects/docs/button/tsconfig.json",
+              "index": {
+                "input": "projects/docs/button/index.html",
+                "output": "index.html"
+              },
+              "styles": [],
+              "assets": [
+                {
+                  "glob": "{foundation,components/button}.css",
+                  "input": "projects/docs/node_modules/@24vlh/jsy-css",
+                  "output": "css"
+                }
+              ],
+              "outputPath": "dist/button",
+              "statsJson": true
+            },
+            "audit": {
+              "optimization": false,
+              "outputPath": "dist/audit",
+              "browser": "projects/docs/src/audit.ts",
+              "tsConfig": "projects/docs/tsconfig.audit.json"
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "docs:build:development",
+            "prebundle": false
+          }
+        }
+      }
     }
   }
 }

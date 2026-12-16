@@ -15,7 +15,13 @@
     "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "build": "ng build jsy-angular",
     "verify:package": "node scripts/verify-package.mjs",
-    "check": "pnpm privacy && pnpm lint && pnpm boundaries && pnpm test && pnpm typecheck && pnpm build && pnpm run verify:package"
+    "check": "pnpm privacy && pnpm lint && pnpm boundaries && pnpm test && pnpm typecheck && pnpm build && pnpm run verify:package && pnpm run test:browser",
+    "css": "node scripts/css.mjs",
+    "prepare:docs": "pnpm build && pnpm run verify:package",
+    "dev": "pnpm run prepare:docs && ng serve docs --host 127.0.0.1 --port 4200",
+    "build:docs": "ng build docs",
+    "adopt": "pnpm build && node scripts/verify-package.mjs --adopt",
+    "test:browser": "pnpm run build:docs && ng build docs --configuration audit && ng build docs --configuration button && node tests/guide.browser.mjs"
   },
   "devDependencies": {
     "@angular/build": "22.3.1",
@@ -24,7 +30,10 @@
     "@angular/compiler": "22.3.3",
     "@angular/compiler-cli": "22.3.3",
     "@angular/core": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/router": "22.3.3",
     "@biomejs/biome": "2.6.11",
+    "playwright": "1.62.1",
     "rxjs": "7.8.2",
     "tar": "8.1.8",
     "tslib": "2.9.1",

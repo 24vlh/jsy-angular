@@ -25,5 +25,9 @@ jobs:
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
       - name: Install locked tools
         run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Check source, test guardrails, build and verify the packed consumer
+      - name: Reproduce the pinned CSS archive and check its digest
+        run: pnpm css
+      - name: Install Chromium for installed consumer tests
+        run: pnpm exec playwright install --only-shell chromium
+      - name: Check source, package integrity and installed browser journeys
         run: pnpm check

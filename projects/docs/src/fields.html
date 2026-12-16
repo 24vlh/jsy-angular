@@ -1,0 +1,17 @@
+<h1>Labelled fields</h1>
+<p>Check an empty title to see how the error and hint work together. Type a title and check it again, then clear the field. The hint stays available throughout.</p>
+<guide-comparison example="fields">
+  <native-fields native/>
+  <title-check angular/>
+  <h2 class="guide-doc-title">Keep the field and its feedback together</h2>
+  <div>
+    <p>Clicking the label focuses the input. Press Enter to submit. A failed check returns focus to the field and adds the error to its accessible description. Editing or clearing removes the previous result.</p>
+    <details class="jsy-disclosure">
+      <summary>Labels, hints and validation</summary>
+      <div class="jsy-disclosure__body">
+        <p>Choose a distinct input ID for each field. Match it in the label’s <code>for</code> attribute. Include the hint ID in <code>aria-describedby</code> and append the error ID only while invalid.</p>
+        <p>Both examples use native text inputs. The Angular form uses <code>JsyButton</code> for submit and reset. The example decides when to validate and what counts as a valid title.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

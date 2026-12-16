@@ -1,0 +1,18 @@
+<h1>Buttons</h1>
+<p>Save an article to a reading list. The button blocks a second submission while the change is pending. Select <strong>Disable this button</strong> during the update to keep it disabled afterwards.</p>
+<guide-comparison example="buttons">
+  <native-buttons native/>
+  <reading-list angular/>
+  <h2 class="guide-doc-title">Activation and busy states</h2>
+  <div>
+    <p>Activate the button with Enter or Space. The native form submits once. Save and remove change only the example you used. No account or network request is involved.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyButton inputs and events</summary>
+      <div class="jsy-disclosure__body">
+        <p>Apply <code>jsyButton</code> to a button. Set its native <code>type</code> explicitly. Give icon-only buttons a name with <code>aria-label</code>.</p>
+        <p><code>variant</code> accepts <code>default</code>, <code>primary</code>, <code>quiet</code> or <code>ink</code>. Both <code>busy</code> and <code>disabled</code> default to false. Either disables activation. Busy also sets <code>aria-busy</code>.</p>
+        <p>Use a native click or form submit handler. The application supplies the action, its status and any recovery message. Changing an input never queues a click.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

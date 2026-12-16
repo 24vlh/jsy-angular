@@ -1,0 +1,20 @@
+<h1>Dialogs</h1>
+<p>Keep an edit open until the user finishes or discards it. Try either editor. Change the title and press Escape, then save. The first save fails on purpose so you can retry.</p>
+<guide-comparison example="dialogs">
+  <native-dialogs native/>
+  <report-editor angular/>
+  <h2 class="guide-doc-title">How dismissal works</h2>
+  <div>
+    <p>Escape and Cancel both ask the application to close the dialog. With unsaved changes, the application keeps the draft open and offers <strong>Keep editing</strong> and <strong>Discard changes</strong>. Accepting a close returns focus to <strong>Edit title</strong>.</p>
+    <p>During a save, the title is read-only and the buttons are disabled. Retry uses the draft that stayed in the dialog. Each editor keeps its own title until you leave this page.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyDialog inputs, outputs and focus</summary>
+      <div class="jsy-disclosure__body">
+        <p>Apply <code>jsyDialog</code> to a native dialog. Set <code>opened</code> and the heading ID in <code>titleId</code>. Use <code>descriptionId</code> for a short description.</p>
+        <p>Tab and Shift+Tab move within the modal. <code>initialFocus</code> points to a control inside it. The browser supplies the default focus. Provide a focusable <code>returnTarget</code> in case the opener disappears.</p>
+        <p><code>closeRequested</code> emits <code>cancel</code> for native cancellation and <code>button</code> for <code>requestClose()</code>. Leave <code>opened</code> true to decline. Setting it to false closes the dialog and emits <code>closed</code>.</p>
+        <p>Use a normal submit handler with <code>preventDefault()</code>. Direct calls to <code>close()</code>, the native <code>open</code> attribute and <code>method="dialog"</code> bypass the controlled flow.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

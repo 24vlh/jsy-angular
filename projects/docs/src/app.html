@@ -1,0 +1,44 @@
+<a class="jsy-sr-only jsy-skip" href="#content" (click)="$event.preventDefault(); content.focus()">Skip to example</a>
+<header class="guide-head">
+  <div class="guide-row">
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <a class="jsy-identity" routerLink="/" (click)="panel.set(null)">
+      <svg class="jsy-icon guide-brand" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M2 7 12 2 22 7 12 12 2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/>
+      </svg>
+      JSY Angular
+    </a>
+    <div class="jsy-cluster guide-links">
+      <a href="http://127.0.0.1:4201/">CSS guide</a>
+      <a href="https://github.com/24vlh/jsy-angular">GitHub</a>
+    </div>
+    <div class="guide-mobile">
+      <button jsyButton type="button" variant="quiet" aria-controls="navigation"
+        [attr.aria-expanded]="panel()==='navigation'" (click)="toggle('navigation')">Browse</button>
+      <button jsyButton type="button" variant="quiet" aria-controls="display"
+        [attr.aria-expanded]="panel()==='display'" (click)="toggle('display')">Display</button>
+    </div>
+  </div>
+  <guide-display id="display" [preferences]="display" [class.shown]="panel()==='display'"/>
+</header>
+<div class="guide-body">
+  <nav id="navigation" aria-label="Guide" [class.shown]="panel()==='navigation'">
+    <div class="jsy-navigation">
+      @for (page of pages; track page.path) {
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-navigation__item" [routerLink]="'/'+page.path" routerLinkActive
+          ariaCurrentWhenActive="page" (click)="panel.set(null)">
+          <svg class="jsy-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="page.icon"/></svg>
+          {{page.label}}
+        </a>
+      }
+    </div>
+    <div class="guide-resources">
+      <a href="http://127.0.0.1:4201/">CSS guide</a>
+      <a href="https://github.com/24vlh/jsy-angular">GitHub</a>
+    </div>
+  </nav>
+  <main #content id="content" tabindex="-1" (click)="panel.set(null)">
+    <router-outlet/>
+  </main>
+</div>

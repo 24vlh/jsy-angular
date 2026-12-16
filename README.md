@@ -1,34 +1,51 @@
 # JSY Angular
 
-The Angular component library of the JSY Design System. [JSY CSS](https://github.com/24vlh/jsy-css) supplies the visual rules. JSY Angular adds typed inputs, reusable interaction and accessible behaviour. The application decides what an action means.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry exports `JsyButton`, `JsyDialog` and their types. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
-**Build preview.** The library currently exports an empty module. Components and the interactive guide are planned. The preview archive is for testing and cannot be published.
+## Try the guide
 
-## Verify a checkout
-
-Use the Node.js version in `.node-version` and the pnpm version in `package.json`. Run both commands from the repository root.
+Use the Node.js version in `.node-version`, Git and the pnpm version in `package.json`. From this repository run
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
-pnpm check
+pnpm css
+pnpm dev
 ```
 
-`pnpm check` checks public files, runs Biome, checks the library for styling overrides and runs the tests. It type-checks templates and TypeScript, builds the library and inspects `dist/jsy-angular.tgz`. An offline installation in a temporary project verifies that the package entry resolves. This test skips automatic peer installation while the module is empty. Component integration will require the actual CSS and Angular peers.
+`pnpm css` builds an exact public CSS commit in a temporary directory, verifies its SHA-256 digest and retains the archive in `.cache`. Run it once per CSS pin. The [pin and checksum](scripts/css.mjs) let a clean clone work without a CSS checkout. `pnpm dev` builds the Angular archive, verifies the guide's locked installation offline and starts the [local guide](http://127.0.0.1:4200/). The separate HTML reference on port 4201 is optional.
 
-Use `pnpm format` to apply formatting, `pnpm lint` to check it, `pnpm test` for focused tests and `pnpm typecheck` to run the Angular compiler. Run `pnpm build` followed by `pnpm run verify:package` to repeat the package checks.
+- [Dialogs](http://127.0.0.1:4200/dialogs) lets you edit a report title. Press Escape after editing to see how the host declines dismissal. Save, inspect the simulated failure and retry. Focus returns to the opener.
+- [Buttons](http://127.0.0.1:4200/buttons) shows a native submit action with separate busy and disabled inputs.
+- [Labelled fields](http://127.0.0.1:4200/fields) shows a native label, hint, validation error and reset. The example owns the validation rule.
 
-Run `pnpm privacy` before pushing. It checks tracked and new non-ignored files for restricted paths, email addresses, credential patterns and unreviewed assets. Inspect staged changes and commit metadata yourself as well. The [verification workflow](.github/workflows/verify.yml) runs after a push and on pull requests. It has read-only access and never publishes a package.
+Each page compares independent HTML and Angular examples, shows the running source and lists the required CSS files. The guide stores display preferences locally when available. The examples keep data in memory.
 
-## Proposed button API
+## Use the directives
 
-Import `JsyButton` from `@24vlh/jsy-angular` in the consuming component. Load the CSS foundation and button styles once in the application.
+Import the standalone directives from `@24vlh/jsy-angular`. The app loads `@24vlh/jsy-css/all.css` or the foundation and individual component styles. A single button needs only `foundation.css` and `components/button.css`.
 
 ```html
-<div class="jsy" data-jsy-density="compact">
-  <button jsyButton type="button" variant="primary" (click)="save()">Save changes</button>
+<div class="jsy">
+  <button jsyButton type="button" variant="primary" [busy]="saving()" (click)="save()">
+    Save changes
+  </button>
 </div>
 ```
 
-The native button handles keyboard activation. `JsyButton` applies the documented button classes. The application supplies `save()` and decides when saving is allowed.
+The [report editor template](projects/docs/src/examples/dialogs/angular.html) and [host component](projects/docs/src/examples/dialogs/angular.ts) show how to open a native modal, supply its name, accept or decline a close request and handle a failed operation. See the [architecture](ARCHITECTURE.md) for the responsibility and packaging boundaries.
 
-Read the [Angular architecture](ARCHITECTURE.md) for package boundaries, component responsibilities, documentation and testing.
+## Verify and develop
+
+After installing tools and preparing the CSS archive, run
+
+```sh
+pnpm exec playwright install --only-shell chromium
+pnpm check
+```
+
+Set `CHROMIUM_PATH` to an existing Chromium executable to use that instead. The full check covers public files, formatting, styling boundaries, unit tests, Angular compilation, packed files and installed browser journeys. It builds the guide, a test entry for checking directive instances and a button-only consumer. The [verification workflow](.github/workflows/verify.yml) runs the same checks with read-only repository access.
+
+- `pnpm build` compiles the library. `pnpm run verify:package` packs it and checks the guide's frozen dependency lock, peer resolution and installed bytes.
+- After changing the library, review the source, run `pnpm adopt` to update the guide lock and restart `pnpm dev`. Commit the reviewed lock with the change. A change to guide content alone requires no adoption.
+- `pnpm run build:docs` builds the prepared app in `dist/docs/browser`. Serve its routes from the site root with an index fallback. Only the guide needs the additional layout stylesheet.
+- `pnpm privacy` checks tracked and new non-ignored files. Review staged content and commit metadata before pushing. No verification command publishes a package or deploys the guide.
