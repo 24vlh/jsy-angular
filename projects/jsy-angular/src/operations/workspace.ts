@@ -5,6 +5,7 @@ import {
   computed,
   DestroyRef,
   type ElementRef,
+  Injector,
   inject,
   input,
   output,
@@ -32,7 +33,7 @@ export interface JsyWorkspaceBounds {
               <input #range class="jsy-range" type="range" [attr.aria-label]="widthLabel()"
                 [min]="limits().min" [max]="limits().max" [value]="size()"
                 [attr.aria-valuetext]="size() + '%'" [attr.aria-controls]="listId()"
-                (input)="slide(range)">
+                (input)="change(range.valueAsNumber)">
             </label>
             <button type="button" jsyButton variant="quiet" (click)="reset()">{{ resetLabel() }}</button>
           </div>
@@ -85,6 +86,9 @@ export class JsyWorkspace {
       );
     return { min, max };
   });
+  private readonly injector = inject(Injector);
+  private readonly range = viewChild.required<ElementRef<HTMLInputElement>>("range");
+  private pendingSize?: number;
   private readonly panes = viewChild.required<ElementRef<HTMLElement>>("panes");
   private readonly divider = viewChild.required<ElementRef<HTMLElement>>("divider");
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>("toggle");
@@ -135,15 +139,22 @@ export class JsyWorkspace {
     }
   }
 
-  protected slide(input: HTMLInputElement) {
-    const value = input.valueAsNumber;
-    input.value = String(this.size());
-    this.change(value);
-  }
-
-  private change(value: number) {
+  protected change(value: number) {
     const next = this.clamp(value);
-    if (!this.collapsed() && next !== this.size()) this.sizeChanged.emit(next);
+    if (this.collapsed() || next === (this.pendingSize ?? this.size())) return;
+    // Several keyboard events can arrive before the host renders its response.
+    // Accumulate just this burst, then honour the accepted width, even on rejection.
+    if (this.pendingSize === undefined) {
+      afterNextRender(
+        () => {
+          this.pendingSize = undefined;
+          this.range().nativeElement.value = String(this.size());
+        },
+        { injector: this.injector },
+      );
+    }
+    this.pendingSize = next;
+    this.sizeChanged.emit(next);
   }
 
   protected reset() {
@@ -165,6 +176,7 @@ export class JsyWorkspace {
       return;
     }
     const step = this.direction() * 2;
+    const current = this.pendingSize ?? this.size();
     const { min, max } = this.limits();
     switch (event.key) {
       case "Home":
@@ -174,10 +186,10 @@ export class JsyWorkspace {
         this.change(max);
         break;
       case "ArrowLeft":
-        this.change(this.size() - step);
+        this.change(current - step);
         break;
       case "ArrowRight":
-        this.change(this.size() + step);
+        this.change(current + step);
         break;
       case "Enter":
         this.reset();

@@ -160,6 +160,22 @@ export async function checkWorkspaceEvents(page, workspace) {
       window.pointer = event.pointerId;
     });
   });
+  // Deliver the entire key sequence before Angular gets a render opportunity.
+  await bar(workspace).evaluate((element) => {
+    for (const key of ["End", "ArrowRight", "Home", "ArrowLeft", "ArrowRight", "ArrowRight"])
+      element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  });
+  assert.deepEqual(
+    await events(),
+    [60, 28, 30, 32].map((value) => ["sizeChanged", value]),
+  );
+  await expectSize(workspace, 32);
+  await bar(workspace).press("Enter");
+  await expectSize(workspace, 36);
+  await workspace.evaluate(() => {
+    window.workspaceEvents.length = 0;
+  });
+
   await startDrag(page, workspace, 12);
   await expectSize(workspace, 48);
   assert.deepEqual(await events(), []);
