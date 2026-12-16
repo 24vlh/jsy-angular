@@ -25,6 +25,7 @@ import {
   Start,
   Surfaces,
   Tabs,
+  Workspace,
 } from "./pages";
 
 const pages = [
@@ -106,6 +107,12 @@ const pages = [
     label: "Selection and inspection",
     component: RecordInspector,
     icon: "M3 4h7v7H3zM4 7l2 2 3-4M14 5h7m-7 4h5M3 15h7m-7 4h5m12-2a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 3 3",
+  },
+  {
+    path: "workspace",
+    label: "Resizable workspace",
+    component: Workspace,
+    icon: "M3 4h18v16H3zM11 4v16M7 10l-2 2 2 2m9-4 2 2-2 2",
   },
 ];
 const routes: Routes = [

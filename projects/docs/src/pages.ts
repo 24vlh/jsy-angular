@@ -15,6 +15,7 @@ import { DepthEditor } from "./examples/quantities/angular";
 import { ArchiveDesk } from "./examples/record-inspector/angular";
 import { StationSearch } from "./examples/searchable-selection/angular";
 import { StationViews } from "./examples/tabs/angular";
+import { LogWorkspace } from "./examples/workspace/angular";
 import {
   NativeButtons,
   NativeDateTime,
@@ -29,6 +30,7 @@ import {
   NativeRecords,
   NativeSearch,
   NativeTabs,
+  NativeWorkspace,
 } from "./native";
 
 @Component({
@@ -128,3 +130,10 @@ export class Files {}
   host: { class: "jsy-stack" },
 })
 export class RecordInspector {}
+
+@Component({
+  imports: [Comparison, LogWorkspace, NativeWorkspace],
+  templateUrl: "./workspace.html",
+  host: { class: "jsy-stack" },
+})
+export class Workspace {}

@@ -13,22 +13,34 @@ function reject() {
 }
 
 class TemplateCheck extends TmplAstRecursiveVisitor {
+  constructor(file) {
+    super();
+    this.workspace = file === "projects/jsy-angular/src/operations/workspace.ts";
+  }
   visitTextAttribute(node) {
     if (/^(?:style|ngStyle)$/i.test(node.name)) reject();
   }
   visitBoundAttribute(node) {
+    // The workspace pattern consumes one numeric, user-adjusted percentage.
+    if (
+      this.workspace &&
+      node.type === BindingType.Style &&
+      node.keySpan.toString() === "style.--jsy-workspace-list.%" &&
+      node.value.source === "listWidth()"
+    )
+      return;
     if (node.type === BindingType.Style || /^(?:style|ngStyle)$/i.test(node.name)) reject();
   }
 }
 
-export function checkTemplate(source) {
+export function checkTemplate(source, file) {
   const tree = parseTemplate(source, "component.html");
   if (tree.errors?.length) throw new Error("Invalid Angular template");
   if (tree.styles.length || tree.styleUrls.length) reject();
-  tmplAstVisitAll(new TemplateCheck(), tree.nodes);
+  tmplAstVisitAll(new TemplateCheck(file), tree.nodes);
 }
 
-export function checkCode(source) {
+export function checkCode(source, path) {
   const file = ts.createSourceFile("component.ts", source, ts.ScriptTarget.Latest, true);
   function visit(node) {
     if (ts.isPropertyAssignment(node)) {
@@ -38,7 +50,7 @@ export function checkCode(source) {
       if (key === "template") {
         if (!ts.isStringLiteralLike(node.initializer))
           throw new Error("Use a literal or external template");
-        checkTemplate(node.initializer.text);
+        checkTemplate(node.initializer.text, path);
       }
     }
     if (
@@ -63,7 +75,7 @@ if (import.meta.main) {
   for (const name of await projectFiles()) {
     if (!name.startsWith("projects/jsy-angular/")) continue;
     if (/\.(?:s?css|less|sass)$/i.test(name)) reject();
-    if (name.endsWith(".ts")) checkCode(readFileSync(name, "utf8"));
+    if (name.endsWith(".ts")) checkCode(readFileSync(name, "utf8"), name);
     if (name.endsWith(".html")) checkTemplate(readFileSync(name, "utf8"));
   }
   console.log("Angular styling boundaries passed.");

@@ -1,0 +1,22 @@
+<h1>Resizable workspace</h1>
+<p>Open <strong>Pier survey P08</strong> and drag the divider to give the list more room. Choose <strong>Hide list</strong>, then <strong>Show list</strong>. The width and the open survey should both return. On narrow screens the reading appears below the list.</p>
+<guide-comparison example="workspace">
+  <native-workspace native/>
+  <log-workspace angular/>
+  <h2 class="guide-doc-title">Adjust the two panes</h2>
+  <div>
+    <p>Use <strong>List width</strong> to set the share of the workspace given to the list. This example starts at 36% and allows 28% to 60%. Each example keeps its own width while the page is open.</p>
+    <p>Focus the divider and press Left or Right to move it by two percentage points. Home and End reach the limits. Enter, a double-click on the divider or <strong>Reset width</strong> restores 36%. Press Escape during a drag to cancel it.</p>
+    <h3>Try a narrow window</h3>
+    <p>Below 42em of available space, the list sits above the reading and the width controls disappear. Choose a record to reach the reading. <strong>Back to list</strong> returns to its name, reopening the list if you hid it. Widen the window to restore the previous split.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyWorkspace</summary>
+      <div class="jsy-disclosure__body">
+        <p>Project the two panes with <code>jsyWorkspaceList</code> and <code>jsyWorkspaceDetail</code>. Give the list a unique <code>listId</code> and replace it when switching to another workspace. Supply <code>listLabel</code>, <code>detailLabel</code>, <code>widthLabel</code>, <code>resetLabel</code>, <code>hideLabel</code> and <code>showLabel</code>.</p>
+        <p>Set <code>bounds</code> to whole percentages with <code>min</code> and <code>max</code> between 1 and 99. Pass <code>preferredSize</code> and <code>collapsed</code> from your application. Accept <code>sizeChanged</code> by updating the preferred percentage. Handle <code>resetRequested</code> with your chosen default and <code>collapseRequested</code> with the requested visibility state.</p>
+        <p>The component previews a drag locally. Releasing the divider sends the width request. Cancelling or changing workspace discards the preview. The application decides whether to persist a preference. Keep <code>focusFallback</code> available when the divider disappears. This example uses the heading of the inspected record.</p>
+        <p>JSY CSS applies <code>--jsy-workspace-list</code> to the panes and handles stacking. For plain HTML, call <code>mount</code> on the example container and run its cleanup when removing it. With scripts disabled, the links lead to the individual readings.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

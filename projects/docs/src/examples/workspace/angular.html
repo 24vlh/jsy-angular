@@ -1,0 +1,25 @@
+<jsy-workspace [listId]="listId()" listLabel="Coast records" detailLabel="Record details"
+  widthLabel="List width" resetLabel="Reset width" hideLabel="Hide list" showLabel="Show list"
+  [bounds]="limits" [preferredSize]="width()" [collapsed]="hidden()" [focusFallback]="heading"
+  (sizeChanged)="width.set($event)" (resetRequested)="width.set(initial)"
+  (collapseRequested)="hidden.set($event)">
+  <div jsyWorkspaceList>
+    @for (record of records; track record.id) {
+      <button #item type="button" class="jsy-workspace__item" aria-controls="coast-reading"
+        [attr.aria-current]="active() === record ? 'true' : null" (click)="inspect(record, heading)">
+        <strong>{{ record.label }}</strong> <small>{{ record.id }}</small>
+      </button>
+    }
+  </div>
+  <div jsyWorkspaceDetail id="coast-reading" class="jsy-stack">
+    <h3 #heading tabindex="-1">{{ active().label }} · {{ active().id }}</h3>
+    <dl class="jsy-facts jsy-facts--grid">
+      <div><dt>Location</dt><dd>{{ active().gauge }}</dd></div>
+      <div><dt>Recorded</dt><dd>{{ active().time }}</dd></div>
+      <div><dt>Water level</dt><dd>{{ active().level }}</dd></div>
+    </dl>
+    <div>
+      <button jsyButton type="button" variant="quiet" (click)="returnToList()">Back to list</button>
+    </div>
+  </div>
+</jsy-workspace>

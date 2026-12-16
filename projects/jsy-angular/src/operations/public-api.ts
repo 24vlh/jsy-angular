@@ -6,3 +6,4 @@ export {
   type JsySelectionRequest,
   type JsySelectionSnapshot,
 } from "./scoped-selection";
+export { JsyWorkspace, type JsyWorkspaceBounds } from "./workspace";

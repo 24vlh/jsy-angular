@@ -1,0 +1,59 @@
+<div class="jsy-workspace jsy-stack">
+  <div class="jsy-cluster" data-tools hidden>
+    <div class="jsy-workspace__sizing">
+      <div class="jsy-cluster">
+        <label class="jsy-field">
+          <small>List width · <span></span></small>
+          <input type="range" class="jsy-range" min="28" max="60" value="36"
+            aria-label="List width" aria-controls="plain-logs">
+        </label>
+        <button type="button" class="jsy-button jsy-button--quiet" data-reset>Reset width</button>
+      </div>
+    </div>
+    <button type="button" class="jsy-button" data-toggle aria-expanded="true" aria-controls="plain-logs">Hide list</button>
+  </div>
+  <div class="jsy-workspace__panes">
+    <section class="jsy-workspace__list" id="plain-logs" aria-label="Coast records">
+      <a class="jsy-workspace__item" href="#plain-B12"><strong>Basin log</strong> <small>B12</small></a>
+      <a class="jsy-workspace__item" href="#plain-B24"><strong>Basin log</strong> <small>B24</small></a>
+      <a class="jsy-workspace__item" href="#plain-P08"><strong>Pier survey</strong> <small>P08</small></a>
+      <a class="jsy-workspace__item" href="#plain-R19"><strong>Reef survey</strong> <small>R19</small></a>
+    </section>
+    <div class="jsy-workspace__divider" hidden></div>
+    <section class="jsy-workspace__detail jsy-stack" aria-label="Record details">
+      <div class="jsy-stack" id="plain-B12">
+        <h3 tabindex="-1">Basin log · B12</h3>
+        <dl class="jsy-facts jsy-facts--grid">
+          <div><dt>Location</dt><dd>North gauge</dd></div>
+          <div><dt>Recorded</dt><dd>08:15</dd></div>
+          <div><dt>Water level</dt><dd>1.4 m</dd></div>
+        </dl>
+      </div>
+      <div class="jsy-stack" id="plain-B24">
+        <h3 tabindex="-1">Basin log · B24</h3>
+        <dl class="jsy-facts jsy-facts--grid">
+          <div><dt>Location</dt><dd>South gauge</dd></div>
+          <div><dt>Recorded</dt><dd>08:25</dd></div>
+          <div><dt>Water level</dt><dd>1.6 m</dd></div>
+        </dl>
+      </div>
+      <div class="jsy-stack" id="plain-P08">
+        <h3 tabindex="-1">Pier survey · P08</h3>
+        <dl class="jsy-facts jsy-facts--grid">
+          <div><dt>Location</dt><dd>East gauge</dd></div>
+          <div><dt>Recorded</dt><dd>08:40</dd></div>
+          <div><dt>Water level</dt><dd>1.8 m</dd></div>
+        </dl>
+      </div>
+      <div class="jsy-stack" id="plain-R19">
+        <h3 tabindex="-1">Reef survey · R19</h3>
+        <dl class="jsy-facts jsy-facts--grid">
+          <div><dt>Location</dt><dd>Outer gauge</dd></div>
+          <div><dt>Recorded</dt><dd>09:10</dd></div>
+          <div><dt>Water level</dt><dd>2.2 m</dd></div>
+        </dl>
+      </div>
+      <div data-return hidden><button type="button" class="jsy-button jsy-button--quiet">Back to list</button></div>
+    </section>
+  </div>
+</div>

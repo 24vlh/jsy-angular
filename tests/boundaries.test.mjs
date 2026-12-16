@@ -43,3 +43,18 @@ test("metadata, host bindings and direct style writes fail", () => {
     assert.throws(() => checkCode(code), /Visual rules/);
   }
 });
+
+test("only the workspace can pass its measured percentage to the CSS pattern", () => {
+  const file = "projects/jsy-angular/src/operations/workspace.ts";
+  const panes = '<div [style.--jsy-workspace-list.%]="listWidth()"></div>';
+  checkTemplate(panes, file);
+  assert.throws(() => checkTemplate(panes), /Visual rules/);
+  for (const sample of [
+    panes.replace("listWidth()", "36"),
+    panes.replace("--jsy-workspace-list", "width"),
+    panes.replace(".%", ".px"),
+    panes.replace("listWidth()", "rawStyle"),
+    panes.replace("<div", '<div style="background:red"'),
+  ])
+    assert.throws(() => checkTemplate(sample, file), /Visual rules/);
+});

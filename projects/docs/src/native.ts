@@ -12,6 +12,7 @@ import { mount as quantities } from "./examples/quantities/native.js";
 import { mount as records } from "./examples/record-inspector/native.js";
 import { mount as search } from "./examples/searchable-selection/native.js";
 import { mount as tabs } from "./examples/tabs/native.js";
+import { mount as workspace } from "./examples/workspace/native.js";
 
 // Host the plain HTML and JavaScript files unchanged in the comparison.
 type Mount = ((root: HTMLElement) => void) | ((root: HTMLElement) => () => void);
@@ -116,5 +117,12 @@ export class NativeFiles {
 export class NativeRecords {
   constructor() {
     mountExample(records);
+  }
+}
+
+@Component({ selector: "native-workspace", templateUrl: "./examples/workspace/native.html" })
+export class NativeWorkspace {
+  constructor() {
+    mountExample(workspace);
   }
 }

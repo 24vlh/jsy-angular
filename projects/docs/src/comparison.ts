@@ -56,6 +56,7 @@ class Source {
 }
 
 const dependencies = {
+  workspace: ["button", "field", "data"],
   quantities: ["button", "field", "quantity"],
   "date-time": ["button", "field", "date-time"],
   "guided-forms": ["button", "field", "choice", "steps", "disclosure"],
@@ -82,11 +83,13 @@ export class Comparison {
   readonly imports = computed(() => [
     "foundation.css",
     ...dependencies[this.example()].map((name) => `components/${name}.css`),
+    ...(this.example() === "workspace" ? ["patterns/workspace.css"] : []),
   ]);
   readonly reference = computed(() => (this.example() === "display" ? "colour" : this.example()));
   readonly code = computed(() => {
     const example = this.example();
     const names = {
+      workspace: "JsyButton",
       display: "JsyButton, JsyDisplayControls, type JsyDisplaySettings, JsySurface",
       dialogs: "JsyButton, JsyDialog",
       buttons: "JsyButton",
@@ -102,6 +105,8 @@ export class Comparison {
       tabs: "JsyButton, type JsyTab, JsyTabs",
     };
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
+    if (example === "workspace")
+      return `${root}\nimport { JsyWorkspace } from "@24vlh/jsy-angular/operations";`;
     if (example === "record-inspector")
       return `${root}\nimport { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";\nimport { JsyScopedSelection } from "@24vlh/jsy-angular/operations";`;
     if (example === "files")

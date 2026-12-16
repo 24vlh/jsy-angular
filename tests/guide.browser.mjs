@@ -11,6 +11,7 @@ import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 
 import { checkSelection, checkSelectionEvents } from "./selection.mjs";
+import { checkWorkspace, checkWorkspaceEvents } from "./workspace.mjs";
 
 const origin = "http://127.0.0.1:4200";
 const local = process.env.PATH.split(delimiter)
@@ -55,6 +56,7 @@ async function consumer(build, options = {}) {
       "guided-forms",
       "files",
       "record-inspector",
+      "workspace",
       "start",
     ].includes(path)
       ? "index.html"
@@ -325,6 +327,13 @@ async function ownership() {
     await expectOwner(field.locator("input, select"), "JsyFieldControl");
   }
   await checkSelectionEvents(records);
+  await visit(page, "workspace", "Resizable workspace");
+  const workspace = angular(page).locator("jsy-workspace");
+  await expectComponent(workspace, "JsyWorkspace");
+  await expectOwner(button(workspace, "Hide list"), "JsyButton");
+  await expectOwner(button(workspace, "Reset width"), "JsyButton");
+  await expectOwner(button(workspace, "Back to list"), "JsyButton");
+  await checkWorkspaceEvents(page, workspace);
   await page.close();
 }
 
@@ -613,6 +622,13 @@ async function interactionExamples() {
   }
 }
 
+async function workspaces() {
+  const { page } = await consumer("docs", { hasTouch: true });
+  await visit(page, "workspace", "Resizable workspace");
+  for (const scope of [native(page), angular(page)]) await checkWorkspace(page, scope);
+  await page.close();
+}
+
 async function documentation(page) {
   const fixtures = [
     ["dialogs", "Dialogs"],
@@ -628,6 +644,7 @@ async function documentation(page) {
     ["guided-forms", "Guided forms"],
     ["files", "File chooser"],
     ["record-inspector", "Selection and inspection"],
+    ["workspace", "Resizable workspace"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -726,6 +743,14 @@ async function documentation(page) {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/workspace/native.html`);
+  assert.equal(await page.getByRole("link").count(), 4);
+  assert.equal(await page.getByRole("heading").count(), 4);
+  assert.equal(await page.getByRole("button").count(), 0);
+  assert.equal(await page.getByRole("separator").count(), 0);
+  await page.locator('[href="#plain-P08"]').click();
+  assert.ok(page.url().endsWith("#plain-P08"));
+  assert.match(await page.locator("#plain-P08").innerText(), /East gauge/);
   await page.goto(`${origin}/examples/record-inspector/native.html`);
   const log = page.getByRole("checkbox", { name: /Basin log B24/ });
   await log.press("Space");
@@ -801,6 +826,7 @@ async function narrow() {
     "Guided forms",
     "File chooser",
     "Selection and inspection",
+    "Resizable workspace",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -814,6 +840,18 @@ async function narrow() {
     });
     if (name !== "Getting started") await angular(page).locator("pre code").first().waitFor();
     await fits(page);
+    if (name === "Resizable workspace") {
+      const area = angular(page);
+      assert.equal(await area.getByRole("separator").count(), 0);
+      await area.getByText("Pier survey", { exact: true }).tap();
+      await area.getByRole("heading", { name: /P08/ }).waitFor();
+      await button(area, "Hide list").tap();
+      await button(area, "Show list").tap();
+      await button(area, "Back to list").tap();
+      await area.locator(".jsy-workspace__item:focus").waitFor();
+      assert.ok(await focused(area.locator("[aria-current=true]")));
+      await fits(page);
+    }
     if (name === "Selection and inspection") {
       await button(angular(page), "Select visible").tap();
       await button(angular(page), "Review selected").tap();
@@ -856,7 +894,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -994,6 +1032,17 @@ async function selective() {
     "dialog:modal",
     "dialog:modal button",
   ]);
+  await visit(full, "workspace", "Resizable workspace");
+  await checkImports(full, [
+    "jsy-workspace .jsy-workspace__panes",
+    "jsy-workspace .jsy-workspace__divider",
+    "jsy-workspace .jsy-workspace__detail",
+    "jsy-workspace [aria-current=true]",
+    "jsy-workspace .jsy-range",
+    "jsy-workspace .jsy-facts",
+    "jsy-workspace .jsy-facts div:first-child dd",
+    "jsy-workspace [aria-expanded]",
+  ]);
   await full.close();
 }
 
@@ -1040,6 +1089,8 @@ try {
   console.log(
     "Announcements, tabs, commands, search, quantity, date/time, guided form, file chooser, selection and inspection interactions passed.",
   );
+  await workspaces();
+  console.log("Workspace dragging, cancellation, focus, stacking and restoration passed.");
   await nativeFallbacks();
   await narrow();
   await selective();
