@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists and change reviews. The guide installs one Angular archive and one CSS archive. Content and media remain proposals.
+The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews and per-item outcomes. The guide installs one Angular archive and one CSS archive. Content and media remain proposals.
 
 ## How an interaction crosses the boundary
 
@@ -41,6 +41,7 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - `th[jsySort]` renders a sort button and exposes `aria-sort` only for the current column. `sortRequested` carries a field name and `pageRequested` carries a page number. `cancelRequested` and `retryRequested` carry the original request. The host chooses how to order rows, count them, cancel a request or retry it.
 - `jsy-reorder` keeps a working order while the host is in arrange mode. Named buttons and optional drag handles move items between allowed slots. `moveRequested` reports a draft move relative to the next movable ID. Only Save emits `orderProposed`. The host checks its revision and allowed positions before accepting it. Replacing the order, movable set or revision cancels any drag and starts a fresh draft. The host chooses destinations and handles persistence.
 - `jsy-review` pins the scope, target, actor, revision, consequences and changes when the dialog opens. A changed snapshot invalidates confirmation even if the original facts return. The host supplies increasing review IDs, the current permission, blockers and any deadline. Optional confirmation text stays in the dialog. `confirmRequested` emits the review ID once. `cancelRequested` closes the review before submission. The host checks authority, timing and idempotency, performs the operation and retains the attempt. Only an unknown outcome offers `inspectRequested` with that attempt ID.
+- `jsy-outcomes` renders one named list for the visible attempt. It keeps details with the same item, collects eligible retry IDs and clears the selection when the target, attempt or revision changes. `inspectRequested` and `acknowledgeRequested` include the item and stage. `retryRequested` proposes a subset in display order. Optional `retryReview` delegates confirmation to `JsyReview`. The host checks evidence against the issuing target, attempt, item and stage, records the parent of each retry and decides when to allow acceptance. Hiding results never implies cancellation.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -56,13 +57,13 @@ Keep all reusable styling in CSS. No component stylesheets, private selectors, h
 
 Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build:library`) in partial compilation mode following the [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format). Publish a single package with explicit entry points. Add secondary entry points as the corresponding groups are implemented and tested.
 
-| Import                          | Intended use                                                                                                      |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `@24vlh/jsy-angular`            | Common primitives, links, tabs, disclosures, dialogs and other shared controls                                    |
-| `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields                                                  |
-| `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                                                               |
-| `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                                                                  |
-| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection, resizable workspaces, sortable results, reorderable lists and change reviews |
+| Import                          | Intended use                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `@24vlh/jsy-angular`            | Common primitives, links, tabs, disclosures, dialogs and other shared controls                                                       |
+| `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields                                                                     |
+| `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                                                                                  |
+| `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                                                                                     |
+| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection, resizable workspaces, sortable results, reorderable lists, change reviews and per-item outcomes |
 
 Secondary entries can use the root. The review reuses the button, dialog and labelled field. The package check matches each generated module and its source map to the entry points that consume it. Keep the root independent of them and avoid circular imports between groups. Export supported symbols explicitly. Keep demonstration services and fixtures outside the library. Importing a button must never initialise a player, load a dashboard or require a forms adapter.
 

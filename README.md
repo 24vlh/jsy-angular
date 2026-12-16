@@ -1,6 +1,6 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists and change reviews. Both packages are private build previews in public source repositories. No registry installation or publication is required.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews and per-item outcomes. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
 ## Try the guide
 
@@ -31,6 +31,7 @@ pnpm dev
 - [Sortable results](http://127.0.0.1:4200/records) keeps the current page visible while a request runs. Sort by **Reports**, open page 2 and search for **Pier**. Choose a slow or failed reply to try Cancel and Retry.
 - [Reorderable lists](http://127.0.0.1:4200/reorder) lets you move **Files** up twice with the keyboard or drag it to the top. Compare **Cancel** with **Save order**, then try **Refresh tools** during a move.
 - [Review and confirmation](http://127.0.0.1:4200/review) compares the verified and proposed schedules. Type **Harbour**, change the workspace and switch back. Start a fresh review with **Lost reply** and inspect the same attempt.
+- [Outcomes and recovery](http://127.0.0.1:4200/outcomes) follows three reports through an archive transfer. Inspect the Wind log, retry it alone and compare both attempts before accepting the verified copy.
 - [Application panels](http://127.0.0.1:4200/cards) shows an editable report and a chart with a data drawer. Copy its ID, edit the notes and check the actions in a short window.
 
 Each page compares independent HTML and Angular examples, shows the running source and lists the required CSS files. The guide stores display preferences locally when available. The examples keep data in memory.
@@ -74,6 +75,8 @@ Import `JsyResultWindow` and `JsySort` from the operations entry. Load foundatio
 Import `JsyReorder` from the operations entry. Load foundation, button, icon and reorder styles. The [shortcut example](projects/docs/src/examples/reorder/angular.html) also uses choice and launcher styles. Pass the saved order, movable IDs and revision together. The component keeps a draft while you arrange the shortcuts. The [example host](projects/docs/src/examples/reorder/tools.js) checks the revision, IDs and fixed positions before accepting a new order.
 
 Import `JsyReview` from the operations entry. Load foundation, button, field, comparison, dependencies, dialog and notice styles. The [delivery example](projects/docs/src/examples/review/angular.html) supplies the reviewed facts and a unique ID prefix. This example requires the workspace name. Omit `phrase` when a confirmation button is sufficient. The [example host](projects/docs/src/examples/review/schedule.js) accepts one request per review ID and keeps the last verified schedule visible while the outcome is unknown.
+
+Import `JsyOutcomes` from the operations entry. Load foundation, button, status, outcomes, progress and choice styles. The [archive example](projects/docs/src/examples/outcomes/angular.html) also uses field styles for history and the `JsyReview` styles for retry confirmation. Supply one immutable snapshot with an action for each eligible row. The [report archive](projects/docs/src/examples/outcomes/archive.js) checks replies against the original request, retains each attempt and accepts verified reports individually.
 
 The [application panel](projects/docs/src/examples/cards/angular.html) uses `JsyButton` with `variant="negative"` for Discard edits. Add `.jsy-dialog--scroll` to a native dialog with `jsyDialog`. Keep the header, scrolling body and footer as siblings. Use `[compactSteps]="true"` on a guided form to shorten the progress indicator.
 

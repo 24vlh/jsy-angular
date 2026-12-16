@@ -1,0 +1,33 @@
+<div class="jsy-stack">
+  @let batch = view();
+  <div class="jsy-cluster">
+    <h3 class="jsy-card__title">{{ batch.snapshot.target }}</h3>
+    <button jsyButton variant="quiet" type="button" aria-controls="archive-outcomes"
+      [attr.aria-expanded]="visible()" (click)="visible.set(!visible())">
+      {{ visible() ? "Hide results" : "Show results" }}
+    </button>
+  </div>
+  <div id="archive-outcomes" class="jsy-stack" [hidden]="!visible()">
+    @if (batch.history.length > 1) {
+      <jsy-field label="Attempt" controlId="archive-attempt">
+        <select #attempt jsyFieldControl class="jsy-select"
+          (change)="archive.show(attempt.value)">
+          @for (entry of batch.history; track entry.id) {
+            <option [value]="entry.id" [selected]="entry.id === batch.snapshot.attemptId">{{ entry.label }}</option>
+          }
+        </select>
+      </jsy-field>
+    }
+    <small role="status" aria-atomic="true">Attempt {{ batch.snapshot.attemptId }} · {{ batch.summary }}</small>
+    <jsy-outcomes [snapshot]="batch.snapshot" [labels]="labels" [retryReview]="review"
+      (inspectRequested)="archive.inspect($event)" (retryRequested)="archive.retry($event)"
+      (acknowledgeRequested)="archive.acknowledge($event)"/>
+    @if (batch.canInspect) {
+      <label class="jsy-choice">
+        <input #wrong class="jsy-checkbox" type="checkbox" [checked]="batch.unrelated"
+          (change)="archive.unrelated = wrong.checked">
+        Simulate one unrelated reply
+      </label>
+    }
+  </div>
+</div>

@@ -25,6 +25,7 @@ class Source {
     const names = [`${name}.html`, name === "angular" ? "angular.ts" : "native.js"];
     if (this.example() === "reorder") names.push("tools.js");
     if (this.example() === "review") names.push("schedule.js");
+    if (this.example() === "outcomes") names.push("archive.js");
     if (this.example() === "records") names.push("stations.js");
     if (this.example() === "record-inspector") names.push("records.js");
     if (this.example() === "files") names.push("attachments.js");
@@ -62,6 +63,19 @@ const dependencies = {
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
   reorder: ["button", "icon", "choice", "reorder"],
   review: ["button", "field", "comparison", "dependencies", "dialog", "notice", "disclosure"],
+  outcomes: [
+    "button",
+    "field",
+    "choice",
+    "outcomes",
+    "progress",
+    "status",
+    "dialog",
+    "comparison",
+    "dependencies",
+    "notice",
+    "disclosure",
+  ],
   records: ["button", "field", "table", "pagination"],
   workspace: ["button", "field", "data", "icon"],
   quantities: ["button", "field", "quantity"],
@@ -95,6 +109,7 @@ export class Comparison {
   ]);
   readonly reference = computed(() => {
     if (this.example() === "review") return "plan";
+    if (this.example() === "outcomes") return "transfers";
     return this.example() === "display" ? "colour" : this.example();
   });
   readonly code = computed(() => {
@@ -102,6 +117,7 @@ export class Comparison {
     const names = {
       cards: "JsyButton, JsyDialog",
       reorder: "JsyButton",
+      outcomes: "JsyButton",
       records: "JsyButton",
       workspace: "JsyButton",
       display: "JsyButton, JsyDisplayControls, type JsyDisplaySettings, JsySurface",
@@ -121,6 +137,8 @@ export class Comparison {
     if (example === "review")
       return 'import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";\nimport { JsyReview } from "@24vlh/jsy-angular/operations";';
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
+    if (example === "outcomes")
+      return `${root}\nimport { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";\nimport { JsyOutcomes, type JsyRetryReview } from "@24vlh/jsy-angular/operations";`;
     if (example === "reorder")
       return `${root}\nimport { JsyReorder, type JsyOrderProposal, type JsyOrderSnapshot, type JsyReorderLabels } from "@24vlh/jsy-angular/operations";`;
     if (example === "records")

@@ -7,6 +7,7 @@ import { assertPublicFile } from "../scripts/privacy.mjs";
 import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
+import { checkOutcomeEvents, checkOutcomes, touchOutcomes } from "./outcomes.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkOrder, checkOrderEvents, checkTouchOrder } from "./reorder.mjs";
 import { checkResultEvents, checkResultsTable } from "./results.mjs";
@@ -63,6 +64,7 @@ async function consumer(build, options = {}) {
       "cards",
       "reorder",
       "review",
+      "outcomes",
       "start",
     ].includes(path)
       ? "index.html"
@@ -376,6 +378,22 @@ async function ownership() {
   for (const action of await order.locator("jsy-reorder button").all())
     await expectOwner(action, "JsyButton");
   await checkOrderEvents(page, order);
+  await visit(page, "outcomes", "Outcomes and recovery");
+  const archive = angular(page).locator("archive-results");
+  const outcomes = archive.locator("jsy-outcomes");
+  await expectComponent(outcomes, "JsyOutcomes");
+  await expectOwner(button(outcomes, "Inspect Wind log"), "JsyButton");
+  const visibility = outcomes.getByRole("checkbox", { name: "Retry Visibility log" });
+  await visibility.check();
+  await button(outcomes, "Review retry").click();
+  await expectComponent(outcomes.locator("jsy-review"), "JsyReview");
+  await expectOwner(outcomes.locator("dialog"), "JsyDialog");
+  await button(outcomes, "Cancel").click();
+  await outcomes.locator("dialog").waitFor({ state: "hidden" });
+  await visibility.uncheck();
+  await button(outcomes, "Review retry").waitFor({ state: "hidden" });
+  await checkOutcomeEvents(archive);
+  await expectOwner(archive.locator("select"), "JsyFieldControl");
   await visit(page, "review", "Review and confirmation");
   const schedule = angular(page).locator("report-schedule");
   const review = schedule.locator("jsy-review");
@@ -731,6 +749,18 @@ async function reviews() {
   await page.close();
 }
 
+async function outcomes() {
+  const { page } = await consumer("docs", { viewport: { width: 1440, height: 1040 } });
+  await visit(page, "outcomes", "Outcomes and recovery");
+  for (const root of [
+    native(page).locator("native-outcomes"),
+    angular(page).locator("archive-results"),
+  ]) {
+    await checkOutcomes(page, root);
+  }
+  await page.close();
+}
+
 async function documentation(page) {
   const fixtures = [
     ["dialogs", "Dialogs"],
@@ -751,6 +781,7 @@ async function documentation(page) {
     ["cards", "Application panels"],
     ["reorder", "Reorderable lists"],
     ["review", "Review and confirmation"],
+    ["outcomes", "Outcomes and recovery"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -775,6 +806,7 @@ async function documentation(page) {
       if (path === "record-inspector") names.push("records.js");
       if (path === "reorder") names.push("tools.js");
       if (path === "review") names.push("schedule.js");
+      if (path === "outcomes") names.push("archive.js");
       if (path === "records") names.push("stations.js");
       for (const [index, name] of names.entries()) {
         const code = scope.locator("pre code").nth(index);
@@ -793,7 +825,7 @@ async function documentation(page) {
     );
     assert.equal(
       await page.getByRole("link", { name: /Local CSS reference/ }).getAttribute("href"),
-      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path}.html`,
+      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path === "outcomes" ? "transfers" : path}.html`,
     );
     await fits(page);
   }
@@ -958,6 +990,16 @@ async function panels() {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/outcomes/native.html`);
+  assert.equal(await page.getByRole("button").count(), 0);
+  assert.equal(await page.getByRole("checkbox").count(), 0);
+  assert.deepEqual(await page.locator(".jsy-status").allTextContents(), [
+    "Accepted",
+    "Unknown",
+    "Failed",
+  ]);
+  await page.locator("summary").nth(1).press("Enter");
+  await page.getByText(/connection closed/).waitFor();
   await page.goto(`${origin}/examples/review/native.html`);
   assert.equal(await page.getByRole("button").count(), 0);
   assert.equal(await page.getByRole("combobox").count(), 0);
@@ -1069,6 +1111,7 @@ async function narrow() {
     "Application panels",
     "Reorderable lists",
     "Review and confirmation",
+    "Outcomes and recovery",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1082,6 +1125,9 @@ async function narrow() {
     });
     if (name !== "Getting started") await angular(page).locator("pre code").first().waitFor();
     await fits(page);
+    if (name === "Outcomes and recovery") {
+      for (const area of [native(page), angular(page)]) await touchOutcomes(area);
+    }
     if (name === "Review and confirmation") {
       for (const area of [native(page), angular(page)]) await touchReview(area);
     }
@@ -1165,7 +1211,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1368,6 +1414,22 @@ async function selective() {
     "jsy-review .jsy-select",
     "jsy-review button[type=submit]",
   ]);
+  await visit(full, "outcomes", "Outcomes and recovery");
+  await angular(full).getByRole("checkbox", { name: "Retry Visibility log" }).check();
+  await button(angular(full), "Review retry").click();
+  await angular(full).getByRole("dialog").waitFor();
+  await checkImports(full, [
+    "native-outcomes .jsy-outcomes",
+    "jsy-outcomes .jsy-outcomes > li:first-child",
+    "jsy-outcomes .jsy-status--warning",
+    "jsy-outcomes progress:not([value])",
+    "jsy-outcomes progress[value='2']",
+    "jsy-outcomes .jsy-checkbox",
+    "jsy-outcomes dialog:modal",
+    "jsy-outcomes .jsy-comparison__row",
+    "jsy-outcomes .jsy-dependencies__children",
+    "jsy-outcomes button[type=submit]",
+  ]);
   await full.close();
 }
 
@@ -1422,6 +1484,8 @@ try {
   console.log("Reordering, cancellation, stale drops and touch passed.");
   await reviews();
   console.log("Review invalidation, blocked changes and attempt inspection passed.");
+  await outcomes();
+  console.log("Per-item outcomes, selective retries and linked attempts passed.");
   await nativeFallbacks();
   await narrow();
   await selective();

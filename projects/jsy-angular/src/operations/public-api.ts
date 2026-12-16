@@ -1,4 +1,13 @@
 export type { JsyMoveRequest, JsyOrderProposal, JsyOrderSnapshot } from "./order";
+export {
+  type JsyOutcomeItem,
+  type JsyOutcomeLabels,
+  type JsyOutcomeRequest,
+  type JsyOutcomeSnapshot,
+  JsyOutcomes,
+  type JsyRetryRequest,
+  type JsyRetryReview,
+} from "./outcomes";
 export { JsyReorder, type JsyReorderLabels } from "./reorder";
 export {
   type JsyResultSnapshot,

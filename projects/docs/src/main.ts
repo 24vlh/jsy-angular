@@ -20,6 +20,7 @@ import {
   GuidedForms,
   Menus,
   Notifications,
+  Outcomes,
   Quantities,
   RecordInspector,
   Records,
@@ -141,6 +142,12 @@ const pages = [
     label: "Review and confirmation",
     component: Review,
     icon: "M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6",
+  },
+  {
+    path: "outcomes",
+    label: "Outcomes and recovery",
+    component: Outcomes,
+    icon: "M3 6l2 2 4-5M13 6h8M3 15l2 2 4-5M13 15h8M13 20h5",
   },
 ];
 const routes: Routes = [

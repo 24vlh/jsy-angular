@@ -9,6 +9,7 @@ import { mount as files } from "./examples/files/native.js";
 import { mount as guided } from "./examples/guided-forms/native.js";
 import { mount as menus } from "./examples/menus/native.js";
 import { mount as notifications } from "./examples/notifications/native.js";
+import { mount as outcomes } from "./examples/outcomes/native.js";
 import { mount as quantities } from "./examples/quantities/native.js";
 import { mount as records } from "./examples/record-inspector/native.js";
 import { mount as results } from "./examples/records/native.js";
@@ -155,5 +156,12 @@ export class NativeOrder {
 export class NativeReview {
   constructor() {
     mountExample(review);
+  }
+}
+
+@Component({ selector: "native-outcomes", templateUrl: "./examples/outcomes/native.html" })
+export class NativeOutcomes {
+  constructor() {
+    mountExample(outcomes);
   }
 }

@@ -1,0 +1,95 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <h3 class="jsy-card__title">Harbour archive</h3>
+    <button class="jsy-button jsy-button--quiet" type="button" aria-controls="html-outcomes"
+      aria-expanded="true" data-toggle hidden>Hide results</button>
+  </div>
+  <div id="html-outcomes" class="jsy-stack">
+    <label class="jsy-field" data-history hidden>
+      <span class="jsy-field__label">Attempt</span>
+      <select class="jsy-select"></select>
+    </label>
+    <small role="status" aria-atomic="true">Attempt 1 · 1 accepted · 1 unknown · 1 failed</small>
+    <ul class="jsy-outcomes" aria-label="Harbour archive · Attempt 1">
+      <li>
+        <div>
+          <details>
+            <summary><strong>Tide log</strong></summary>
+            <small>The archive matched the source and the editor accepted the report.</small>
+          </details>
+          <div class="jsy-cluster">
+            <span class="jsy-status jsy-status--positive">Accepted</span>
+            <small>Copy checked and accepted.</small>
+          </div>
+        </div>
+        <div class="jsy-outcomes__progress">
+          <progress class="jsy-progress" aria-label="Tide log · 2 of 2 stages" value="2" max="2"></progress>
+          <small>2 of 2 stages</small>
+        </div>
+      </li>
+      <li>
+        <div>
+          <details>
+            <summary><strong>Wind log</strong></summary>
+            <small>The connection closed before the archive replied. The source is intact.</small>
+          </details>
+          <div class="jsy-cluster">
+            <span class="jsy-status jsy-status--warning">Unknown</span>
+            <small>No reply. Inspect before retrying.</small>
+          </div>
+        </div>
+        <div class="jsy-outcomes__progress">
+          <progress class="jsy-progress" aria-label="Wind log · Progress unknown" max="2"></progress>
+          <small>Progress unknown</small>
+        </div>
+      </li>
+      <li>
+        <div>
+          <details>
+            <summary><strong>Visibility log</strong></summary>
+            <small>The archive refused the copy before it started. The source is intact.</small>
+          </details>
+          <div class="jsy-cluster">
+            <span class="jsy-status jsy-status--negative">Failed</span>
+            <small>No copy found. Safe to retry.</small>
+          </div>
+        </div>
+        <div class="jsy-outcomes__progress">
+          <progress class="jsy-progress" aria-label="Visibility log · 0 of 2 stages" max="2" value="0"></progress>
+          <small>0 of 2 stages</small>
+        </div>
+      </li>
+    </ul>
+    <div hidden data-retry>
+      <button class="jsy-button jsy-button--primary" type="button" aria-haspopup="dialog">Review retry</button>
+    </div>
+    <label class="jsy-choice" hidden data-simulation>
+      <input type="checkbox" class="jsy-checkbox">
+      Simulate one unrelated reply
+    </label>
+  </div>
+</div>
+<dialog class="jsy-dialog jsy-dialog--scroll" aria-labelledby="retry-heading">
+  <header class="jsy-dialog__header">
+    <h3 class="jsy-dialog__title" id="retry-heading" tabindex="-1">Review retry</h3>
+  </header>
+  <form class="jsy-dialog__body jsy-stack" id="retry-form">
+    <div><strong data-scope></strong><div><small data-actor></small></div></div>
+    <div class="jsy-comparison">
+      <div class="jsy-comparison__row">
+        <strong class="jsy-comparison__field"></strong>
+        <dl class="jsy-comparison__values jsy-comparison__values--pair">
+          <div><dt>Last result</dt><dd>Failed</dd></div>
+          <div><dt>Next action</dt><dd>Copy and verify</dd></div>
+        </dl>
+      </div>
+    </div>
+    <ul class="jsy-dependencies__children">
+      <li>Only the selected reports will be retried. The original results will stay available.</li>
+    </ul>
+  </form>
+  <footer class="jsy-dialog__footer">
+    <button class="jsy-button" type="button" data-cancel>Cancel</button>
+    <button class="jsy-button jsy-button--primary" type="submit" form="retry-form">Retry selected</button>
+  </footer>
+</dialog>

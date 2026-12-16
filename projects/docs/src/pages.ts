@@ -12,6 +12,7 @@ import { ReportAttachments } from "./examples/files/angular";
 import { ReportPlan } from "./examples/guided-forms/angular";
 import { StationCommands } from "./examples/menus/angular";
 import { ReportResults } from "./examples/notifications/angular";
+import { ArchiveResults } from "./examples/outcomes/angular";
 import { DepthEditor } from "./examples/quantities/angular";
 import { ArchiveDesk } from "./examples/record-inspector/angular";
 import { StationTable } from "./examples/records/angular";
@@ -31,6 +32,7 @@ import {
   NativeMenus,
   NativeNotifications,
   NativeOrder,
+  NativeOutcomes,
   NativePanel,
   NativeQuantities,
   NativeRecords,
@@ -173,3 +175,10 @@ export class Reorder {}
   host: { class: "jsy-stack" },
 })
 export class Review {}
+
+@Component({
+  imports: [Comparison, ArchiveResults, NativeOutcomes],
+  templateUrl: "./outcomes.html",
+  host: { class: "jsy-stack" },
+})
+export class Outcomes {}
