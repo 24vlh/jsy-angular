@@ -9,10 +9,24 @@ import {
   JsySurface,
   JsyTabs,
 } from "@24vlh/jsy-angular";
-import { JsyField, JsyFieldControl, JsySearchSelect } from "@24vlh/jsy-angular/forms";
+import {
+  JsyDateTime,
+  JsyField,
+  JsyFieldControl,
+  JsyQuantity,
+  JsySearchSelect,
+} from "@24vlh/jsy-angular/forms";
 import "./main";
 
 Object.assign(window, {
-  installedComponents: { JsyCommandMenu, JsySearchSelect, JsyField, JsyAnnouncements, JsyTabs },
+  installedComponents: {
+    JsyQuantity,
+    JsyDateTime,
+    JsyCommandMenu,
+    JsySearchSelect,
+    JsyField,
+    JsyAnnouncements,
+    JsyTabs,
+  },
   installedDirectives: { JsyButton, JsyDialog, JsyDisplayControls, JsySurface, JsyFieldControl },
 });

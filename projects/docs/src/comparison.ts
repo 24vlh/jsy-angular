@@ -53,6 +53,8 @@ class Source {
 }
 
 const dependencies = {
+  quantities: ["button", "field", "quantity"],
+  "date-time": ["button", "field", "date-time"],
   menus: ["button", "choice", "icon", "status", "popover", "menu"],
   "searchable-selection": ["button", "icon", "field", "combobox"],
   notifications: ["button", "choice", "notice", "toast"],
@@ -84,11 +86,17 @@ export class Comparison {
       buttons: "JsyButton",
       menus: "JsyButton, type JsyCommand, JsyCommandMenu",
       "searchable-selection": "JsyButton",
+      quantities: "JsyButton",
+      "date-time": "JsyButton",
       fields: "JsyButton",
       notifications: "type JsyAnnouncement, JsyAnnouncements, JsyButton",
       tabs: "JsyButton, type JsyTab, JsyTabs",
     };
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
+    if (example === "quantities")
+      return `${root}\nimport { JsyQuantity, type JsyQuantityEdit } from "@24vlh/jsy-angular/forms";`;
+    if (example === "date-time")
+      return `${root}\nimport { JsyDateTime, type JsyDateTimeParts } from "@24vlh/jsy-angular/forms";`;
     if (example === "searchable-selection")
       return `${root}\nimport { type JsySearchChoice, type JsySearchOption, type JsySearchQuery, type JsySearchResults, JsySearchSelect } from "@24vlh/jsy-angular/forms";`;
     return example === "fields" || example === "dialogs"

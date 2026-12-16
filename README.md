@@ -1,6 +1,6 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback and searchable selection from `@24vlh/jsy-angular/forms` in the same package. Both packages are private build previews in public source repositories. No registry installation or publication is required.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity and date/time controls from `@24vlh/jsy-angular/forms` in the same package. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
 ## Try the guide
 
@@ -22,6 +22,8 @@ pnpm dev
 - [Tabs](http://127.0.0.1:4200/tabs) lets you compare automatic and manual selection. Close Activity while the readings load. Focus moves to Notes and the previous reply stays out of that view.
 - [Command menus](http://127.0.0.1:4200/menus) keeps the primary action separate. Enable **Refresh while open** to see a command become unavailable without losing focus.
 - [Searchable selection](http://127.0.0.1:4200/searchable-selection) keeps the accepted station while you type. Replace `pier` with `outer` to try searches that finish in reverse order.
+- [Quantity input](http://127.0.0.1:4200/quantities) lets you step in quarter metres. Refresh the limit during an edit, correct the reading and save zero.
+- [Date and time](http://127.0.0.1:4200/date-time) lets you save a day without a time. Compare it with midnight, then change the date during a simulated availability check.
 
 Each page compares independent HTML and Angular examples, shows the running source and lists the required CSS files. The guide stores display preferences locally when available. The examples keep data in memory.
 
@@ -48,6 +50,8 @@ Give `JsyTabs` an ordered list, a unique ID prefix, the accepted key and a [temp
 Give `JsyCommandMenu` a labelled trigger, a unique menu ID and commands with stable IDs. The [station example](projects/docs/src/examples/menus/angular.html) projects a primary button and a trigger icon. Use the foundation, button, popover and menu styles. Include the icon styles when showing an icon.
 
 Import `JsySearchSelect` from `@24vlh/jsy-angular/forms`. Pass the accepted option separately from the result list. The [search host](projects/docs/src/examples/searchable-selection/angular.ts) returns the request ID with each result and validates the choice. Use the foundation, button, field and combobox styles.
+
+Use `JsyQuantity` and `JsyDateTime` from the same forms entry. Each needs foundation and field styles plus `components/quantity.css` or `components/date-time.css` respectively. The [depth editor](projects/docs/src/examples/quantities/angular.ts) rechecks the draft after a limit changes. The [visit editor](projects/docs/src/examples/date-time/angular.ts) stores local date and clock strings and ignores replies for superseded edits.
 
 The [report editor template](projects/docs/src/examples/dialogs/angular.html) and [host component](projects/docs/src/examples/dialogs/angular.ts) show how to open a native modal, supply its name, accept or decline a close request and handle a failed operation. See the [architecture](ARCHITECTURE.md) for the responsibility and packaging boundaries.
 

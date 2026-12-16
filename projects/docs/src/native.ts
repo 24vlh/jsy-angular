@@ -1,10 +1,12 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject } from "@angular/core";
 import { mount as buttons } from "./examples/buttons/native.js";
+import { mount as dateTime } from "./examples/date-time/native.js";
 import { mount as dialogs } from "./examples/dialogs/native.js";
 import { mount as display } from "./examples/display/native.js";
 import { mount as fields } from "./examples/fields/native.js";
 import { mount as menus } from "./examples/menus/native.js";
 import { mount as notifications } from "./examples/notifications/native.js";
+import { mount as quantities } from "./examples/quantities/native.js";
 import { mount as search } from "./examples/searchable-selection/native.js";
 import { mount as tabs } from "./examples/tabs/native.js";
 
@@ -76,5 +78,19 @@ export class NativeMenus {
 export class NativeSearch {
   constructor() {
     mountExample(search);
+  }
+}
+
+@Component({ selector: "native-quantities", templateUrl: "./examples/quantities/native.html" })
+export class NativeQuantities {
+  constructor() {
+    mountExample(quantities);
+  }
+}
+
+@Component({ selector: "native-date-time", templateUrl: "./examples/date-time/native.html" })
+export class NativeDateTime {
+  constructor() {
+    mountExample(dateTime);
   }
 }

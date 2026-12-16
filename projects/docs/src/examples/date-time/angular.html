@@ -1,0 +1,22 @@
+<form class="jsy-stack" aria-label="Visit schedule" novalidate
+  (submit)="save($event, visit)" (reset)="edited()">
+  <jsy-date-time #visit idPrefix="visit" dateName="date" timeName="time"
+    dateLabel="Visit date" timeLabel="Arrival time (optional)"
+    hint="Choose a day in June 2027. Leave the time blank if it is unknown."
+    dateRequired minDate="2027-06-01" maxDate="2027-06-30"
+    [date]="saved()?.date ?? '2027-06-08'" [time]="saved()?.time ?? null"
+    [dateError]="dateError()" [timeError]="timeError()" (partsChanged)="edited()" />
+  <div class="jsy-cluster">
+    <button jsyButton type="submit" variant="primary" [busy]="checking()">Save visit</button>
+    <button jsyButton type="reset" variant="quiet">Reset visit</button>
+    <span role="status">{{ checking() ? "Checking availability…" : "" }}</span>
+  </div>
+  <div class="jsy-cluster" role="status">
+    <strong>Saved visit</strong>
+    @if (saved(); as value) {
+      <span>{{ value.date }} · {{ value.time ?? "Time not set" }}</span>
+    } @else {
+      <span>None yet</span>
+    }
+  </div>
+</form>

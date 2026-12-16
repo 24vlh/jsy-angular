@@ -1,0 +1,21 @@
+<h1>Date and time</h1>
+<p>Schedule a visit before you know the arrival time. Save the suggested date with the time empty, then enter midnight and save again. Compare the two results under <strong>Saved visit</strong>.</p>
+<guide-comparison example="date-time">
+  <native-date-time native/>
+  <visit-editor angular/>
+  <h2 class="guide-doc-title">Try a delayed availability check</h2>
+  <div>
+    <p>Save <strong>12 June 2027</strong> and wait for the message that the day is full. The time field still has its own label and the same hint. The last saved visit stays visible.</p>
+    <p>Try saving 12 June again. While the check runs, change the day to 14 June and save it. The slower reply for 12 June cannot replace the new result. <strong>Reset visit</strong> restores both saved fields, or the suggested day and empty time before your first save.</p>
+    <p>Each example simulates availability on this page. You can try it without booking anything. Leaving the page clears both examples.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyDateTime</summary>
+      <div class="jsy-disclosure__body">
+        <p>Supply a unique <code>idPrefix</code>, <code>dateLabel</code> and <code>timeLabel</code>. Set <code>dateName</code> and <code>timeName</code> for form submission. Both native fields share <code>hint</code>. Each has its own <code>dateError</code> or <code>timeError</code>.</p>
+        <p>Use browser strings for <code>date</code> and <code>time</code>, such as <code>2027-06-08</code> and <code>00:00</code>. Use <code>null</code> for a missing part. Set <code>dateRequired</code> and <code>timeRequired</code> independently. Both default to optional.</p>
+        <p>Set bounds with <code>minDate</code>, <code>maxDate</code>, <code>minTime</code> and <code>maxTime</code>. Use <code>readOnly</code> or <code>disabled</code> for the pair. <code>partsChanged</code> and <code>read()</code> return both strings and their <code>dateIssue</code> and <code>timeIssue</code>. Check for incomplete entries before accepting an empty part.</p>
+        <p><code>touched</code> identifies the field on blur. Use <code>focus("date")</code> or <code>focus("time")</code> after a failed submit. The application handles availability checks, time zones and storage.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

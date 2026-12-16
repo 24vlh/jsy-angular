@@ -1,0 +1,24 @@
+<form class="jsy-stack" aria-label="Depth reading" novalidate>
+  <div class="jsy-field">
+    <label class="jsy-field__label" for="plain-depth">Water depth (m)</label>
+    <div class="jsy-quantity">
+      <button type="button" class="jsy-quantity__step" aria-label="Decrease depth"
+        aria-controls="plain-depth" hidden>−</button>
+      <input id="plain-depth" name="depth" class="jsy-quantity__value" type="number"
+        min="0" max="2" step="0.25" value="1.25" required aria-describedby="plain-depth-hint">
+      <button type="button" class="jsy-quantity__step" aria-label="Increase depth"
+        aria-controls="plain-depth" hidden>+</button>
+    </div>
+    <span class="jsy-field__hint" id="plain-depth-hint">Enter 0 to 2 m in steps of 0.25 m.</span>
+    <p class="jsy-field__error" role="alert" id="plain-depth-error" hidden></p>
+  </div>
+  <span role="status" class="jsy-sr-only"></span>
+  <div class="jsy-cluster">
+    <button type="submit" class="jsy-button jsy-button--primary" hidden>Save depth</button>
+    <button type="reset" class="jsy-button jsy-button--quiet">Reset depth</button>
+    <button type="button" class="jsy-button" hidden>Refresh limit</button>
+  </div>
+  <div class="jsy-cluster" role="status">
+    <strong>Saved depth</strong> <span>1.25 m</span> <span></span>
+  </div>
+</form>

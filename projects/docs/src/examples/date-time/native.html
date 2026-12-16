@@ -1,0 +1,28 @@
+<form class="jsy-stack" aria-label="Visit schedule" novalidate>
+  <div>
+    <div class="jsy-date-time">
+      <div class="jsy-field">
+        <label class="jsy-field__label" for="plain-visit-date">Visit date</label>
+        <input id="plain-visit-date" name="date" class="jsy-text-input" type="date"
+          required min="2027-06-01" max="2027-06-30" value="2027-06-08"
+          aria-describedby="plain-visit-hint">
+        <p id="plain-visit-date-error" class="jsy-field__error" role="alert" hidden></p>
+      </div>
+      <div class="jsy-field">
+        <label class="jsy-field__label" for="plain-visit-time">Arrival time (optional)</label>
+        <input id="plain-visit-time" name="time" class="jsy-text-input" type="time"
+          aria-describedby="plain-visit-hint">
+        <p id="plain-visit-time-error" class="jsy-field__error" role="alert" hidden></p>
+      </div>
+    </div>
+    <small class="jsy-field__hint" id="plain-visit-hint">Choose a day in June 2027. Leave the time blank if it is unknown.</small>
+  </div>
+  <div class="jsy-cluster">
+    <button type="submit" class="jsy-button jsy-button--primary" hidden>Save visit</button>
+    <button type="reset" class="jsy-button jsy-button--quiet">Reset visit</button>
+    <span role="status"></span>
+  </div>
+  <div class="jsy-cluster" role="status">
+    <strong>Saved visit</strong> <span>None yet</span>
+  </div>
+</form>

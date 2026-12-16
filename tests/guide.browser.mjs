@@ -5,6 +5,7 @@ import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
+import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 
 const origin = "http://127.0.0.1:4200";
@@ -45,6 +46,8 @@ async function consumer(build, options = {}) {
       "tabs",
       "menus",
       "searchable-selection",
+      "quantities",
+      "date-time",
       "start",
     ].includes(path)
       ? "index.html"
@@ -240,6 +243,53 @@ async function ownership() {
   });
   assert.deepEqual(await search.getByRole("option").allTextContents(), ["Outer pier"]);
   await input.press("Escape");
+
+  await visit(page, "quantities", "Quantity input");
+  await expectComponent(angular(page).locator("jsy-quantity"), "JsyQuantity");
+  await expectField(angular(page).locator("jsy-field"));
+  await expectOwner(button(angular(page), "Save depth"), "JsyButton");
+  const quantity = angular(page).locator("jsy-quantity");
+  await quantity.evaluate((node) => {
+    const control = window.ng.getComponent(node);
+    window.events = [];
+    control.valueChanged.subscribe((edit) => window.events.push(edit));
+    control.touched.subscribe(() => window.events.push("blur"));
+  });
+  await quantity.locator("input").focus();
+  await button(quantity, "Increase depth").press("Enter");
+  assert.deepEqual(await page.evaluate(() => window.events), ["blur", { value: 1.5, issue: null }]);
+  // The actual upper step can fall below the supplied maximum.
+  await angular(page)
+    .locator("depth-editor")
+    .evaluate((node) => {
+      const host = window.ng.getComponent(node);
+      host.limit.set(1.6);
+    });
+  await quantity.locator('[aria-label="Increase depth"][aria-disabled=true]').waitFor();
+  await button(quantity, "Increase depth").press("Enter");
+  assert.equal(await quantity.locator("input").inputValue(), "1.5");
+  assert.equal(await page.evaluate(() => window.events.length), 2);
+
+  await visit(page, "date-time", "Date and time");
+  await expectComponent(angular(page).locator("jsy-date-time"), "JsyDateTime");
+  for (const index of [0, 1]) await expectField(angular(page).locator("jsy-field").nth(index));
+  await expectOwner(button(angular(page), "Save visit"), "JsyButton");
+  const visitFields = angular(page).locator("jsy-date-time");
+  await visitFields.evaluate((node) => {
+    const control = window.ng.getComponent(node);
+    window.events = [];
+    control.partsChanged.subscribe((edit) => window.events.push(edit));
+    control.touched.subscribe((part) => window.events.push(part));
+  });
+  await visitFields.locator("[type=date]").focus();
+  await visitFields.locator("[type=time]").focus();
+  await visitFields.locator("[type=time]").fill("00:00");
+  await button(angular(page), "Reset visit").focus();
+  assert.deepEqual(await page.evaluate(() => window.events), [
+    "date",
+    { date: "2027-06-08", time: "00:00", dateIssue: null, timeIssue: null },
+    "time",
+  ]);
   await page.close();
 }
 
@@ -513,6 +563,8 @@ async function interactionExamples() {
     ["tabs", "Tabs", checkTabs],
     ["menus", "Command menus", checkMenu],
     ["searchable-selection", "Searchable selection", checkSearch],
+    ["quantities", "Quantity input", checkQuantity],
+    ["date-time", "Date and time", checkDateTime],
   ]) {
     const { page } = await consumer("docs");
     await page.clock.install();
@@ -533,6 +585,8 @@ async function documentation(page) {
     ["notifications", "Result announcements"],
     ["menus", "Command menus"],
     ["searchable-selection", "Searchable selection"],
+    ["quantities", "Quantity input"],
+    ["date-time", "Date and time"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -618,6 +672,19 @@ async function documentation(page) {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/quantities/native.html`);
+  const depth = page.getByRole("spinbutton", { name: "Water depth (m)" });
+  await depth.press("ArrowUp");
+  assert.equal(await depth.inputValue(), "1.5");
+  assert.equal(await page.getByRole("button").count(), 1);
+  await page.goto(`${origin}/examples/date-time/native.html`);
+  const day = page.getByLabel("Visit date");
+  const clock = page.getByLabel("Arrival time (optional)");
+  await day.fill("2027-06-11");
+  assert.equal(await day.inputValue(), "2027-06-11");
+  assert.equal(await clock.inputValue(), "");
+  await clock.fill("00:00");
+  assert.equal(await clock.inputValue(), "00:00");
   await page.goto(`${origin}/examples/searchable-selection/native.html`);
   const select = page.getByRole("combobox", { name: "Station" });
   await select.selectOption("outer");
@@ -652,6 +719,8 @@ async function narrow() {
     "Tabs",
     "Command menus",
     "Searchable selection",
+    "Quantity input",
+    "Date and time",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -698,7 +767,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -777,6 +846,22 @@ async function selective() {
     "jsy-search-select .jsy-icon",
     "jsy-search-select [aria-haspopup=listbox]",
   ]);
+  await visit(full, "quantities", "Quantity input");
+  await checkImports(full, [
+    "jsy-quantity .jsy-quantity",
+    "#water-depth",
+    "#water-depth-hint",
+    'jsy-quantity [aria-label="Increase depth"]',
+    "depth-editor button[type=submit]",
+  ]);
+  await visit(full, "date-time", "Date and time");
+  await checkImports(full, [
+    "jsy-date-time .jsy-date-time",
+    "#visit-date",
+    "#visit-time",
+    "#visit-hint",
+    "visit-editor button[type=submit]",
+  ]);
   await full.close();
 }
 
@@ -820,7 +905,7 @@ try {
     "Field relationships, stale responses, independent settings and confirmation passed.",
   );
   await interactionExamples();
-  console.log("Announcements, tabs, refreshed commands and out-of-order search responses passed.");
+  console.log("Announcements, tabs, commands, search, quantity and date/time interactions passed.");
   await nativeFallbacks();
   await narrow();
   await selective();

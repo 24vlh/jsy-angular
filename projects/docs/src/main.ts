@@ -12,10 +12,12 @@ import {
 import { Display, Preferences } from "./display";
 import {
   Buttons,
+  DateTime,
   Dialogs,
   Fields,
   Menus,
   Notifications,
+  Quantities,
   SearchableSelection,
   Start,
   Surfaces,
@@ -71,6 +73,18 @@ const pages = [
     label: "Searchable selection",
     component: SearchableSelection,
     icon: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10l2 2 4-4",
+  },
+  {
+    path: "quantities",
+    label: "Quantity input",
+    component: Quantities,
+    icon: "M2 12h5m10 0h5m-2.5-2.5v5M10 5h4v14h-4z",
+  },
+  {
+    path: "date-time",
+    label: "Date and time",
+    component: DateTime,
+    icon: "M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3",
   },
 ];
 const routes: Routes = [

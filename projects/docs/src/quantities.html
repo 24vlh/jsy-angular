@@ -1,0 +1,20 @@
+<h1>Quantity input</h1>
+<p>Record a water depth in quarter metres. Zero is a valid reading. Clear the number to see what happens when the reading is missing.</p>
+<guide-comparison example="quantities">
+  <native-quantities native/>
+  <depth-editor angular/>
+  <h2 class="guide-doc-title">Try a change of limit</h2>
+  <div>
+    <p>Use the plus button to reach 1.5 m. Choose <strong>Refresh limit</strong>. The maximum drops to 1 m after a short delay. Your reading stays in the field and the message explains why you cannot save it.</p>
+    <p>Enter 0 and choose <strong>Save depth</strong>. Check the saved depth, then try 0.3. <strong>Reset depth</strong> brings back your saved zero. <strong>Restore limit</strong> returns the maximum to 2 m. The two examples keep separate readings until you leave the page.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyQuantity</summary>
+      <div class="jsy-disclosure__body">
+        <p>Provide a unique <code>controlId</code>, a visible <code>label</code> and names for both buttons with <code>decreaseLabel</code> and <code>increaseLabel</code>. Add a <code>unit</code>, form <code>name</code>, <code>hint</code> and <code>error</code> as needed.</p>
+        <p>Bind <code>value</code> to the accepted number or <code>null</code> for an empty field. Set <code>min</code>, <code>max</code> and a positive <code>step</code>. The browser handles the arrow keys and fractional steps. The buttons keep focus at a limit and announce each successful change.</p>
+        <p><code>valueChanged</code> reports a number or null together with a native validity issue. Check <code>badInput</code> before treating a partial edit as empty. <code>touched</code> reports blur. Use <code>read()</code> on submit or after a limit changes and <code>focus()</code> for a rejected submission.</p>
+        <p>Use <code>required</code>, <code>readOnly</code> or <code>disabled</code> as needed. A form reset restores the accepted value. Your application decides which readings to accept and how to store them.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>
