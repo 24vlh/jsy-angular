@@ -11,6 +11,7 @@ import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkOrder, checkOrderEvents, checkTouchOrder } from "./reorder.mjs";
 import { checkResultEvents, checkResultsTable } from "./results.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
+import { checkReview, checkReviewEvents, touchReview } from "./review.mjs";
 import { checkSelection, checkSelectionEvents } from "./selection.mjs";
 import { checkWorkspace, checkWorkspaceEvents } from "./workspace.mjs";
 
@@ -61,6 +62,7 @@ async function consumer(build, options = {}) {
       "records",
       "cards",
       "reorder",
+      "review",
       "start",
     ].includes(path)
       ? "index.html"
@@ -374,6 +376,18 @@ async function ownership() {
   for (const action of await order.locator("jsy-reorder button").all())
     await expectOwner(action, "JsyButton");
   await checkOrderEvents(page, order);
+  await visit(page, "review", "Review and confirmation");
+  const schedule = angular(page).locator("report-schedule");
+  const review = schedule.locator("jsy-review");
+  await expectComponent(review, "JsyReview");
+  await expectOwner(review.locator("dialog"), "JsyDialog");
+  await button(schedule, "Review change").click();
+  await button(schedule, "Apply schedule").waitFor();
+  await expectOwner(review.locator("input"), "JsyFieldControl");
+  for (const action of await review.locator("button").all()) await expectOwner(action, "JsyButton");
+  await button(schedule, "Cancel").click();
+  await review.locator("dialog").waitFor({ state: "hidden" });
+  await checkReviewEvents(page, schedule);
   await page.close();
 }
 
@@ -705,6 +719,18 @@ async function orders() {
   await page.close();
 }
 
+async function reviews() {
+  const { page } = await consumer("docs", { viewport: { width: 1440, height: 1040 } });
+  await visit(page, "review", "Review and confirmation");
+  for (const root of [
+    native(page).locator("native-review"),
+    angular(page).locator("report-schedule"),
+  ]) {
+    await checkReview(page, root);
+  }
+  await page.close();
+}
+
 async function documentation(page) {
   const fixtures = [
     ["dialogs", "Dialogs"],
@@ -724,6 +750,7 @@ async function documentation(page) {
     ["records", "Sortable results"],
     ["cards", "Application panels"],
     ["reorder", "Reorderable lists"],
+    ["review", "Review and confirmation"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -747,6 +774,7 @@ async function documentation(page) {
       if (path === "files") names.push("attachments.js");
       if (path === "record-inspector") names.push("records.js");
       if (path === "reorder") names.push("tools.js");
+      if (path === "review") names.push("schedule.js");
       if (path === "records") names.push("stations.js");
       for (const [index, name] of names.entries()) {
         const code = scope.locator("pre code").nth(index);
@@ -765,7 +793,7 @@ async function documentation(page) {
     );
     assert.equal(
       await page.getByRole("link", { name: /Local CSS reference/ }).getAttribute("href"),
-      `http://127.0.0.1:4201/${path === "display" ? "colour" : path}.html`,
+      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path}.html`,
     );
     await fits(page);
   }
@@ -930,6 +958,13 @@ async function panels() {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/review/native.html`);
+  assert.equal(await page.getByRole("button").count(), 0);
+  assert.equal(await page.getByRole("combobox").count(), 0);
+  assert.deepEqual(await page.locator("dl").first().locator("dd").allTextContents(), [
+    "Weekly",
+    "Daily",
+  ]);
   await page.goto(`${origin}/examples/reorder/native.html`);
   assert.equal(await page.getByRole("button").count(), 0);
   assert.deepEqual(
@@ -1033,6 +1068,7 @@ async function narrow() {
     "Sortable results",
     "Application panels",
     "Reorderable lists",
+    "Review and confirmation",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1046,6 +1082,9 @@ async function narrow() {
     });
     if (name !== "Getting started") await angular(page).locator("pre code").first().waitFor();
     await fits(page);
+    if (name === "Review and confirmation") {
+      for (const area of [native(page), angular(page)]) await touchReview(area);
+    }
     if (name === "Reorderable lists") {
       for (const area of [native(page), angular(page)]) {
         await button(area, "Arrange").tap();
@@ -1126,7 +1165,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1312,6 +1351,23 @@ async function selective() {
     "jsy-reorder li:first-child [data-move=down] svg",
     "jsy-reorder .jsy-button--primary",
   ]);
+  await visit(full, "review", "Review and confirmation");
+  await angular(full)
+    .getByRole("combobox", { name: "Simulation", exact: true })
+    .selectOption("offline");
+  await button(angular(full), "Review change").click();
+  await angular(full).getByRole("alert").waitFor();
+  await checkImports(full, [
+    "native-review .jsy-comparison__values:visible",
+    "#report-simulation",
+    "jsy-review dialog:modal",
+    "jsy-review .jsy-dialog__body",
+    "jsy-review .jsy-comparison__row",
+    "jsy-review .jsy-dependencies__children li:first-child",
+    "jsy-review .jsy-notice",
+    "jsy-review .jsy-select",
+    "jsy-review button[type=submit]",
+  ]);
   await full.close();
 }
 
@@ -1364,6 +1420,8 @@ try {
   console.log("Workspace dragging, cancellation, focus, stacking and restoration passed.");
   await orders();
   console.log("Reordering, cancellation, stale drops and touch passed.");
+  await reviews();
+  console.log("Review invalidation, blocked changes and attempt inspection passed.");
   await nativeFallbacks();
   await narrow();
   await selective();

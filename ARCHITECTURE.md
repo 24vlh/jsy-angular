@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection, a resizable workspace and sortable results. The guide installs one Angular archive and one CSS archive. Content and media remain proposals.
+The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists and change reviews. The guide installs one Angular archive and one CSS archive. Content and media remain proposals.
 
 ## How an interaction crosses the boundary
 
@@ -40,6 +40,7 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - `jsy-result-window` takes the accepted `JsyResultSnapshot` separately from the transient `JsyResultState<Request>`. The host projects a native table, supplies translated labels and accepts a new snapshot and its rows together. Keep the last accepted snapshot during loading or failure. Discard stale replies by request identity.
 - `th[jsySort]` renders a sort button and exposes `aria-sort` only for the current column. `sortRequested` carries a field name and `pageRequested` carries a page number. `cancelRequested` and `retryRequested` carry the original request. The host chooses how to order rows, count them, cancel a request or retry it.
 - `jsy-reorder` keeps a working order while the host is in arrange mode. Named buttons and optional drag handles move items between allowed slots. `moveRequested` reports a draft move relative to the next movable ID. Only Save emits `orderProposed`. The host checks its revision and allowed positions before accepting it. Replacing the order, movable set or revision cancels any drag and starts a fresh draft. The host chooses destinations and handles persistence.
+- `jsy-review` pins the scope, target, actor, revision, consequences and changes when the dialog opens. A changed snapshot invalidates confirmation even if the original facts return. The host supplies increasing review IDs, the current permission, blockers and any deadline. Optional confirmation text stays in the dialog. `confirmRequested` emits the review ID once. `cancelRequested` closes the review before submission. The host checks authority, timing and idempotency, performs the operation and retains the attempt. Only an unknown outcome offers `inspectRequested` with that attempt ID.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -55,15 +56,15 @@ Keep all reusable styling in CSS. No component stylesheets, private selectors, h
 
 Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build:library`) in partial compilation mode following the [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format). Publish a single package with explicit entry points. Add secondary entry points as the corresponding groups are implemented and tested.
 
-| Import                          | Intended use                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `@24vlh/jsy-angular`            | Common primitives, links, tabs, disclosures, dialogs and other shared controls                    |
-| `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields                                  |
-| `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                                               |
-| `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                                                  |
-| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection, resizable workspaces, sortable results and reorderable lists |
+| Import                          | Intended use                                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `@24vlh/jsy-angular`            | Common primitives, links, tabs, disclosures, dialogs and other shared controls                                    |
+| `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields                                                  |
+| `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                                                               |
+| `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                                                                  |
+| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection, resizable workspaces, sortable results, reorderable lists and change reviews |
 
-Secondary entries can use the root. Keep the root independent of them and avoid circular imports between groups. Export supported symbols explicitly. Keep demonstration services and fixtures outside the library. Importing a button must never initialise a player, load a dashboard or require a forms adapter.
+Secondary entries can use the root. The review reuses the button, dialog and labelled field. The package check matches each generated module and its source map to the entry points that consume it. Keep the root independent of them and avoid circular imports between groups. Export supported symbols explicitly. Keep demonstration services and fixtures outside the library. Importing a button must never initialise a player, load a dashboard or require a forms adapter.
 
 Declare Angular core, common and JSY CSS as required peers. Isolate forms-specific imports and make the forms peer optional only after testing a consumer without it. Document any additional peer and stylesheet requirements per entry. Consumers install compatible versions and lock their selection. The library never bundles a second copy of CSS.
 
@@ -78,7 +79,7 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 
 The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 
-The reading-list control, labelled fields, article previews, report editor, results, station tabs, menus, searchable selection, quantity, date/time, guided form, file chooser, record inspector, workspace, sortable results and application panel examples use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
+Every comparison uses the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
 
 ## Compatibility and releases
 

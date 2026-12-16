@@ -24,6 +24,7 @@ import {
   RecordInspector,
   Records,
   Reorder,
+  Review,
   SearchableSelection,
   Start,
   Surfaces,
@@ -134,6 +135,12 @@ const pages = [
     label: "Reorderable lists",
     component: Reorder,
     icon: "M7 4v16M3 8l4-4 4 4M3 16l4 4 4-4M14 5h7m-7 7h7m-7 7h7",
+  },
+  {
+    path: "review",
+    label: "Review and confirmation",
+    component: Review,
+    icon: "M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6",
   },
 ];
 const routes: Routes = [

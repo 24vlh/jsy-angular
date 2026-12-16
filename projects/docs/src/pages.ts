@@ -16,6 +16,7 @@ import { DepthEditor } from "./examples/quantities/angular";
 import { ArchiveDesk } from "./examples/record-inspector/angular";
 import { StationTable } from "./examples/records/angular";
 import { QuickAccess } from "./examples/reorder/angular";
+import { ReportSchedule } from "./examples/review/angular";
 import { StationSearch } from "./examples/searchable-selection/angular";
 import { StationViews } from "./examples/tabs/angular";
 import { LogWorkspace } from "./examples/workspace/angular";
@@ -34,6 +35,7 @@ import {
   NativeQuantities,
   NativeRecords,
   NativeResults,
+  NativeReview,
   NativeSearch,
   NativeTabs,
   NativeWorkspace,
@@ -164,3 +166,10 @@ export class Cards {}
   host: { class: "jsy-stack" },
 })
 export class Reorder {}
+
+@Component({
+  imports: [Comparison, ReportSchedule, NativeReview],
+  templateUrl: "./review.html",
+  host: { class: "jsy-stack" },
+})
+export class Review {}

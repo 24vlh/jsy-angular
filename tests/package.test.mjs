@@ -27,15 +27,19 @@ test("unlisted files cannot enter an archive", async (t) => {
   );
 });
 
-test("a second generated button module is rejected", async (t) => {
-  const archive = await candidate(
-    t,
-    "fesm2022/button-12345678.mjs",
-    "export {};",
-    "fesm2022/button-abcdef01.mjs",
-  );
-  await assert.rejects(inspectArchive(archive), /Unexpected archive entry/);
-});
+for (const name of ["button", "dialog", "field"]) {
+  test(`reject duplicate ${name} modules and substituted source maps`, async (t) => {
+    for (const suffix of ["", ".map"]) {
+      const archive = await candidate(
+        t,
+        `fesm2022/${name}-12345678.mjs`,
+        "export {};",
+        `fesm2022/${name}-abcdef01.mjs${suffix}`,
+      );
+      await assert.rejects(inspectArchive(archive), /Unexpected archive entry/);
+    }
+  });
+}
 
 test("restricted content fails even in an allowed file", async (t) => {
   const content = JSON.stringify({ name: ["person", "example.invalid"].join("@") });

@@ -6,6 +6,8 @@ export {
   JsyResultWindow,
   JsySort,
 } from "./result-window";
+export { JsyReview } from "./review";
+export type { JsyReviewAttempt, JsyReviewLabels, JsyReviewSnapshot } from "./review-state";
 export {
   type JsyRecordRequest,
   JsyScopedSelection,

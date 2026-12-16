@@ -24,6 +24,7 @@ class Source {
     const name = this.language();
     const names = [`${name}.html`, name === "angular" ? "angular.ts" : "native.js"];
     if (this.example() === "reorder") names.push("tools.js");
+    if (this.example() === "review") names.push("schedule.js");
     if (this.example() === "records") names.push("stations.js");
     if (this.example() === "record-inspector") names.push("records.js");
     if (this.example() === "files") names.push("attachments.js");
@@ -60,6 +61,7 @@ class Source {
 const dependencies = {
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
   reorder: ["button", "icon", "choice", "reorder"],
+  review: ["button", "field", "comparison", "dependencies", "dialog", "notice", "disclosure"],
   records: ["button", "field", "table", "pagination"],
   workspace: ["button", "field", "data", "icon"],
   quantities: ["button", "field", "quantity"],
@@ -91,7 +93,10 @@ export class Comparison {
     ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
     ...(this.example() === "workspace" ? ["patterns/workspace.css"] : []),
   ]);
-  readonly reference = computed(() => (this.example() === "display" ? "colour" : this.example()));
+  readonly reference = computed(() => {
+    if (this.example() === "review") return "plan";
+    return this.example() === "display" ? "colour" : this.example();
+  });
   readonly code = computed(() => {
     const example = this.example();
     const names = {
@@ -113,6 +118,8 @@ export class Comparison {
       notifications: "type JsyAnnouncement, JsyAnnouncements, JsyButton",
       tabs: "JsyButton, type JsyTab, JsyTabs",
     };
+    if (example === "review")
+      return 'import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";\nimport { JsyReview } from "@24vlh/jsy-angular/operations";';
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
     if (example === "reorder")
       return `${root}\nimport { JsyReorder, type JsyOrderProposal, type JsyOrderSnapshot, type JsyReorderLabels } from "@24vlh/jsy-angular/operations";`;

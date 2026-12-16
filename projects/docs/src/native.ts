@@ -13,6 +13,7 @@ import { mount as quantities } from "./examples/quantities/native.js";
 import { mount as records } from "./examples/record-inspector/native.js";
 import { mount as results } from "./examples/records/native.js";
 import { mount as reorder } from "./examples/reorder/native.js";
+import { mount as review } from "./examples/review/native.js";
 import { mount as search } from "./examples/searchable-selection/native.js";
 import { mount as tabs } from "./examples/tabs/native.js";
 import { mount as workspace } from "./examples/workspace/native.js";
@@ -147,5 +148,12 @@ export class NativePanel {
 export class NativeOrder {
   constructor() {
     mountExample(reorder);
+  }
+}
+
+@Component({ selector: "native-review", templateUrl: "./examples/review/native.html" })
+export class NativeReview {
+  constructor() {
+    mountExample(review);
   }
 }

@@ -22,6 +22,7 @@ import {
 import {
   JsyReorder,
   JsyResultWindow,
+  JsyReview,
   JsyScopedSelection,
   JsySort,
   JsyWorkspace,
@@ -31,6 +32,7 @@ import "./main";
 Object.assign(window, {
   installedComponents: {
     JsyReorder,
+    JsyReview,
     JsyResultWindow,
     JsySort,
     JsyScopedSelection,

@@ -1,0 +1,39 @@
+<div class="jsy-stack">
+  @let plan = view().snapshot;
+  <div>
+    <h3 class="jsy-card__title">{{ plan.target }} reports</h3>
+    <small>{{ plan.scope }} · 12 subscribers</small>
+  </div>
+  <div class="jsy-comparison">
+    <div class="jsy-comparison__row">
+      <dl class="jsy-comparison__values jsy-comparison__values--pair" aria-label="Delivery schedule">
+        <div><dt>Last verified</dt><dd>{{ plan.changes[0].current }}</dd></div>
+        <div><dt>Proposed</dt><dd>{{ plan.changes[0].proposed }}</dd></div>
+      </dl>
+    </div>
+  </div>
+  <jsy-field label="Simulation" controlId="report-simulation">
+    <select jsyFieldControl #scenario class="jsy-select" [disabled]="!!view().attempt"
+      [value]="view().scenario" (change)="schedule.simulate(scenario.value)">
+      <option value="normal">Normal reply</option>
+      <option value="offline">Archive offline</option>
+      <option value="rejected">Change rejected</option>
+      <option value="lost">Lost reply</option>
+    </select>
+  </jsy-field>
+  <jsy-review idPrefix="report-review" [labels]="labels" [snapshot]="plan" [attempt]="view().attempt"
+    (confirmRequested)="schedule.confirm($event)" (cancelRequested)="schedule.cancel()"
+    (inspectRequested)="schedule.inspect($event)">
+    <jsy-field jsyReviewOptions label="Simulate a change during review" controlId="report-context">
+      <select #context jsyFieldControl class="jsy-select" [value]="view().context"
+        (change)="schedule.change(context.value)">
+        <option value="original">Harbour · Original conditions</option>
+        <option value="workspace">Lagoon · Different workspace</option>
+        <option value="account">Harbour · Different account</option>
+        <option value="access">Harbour · Read-only access</option>
+        <option value="revision">Harbour · New revision</option>
+      </select>
+    </jsy-field>
+  </jsy-review>
+  <small role="status">{{ view().message }}</small>
+</div>

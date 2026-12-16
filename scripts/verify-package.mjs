@@ -55,25 +55,31 @@ function checkManifest(pkg) {
 
 export async function inspectArchive(archive) {
   const missing = new Set(expected.map((name) => `package/${name}`));
-  // All public entries share one generated button module. Require the exact
-  // same module in their imports, the archive and its corresponding source map.
-  let shared;
-  const imports = [];
+  // Match each generated module and its map to every entry that uses it.
+  const consumers = {
+    button: [".", "./forms", "./operations"],
+    dialog: [".", "./operations"],
+    field: ["./forms", "./operations"],
+  };
+  const shared = new Map();
+  const imports = new Map();
   for await (const item of entries(archive, { strict: true })) {
-    const button = /^package\/fesm2022\/(button-[\w-]{8}\.mjs)(\.map)?$/.exec(item.path);
-    if (button && !shared) {
-      missing.add(`package/fesm2022/${button[1]}`);
-      missing.add(`package/fesm2022/${button[1]}.map`);
-      shared = button[1];
+    const chunk = /^package\/fesm2022\/((button|dialog|field)-[\w-]{8}\.mjs)(\.map)?$/.exec(
+      item.path,
+    );
+    if (chunk && !shared.has(chunk[2])) {
+      missing.add(`package/fesm2022/${chunk[1]}`);
+      missing.add(`package/fesm2022/${chunk[1]}.map`);
+      shared.set(chunk[2], chunk[1]);
     }
     if (item.type !== "File" || !missing.delete(item.path))
       throw new Error("Unexpected archive entry");
     if (item.uname || item.gname) throw new Error("Archive includes ownership metadata");
     const content = await item.bytes();
     assertPublicFile(item.path, content);
-    if (item.path.endsWith(".mjs") && !button) {
-      const match = /from "\.\/(button-[\w-]{8}\.mjs)"/.exec(new TextDecoder().decode(content));
-      imports.push(match?.[1]);
+    if (item.path.endsWith(".mjs") && !chunk) {
+      const paths = new TextDecoder().decode(content).matchAll(/from "\.\/([^"]+)"/g);
+      imports.set(item.path, Array.from(paths, (match) => match[1]).sort());
     }
     if (item.path.endsWith(".map")) {
       const map = JSON.parse(new TextDecoder().decode(content));
@@ -84,11 +90,15 @@ export async function inspectArchive(archive) {
       checkManifest(JSON.parse(new TextDecoder().decode(content)));
   }
   assert.equal(missing.size, 0, "Missing archive entries");
-  assert.ok(shared, "Missing shared button");
-  assert.ok(
-    imports.length === Object.keys(entryPoints).length && imports.every((name) => name === shared),
-    "Button module mismatch",
-  );
+  for (const [entry, name] of Object.entries(entryPoints)) {
+    const required = Object.keys(consumers).filter((key) => consumers[key].includes(entry));
+    const files = required.map((key) => shared.get(key)).sort();
+    assert.deepEqual(
+      imports.get(`package/fesm2022/${name}.mjs`),
+      files,
+      `Shared module mismatch in ${name}`,
+    );
+  }
 }
 
 async function verifyConsumer() {

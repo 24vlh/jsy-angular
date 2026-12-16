@@ -1,0 +1,22 @@
+<h1>Review and confirmation</h1>
+<p>Check who will receive a report and how often before changing its schedule. Choose <strong>Review change</strong>, compare the two schedules and type <strong>Harbour</strong> to confirm. Each example runs in memory. No reports are sent.</p>
+<guide-comparison example="review">
+  <native-review native/>
+  <report-schedule angular/>
+  <h2 class="guide-doc-title">When a review can no longer be used</h2>
+  <div>
+    <p>Type the workspace name, then switch to <strong>Lagoon</strong> in the dialog and back to <strong>Harbour</strong>. The original scope stays visible. The previous confirmation is cleared. Cancel and open a fresh review. Try changing the account, access or revision as well.</p>
+    <h3>Check the outcome</h3>
+    <p>Choose <strong>Archive offline</strong> to see why delivery is blocked. With <strong>Change rejected</strong>, the last verified schedule stays in place. Correct the problem before trying again.</p>
+    <p>With <strong>Lost reply</strong>, apply the schedule and note the attempt number. Choose <strong>Inspect attempt</strong> to read back that same request. Until it is verified, the previous schedule remains the last known value. Leaving this page resets the simulation.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyReview</summary>
+      <div class="jsy-disclosure__body">
+        <p>Give each instance a unique <code>idPrefix</code> and translated labels. Supply an immutable <code>JsyReviewSnapshot</code> with the target, actor, scope, revision, changes, consequences, blockers and permission. Set <code>phrase</code> for an exact, case-sensitive acknowledgement or omit it for a button confirmation. Never ask for a secret.</p>
+        <p>Use increasing non-negative integer review IDs. Issue a new ID whenever the facts change, even after switching back or after a rejected request. Optional <code>expiresAt</code> is an absolute deadline in milliseconds since the Unix epoch. Expiry can only block submission.</p>
+        <p>On <code>confirmRequested</code>, recheck the ID, permissions, scope, dependencies and deadline at the application boundary. Associate one attempt with the accepted request. Send <code>pending</code>, <code>unknown</code> or <code>checking</code> with an attempt ID and message. Handle <code>inspectRequested</code> by reading only that attempt. Clear it once the outcome is known. Keep unresolved attempts available across navigation in a real application.</p>
+        <p>Escape and Cancel emit <code>cancelRequested</code> before submission. The projected <code>jsyReviewOptions</code> field demonstrates changing conditions. Copy <code>schedule.js</code> with either example to run the simulation.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>
