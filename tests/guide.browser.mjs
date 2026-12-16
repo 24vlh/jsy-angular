@@ -192,6 +192,7 @@ async function edit(page, root) {
 }
 
 async function controls(page) {
+  await page.clock.install();
   await visit(page, "", "Dialogs");
   assert.deepEqual(
     await styles(button(native(page), "Edit title")),
@@ -206,18 +207,31 @@ async function controls(page) {
   assert.equal(await angular(page).locator("h3").textContent(), "Harbour observations");
   await edit(page, angular(page));
   await page.getByRole("link", { name: "Buttons", exact: true }).click();
+  await page.waitForURL(`${origin}/buttons`);
+  await page.getByRole("heading", { level: 1, name: "Buttons" }).waitFor();
+  // Complete navigation, then hold the simulated response until both the busy
+  // state and an independent disable request have actually been observed.
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
   for (const scope of [native(page), angular(page)]) {
     const action = button(scope, "Save for later");
-    await action.press("Space");
+    await action.focus();
+    assert.ok(await focused(action));
+    await page.keyboard.press("Space");
+    await page.clock.runFor(50);
     await scope.locator("[aria-busy=true]:disabled").waitFor();
     await scope.getByRole("checkbox").check();
+    await page.clock.runFor(1000);
     const remove = button(scope, "Remove from list");
     await remove.waitFor();
     assert.ok(await remove.isDisabled());
     await scope.getByRole("checkbox").uncheck();
+    await page.clock.runFor(50);
+    assert.ok(await remove.isEnabled());
     await remove.press("Enter");
+    await page.clock.runFor(1000);
     await action.waitFor();
   }
+  await page.clock.resume();
   await page.getByRole("link", { name: "Labelled fields", exact: true }).click();
   for (const scope of [native(page), angular(page)]) {
     const field = scope.getByRole("textbox", { name: "Report title" });
