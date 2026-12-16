@@ -42,6 +42,7 @@ export async function checkOrder(page, root) {
   const up = button(root, "Move Files up");
   const down = button(root, "Move Files down");
   const handles = root.getByRole("checkbox", { name: "Drag handles" });
+  const grips = list(root).locator(".jsy-reorder__handle:visible");
   const url = page.url();
   assert.deepEqual(await tiles(root), initial);
   await arrange.press("Enter");
@@ -52,8 +53,10 @@ export async function checkOrder(page, root) {
   assert.ok(await button(root, "Move Workspace up").isDisabled());
   assert.ok(await down.isDisabled());
   assert.equal(await root.getByRole("button", { name: /Move Guide/ }).count(), 0);
+  assert.equal(await grips.count(), 3);
   await handles.uncheck();
-  assert.equal(await list(root).locator(".jsy-reorder__handle:visible").count(), 0);
+  await grips.first().waitFor({ state: "hidden" });
+  assert.equal(await grips.count(), 0);
   await up.press("Enter");
   await root.getByText("Files moved to position 2 of 4.").waitFor();
   assert.ok(await focused(up));
@@ -62,6 +65,8 @@ export async function checkOrder(page, root) {
   assert.deepEqual(await names(root), first);
   assert.ok(await focused(down));
   await handles.check();
+  await grips.nth(2).waitFor();
+  assert.equal(await grips.count(), 3);
   await button(root, "Cancel").click();
   await arrange.waitFor();
   assert.ok(await focused(arrange));
