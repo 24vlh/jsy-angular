@@ -1,0 +1,47 @@
+<div class="jsy-stack">
+  <jsy-tabs label="Station views" idPrefix="station" [items]="items()" [activeId]="active()"
+    [orientation]="vertical() ? 'vertical' : 'horizontal'"
+    [activation]="manual() ? 'manual' : 'automatic'" (selectionRequested)="select($event)">
+    <ng-template let-view>
+      <div class="jsy-stack">
+        @switch (view.id) {
+          @case ("overview") {
+            <h3>North basin</h3>
+            <div class="jsy-cluster">
+              <span class="jsy-status jsy-status--positive">Online</span>
+              <span>Last reading 10:30</span><strong>1.6 m</strong>
+            </div>
+            <p>Open Activity to load the latest readings.</p>
+          }
+          @case ("activity") {
+            <h3>Recent activity</h3>
+            <p role="status">{{ activity() }}</p>
+            <div><button jsyButton type="button" (click)="close()">Close activity</button></div>
+          }
+          @case ("notes") {
+            <h3>Shift notes</h3>
+            <p>The gauge is clear. Check the battery on the next visit.</p>
+          }
+        }
+      </div>
+    </ng-template>
+  </jsy-tabs>
+  <div class="jsy-cluster">
+    <label class="jsy-choice">
+      <input class="jsy-checkbox" type="checkbox" #column [checked]="vertical()"
+        (change)="vertical.set(column.checked)"> Vertical tabs
+    </label>
+    <label class="jsy-choice">
+      <input class="jsy-checkbox" type="checkbox" #keys [checked]="manual()"
+        (change)="manual.set(keys.checked)"> Manual selection
+    </label>
+    <label class="jsy-choice">
+      <input class="jsy-checkbox" type="checkbox" #guard [checked]="locked()"
+        (change)="locked.set(guard.checked); feedback.set('')"> Keep current tab
+    </label>
+  </div>
+  <div class="jsy-cluster">
+    <button jsyButton type="button" (click)="reset()">Reset tabs</button>
+    <span role="status">{{ feedback() }}</span>
+  </div>
+</div>

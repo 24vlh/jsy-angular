@@ -1,6 +1,6 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs and display controls. Import field feedback from `@24vlh/jsy-angular/forms` in the same package. Both packages are private build previews in public source repositories. No registry installation or publication is required.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements and tabs. Import field feedback from `@24vlh/jsy-angular/forms` in the same package. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
 ## Try the guide
 
@@ -18,12 +18,14 @@ pnpm dev
 - [Buttons](http://127.0.0.1:4200/buttons) shows a native submit action with separate busy and disabled inputs.
 - [Labelled fields](http://127.0.0.1:4200/fields) shows how to present errors without losing a hint. Check `BAY-01`, then check `BAY-02` before the first reply arrives. Only the latest result applies.
 - [Display settings](http://127.0.0.1:4200/display) lets you compare two articles with different settings. Enable **Confirm changes** to apply or cancel a choice. Reset one preview and the other keeps its settings.
+- [Result announcements](http://127.0.0.1:4200/notifications) shows two simultaneous results. Retry the export, dismiss the notices by keyboard and pause a timed reading.
+- [Tabs](http://127.0.0.1:4200/tabs) lets you compare automatic and manual selection. Close Activity while the readings load. Focus moves to Notes and the previous reply stays out of that view.
 
 Each page compares independent HTML and Angular examples, shows the running source and lists the required CSS files. The guide stores display preferences locally when available. The examples keep data in memory.
 
 ## Use the controls
 
-Import the standalone directives from `@24vlh/jsy-angular`. The app loads `@24vlh/jsy-css/all.css` or the foundation and individual component styles. A single button needs only `foundation.css` and `components/button.css`.
+Import standalone components and directives from `@24vlh/jsy-angular`. The app loads `@24vlh/jsy-css/all.css` or the foundation and individual component styles. A single button needs only `foundation.css` and `components/button.css`.
 
 ```html
 <div class="jsy">
@@ -37,6 +39,10 @@ Import `JsyField` and `JsyFieldControl` from `@24vlh/jsy-angular/forms`. Use `fo
 
 `JsySurface` applies CSS settings to its element. For example, `[jsySurface]="{ density: 'compact' }"` sets the spacing and inherits the surrounding colours and text size. Pass the accepted settings signal to `[jsyDisplayControls]="settings"` on a separate form for each preview. The [example host](projects/docs/src/examples/display/angular.ts) handles proposed changes, confirmation and reset.
 
+Give `JsyAnnouncements` stable result IDs, text, a region label and a focusable return target. The [report example](projects/docs/src/examples/notifications/angular.ts) handles dismissal and retry. Load the foundation, button, notice and toast styles.
+
+Give `JsyTabs` an ordered list, a unique ID prefix, the accepted key and a [template for the active view](projects/docs/src/examples/tabs/angular.html). Use the foundation and tabs styles. The [host](projects/docs/src/examples/tabs/angular.ts) can decline a selection and owns the lifetime of the data.
+
 The [report editor template](projects/docs/src/examples/dialogs/angular.html) and [host component](projects/docs/src/examples/dialogs/angular.ts) show how to open a native modal, supply its name, accept or decline a close request and handle a failed operation. See the [architecture](ARCHITECTURE.md) for the responsibility and packaging boundaries.
 
 ## Verify and develop
@@ -48,7 +54,7 @@ pnpm exec playwright install --only-shell chromium
 pnpm check
 ```
 
-Set `CHROMIUM_PATH` to an existing Chromium executable to use that instead. The full check covers public files, formatting, styling boundaries, unit tests, Angular compilation, packed files and installed browser journeys. It builds the guide, a test entry for checking directive instances and a button-only consumer. The [verification workflow](.github/workflows/verify.yml) runs the same checks with read-only repository access.
+Set `CHROMIUM_PATH` to an existing Chromium executable to use that instead. The full check covers public files, formatting, styling boundaries, unit tests, Angular compilation, packed files and installed browser journeys. It builds the guide, a test entry for checking installed component and directive instances and a button-only consumer. The [verification workflow](.github/workflows/verify.yml) runs the same checks with read-only repository access.
 
 - `pnpm build` compiles the library. `pnpm run verify:package` packs it and checks the guide's frozen dependency lock, peer resolution and installed bytes.
 - After changing the library, review the source, run `pnpm adopt` to update the guide lock and restart `pnpm dev`. Commit the reviewed lock with the change. A change to guide content alone requires no adoption.

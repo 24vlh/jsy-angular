@@ -1,7 +1,7 @@
 import { JsyButton } from "@24vlh/jsy-angular";
 import { Component, computed, input, signal } from "@angular/core";
 
-type Example = "dialogs" | "buttons" | "fields" | "display";
+type Example = keyof typeof dependencies;
 type File = { name: string; code: string };
 
 @Component({
@@ -53,6 +53,8 @@ class Source {
 }
 
 const dependencies = {
+  notifications: ["button", "choice", "notice", "toast"],
+  tabs: ["button", "choice", "status", "tabs"],
   display: ["button", "card", "segmented", "field", "choice"],
   buttons: ["button", "choice"],
   fields: ["button", "field"],
@@ -74,13 +76,15 @@ export class Comparison {
   readonly reference = computed(() => (this.example() === "display" ? "colour" : this.example()));
   readonly code = computed(() => {
     const example = this.example();
-    const names =
-      example === "display"
-        ? "JsyButton, JsyDisplayControls, type JsyDisplaySettings, JsySurface"
-        : example === "dialogs"
-          ? "JsyButton, JsyDialog"
-          : "JsyButton";
-    const root = `import { ${names} } from "@24vlh/jsy-angular";`;
+    const names = {
+      display: "JsyButton, JsyDisplayControls, type JsyDisplaySettings, JsySurface",
+      dialogs: "JsyButton, JsyDialog",
+      buttons: "JsyButton",
+      fields: "JsyButton",
+      notifications: "type JsyAnnouncement, JsyAnnouncements, JsyButton",
+      tabs: "JsyButton, type JsyTab, JsyTabs",
+    };
+    const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
     return example === "fields" || example === "dialogs"
       ? `${root}\nimport { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`
       : root;

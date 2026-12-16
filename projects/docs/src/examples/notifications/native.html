@@ -1,0 +1,53 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <button class="jsy-button jsy-button--primary" type="button" data-check>Run checks</button>
+    <button class="jsy-button" type="button" data-reading>Add reading</button>
+    <label class="jsy-choice">
+      <input class="jsy-checkbox" type="checkbox"> Pause timers
+    </label>
+  </div>
+  <section class="jsy-toast-region" aria-label="Report results">
+    <div class="jsy-toast-region__stack">
+      <div class="jsy-notice" data-id="reading" hidden>
+        <div class="jsy-notice__content">
+          <strong class="jsy-notice__title">New reading</strong>
+          <p class="jsy-notice__message">North basin rose to 1.6 m.</p>
+          <div class="jsy-notice__actions">
+            <button type="button" class="jsy-button jsy-button--quiet" data-dismiss>Dismiss<span class="jsy-sr-only"> New reading</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="jsy-notice jsy-notice--success" data-id="save">
+        <div class="jsy-notice__content">
+          <strong class="jsy-notice__title">Report saved</strong>
+          <p class="jsy-notice__message">Six readings are in the morning report.</p>
+          <div class="jsy-notice__actions">
+            <button type="button" class="jsy-button jsy-button--quiet" data-dismiss>Dismiss<span class="jsy-sr-only"> Report saved</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="jsy-notice jsy-notice--error" data-id="export">
+        <div class="jsy-notice__content">
+          <strong class="jsy-notice__title">Export stopped</strong>
+          <p class="jsy-notice__message">The chart service did not respond.</p>
+          <div class="jsy-notice__actions">
+            <button type="button" class="jsy-button" data-retry>Retry export</button>
+            <button type="button" class="jsy-button jsy-button--quiet" data-dismiss>Dismiss<span class="jsy-sr-only"> Export stopped</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="jsy-notice jsy-notice--success" data-id="ready" hidden>
+        <div class="jsy-notice__content">
+          <strong class="jsy-notice__title">Export ready</strong>
+          <p class="jsy-notice__message">The report now includes the chart.</p>
+          <div class="jsy-notice__actions">
+            <button type="button" class="jsy-button jsy-button--quiet" data-dismiss>Dismiss<span class="jsy-sr-only"> Export ready</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="jsy-sr-only" role="status" aria-atomic="true"></span>
+    <span class="jsy-sr-only" role="alert" aria-atomic="true"></span>
+  </section>
+  <p data-empty hidden>Run checks to see both results again.</p>
+</div>

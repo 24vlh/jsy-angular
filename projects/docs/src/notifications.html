@@ -1,0 +1,19 @@
+<h1>Result announcements</h1>
+<p>Keep working when several results arrive together. Dismiss the saved report, retry the failed export or add a reading that disappears after eight seconds of visible time.</p>
+<guide-comparison example="notifications">
+  <native-notifications native/>
+  <report-results angular/>
+  <h2 class="guide-doc-title">What to try</h2>
+  <div>
+    <p>Dismiss both results with the keyboard. Focus moves to the next dismissal and then to <strong>Run checks</strong>. Run the checks again. The same save result arrives twice alongside one export failure. You should see two messages.</p>
+    <p>Choose <strong>Add reading</strong>. Hover over the results, move focus into them or select <strong>Pause timers</strong>. The reading keeps its remaining time. Leave the region and resume the timer. The other results stay available until you act.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyAnnouncements</summary>
+      <div class="jsy-disclosure__body">
+        <p>Give the region a <code>label</code>, an ordered list of <code>entries</code> and a focusable <code>returnTarget</code>. Use a stable ID for one result and a new ID for a different outcome. Deliveries of an existing ID update the notice without announcing it again.</p>
+        <p>Each entry needs an <code>id</code> and <code>title</code>. A message, tone, action label and dismiss label are optional. Tone sets the visual treatment. The default live region is polite. Reserve <code>urgency: "assertive"</code> for an interruption that needs immediate attention.</p>
+        <p>Handle <code>actionRequested</code> and <code>dismissRequested</code> by ID. The host chooses how to respond. Omit <code>duration</code> for persistent results. A positive duration in milliseconds requests dismissal once. Timing pauses when the page loses focus or less than three quarters of the notice is visible.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

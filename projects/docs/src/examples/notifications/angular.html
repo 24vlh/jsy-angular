@@ -1,0 +1,12 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <button jsyButton #run type="button" variant="primary" (click)="check()">Run checks</button>
+    <button jsyButton type="button" (click)="update()">Add reading</button>
+    <label class="jsy-choice">
+      <input class="jsy-checkbox" type="checkbox" #pause (change)="paused.set(pause.checked)"> Pause timers
+    </label>
+  </div>
+  <jsy-announcements label="Report results" [entries]="entries()" [returnTarget]="run"
+    [paused]="paused()" (dismissRequested)="dismiss($event)" (actionRequested)="retry($event)"/>
+  @if (!entries().length) { <p>Run checks to see both results again.</p> }
+</div>

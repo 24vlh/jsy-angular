@@ -1,0 +1,19 @@
+<h1>Tabs</h1>
+<p>Keep related views in one place. Move through a station report with the arrow keys, then close Activity while its readings load. Focus should land on Notes and the late result should stay out of that panel.</p>
+<guide-comparison example="tabs">
+  <native-tabs native/>
+  <station-views angular/>
+  <h2 class="guide-doc-title">Keyboard and selection</h2>
+  <div>
+    <p>Tab into the list. Left and Right follow the reading direction. Choose <strong>Vertical tabs</strong> to use Up and Down. Home and End reach the first and last available tabs. Archive stays disabled.</p>
+    <p>With <strong>Manual selection</strong>, arrows move focus and Enter or Space opens the focused tab. Use this for slow panels. With <strong>Keep current tab</strong>, the example declines a change. The selected panel stays visible. Reset tabs restores all four views.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyTabs</summary>
+      <div class="jsy-disclosure__body">
+        <p>Supply a unique <code>idPrefix</code>, an accessible <code>label</code> and <code>items</code> with unique, stable IDs. Use IDs without spaces. Set <code>disabled</code> for unavailable views. The default orientation is horizontal and activation is automatic.</p>
+        <p>Bind the accepted key to <code>activeId</code>. Update it in response to <code>selectionRequested</code> to accept. When the current item disappears, the list requests an eligible neighbour. Supply a focusable <code>returnTarget</code> if the last tab can disappear.</p>
+        <p>Put the panel content inside <code>&lt;ng-template let-view&gt;</code>. Only the selected view mounts. Keep drafts and data in the host, associate responses with their original requests and ignore obsolete work.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

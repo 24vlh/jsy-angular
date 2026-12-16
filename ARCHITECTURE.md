@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-The root entry provides buttons, dialogs and display controls. The `forms` entry provides field feedback. The guide installs one Angular archive and one CSS archive. Content, media and operations remain proposals.
+The root entry provides buttons, dialogs, display controls, result announcements and tabs. The `forms` entry provides field feedback. The guide installs one Angular archive and one CSS archive. Content, media and operations remain proposals.
 
 ## How an interaction crosses the boundary
 
@@ -22,6 +22,8 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - `dialog[jsyDialog]` takes `opened` and `titleId`. Set `descriptionId`, `initialFocus` and `returnTarget` when needed. The native modal handles focus containment. Native cancellation emits `closeRequested("cancel")` and calling the exported directive’s `requestClose()` emits `closeRequested("button")`. Keep the dialog mounted and set `opened` to false to accept. The directive closes it, restores focus to the opener or fallback and emits `closed`. Direct native close commands and dialog-method forms bypass that agreement.
 - `jsy-field` supplies the label, optional hint and active error for one projected input, select or textarea marked `jsyFieldControl`. Reserve a unique `controlId` and its `-hint` and `-error` suffixes. The directive combines any supplied description IDs with the current messages. The native element keeps its value, constraints and events. The host clears obsolete feedback and ignores stale responses.
 - `[jsySurface]` maps the supplied subset of `JsyDisplaySettings` to a JSY CSS surface. Inheritance and system appearance follow CSS. `form[jsyDisplayControls]` reads a signal of accepted settings at the time of each request. It emits `changeRequested` for a supported choice or `resetRequested` on reset. Use form-local radios and single selects. The host picks which choices to offer, whether to accept a change and which settings to restore. The controls reflect the accepted settings after rendering.
+- `jsy-announcements` groups incoming entries by ID. The last delivery of an ID supplies the content. The first determines its position. Only new IDs enter the polite or assertive live region. Optional timers count visible time, pause during interaction and emit `dismissRequested` once. The application supplies the labels, chooses urgency and duration and handles dismissals and actions. Removing a focused result moves focus to the next control, a previous one or the supplied return target.
+- `jsy-tabs` links stable tab and panel IDs and maintains a single keyboard stop. Arrows, Home and End skip disabled items. Automatic activation requests a change on movement. Manual activation waits for Enter or Space. The host supplies `activeId`, handles `selectionRequested` and owns content, drafts and pending work. Only the active panel mounts its template. If the selected item disappears the list requests an eligible neighbour. The host can provide a focus target for an empty list.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -60,7 +62,7 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 
 The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 
-The reading-list control, labelled fields, article previews and report editor use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
+The reading-list control, labelled fields, article previews, report editor, results and station tabs use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
 
 ## Compatibility and releases
 

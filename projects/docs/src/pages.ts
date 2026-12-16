@@ -6,7 +6,16 @@ import { ReadingList } from "./examples/buttons/angular";
 import { ReportEditor } from "./examples/dialogs/angular";
 import { ReadingPreview } from "./examples/display/angular";
 import { ReportFields } from "./examples/fields/angular";
-import { NativeButtons, NativeDialogs, NativeDisplay, NativeFields } from "./native";
+import { ReportResults } from "./examples/notifications/angular";
+import { StationViews } from "./examples/tabs/angular";
+import {
+  NativeButtons,
+  NativeDialogs,
+  NativeDisplay,
+  NativeFields,
+  NativeNotifications,
+  NativeTabs,
+} from "./native";
 
 @Component({
   imports: [Comparison, ReportEditor, NativeDialogs],
@@ -42,3 +51,17 @@ export class Start {}
   host: { class: "jsy-stack" },
 })
 export class Surfaces {}
+
+@Component({
+  imports: [Comparison, ReportResults, NativeNotifications],
+  templateUrl: "./notifications.html",
+  host: { class: "jsy-stack" },
+})
+export class Notifications {}
+
+@Component({
+  imports: [Comparison, StationViews, NativeTabs],
+  templateUrl: "./tabs.html",
+  host: { class: "jsy-stack" },
+})
+export class Tabs {}

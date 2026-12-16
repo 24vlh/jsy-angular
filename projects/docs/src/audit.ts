@@ -1,10 +1,17 @@
 // Test entry only. Compare the actual Angular instances to installed package exports.
 
-import { JsyButton, JsyDialog, JsyDisplayControls, JsySurface } from "@24vlh/jsy-angular";
+import {
+  JsyAnnouncements,
+  JsyButton,
+  JsyDialog,
+  JsyDisplayControls,
+  JsySurface,
+  JsyTabs,
+} from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import "./main";
 
 Object.assign(window, {
-  installedFields: JsyField,
+  installedComponents: { JsyField, JsyAnnouncements, JsyTabs },
   installedDirectives: { JsyButton, JsyDialog, JsyDisplayControls, JsySurface, JsyFieldControl },
 });

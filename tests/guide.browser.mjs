@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 
 const origin = "http://127.0.0.1:4200";
 const local = process.env.PATH.split(delimiter)
@@ -33,7 +34,16 @@ async function consumer(build, options = {}) {
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.slice(1);
-    const file = ["", "buttons", "dialogs", "fields", "display", "start"].includes(path)
+    const file = [
+      "",
+      "buttons",
+      "dialogs",
+      "fields",
+      "display",
+      "notifications",
+      "tabs",
+      "start",
+    ].includes(path)
       ? "index.html"
       : path;
     if (url.origin !== origin || !files.has(file)) {
@@ -100,10 +110,19 @@ async function expectOwner(locator, name) {
   );
 }
 
-async function expectField(field) {
+async function expectComponent(locator, name) {
   assert.ok(
-    await field.evaluate((node) => window.ng.getComponent(node) instanceof window.installedFields),
+    await locator.evaluate(
+      (node, expected) =>
+        window.ng.getComponent(node) instanceof window.installedComponents[expected],
+      name,
+    ),
+    `Missing installed ${name}`,
   );
+}
+
+async function expectField(field) {
+  await expectComponent(field, "JsyField");
   await expectOwner(field.locator("input"), "JsyFieldControl");
 }
 
@@ -168,6 +187,21 @@ async function ownership() {
   await expectOwner(page.locator("guide-display form"), "JsyDisplayControls");
   await expectOwner(angular(page).locator("article"), "JsySurface");
   await expectOwner(angular(page).locator("form"), "JsyDisplayControls");
+  await visit(page, "notifications", "Result announcements");
+  await expectComponent(angular(page).locator("jsy-announcements"), "JsyAnnouncements");
+  // A background delivery prepends a result above the focused notice.
+  // Dismissing that notice should still advance to its next neighbour.
+  const results = angular(page);
+  const saved = button(results, "Dismiss Report saved");
+  await saved.focus();
+  await results.locator("report-results").evaluate((node) => window.ng.getComponent(node).update());
+  await button(results, "Dismiss New reading").waitFor();
+  assert.ok(await focused(saved));
+  await page.keyboard.press("Enter");
+  await saved.waitFor({ state: "hidden" });
+  assert.ok(await focused(button(results, "Dismiss Export stopped")));
+  await visit(page, "tabs", "Tabs");
+  await expectComponent(angular(page).locator("jsy-tabs"), "JsyTabs");
   await page.close();
 }
 
@@ -435,12 +469,28 @@ async function displaySettings() {
   await page.close();
 }
 
+async function resultsAndTabs() {
+  for (const [path, title, check] of [
+    ["notifications", "Result announcements", checkResults],
+    ["tabs", "Tabs", checkTabs],
+  ]) {
+    const { page } = await consumer("docs");
+    await page.clock.install();
+    await visit(page, path, title);
+    await page.clock.pauseAt(new Date(Date.now() + 60_000));
+    for (const scope of [native(page), angular(page)]) await check(page, scope);
+    await page.close();
+  }
+}
+
 async function documentation(page) {
   const fixtures = [
     ["dialogs", "Dialogs"],
     ["buttons", "Buttons"],
     ["fields", "Labelled fields"],
     ["display", "Display settings"],
+    ["tabs", "Tabs"],
+    ["notifications", "Result announcements"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -542,12 +592,14 @@ async function narrow() {
     "Buttons",
     "Labelled fields",
     "Display settings",
+    "Result announcements",
+    "Tabs",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await button(page, "Browse").tap();
     await page.getByRole("link", { name, exact: true }).tap();
-    await page.locator("nav").waitFor({ state: "hidden" });
+    await page.locator("#navigation").waitFor({ state: "hidden" });
     await page.getByRole("heading", { level: 1, name }).waitFor();
     await page.evaluate(() => {
       document.documentElement.dir = "rtl";
@@ -588,7 +640,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -625,6 +677,22 @@ async function selective() {
     "reading-preview fieldset",
     "reading-preview [name=theme]",
     "reading-preview .jsy-checkbox",
+  ]);
+  await visit(full, "notifications", "Result announcements");
+  await checkImports(full, [
+    "jsy-announcements",
+    "jsy-announcements .jsy-toast-region__stack",
+    "jsy-announcements .jsy-notice--error",
+    "jsy-announcements .jsy-notice--success button",
+    "report-results .jsy-checkbox",
+  ]);
+  await visit(full, "tabs", "Tabs");
+  await checkImports(full, [
+    "jsy-tabs .jsy-tabs",
+    "jsy-tabs [aria-selected=true]",
+    "jsy-tabs [role=tabpanel]:visible",
+    "jsy-tabs .jsy-status",
+    "station-views label:first-child input",
   ]);
   await full.close();
 }
@@ -668,6 +736,8 @@ try {
   console.log(
     "Field relationships, stale responses, independent settings and confirmation passed.",
   );
+  await resultsAndTabs();
+  console.log("Simultaneous results, expiry, controlled tabs and delayed panel responses passed.");
   await narrow();
   await selective();
   assert.deepEqual(errors, []);

@@ -4,8 +4,12 @@ import { mount as dialogs } from "./examples/dialogs/native.js";
 import { mount as display } from "./examples/display/native.js";
 import { mount as fields } from "./examples/fields/native.js";
 
+import { mount as notifications } from "./examples/notifications/native.js";
+import { mount as tabs } from "./examples/tabs/native.js";
+
 // Host the plain HTML and JavaScript files unchanged in the comparison.
-function mountExample(mount: typeof dialogs | typeof buttons | typeof fields | typeof display) {
+type Mount = ((root: HTMLElement) => void) | ((root: HTMLElement) => () => void);
+function mountExample(mount: Mount) {
   const root = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const destroy = inject(DestroyRef);
   afterNextRender(() => {
@@ -37,5 +41,22 @@ export class NativeFields {
 export class NativeDisplay {
   constructor() {
     mountExample(display);
+  }
+}
+
+@Component({
+  selector: "native-notifications",
+  templateUrl: "./examples/notifications/native.html",
+})
+export class NativeNotifications {
+  constructor() {
+    mountExample(notifications);
+  }
+}
+
+@Component({ selector: "native-tabs", templateUrl: "./examples/tabs/native.html" })
+export class NativeTabs {
+  constructor() {
+    mountExample(tabs);
   }
 }
