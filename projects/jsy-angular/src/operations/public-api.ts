@@ -1,4 +1,10 @@
 export {
+  type JsyResultSnapshot,
+  type JsyResultState,
+  JsyResultWindow,
+  JsySort,
+} from "./result-window";
+export {
   type JsyRecordRequest,
   JsyScopedSelection,
   type JsySelectionCounts,

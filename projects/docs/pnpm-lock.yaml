@@ -36,7 +36,7 @@ importers:
 packages:
 
   '@24vlh/jsy-angular@file:../../dist/jsy-angular.tgz':
-    resolution: {integrity: sha512-rxKcEV7BZByAOgOAMKLqSGrNND2Bagw9ayhe7DOqggpdWgDdGoyAd/t31YSaCXShHtt1CrBwowNEeInVVwXh2Q==, tarball: file:../../dist/jsy-angular.tgz}
+    resolution: {integrity: sha512-qNueuZQgCTk1eBX9cuZHyZfEoGlvi2gno8MX4KfazXHwDNVCzZyUd7wdv65vOOrriDP44t4dBrlgZkKQEG9Y7w==, tarball: file:../../dist/jsy-angular.tgz}
     version: 0.0.0
     peerDependencies:
       '@24vlh/jsy-css': 0.0.0
@@ -44,7 +44,7 @@ packages:
       '@angular/core': ^22.3.3
 
   '@24vlh/jsy-css@file:../../.cache/jsy-css.tgz':
-    resolution: {integrity: sha512-9OLT9kozKx0qtu51Iw6KP3zbP9l9aoh5y4MpGSK2Z9dHEclok0HiHGSMxFcT+nKgbMqw2o26C14wfi8DMBBRZw==, tarball: file:../../.cache/jsy-css.tgz}
+    resolution: {integrity: sha512-mX8RDCNei+PgRvzbmEcN82Brr3Rk1azw81c+sbvBKE2Kla5ZB/UESpT+i7PEHOxnafJ4Dm8OGN2EdBGUluoIWw==, tarball: file:../../.cache/jsy-css.tgz}
     version: 0.0.0
 
   '@angular/common@22.3.3':

@@ -31,7 +31,7 @@
     </div>
     <footer class="jsy-dialog__footer">
       @if (confirmDiscard()) {
-        <button jsyButton type="button" (click)="opened.set(false)">Discard changes</button>
+        <button jsyButton type="button" variant="negative" (click)="opened.set(false)">Discard changes</button>
         <button jsyButton type="button" (click)="confirmDiscard.set(false); field.focus()">Keep editing</button>
       } @else {
         <button jsyButton type="button" [disabled]="pending()" (click)="editor.requestClose()">Cancel</button>

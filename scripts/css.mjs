@@ -5,8 +5,8 @@ import { mkdir, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 
 export const cssArchive = resolve(".cache/jsy-css.tgz");
-const commit = "0b8a7560c77e63848438745fa491fae0ae5969b6";
-const expected = "5f547db6fb029ac0e69b8f99d44d75866a6902fff8d7961ed37a691abef2136c";
+const commit = "62f27fbf0b7e1a1e8782cd6a7cb2862733542abe";
+const expected = "284c5ac53345a4c34b6491b29bd5486938574ee6a1e66b112580e487b8927629";
 
 export async function verifyCss(file = cssArchive) {
   const digest = createHash("sha256")

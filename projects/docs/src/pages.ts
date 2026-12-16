@@ -3,6 +3,7 @@ import { Component } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Comparison } from "./comparison";
 import { ReadingList } from "./examples/buttons/angular";
+import { ReportPanel } from "./examples/cards/angular";
 import { VisitEditor } from "./examples/date-time/angular";
 import { ReportEditor } from "./examples/dialogs/angular";
 import { ReadingPreview } from "./examples/display/angular";
@@ -13,6 +14,7 @@ import { StationCommands } from "./examples/menus/angular";
 import { ReportResults } from "./examples/notifications/angular";
 import { DepthEditor } from "./examples/quantities/angular";
 import { ArchiveDesk } from "./examples/record-inspector/angular";
+import { StationTable } from "./examples/records/angular";
 import { StationSearch } from "./examples/searchable-selection/angular";
 import { StationViews } from "./examples/tabs/angular";
 import { LogWorkspace } from "./examples/workspace/angular";
@@ -26,8 +28,10 @@ import {
   NativeGuidedForms,
   NativeMenus,
   NativeNotifications,
+  NativePanel,
   NativeQuantities,
   NativeRecords,
+  NativeResults,
   NativeSearch,
   NativeTabs,
   NativeWorkspace,
@@ -137,3 +141,17 @@ export class RecordInspector {}
   host: { class: "jsy-stack" },
 })
 export class Workspace {}
+
+@Component({
+  imports: [Comparison, StationTable, NativeResults],
+  templateUrl: "./records.html",
+  host: { class: "jsy-stack" },
+})
+export class Records {}
+
+@Component({
+  imports: [Comparison, ReportPanel, NativePanel],
+  templateUrl: "./cards.html",
+  host: { class: "jsy-stack" },
+})
+export class Cards {}

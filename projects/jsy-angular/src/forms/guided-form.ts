@@ -51,7 +51,7 @@ export class JsyFormStep {
   exportAs: "jsyGuidedForm",
   host: { class: "jsy-stack" },
   template: `
-    <ol class="jsy-steps" [attr.aria-label]="progressLabel()">
+    <ol class="jsy-steps" [class.jsy-steps--compact]="compactSteps()" [attr.aria-label]="progressLabel()">
       @for (step of steps(); track step.id(); let i = $index) {
         <li [attr.aria-current]="currentId() === step.id() ? 'step' : null">
           <span class="jsy-steps__number" aria-hidden="true">{{ i + 1 }}</span>{{ step.stepLabel() }}
@@ -62,6 +62,7 @@ export class JsyFormStep {
   `,
 })
 export class JsyGuidedForm {
+  readonly compactSteps = input(false);
   readonly progressLabel = input.required<string>();
   readonly currentId = input.required<string>();
   readonly revision = input.required<number>();

@@ -12,6 +12,7 @@ import {
 import { Display, Preferences } from "./display";
 import {
   Buttons,
+  Cards,
   DateTime,
   Dialogs,
   Fields,
@@ -21,6 +22,7 @@ import {
   Notifications,
   Quantities,
   RecordInspector,
+  Records,
   SearchableSelection,
   Start,
   Surfaces,
@@ -113,6 +115,18 @@ const pages = [
     label: "Resizable workspace",
     component: Workspace,
     icon: "M3 4h18v16H3zM11 4v16M7 10l-2 2 2 2m9-4 2 2-2 2",
+  },
+  {
+    path: "records",
+    label: "Sortable results",
+    component: Records,
+    icon: "M3 4h18v16H3zM3 9h18M3 14h9M10 9v11M16 12v5m-2-2 2 2 2-2",
+  },
+  {
+    path: "cards",
+    label: "Application panels",
+    component: Cards,
+    icon: "M3 4h18v16H3zM3 10h18M6 7h3m8 0h1M6 17l4-4 4 3 4-4",
   },
 ];
 const routes: Routes = [

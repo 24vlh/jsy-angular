@@ -1,0 +1,52 @@
+<div class="jsy-stack">
+  <form aria-label="Filter stations" (submit)="$event.preventDefault(); source.search(term.value)">
+    <jsy-field label="Station name" controlId="station-name">
+      <div ngProjectAs="[jsyFieldControl]" class="jsy-cluster">
+        <span>
+          <input #term jsyFieldControl type="search" class="jsy-text-input" placeholder="Try Pier"
+            [value]="view().draft" (input)="source.edit(term.value)">
+        </span>
+        <div class="jsy-cluster">
+          <button jsyButton type="submit" variant="primary">Search</button>
+          <button jsyButton type="button" variant="quiet" (click)="source.search('')">Clear</button>
+        </div>
+      </div>
+    </jsy-field>
+  </form>
+  <jsy-result-window [snapshot]="view().snapshot" [state]="view().state"
+    regionLabel="Station readings" navigationLabel="Station pages" [pageLabel]="pageLabel"
+    previousLabel="Previous" nextLabel="Next" retryLabel="Retry" cancelLabel="Cancel"
+    (sortRequested)="source.sort($event)" (pageRequested)="source.page($event)"
+    (retryRequested)="source.retry($event)" (cancelRequested)="source.cancel($event)">
+    <table class="jsy-table">
+      <caption>Morning readings</caption>
+      <thead>
+        <tr>
+          <th jsySort="station">Station</th>
+          <th jsySort="level" class="jsy-table__number">Level (m)</th>
+          <th jsySort="reports" class="jsy-table__number">Reports</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of view().rows; track row.station) {
+          <tr>
+            <th scope="row">{{ row.station }}</th>
+            <td class="jsy-table__number">{{ row.level }}</td>
+            <td class="jsy-table__number">{{ row.reports }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </jsy-result-window>
+  <div class="jsy-cluster">
+    <jsy-field controlId="station-reply" label="Next reply">
+      <select #reply jsyFieldControl class="jsy-select" [value]="view().reply"
+        (change)="source.chooseReply(reply.value)">
+        <option value="normal">Normal</option>
+        <option value="slow">Slow (6 seconds)</option>
+        <option value="fail">Failure</option>
+      </select>
+    </jsy-field>
+    <small>Applies to one request in this example.</small>
+  </div>
+</div>

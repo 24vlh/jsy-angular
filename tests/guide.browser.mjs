@@ -8,8 +8,8 @@ import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
+import { checkResultEvents, checkResultsTable } from "./results.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
-
 import { checkSelection, checkSelectionEvents } from "./selection.mjs";
 import { checkWorkspace, checkWorkspaceEvents } from "./workspace.mjs";
 
@@ -57,6 +57,8 @@ async function consumer(build, options = {}) {
       "files",
       "record-inspector",
       "workspace",
+      "records",
+      "cards",
       "start",
     ].includes(path)
       ? "index.html"
@@ -163,6 +165,11 @@ async function ownership() {
   await dialog.locator("input").fill("Unsaved");
   await page.keyboard.press("Escape");
   await button(dialog, "Discard changes").waitFor();
+  assert.ok(
+    await button(dialog, "Discard changes").evaluate((el) =>
+      el.classList.contains("jsy-button--negative"),
+    ),
+  );
   await button(dialog, "Keep editing").click();
   assert.ok(await focused(dialog.locator("input")));
   await button(dialog, "Cancel").click();
@@ -334,6 +341,28 @@ async function ownership() {
   await expectOwner(button(workspace, "Reset width"), "JsyButton");
   await expectOwner(button(workspace, "Back to list"), "JsyButton");
   await checkWorkspaceEvents(page, workspace);
+  await visit(page, "records", "Sortable results");
+  const table = angular(page).locator("station-table");
+  await expectComponent(table.locator("jsy-result-window"), "JsyResultWindow");
+  assert.equal(await table.locator("thead th").count(), 3);
+  for (const header of await table.locator("thead th").all())
+    await expectComponent(header, "JsySort");
+  for (const field of await table.locator("jsy-field").all()) {
+    await expectComponent(field, "JsyField");
+    await expectOwner(field.locator("input, select"), "JsyFieldControl");
+  }
+  await expectOwner(button(table, "Search"), "JsyButton");
+  await expectOwner(button(table, "Previous"), "JsyButton");
+  await checkResultEvents(page, table);
+  await visit(page, "cards", "Application panels");
+  const panel = angular(page).locator("report-panel");
+  assert.equal(await panel.locator("dialog").count(), 2);
+  for (const popup of await panel.locator("dialog").all()) await expectOwner(popup, "JsyDialog");
+  for (const action of await panel.locator("button").all()) await expectOwner(action, "JsyButton");
+  for (const field of await panel.locator("jsy-field").all()) {
+    await expectComponent(field, "JsyField");
+    await expectOwner(field.locator("input,textarea"), "JsyFieldControl");
+  }
   await page.close();
 }
 
@@ -352,6 +381,11 @@ async function edit(page, root) {
   await field.fill("Evening observations");
   await page.keyboard.press("Escape");
   await button(dialog, "Discard changes").waitFor();
+  assert.ok(
+    await button(dialog, "Discard changes").evaluate((el) =>
+      el.classList.contains("jsy-button--negative"),
+    ),
+  );
   assert.equal(await field.inputValue(), "Evening observations");
   await button(dialog, "Keep editing").click();
   assert.ok(await focused(field));
@@ -612,12 +646,17 @@ async function interactionExamples() {
     ["guided-forms", "Guided forms", checkGuidedForm],
     ["files", "File chooser", checkFiles],
     ["record-inspector", "Selection and inspection", checkSelection],
+    ["records", "Sortable results", checkResultsTable],
   ]) {
     const { page } = await consumer("docs");
     await page.clock.install();
     await visit(page, path, title);
     await page.clock.pauseAt(new Date(Date.now() + 60_000));
-    for (const scope of [native(page), angular(page)]) await check(page, scope);
+    for (const scope of [native(page), angular(page)]) {
+      if (path === "guided-forms")
+        assert.ok(await scope.locator(".jsy-steps--compact").isVisible());
+      await check(page, scope);
+    }
     await page.close();
   }
 }
@@ -645,6 +684,8 @@ async function documentation(page) {
     ["files", "File chooser"],
     ["record-inspector", "Selection and inspection"],
     ["workspace", "Resizable workspace"],
+    ["records", "Sortable results"],
+    ["cards", "Application panels"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -667,6 +708,7 @@ async function documentation(page) {
       if (path === "guided-forms") names.push("plan.js");
       if (path === "files") names.push("attachments.js");
       if (path === "record-inspector") names.push("records.js");
+      if (path === "records") names.push("stations.js");
       for (const [index, name] of names.entries()) {
         const code = scope.locator("pre code").nth(index);
         await code.waitFor();
@@ -741,8 +783,124 @@ async function documentation(page) {
     .waitFor();
 }
 
+async function panels() {
+  const { page } = await consumer("docs", {
+    viewport: { width: 1366, height: 768 },
+    permissions: ["clipboard-read", "clipboard-write"],
+    reducedMotion: "reduce",
+  });
+  await visit(page, "cards", "Application panels");
+  const plain = native(page).locator("native-panel");
+  const ng = angular(page).locator("report-panel");
+  const negative = (root) => root.locator(".jsy-button--negative");
+  for (const selector of [
+    ".jsy-card__header",
+    ".jsy-card__body",
+    ".jsy-facts__value",
+    ".jsy-card__actions button",
+    ".jsy-button--negative",
+  ]) {
+    assert.deepEqual(await styles(ng.locator(selector)), await styles(plain.locator(selector)));
+  }
+  for (const root of [plain, ng]) {
+    const edit = button(root, "Edit");
+    const copy = button(root, "Copy");
+    await copy.click();
+    await root.getByText("Report ID copied.", { exact: true }).waitFor();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      "readings-harbour-morning-0600-0800",
+    );
+    assert.equal(await root.locator(".jsy-trend__line--comparison").count(), 2);
+    assert.ok(
+      await root
+        .locator(".jsy-trend__line--comparison")
+        .evaluateAll((paths) => paths.every((p) => getComputedStyle(p).strokeDasharray !== "none")),
+    );
+    await page.setViewportSize({ width: 520, height: 400 });
+    await edit.press("Enter");
+    const dialog = root.locator("dialog:modal");
+    const title = dialog.getByLabel("Report title");
+    await title.waitFor();
+    assert.ok(await focused(title));
+    const footer = dialog.locator(".jsy-dialog__footer");
+    const before = await footer.boundingBox();
+    assert.ok(before.y + before.height <= 400);
+    await title.fill("Evening notes");
+    const notes = dialog.getByLabel("Notes");
+    await notes.fill("Clear");
+    await notes.scrollIntoViewIfNeeded();
+    assert.ok(await dialog.locator(".jsy-dialog__body").evaluate((el) => el.scrollTop > 0));
+    assert.deepEqual(await footer.boundingBox(), before);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await focused(edit));
+    await edit.press("Enter");
+    await title.waitFor();
+    assert.equal(await title.inputValue(), "Evening notes");
+    await button(dialog, "Save").press("Enter");
+    await root.getByRole("heading", { name: "Evening notes" }).waitFor();
+    assert.equal(await root.locator("[data-notes]").textContent(), "Clear");
+    await edit.press("Enter");
+    await title.fill("Unsaved");
+    await notes.fill("Another draft");
+    assert.equal(await negative(root).textContent(), "Discard edits");
+    await negative(root).press("Enter");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await focused(edit));
+    await edit.press("Enter");
+    await title.waitFor();
+    assert.equal(await title.inputValue(), "Evening notes");
+    assert.equal(await notes.inputValue(), "Clear");
+    await negative(root).press("Enter");
+    await dialog.waitFor({ state: "hidden" });
+    const data = button(root, "Data table");
+    await page.setViewportSize({ width: 390, height: 320 });
+    await data.press("Enter");
+    const tableBody = dialog.locator(".jsy-dialog__body");
+    await tableBody.waitFor();
+    assert.ok(await dialog.evaluate((el) => el.clientHeight === el.scrollHeight));
+    assert.ok(await tableBody.evaluate((el) => el.clientHeight < el.scrollHeight));
+    assert.ok(
+      await tableBody
+        .locator(".jsy-table-scroll")
+        .evaluate((el) => el.clientHeight === el.scrollHeight),
+    );
+    await button(dialog, "Copy table").press("Enter");
+    await dialog.getByText("Table copied.").waitFor();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      "Time\tNorth basin\tEast channel\n06:00\t1\t3\n07:00\t2\t3\n08:00\t3\t2",
+    );
+    await button(dialog, "Close").press("Enter");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await focused(data));
+    await page.setViewportSize({ width: 1366, height: 768 });
+  }
+  await page.locator("input[name=density][value=compact]").check();
+  await page.locator('.guide[data-jsy-density="compact"]').waitFor();
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  for (const root of [ng, plain]) {
+    const copy = button(root, "Copy");
+    assert.equal((await copy.boundingBox()).height, 38);
+    await copy.click();
+    await root.getByText("Select the text and copy it manually.").waitFor();
+  }
+  await page.close();
+}
+
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/cards/native.html`);
+  assert.equal(await page.getByRole("button").count(), 1);
+  await button(page, "Data table").press("Enter");
+  assert.equal(await page.getByRole("rowheader").count(), 3);
+  await button(page, "Close").press("Enter");
+  await page.goto(`${origin}/examples/records/native.html`);
+  assert.equal(await page.getByRole("rowheader").count(), 11);
+  assert.ok(await page.getByRole("table", { name: "Morning readings" }).isVisible());
+  assert.equal(await page.getByRole("button").count(), 0);
+  assert.equal(await page.getByRole("searchbox").count(), 0);
   await page.goto(`${origin}/examples/workspace/native.html`);
   assert.equal(await page.getByRole("link").count(), 4);
   assert.equal(await page.getByRole("heading").count(), 4);
@@ -827,6 +985,8 @@ async function narrow() {
     "File chooser",
     "Selection and inspection",
     "Resizable workspace",
+    "Sortable results",
+    "Application panels",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -840,6 +1000,23 @@ async function narrow() {
     });
     if (name !== "Getting started") await angular(page).locator("pre code").first().waitFor();
     await fits(page);
+    if (name === "Application panels") {
+      const area = angular(page);
+      await button(area, "Edit").tap();
+      await button(area, "Discard edits").tap();
+      await button(area, "Data table").tap();
+      await button(area, "Close").tap();
+      await fits(page);
+    }
+    if (name === "Sortable results") {
+      const area = angular(page);
+      await button(area, "Reports").tap();
+      await area.locator('thead th:last-child[aria-sort="ascending"]').waitFor();
+      await button(area, "Next").tap();
+      await area.locator('[aria-label="Page 2"][aria-current="page"]').waitFor();
+      await area.locator('[aria-current="page"]:focus').waitFor();
+      await fits(page);
+    }
     if (name === "Resizable workspace") {
       const area = angular(page);
       assert.equal(await area.getByRole("separator").count(), 0);
@@ -894,7 +1071,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1043,6 +1220,30 @@ async function selective() {
     "jsy-workspace .jsy-facts div:first-child dd",
     "jsy-workspace [aria-expanded]",
   ]);
+  await visit(full, "records", "Sortable results");
+  await checkImports(full, [
+    "#station-name",
+    "#station-reply",
+    "jsy-result-window .jsy-table-scroll",
+    "jsy-result-window caption",
+    "jsy-result-window th[aria-sort] button",
+    "jsy-result-window tbody tr:first-child td:last-child",
+    "jsy-result-window nav",
+    "jsy-result-window nav button:first-child",
+    "jsy-result-window [aria-current=page]",
+  ]);
+  await visit(full, "cards", "Application panels");
+  await button(angular(full), "Edit").click();
+  await checkImports(full, [
+    "report-panel .jsy-card__header",
+    "report-panel .jsy-facts__value",
+    "report-panel .jsy-trend__plot",
+    "report-panel .jsy-card__actions svg",
+    "report-panel .jsy-table--actions tbody tr:first-child td:last-child",
+    "dialog:modal .jsy-dialog__body",
+    "dialog:modal .jsy-button--negative",
+    "#desk-notes",
+  ]);
   await full.close();
 }
 
@@ -1087,8 +1288,10 @@ try {
   );
   await interactionExamples();
   console.log(
-    "Announcements, tabs, commands, search, quantity, date/time, guided form, file chooser, selection and inspection interactions passed.",
+    "Announcements, tabs, commands, search, quantity, date/time, guided form, file chooser, selection, inspection and results table interactions passed.",
   );
+  await panels();
+  console.log("Application panels, draft recovery, copying and scrollable dialogs passed.");
   await workspaces();
   console.log("Workspace dragging, cancellation, focus, stacking and restoration passed.");
   await nativeFallbacks();

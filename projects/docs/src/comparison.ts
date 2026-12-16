@@ -23,6 +23,7 @@ class Source {
     this.loading.set(true);
     const name = this.language();
     const names = [`${name}.html`, name === "angular" ? "angular.ts" : "native.js"];
+    if (this.example() === "records") names.push("stations.js");
     if (this.example() === "record-inspector") names.push("records.js");
     if (this.example() === "files") names.push("attachments.js");
     if (this.example() === "guided-forms") names.push("plan.js");
@@ -56,6 +57,8 @@ class Source {
 }
 
 const dependencies = {
+  cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
+  records: ["button", "field", "table", "pagination"],
   workspace: ["button", "field", "data"],
   quantities: ["button", "field", "quantity"],
   "date-time": ["button", "field", "date-time"],
@@ -89,6 +92,8 @@ export class Comparison {
   readonly code = computed(() => {
     const example = this.example();
     const names = {
+      cards: "JsyButton, JsyDialog",
+      records: "JsyButton",
       workspace: "JsyButton",
       display: "JsyButton, JsyDisplayControls, type JsyDisplaySettings, JsySurface",
       dialogs: "JsyButton, JsyDialog",
@@ -105,6 +110,8 @@ export class Comparison {
       tabs: "JsyButton, type JsyTab, JsyTabs",
     };
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
+    if (example === "records")
+      return `${root}\nimport { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";\nimport { JsyResultWindow, JsySort } from "@24vlh/jsy-angular/operations";`;
     if (example === "workspace")
       return `${root}\nimport { JsyWorkspace } from "@24vlh/jsy-angular/operations";`;
     if (example === "record-inspector")
@@ -119,7 +126,7 @@ export class Comparison {
       return `${root}\nimport { JsyDateTime, type JsyDateTimeParts } from "@24vlh/jsy-angular/forms";`;
     if (example === "searchable-selection")
       return `${root}\nimport { type JsySearchChoice, type JsySearchOption, type JsySearchQuery, type JsySearchResults, JsySearchSelect } from "@24vlh/jsy-angular/forms";`;
-    return example === "fields" || example === "dialogs"
+    return example === "fields" || example === "dialogs" || example === "cards"
       ? `${root}\nimport { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`
       : root;
   });

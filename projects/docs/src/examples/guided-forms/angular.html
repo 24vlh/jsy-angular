@@ -1,6 +1,6 @@
 <div class="jsy-stack">
   <form jsyGuidedForm #flow="jsyGuidedForm" aria-label="Report plan" novalidate
-    progressLabel="Report steps" [currentId]="current()" [revision]="revision()"
+    progressLabel="Report steps" [compactSteps]="true" [currentId]="current()" [revision]="revision()"
     [allowedSteps]="allowed()" (stepRequested)="navigate($event)"
     [canReview]="current() === (team() ? 'folder' : 'details')" (reviewRequested)="check($event)"
     (cancelRequested)="cancelled()" (submit)="advance($event)">

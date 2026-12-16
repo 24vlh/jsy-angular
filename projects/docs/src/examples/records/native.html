@@ -1,0 +1,59 @@
+<div class="jsy-stack">
+  <form class="jsy-field" aria-label="Filter stations" hidden>
+    <label class="jsy-field__label" for="plain-station-name">Station name</label>
+    <div class="jsy-cluster">
+      <span><input id="plain-station-name" type="search" class="jsy-text-input" placeholder="Try Pier"></span>
+      <div class="jsy-cluster">
+        <button class="jsy-button jsy-button--primary" type="submit">Search</button>
+        <button class="jsy-button jsy-button--quiet" type="button" data-clear>Clear</button>
+      </div>
+    </div>
+  </form>
+  <div class="jsy-stack">
+    <div class="jsy-cluster" data-feedback hidden>
+      <div tabindex="-1" role="status" aria-atomic="true"><strong></strong><div><small></small></div></div>
+      <button type="button" class="jsy-button" hidden></button>
+    </div>
+    <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users can scroll wide tables. -->
+    <section class="jsy-table-scroll" aria-label="Station readings" tabindex="0">
+      <table class="jsy-table">
+        <caption>Morning readings</caption>
+        <thead>
+          <tr>
+            <th data-field="station" scope="col">Station</th>
+            <th data-field="level" scope="col" class="jsy-table__number">Level (m)</th>
+            <th data-field="reports" scope="col" class="jsy-table__number">Reports</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Beacon Bay</th><td class="jsy-table__number">1.6</td><td class="jsy-table__number">19</td></tr>
+          <tr><th scope="row">Breakwater</th><td class="jsy-table__number">2.4</td><td class="jsy-table__number">7</td></tr>
+          <tr><th scope="row">Cedar Bay</th><td class="jsy-table__number">0.9</td><td class="jsy-table__number">42</td></tr>
+          <tr><th scope="row">East Pier</th><td class="jsy-table__number">1.8</td><td class="jsy-table__number">12</td></tr>
+          <tr><th scope="row">Harbour</th><td class="jsy-table__number">3.1</td><td class="jsy-table__number">24</td></tr>
+          <tr><th scope="row">Long Pier</th><td class="jsy-table__number">2.1</td><td class="jsy-table__number">61</td></tr>
+          <tr><th scope="row">North Pier</th><td class="jsy-table__number">0.7</td><td class="jsy-table__number">9</td></tr>
+          <tr><th scope="row">Reef Point</th><td class="jsy-table__number">1.2</td><td class="jsy-table__number">120</td></tr>
+          <tr><th scope="row">South Pier</th><td class="jsy-table__number">2.8</td><td class="jsy-table__number">15</td></tr>
+          <tr><th scope="row">Stone Bay</th><td class="jsy-table__number">1.4</td><td class="jsy-table__number">35</td></tr>
+          <tr><th scope="row">West Pier</th><td class="jsy-table__number">1.9</td><td class="jsy-table__number">28</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <nav class="jsy-pagination" aria-label="Station pages" hidden>
+      <button type="button" class="jsy-button" data-previous>Previous</button>
+      <button type="button" class="jsy-button" data-next>Next</button>
+    </nav>
+  </div>
+  <div class="jsy-cluster" data-simulation hidden>
+    <label class="jsy-field">
+      <span class="jsy-field__label">Next reply</span>
+      <select class="jsy-select">
+        <option value="normal">Normal</option>
+        <option value="slow">Slow (6 seconds)</option>
+        <option value="fail">Failure</option>
+      </select>
+    </label>
+    <small>Applies to one request in this example.</small>
+  </div>
+</div>

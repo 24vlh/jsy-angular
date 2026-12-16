@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection and a resizable workspace. The guide installs one Angular archive and one CSS archive. Content and media remain proposals.
+The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection, a resizable workspace and sortable results. The guide installs one Angular archive and one CSS archive. Content and media remain proposals.
 
 ## How an interaction crosses the boundary
 
@@ -37,6 +37,8 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - The host checks eligibility, resolves merged and missing records and retires outstanding work when the workspace changes. Preserve checked IDs across filters to review hidden records. Use stable IDs to restore focus after a reorder and provide a focus target for an empty list.
 - `jsy-workspace` places the supplied list and detail content in two named panes. The host sets percentage limits, preferred width, a focus fallback and the collapsed state. Changing `listId` identifies a replacement workspace. Handle `sizeChanged`, `resetRequested` and `collapseRequested` in the host. The host chooses how long to remember a width and which record to show.
 - Pointer capture keeps a drag local to its divider. The component previews a percentage against the current container and emits a single change on release. Cancellation, loss of capture, a different list, an updated preference or changed container width discards the preview. Keyboard and slider changes are immediate. The CSS container decides when panes stack.
+- `jsy-result-window` takes the accepted `JsyResultSnapshot` separately from the transient `JsyResultState<Request>`. The host projects a native table, supplies translated labels and accepts a new snapshot and its rows together. Keep the last accepted snapshot during loading or failure. Discard stale replies by request identity.
+- `th[jsySort]` renders a sort button and exposes `aria-sort` only for the current column. `sortRequested` carries a field name and `pageRequested` carries a page number. `cancelRequested` and `retryRequested` carry the original request. The host chooses how to order rows, count them, cancel a request or retry it.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -44,7 +46,7 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 
 The application loads one compatible installation of `@24vlh/jsy-css`. For the button example, use `all.css` or `foundation.css` plus `components/button.css`. Every Angular guide lists the exact styles its example needs.
 
-Map inputs to public classes, attributes and native states. For instance, `variant="primary"` adds `jsy-button--primary` to `jsy-button`. Use documented part classes on the rendered HTML. Changing an Angular wrapper must leave the visual contract intact.
+Map inputs to public classes, attributes and native states. For instance, `variant="primary"` adds `jsy-button--primary` to `jsy-button`. The `negative` variant adds `jsy-button--negative`. The host defines the action and any necessary confirmation. `compactSteps` on a guided form applies `jsy-steps--compact` to its ordered list. Use documented part classes on the rendered HTML. Changing an Angular wrapper must leave the visual contract intact.
 
 Keep all reusable styling in CSS. No component stylesheets, private selectors, hard-coded inline appearance or duplicate token values. For a runtime measurement, expose the measured value through a documented CSS custom property. The workspace passes a bounded percentage through `--jsy-workspace-list` and clears it on collapse. The styling check permits this specific numeric binding only in the workspace component. CSS owns the grid, spacing, stacking threshold and fallback.
 
@@ -58,7 +60,7 @@ Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build
 | `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields               |
 | `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                            |
 | `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                               |
-| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection and resizable workspaces                   |
+| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection, resizable workspaces and sortable results |
 
 Secondary entries can use the root. Keep the root independent of them and avoid circular imports between groups. Export supported symbols explicitly. Keep demonstration services and fixtures outside the library. Importing a button must never initialise a player, load a dashboard or require a forms adapter.
 
@@ -75,7 +77,7 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 
 The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 
-The reading-list control, labelled fields, article previews, report editor, results, station tabs, menus, searchable selection, quantity, date/time, guided form, file chooser, record inspector and workspace examples use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
+The reading-list control, labelled fields, article previews, report editor, results, station tabs, menus, searchable selection, quantity, date/time, guided form, file chooser, record inspector, workspace, sortable results and application panel examples use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
 
 ## Compatibility and releases
 

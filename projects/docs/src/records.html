@@ -1,0 +1,27 @@
+<h1>Sortable results</h1>
+<p>Choose <strong>Reports</strong> twice to bring the busiest stations to the top. Open <strong>page 2</strong> and search for <strong>Pier</strong>. The table, count, current page and sort arrow update together when the results arrive.</p>
+<guide-comparison example="records">
+  <native-results native/>
+  <station-table angular/>
+  <h2 class="guide-doc-title">Keep the last confirmed results in view</h2>
+  <div>
+    <p>Each example has its own search and displays up to four readings per page. The first sort on a new column is ascending. Searching or sorting starts at page 1. On a narrow screen, scroll the table sideways to reach every column.</p>
+    <h3>Try a delayed or failed request</h3>
+    <ol>
+      <li>Choose <strong>Clear</strong> and wait for all 11 stations. Set <strong>Next reply</strong> to <strong>Slow (6 seconds)</strong> and open page 2. Search for <strong>Bay</strong> before the page arrives. The three bays stay visible when the older reply arrives.</li>
+      <li>With Bay still active, set the next reply to Slow again and search for <strong>Pier</strong>. Choose <strong>Cancel</strong>. The search returns to Bay and the three readings stay in place.</li>
+      <li>Set the next reply to <strong>Failure</strong> and choose <strong>Level (m)</strong>. The previous order stays visible. Choose <strong>Retry</strong> to apply the requested order.</li>
+      <li>Search for <strong>Hill</strong> to see an empty result. Choose <strong>Clear</strong> to bring the stations back.</li>
+    </ol>
+    <details class="jsy-disclosure">
+      <summary>JsyResultWindow and JsySort</summary>
+      <div class="jsy-disclosure__body">
+        <p>Project a native table with a caption and row headers. Add <code>jsySort</code> to each sortable column header and supply the field name. The component adds a button and sets <code>aria-sort</code> on the accepted column.</p>
+        <p>Supply a <code>JsyResultSnapshot</code> with the range <code>summary</code>, optional <code>description</code>, <code>total</code>, <code>sort</code>, current <code>page</code>, visible page numbers in <code>pages</code> and the <code>previous</code> and <code>next</code> targets. Use null for absent targets or for the snapshot before the first result. A total of zero hides the table. Include recovery advice in the summary.</p>
+        <p>Provide <code>regionLabel</code>, <code>navigationLabel</code>, a <code>pageLabel</code> function and labels for Previous, Next, Retry and Cancel. Handle <code>sortRequested</code> by field and <code>pageRequested</code> by number. An accepted page change focuses the current page button if focus is still in the pager.</p>
+        <p>Pass a separate <code>JsyResultState</code> with kind <code>ready</code>, <code>loading</code> or <code>failed</code>. For loading and failure, include a message and the request. The <code>cancelRequested</code> and <code>retryRequested</code> events return that request. Check its identity before acting on it.</p>
+        <p>The host supplies the query rules and rows. Accept only the latest reply and update the rows and snapshot in one operation. Copy <code>stations.js</code> with either example to run the local simulation. Without scripts, the HTML lists all readings.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

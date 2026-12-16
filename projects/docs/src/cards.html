@@ -1,0 +1,16 @@
+<h1>Application panels</h1>
+<p>Inspect a report, copy its ID and edit its notes without leaving the panel. Open <strong>Data table</strong> to check the water levels behind the two lines. Try Compact density or a shorter window.</p>
+<guide-comparison example="cards">
+  <native-panel native/>
+  <report-panel angular/>
+  <h2 class="guide-doc-title">Keep the actions within reach</h2>
+  <div>
+    <p>Choose <strong>Edit</strong> and change the title or notes. Press Escape and reopen the editor to continue your draft. <strong>Discard edits</strong> restores the last saved values. <strong>Save</strong> updates just this example until you leave the page.</p>
+    <p>In a short window, Tab through the fields. Only the body needs to scroll while the header and actions fit. Enlarged text can make the whole dialog scroll so every control remains reachable. Closing either dialog returns focus to its button.</p>
+    <h3>Build the panel</h3>
+    <p>Use <code>.jsy-card--panel</code> for a full-width body with a title and actions. Put each label and value in one row of <code>.jsy-facts--actions</code>. Wrap a long identifier in <code>.jsy-facts__value</code>. Include the visible text so readers can copy it if the clipboard is unavailable.</p>
+    <p>Pair the dashed <code>.jsy-trend__line--comparison</code> with a matching <code>.jsy-trend__key</code> and give the figures in a table. Here <code>.jsy-table--actions</code> uses closer row spacing.</p>
+    <p>Apply <code>jsyDialog</code> to a native dialog with <code>.jsy-dialog--scroll</code>. Place the header, body and footer directly inside. Use the form as the body and link the footer submit button with <code>form</code>. The drawer adds <code>.jsy-dialog--drawer</code>, <code>.jsy-dialog--start</code> and <code>.jsy-dialog--compact</code>.</p>
+    <p>Use <code>variant="negative"</code> for an action that discards work. The example owns the draft, saved values and clipboard operations. The button supplies the CSS class. The dialog manages focus.</p>
+  </div>
+</guide-comparison>

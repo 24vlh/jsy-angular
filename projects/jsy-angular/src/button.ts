@@ -1,6 +1,6 @@
 import { booleanAttribute, Directive, input } from "@angular/core";
 
-export type JsyButtonVariant = "default" | "primary" | "quiet" | "ink";
+export type JsyButtonVariant = "default" | "primary" | "quiet" | "ink" | "negative";
 
 /** The native button retains type, form, accessible name and activation. */
 @Directive({
@@ -9,6 +9,7 @@ export type JsyButtonVariant = "default" | "primary" | "quiet" | "ink";
     class: "jsy-button",
     "[class.jsy-button--primary]": 'variant() === "primary"',
     "[class.jsy-button--quiet]": 'variant() === "quiet"',
+    "[class.jsy-button--negative]": 'variant() === "negative"',
     "[class.jsy-button--ink]": 'variant() === "ink"',
     "[disabled]": "disabled() || busy()",
     "[attr.aria-busy]": 'busy() ? "true" : null',

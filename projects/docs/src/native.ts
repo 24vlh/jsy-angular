@@ -1,5 +1,6 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject } from "@angular/core";
 import { mount as buttons } from "./examples/buttons/native.js";
+import { mount as panel } from "./examples/cards/native.js";
 import { mount as dateTime } from "./examples/date-time/native.js";
 import { mount as dialogs } from "./examples/dialogs/native.js";
 import { mount as display } from "./examples/display/native.js";
@@ -10,6 +11,7 @@ import { mount as menus } from "./examples/menus/native.js";
 import { mount as notifications } from "./examples/notifications/native.js";
 import { mount as quantities } from "./examples/quantities/native.js";
 import { mount as records } from "./examples/record-inspector/native.js";
+import { mount as results } from "./examples/records/native.js";
 import { mount as search } from "./examples/searchable-selection/native.js";
 import { mount as tabs } from "./examples/tabs/native.js";
 import { mount as workspace } from "./examples/workspace/native.js";
@@ -124,5 +126,18 @@ export class NativeRecords {
 export class NativeWorkspace {
   constructor() {
     mountExample(workspace);
+  }
+}
+
+@Component({ selector: "native-results", templateUrl: "./examples/records/native.html" })
+export class NativeResults {
+  constructor() {
+    mountExample(results);
+  }
+}
+@Component({ selector: "native-panel", templateUrl: "./examples/cards/native.html" })
+export class NativePanel {
+  constructor() {
+    mountExample(panel);
   }
 }

@@ -1,6 +1,6 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection and a resizable workspace. Both packages are private build previews in public source repositories. No registry installation or publication is required.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace and sortable results. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
 ## Try the guide
 
@@ -28,6 +28,8 @@ pnpm dev
 - [File chooser](http://127.0.0.1:4200/files) accepts files from the native picker or a drop. Choose **Try two files**, then **Try empty file**. The first list remains available. The preview keeps only names and sizes in memory.
 - [Selection and inspection](http://127.0.0.1:4200/record-inspector) lets you check Basin log B24, inspect Pier survey P08 and filter by **Pier**. Choose **Review selected** to see B24 listed as hidden.
 - [Resizable workspace](http://127.0.0.1:4200/workspace) lets you resize a list and inspect a reading. Open Pier survey P08, adjust the divider and narrow the window until the panes stack. Widen it again to recover the split and the reading.
+- [Sortable results](http://127.0.0.1:4200/records) keeps the current page visible while a request runs. Sort by **Reports**, open page 2 and search for **Pier**. Choose a slow or failed reply to try Cancel and Retry.
+- [Application panels](http://127.0.0.1:4200/cards) shows an editable report and a chart with a data drawer. Copy its ID, edit the notes and check the actions in a short window.
 
 Each page compares independent HTML and Angular examples, shows the running source and lists the required CSS files. The guide stores display preferences locally when available. The examples keep data in memory.
 
@@ -64,6 +66,10 @@ Use `JsyFileChooser` from the forms entry. Load the foundation, field, file and 
 Import `JsyScopedSelection` from `@24vlh/jsy-angular/operations`. Load the foundation, button, choice and collection styles. The [archive desk](projects/docs/src/examples/record-inspector/angular.html) also uses field, notice and dialog styles. Send the visible records, all checked IDs and the inspected ID together with a revision. The [sample application](projects/docs/src/examples/record-inspector/records.js) checks that revision before accepting a request and reconciles merged or retired records during refresh.
 
 Import `JsyWorkspace` from the operations entry. Load the foundation, button and field styles plus `patterns/workspace.css`. The [reading layout](projects/docs/src/examples/workspace/angular.html) also uses `components/data.css` for the measurements. Project the list and details separately. The [example host](projects/docs/src/examples/workspace/angular.ts) sets the allowed percentages, keeps the width in memory and chooses which reading to inspect.
+
+Import `JsyResultWindow` and `JsySort` from the operations entry. Load foundation, button, table and pagination styles. The [station table](projects/docs/src/examples/records/angular.html) also uses field styles for search. Supply one accepted snapshot alongside the matching rows. The [example host](projects/docs/src/examples/records/stations.js) handles filtering, sort order, pagination, cancellation and late replies.
+
+The [application panel](projects/docs/src/examples/cards/angular.html) uses `JsyButton` with `variant="negative"` for Discard edits. Add `.jsy-dialog--scroll` to a native dialog with `jsyDialog`. Keep the header, scrolling body and footer as siblings. Use `[compactSteps]="true"` on a guided form to shorten the progress indicator.
 
 The [report editor template](projects/docs/src/examples/dialogs/angular.html) and [host component](projects/docs/src/examples/dialogs/angular.ts) show how to open a native modal, supply its name, accept or decline a close request and handle a failed operation. See the [architecture](ARCHITECTURE.md) for the responsibility and packaging boundaries.
 

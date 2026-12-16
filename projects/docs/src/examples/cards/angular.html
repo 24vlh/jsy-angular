@@ -1,0 +1,80 @@
+<div class="jsy-stack">
+  <article class="jsy-card jsy-card--panel">
+    <header class="jsy-card__header">
+      <h3 class="jsy-card__title">{{ saved().title }}</h3>
+      <div class="jsy-card__actions">
+        <button jsyButton variant="quiet" type="button" aria-haspopup="dialog" (click)="editing.set(true)"><svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16L17 3Q18 2 19 3L21 5Q22 6 21 7L8 20L3 21Z M15 5L19 9"/></svg> Edit</button>
+      </div>
+    </header>
+    <div class="jsy-card__body">
+      <dl class="jsy-facts jsy-facts--actions">
+        <div><dt>Area</dt><dd data-area>{{ saved().area }}</dd></div>
+        <div><dt>Notes</dt><dd data-notes>{{ saved().notes }}</dd></div>
+        <div><dt>Report ID</dt><dd>
+          <span class="jsy-facts__value" #identifier>readings-harbour-morning-0600-0800</span>
+          <button jsyButton type="button" (click)="copy(identifier.textContent || '', 'Report ID')"><svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9H21V21H9Z M15 5V3H3V15H5"/></svg> Copy</button>
+        </dd></div>
+      </dl>
+      <small role="status">{{ message() }}</small>
+      <figure class="jsy-trend jsy-stack">
+        <figcaption class="jsy-cluster">
+          <strong>Water level in metres</strong>
+          <span><svg class="jsy-trend__key" viewBox="0 0 28 16" aria-hidden="true"><path class="jsy-trend__line" d="M2 8H24"/></svg> North basin, solid</span>
+          <span><svg class="jsy-trend__key" viewBox="0 0 28 16" aria-hidden="true"><path class="jsy-trend__line jsy-trend__line--comparison" d="M2 8H24"/></svg> East channel, dashed</span>
+        </figcaption>
+        <div class="jsy-trend__plot" aria-hidden="true">
+          <div class="jsy-trend__scale"><span>4</span><span>2</span><span>0</span></div>
+          <svg class="jsy-trend__chart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path class="jsy-trend__grid" d="M0 0H100 M0 50H100 M0 100H100"/>
+            <path class="jsy-trend__line" d="M0 75L50 50L100 25"/>
+            <path class="jsy-trend__line jsy-trend__line--comparison" d="M0 25L50 25L100 50"/>
+          </svg>
+          <div class="jsy-trend__period"><span>06:00</span><span>07:00</span><span>08:00</span></div>
+        </div>
+        <p>Between 06:00 and 08:00 the north basin rose from 1 to 3 metres. The east channel fell from 3 to 2 metres.</p>
+      </figure>
+      <div><button jsyButton type="button" aria-haspopup="dialog" (click)="showTable()">Data table</button></div>
+    </div>
+  </article>
+</div>
+<dialog jsyDialog [opened]="editing()" titleId="desk-heading" [initialFocus]="title" (closeRequested)="pause()" class="jsy-dialog--scroll">
+  <header class="jsy-dialog__header"><h3 id="desk-heading" class="jsy-dialog__title">Edit report</h3></header>
+  <form id="desk-form" class="jsy-dialog__body jsy-stack" #form (submit)="$event.preventDefault(); save(title,area,notes)">
+    <fieldset class="jsy-choices jsy-stack">
+      <legend>Report details</legend>
+      <jsy-field label="Report title" controlId="desk-title"><input jsyFieldControl #title [defaultValue]="saved().title" class="jsy-text-input" name="title" required maxlength="60" pattern=".*\S.*"></jsy-field>
+      <jsy-field label="Area" controlId="desk-area"><input jsyFieldControl #area [defaultValue]="saved().area" class="jsy-text-input" name="area" required maxlength="60" pattern=".*\S.*"></jsy-field>
+    </fieldset>
+    <fieldset class="jsy-choices jsy-stack">
+      <legend>Observations</legend>
+      <jsy-field label="Notes" controlId="desk-notes"><textarea jsyFieldControl #notes [defaultValue]="saved().notes" class="jsy-textarea" name="notes" rows="5" maxlength="240"></textarea></jsy-field>
+    </fieldset>
+  </form>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton variant="negative" type="button" (click)="discard(form)">Discard edits</button>
+    <button jsyButton variant="primary" type="submit" form="desk-form">Save</button>
+  </footer>
+</dialog>
+<dialog jsyDialog [opened]="reading()" titleId="desk-readings" (closeRequested)="hideTable()" class="jsy-dialog--drawer jsy-dialog--start jsy-dialog--compact jsy-dialog--scroll">
+  <header class="jsy-dialog__header"><h3 id="desk-readings" class="jsy-dialog__title">Morning readings</h3></header>
+  <div class="jsy-dialog__body jsy-stack">
+    <p>Water levels in metres, measured on the hour.</p>
+    <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users can scroll the table. -->
+    <section class="jsy-table-scroll" aria-label="Hourly measurements" tabindex="0">
+      <table #readings class="jsy-table jsy-table--actions">
+        <caption>Water levels</caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">North basin</th><th scope="col">East channel</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">06:00</th><td>1</td><td>3</td></tr>
+          <tr><th scope="row">07:00</th><td>2</td><td>3</td></tr>
+          <tr><th scope="row">08:00</th><td>3</td><td>2</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <button jsyButton type="button" (click)="copyTable(readings)">Copy table</button>
+    <small role="status">{{ tableMessage() }}</small>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" (click)="hideTable()">Close</button>
+  </footer>
+</dialog>
