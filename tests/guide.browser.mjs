@@ -297,6 +297,7 @@ async function documentation(page) {
   await page.locator("#theme-violet").check();
   await page.locator("input[name=density]").last().check();
   await page.locator("select").selectOption("125");
+  await page.locator('guide-app[data-jsy-scale="125"]').waitFor();
   await page.reload();
   await page
     .locator(
@@ -305,9 +306,14 @@ async function documentation(page) {
     .waitFor();
   const compact = page.locator("main [data-jsy-density=compact] a");
   const regular = page.getByRole("link", { name: "Try the report editor" });
-  assert.deepEqual(await styles(compact), await styles(regular));
+  const before = await styles(compact);
+  assert.deepEqual(before, await styles(regular));
   await page.locator("input[name=density]").first().check();
-  assert.notDeepEqual(await styles(compact), await styles(regular));
+  // A checked native radio precedes the render of the accepted guide setting.
+  await page.locator("guide-app[data-jsy-density=regular]").waitFor();
+  assert.deepEqual(await styles(compact), before);
+  const height = (link) => link.evaluate((el) => parseFloat(getComputedStyle(el).minHeight));
+  assert.ok((await height(regular)) > (await height(compact)));
   await button(page, "Reset").click();
   await page
     .locator(
@@ -327,11 +333,14 @@ async function narrow() {
   await visit(page, "dialogs", "Dialogs");
   await button(page, "Display").tap();
   await page.locator("select").selectOption("200");
+  await page.locator('guide-app[data-jsy-scale="200"]').waitFor();
   await button(page, "Display").tap();
+  await page.locator("guide-display").waitFor({ state: "hidden" });
   for (const name of ["Dialogs", "Buttons", "Labelled fields", "Getting started"]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await button(page, "Browse").tap();
     await page.getByRole("link", { name, exact: true }).tap();
+    await page.locator("nav").waitFor({ state: "hidden" });
     await page.getByRole("heading", { level: 1, name }).waitFor();
     await page.evaluate(() => {
       document.documentElement.dir = "rtl";
