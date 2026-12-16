@@ -1219,6 +1219,7 @@ async function selective() {
     "jsy-workspace .jsy-facts",
     "jsy-workspace .jsy-facts div:first-child dd",
     "jsy-workspace [aria-expanded]",
+    "jsy-workspace [aria-expanded] svg",
   ]);
   await visit(full, "records", "Sortable results");
   await checkImports(full, [

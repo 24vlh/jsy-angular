@@ -55,7 +55,7 @@ export function mount(root) {
   toggle.onclick = () => {
     cancel();
     const hide = !list.hidden;
-    toggle.textContent = hide ? "Show list" : "Hide list";
+    toggle.querySelector("span").textContent = hide ? "Show list" : "Hide list";
     toggle.setAttribute("aria-expanded", String(!hide));
     list.hidden = divider.hidden = sizing.hidden = hide;
     panes.classList.toggle("jsy-workspace__panes", !hide);

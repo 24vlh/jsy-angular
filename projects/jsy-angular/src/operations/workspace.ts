@@ -40,6 +40,7 @@ export interface JsyWorkspaceBounds {
         </div>
         <button #toggle type="button" jsyButton [attr.aria-expanded]="!collapsed()"
           [attr.aria-controls]="listId()" (click)="collapseRequested.emit(!collapsed())">
+          <ng-content select="[jsyWorkspaceToggleIcon]"/>
           {{ collapsed() ? showLabel() : hideLabel() }}
         </button>
       </div>

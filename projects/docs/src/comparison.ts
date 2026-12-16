@@ -59,7 +59,7 @@ class Source {
 const dependencies = {
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
   records: ["button", "field", "table", "pagination"],
-  workspace: ["button", "field", "data"],
+  workspace: ["button", "field", "data", "icon"],
   quantities: ["button", "field", "quantity"],
   "date-time": ["button", "field", "date-time"],
   "guided-forms": ["button", "field", "choice", "steps", "disclosure"],
