@@ -1,3 +1,5 @@
+export type { JsyMoveRequest, JsyOrderProposal, JsyOrderSnapshot } from "./order";
+export { JsyReorder, type JsyReorderLabels } from "./reorder";
 export {
   type JsyResultSnapshot,
   type JsyResultState,

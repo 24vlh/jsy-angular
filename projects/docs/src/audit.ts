@@ -20,6 +20,7 @@ import {
   JsySearchSelect,
 } from "@24vlh/jsy-angular/forms";
 import {
+  JsyReorder,
   JsyResultWindow,
   JsyScopedSelection,
   JsySort,
@@ -29,6 +30,7 @@ import "./main";
 
 Object.assign(window, {
   installedComponents: {
+    JsyReorder,
     JsyResultWindow,
     JsySort,
     JsyScopedSelection,

@@ -39,6 +39,7 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - Pointer capture keeps a drag local to its divider. The component previews a percentage against the current container and emits a single change on release. Cancellation, loss of capture, a different list, an updated preference or changed container width discards the preview. Keyboard and slider changes are immediate. The CSS container decides when panes stack.
 - `jsy-result-window` takes the accepted `JsyResultSnapshot` separately from the transient `JsyResultState<Request>`. The host projects a native table, supplies translated labels and accepts a new snapshot and its rows together. Keep the last accepted snapshot during loading or failure. Discard stale replies by request identity.
 - `th[jsySort]` renders a sort button and exposes `aria-sort` only for the current column. `sortRequested` carries a field name and `pageRequested` carries a page number. `cancelRequested` and `retryRequested` carry the original request. The host chooses how to order rows, count them, cancel a request or retry it.
+- `jsy-reorder` keeps a working order while the host is in arrange mode. Named buttons and optional drag handles move items between allowed slots. `moveRequested` reports a draft move relative to the next movable ID. Only Save emits `orderProposed`. The host checks its revision and allowed positions before accepting it. Replacing the order, movable set or revision cancels any drag and starts a fresh draft. The host chooses destinations and handles persistence.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -54,13 +55,13 @@ Keep all reusable styling in CSS. No component stylesheets, private selectors, h
 
 Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build:library`) in partial compilation mode following the [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format). Publish a single package with explicit entry points. Add secondary entry points as the corresponding groups are implemented and tested.
 
-| Import                          | Intended use                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| `@24vlh/jsy-angular`            | Common primitives, links, tabs, disclosures, dialogs and other shared controls |
-| `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields               |
-| `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                            |
-| `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                               |
-| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection, resizable workspaces and sortable results |
+| Import                          | Intended use                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `@24vlh/jsy-angular`            | Common primitives, links, tabs, disclosures, dialogs and other shared controls                    |
+| `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields                                  |
+| `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                                               |
+| `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                                                  |
+| `@24vlh/jsy-angular/operations` | Scoped selection, record inspection, resizable workspaces, sortable results and reorderable lists |
 
 Secondary entries can use the root. Keep the root independent of them and avoid circular imports between groups. Export supported symbols explicitly. Keep demonstration services and fixtures outside the library. Importing a button must never initialise a player, load a dashboard or require a forms adapter.
 

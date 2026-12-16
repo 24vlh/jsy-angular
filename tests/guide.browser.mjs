@@ -8,6 +8,7 @@ import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
+import { checkOrder, checkOrderEvents, checkTouchOrder } from "./reorder.mjs";
 import { checkResultEvents, checkResultsTable } from "./results.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 import { checkSelection, checkSelectionEvents } from "./selection.mjs";
@@ -59,6 +60,7 @@ async function consumer(build, options = {}) {
       "workspace",
       "records",
       "cards",
+      "reorder",
       "start",
     ].includes(path)
       ? "index.html"
@@ -363,6 +365,15 @@ async function ownership() {
     await expectComponent(field, "JsyField");
     await expectOwner(field.locator("input,textarea"), "JsyFieldControl");
   }
+  await visit(page, "reorder", "Reorderable lists");
+  const order = angular(page).locator("quick-access");
+  await expectComponent(order.locator("jsy-reorder"), "JsyReorder");
+  await expectOwner(button(order, "Arrange"), "JsyButton");
+  await button(order, "Arrange").click();
+  await button(order, "Move Files up").waitFor();
+  for (const action of await order.locator("jsy-reorder button").all())
+    await expectOwner(action, "JsyButton");
+  await checkOrderEvents(page, order);
   await page.close();
 }
 
@@ -668,6 +679,32 @@ async function workspaces() {
   await page.close();
 }
 
+async function orders() {
+  const { page } = await consumer("docs", {
+    hasTouch: true,
+    viewport: { width: 1440, height: 1040 },
+  });
+  await visit(page, "reorder", "Reorderable lists");
+  for (const root of [
+    native(page).locator("native-order"),
+    angular(page).locator("quick-access"),
+  ]) {
+    await checkOrder(page, root);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const root of [
+    native(page).locator("native-order"),
+    angular(page).locator("quick-access"),
+  ]) {
+    await checkTouchOrder(page, root);
+  }
+  await angular(page).locator("quick-access a").first().tap();
+  await page.getByRole("heading", { level: 1, name: "File chooser" }).waitFor();
+  await page.goBack();
+  await page.getByRole("heading", { level: 1, name: "Reorderable lists" }).waitFor();
+  await page.close();
+}
+
 async function documentation(page) {
   const fixtures = [
     ["dialogs", "Dialogs"],
@@ -686,6 +723,7 @@ async function documentation(page) {
     ["workspace", "Resizable workspace"],
     ["records", "Sortable results"],
     ["cards", "Application panels"],
+    ["reorder", "Reorderable lists"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -708,6 +746,7 @@ async function documentation(page) {
       if (path === "guided-forms") names.push("plan.js");
       if (path === "files") names.push("attachments.js");
       if (path === "record-inspector") names.push("records.js");
+      if (path === "reorder") names.push("tools.js");
       if (path === "records") names.push("stations.js");
       for (const [index, name] of names.entries()) {
         const code = scope.locator("pre code").nth(index);
@@ -891,6 +930,12 @@ async function panels() {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/reorder/native.html`);
+  assert.equal(await page.getByRole("button").count(), 0);
+  assert.deepEqual(
+    await page.getByRole("link").evaluateAll((links) => links.map((a) => a.pathname)),
+    ["/workspace", "/records", "/files", "/start"],
+  );
   await page.goto(`${origin}/examples/cards/native.html`);
   assert.equal(await page.getByRole("button").count(), 1);
   await button(page, "Data table").press("Enter");
@@ -987,6 +1032,7 @@ async function narrow() {
     "Resizable workspace",
     "Sortable results",
     "Application panels",
+    "Reorderable lists",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1000,6 +1046,15 @@ async function narrow() {
     });
     if (name !== "Getting started") await angular(page).locator("pre code").first().waitFor();
     await fits(page);
+    if (name === "Reorderable lists") {
+      for (const area of [native(page), angular(page)]) {
+        await button(area, "Arrange").tap();
+        await button(area, "Move Files up").tap();
+        await area.getByText("Files moved to position 2 of 4.").waitFor();
+        await fits(page);
+        await button(area, "Cancel").tap();
+      }
+    }
     if (name === "Application panels") {
       const area = angular(page);
       await button(area, "Edit").tap();
@@ -1071,7 +1126,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1245,6 +1300,18 @@ async function selective() {
     "dialog:modal .jsy-button--negative",
     "#desk-notes",
   ]);
+  await visit(full, "reorder", "Reorderable lists");
+  await button(angular(full), "Arrange").click();
+  await checkImports(full, [
+    "native-order .jsy-launcher",
+    "native-order .jsy-launcher li:first-child a",
+    "jsy-reorder .jsy-checkbox",
+    "jsy-reorder .jsy-reorder",
+    "jsy-reorder li:first-child .jsy-reorder__handle",
+    "jsy-reorder li:first-child [data-move=up]",
+    "jsy-reorder li:first-child [data-move=down] svg",
+    "jsy-reorder .jsy-button--primary",
+  ]);
   await full.close();
 }
 
@@ -1295,6 +1362,8 @@ try {
   console.log("Application panels, draft recovery, copying and scrollable dialogs passed.");
   await workspaces();
   console.log("Workspace dragging, cancellation, focus, stacking and restoration passed.");
+  await orders();
+  console.log("Reordering, cancellation, stale drops and touch passed.");
   await nativeFallbacks();
   await narrow();
   await selective();

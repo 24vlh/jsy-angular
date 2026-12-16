@@ -1,0 +1,29 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <h3 class="jsy-card__title">Quick access</h3>
+    <button #arrangeButton jsyButton type="button" variant="primary"
+      [hidden]="mode() === 'arrange'" (click)="arrange()">Arrange</button>
+  </div>
+  <jsy-reorder [mode]="mode()" [snapshot]="order()" [labels]="labels"
+    [returnTarget]="arrangeButton" [dragHandles]="handles()"
+    (orderProposed)="save($event)" (cancelRequested)="cancel()">
+    <ol class="jsy-launcher jsy-launcher--list" aria-label="Quick access">
+      @for (id of order().orderedIds; track id) {
+        <li>
+          <a class="jsy-launcher__link" href="/{{id}}">
+            <span class="jsy-launcher__symbol"><svg class="jsy-icon jsy-icon--large" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="tool(id).icon"/></svg></span>
+            <span><strong>{{tool(id).label}}</strong><small>{{tool(id).detail}}</small></span>
+          </a>
+        </li>
+      }
+    </ol>
+    <div jsyReorderOptions class="jsy-cluster">
+      <label class="jsy-choice">
+        <input #drag type="checkbox" class="jsy-checkbox" [checked]="handles()" (change)="handles.set(drag.checked)">
+        Drag handles
+      </label>
+      <button jsyButton type="button" variant="quiet" (click)="refresh()">Refresh tools</button>
+    </div>
+  </jsy-reorder>
+  <small role="status">{{message()}}</small>
+</div>

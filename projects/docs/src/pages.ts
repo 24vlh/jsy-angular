@@ -15,6 +15,7 @@ import { ReportResults } from "./examples/notifications/angular";
 import { DepthEditor } from "./examples/quantities/angular";
 import { ArchiveDesk } from "./examples/record-inspector/angular";
 import { StationTable } from "./examples/records/angular";
+import { QuickAccess } from "./examples/reorder/angular";
 import { StationSearch } from "./examples/searchable-selection/angular";
 import { StationViews } from "./examples/tabs/angular";
 import { LogWorkspace } from "./examples/workspace/angular";
@@ -28,6 +29,7 @@ import {
   NativeGuidedForms,
   NativeMenus,
   NativeNotifications,
+  NativeOrder,
   NativePanel,
   NativeQuantities,
   NativeRecords,
@@ -155,3 +157,10 @@ export class Records {}
   host: { class: "jsy-stack" },
 })
 export class Cards {}
+
+@Component({
+  imports: [Comparison, QuickAccess, NativeOrder],
+  templateUrl: "./reorder.html",
+  host: { class: "jsy-stack" },
+})
+export class Reorder {}

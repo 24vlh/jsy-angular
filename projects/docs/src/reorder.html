@@ -1,0 +1,23 @@
+<h1>Reorderable lists</h1>
+<p>Choose <strong>Arrange</strong> to move shortcuts without opening them. Move <strong>Files</strong> up twice, then choose <strong>Cancel</strong>. Repeat the move and choose <strong>Save order</strong> to keep Files first.</p>
+<guide-comparison example="reorder">
+  <native-order native/>
+  <quick-access angular/>
+  <h2 class="guide-doc-title">Try a move three ways</h2>
+  <div>
+    <p>Click an arrow or focus it and press Enter or Space. You can also press the Up and Down arrow keys. Focus follows the shortcut, and the message below the list gives its new position. Turn off <strong>Drag handles</strong> to use just the buttons.</p>
+    <p>Drag the dotted handle over another movable shortcut. The line shows where the shortcut will land. Release outside the list or press Escape to cancel that drag. Press Escape again or choose Cancel to discard the entire draft.</p>
+    <h3>Change the available tools</h3>
+    <p><strong>Refresh tools</strong> removes Files or brings it back. Each refresh starts a new draft from the saved order. Guide keeps the last position in this example. Each panel keeps its own order until you leave the page. The links open other guide pages.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyReorder</summary>
+      <div class="jsy-disclosure__body">
+        <p>Project the links into <code>jsy-reorder</code>. Switch <code>mode</code> from <code>view</code> to <code>arrange</code> to show the editor. Pass the Arrange button as <code>returnTarget</code>. Supply translated names and position messages through <code>JsyReorderLabels</code>. Put optional controls in <code>jsyReorderOptions</code>.</p>
+        <p>Pass a <code>JsyOrderSnapshot</code> with a revision and unique <code>orderedIds</code>. Omit <code>movableIds</code> to allow every item to move. IDs outside that set keep their slots. Replace the snapshot and advance the revision when the accepted order or available tools change.</p>
+        <p>Set <code>[dragHandles]="true"</code> to offer dragging. The buttons work independently. Each <code>moveRequested</code> reports the revision, moved ID and the next movable ID in <code>beforeId</code>, or null at the end. Use this event to observe the draft.</p>
+        <p>Save emits <code>orderProposed</code> with the revision and the full order. Check that the revision, membership and allowed positions are still valid before accepting. Supply the accepted snapshot and return to view mode. On <code>cancelRequested</code>, return to view mode with the previous snapshot.</p>
+        <p>Copy <code>tools.js</code> with either example. It supplies the sample destinations and checks proposals. Without scripts, the HTML keeps all four links available in their original order.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

@@ -23,6 +23,7 @@ import {
   Quantities,
   RecordInspector,
   Records,
+  Reorder,
   SearchableSelection,
   Start,
   Surfaces,
@@ -127,6 +128,12 @@ const pages = [
     label: "Application panels",
     component: Cards,
     icon: "M3 4h18v16H3zM3 10h18M6 7h3m8 0h1M6 17l4-4 4 3 4-4",
+  },
+  {
+    path: "reorder",
+    label: "Reorderable lists",
+    component: Reorder,
+    icon: "M7 4v16M3 8l4-4 4 4M3 16l4 4 4-4M14 5h7m-7 7h7m-7 7h7",
   },
 ];
 const routes: Routes = [
