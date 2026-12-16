@@ -11,14 +11,18 @@ import { assertPublicFile } from "./privacy.mjs";
 
 const run = promisify(execFile);
 const packageName = "@24vlh/jsy-angular";
+const entryPoints = {
+  ".": "24vlh-jsy-angular",
+  "./forms": "24vlh-jsy-angular-forms",
+  "./operations": "24vlh-jsy-angular-operations",
+};
 const expected = [
   "package.json",
-  "fesm2022/24vlh-jsy-angular.mjs",
-  "types/24vlh-jsy-angular.d.ts",
-  "fesm2022/24vlh-jsy-angular.mjs.map",
-  "fesm2022/24vlh-jsy-angular-forms.mjs",
-  "types/24vlh-jsy-angular-forms.d.ts",
-  "fesm2022/24vlh-jsy-angular-forms.mjs.map",
+  ...Object.values(entryPoints).flatMap((name) => [
+    `fesm2022/${name}.mjs`,
+    `types/${name}.d.ts`,
+    `fesm2022/${name}.mjs.map`,
+  ]),
 ];
 
 function checkManifest(pkg) {
@@ -39,16 +43,20 @@ function checkManifest(pkg) {
     "@24vlh/jsy-css": "0.0.0",
   });
   assert.deepEqual(pkg.exports, {
-    ".": { default: `./${expected[1]}`, types: `./${expected[2]}` },
-    "./forms": { default: `./${expected[4]}`, types: `./${expected[5]}` },
+    ...Object.fromEntries(
+      Object.entries(entryPoints).map(([entry, name]) => [
+        entry,
+        { default: `./fesm2022/${name}.mjs`, types: `./types/${name}.d.ts` },
+      ]),
+    ),
     "./package.json": { default: "./package.json" },
   });
 }
 
 export async function inspectArchive(archive) {
   const missing = new Set(expected.map((name) => `package/${name}`));
-  // The two public entries share one generated button module. Require the exact
-  // same module in both imports, the archive and its corresponding source map.
+  // All public entries share one generated button module. Require the exact
+  // same module in their imports, the archive and its corresponding source map.
   let shared;
   const imports = [];
   for await (const item of entries(archive, { strict: true })) {
@@ -78,7 +86,7 @@ export async function inspectArchive(archive) {
   assert.equal(missing.size, 0, "Missing archive entries");
   assert.ok(shared, "Missing shared button");
   assert.ok(
-    imports.length === 2 && imports.every((name) => name === shared),
+    imports.length === Object.keys(entryPoints).length && imports.every((name) => name === shared),
     "Button module mismatch",
   );
 }
@@ -118,7 +126,7 @@ async function verifyConsumer() {
 
 async function checkInstallation(cwd) {
   const consumer = createRequire(join(cwd, "package.json"));
-  const entriesToCheck = [packageName, `${packageName}/forms`];
+  const entriesToCheck = Object.keys(entryPoints).map((entry) => packageName + entry.slice(1));
   const css = "@24vlh/jsy-css/foundation.css";
   for (const id of [
     ...entriesToCheck,

@@ -1,0 +1,23 @@
+<h1>Selection and inspection</h1>
+<p>Inspect one record while keeping another selected. Check <strong>Basin log B24</strong>, choose the name <strong>Pier survey P08</strong> and search for <strong>Pier</strong>. Open <strong>Review selected</strong> to see B24 listed as hidden.</p>
+<guide-comparison example="record-inspector">
+  <native-records native/>
+  <archive-desk angular/>
+  <h2 class="guide-doc-title">Check the scope of a selection</h2>
+  <div>
+    <p>Use Space to check or uncheck a record. A record name opens its details independently. The outline follows the inspected record. Use <strong>Return to list</strong> to focus its name, or the search field if the record is hidden.</p>
+    <p>With the Pier filter active, choose <strong>Select visible</strong>. Review now includes B24 and P08. <strong>Clear hidden</strong> removes B24 and keeps P08. Clear the search to see the full list again. You can inspect the view-only reef survey at any time while it is listed.</p>
+    <h3>Refresh an archive</h3>
+    <p>With Coast open and the search cleared, leave only the two Basin logs checked and inspect B24. Choose <strong>Refresh records</strong>. Try changing a checkbox while the refresh runs. The message explains why your selection stays unchanged. When B24 merges into B12, the selection and inspector follow the surviving ID. The review counts the combined record once.</p>
+    <p>Check and inspect Cove log C31, then refresh again. The original records return, C31 leaves the selection and the inspector asks you to choose a record. Switching between Coast and River clears the search and selection, and discards any earlier refresh. Both examples run locally and independently.</p>
+    <details class="jsy-disclosure">
+      <summary>JsyScopedSelection</summary>
+      <div class="jsy-disclosure__body">
+        <p>Pass a <code>JsySelectionSnapshot</code> with a new <code>revision</code> for each change. Include the visible <code>items</code> in display order, the full <code>checkedIds</code> and a separate <code>activeId</code>. Give each item a stable unique ID and distinct <code>selectLabel</code> and <code>inspectLabel</code>. A disabled checkbox still allows inspection.</p>
+        <p>Set <code>listLabel</code>, <code>emptyLabel</code>, <code>selectVisibleLabel</code> and <code>clearHiddenLabel</code>. Supply a <code>summary</code> function for the live counts. Use <code>counts()</code> and <code>hiddenIds()</code> in your review. Supply a unique <code>inspectorId</code> and a focusable <code>returnTarget</code> for <code>focusRecord()</code>.</p>
+        <p>Project the detail area with <code>jsyInspector</code> and additional controls with <code>jsySelectionActions</code>. Handle <code>toggleRequested</code> and <code>inspectRequested</code> by ID. <code>selectVisibleRequested</code> contains the eligible visible IDs. <code>clearHiddenRequested</code> contains the hidden selection.</p>
+        <p>Check the revision and permissions before accepting a request. Keep the current selection on rejection. Your application resolves merged and missing records, applies filters and decides when a selection expires. Copy <code>records.js</code> alongside either example for the sample archive rules.</p>
+      </div>
+    </details>
+  </div>
+</guide-comparison>

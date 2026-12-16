@@ -19,10 +19,12 @@ import {
   JsyQuantity,
   JsySearchSelect,
 } from "@24vlh/jsy-angular/forms";
+import { JsyScopedSelection } from "@24vlh/jsy-angular/operations";
 import "./main";
 
 Object.assign(window, {
   installedComponents: {
+    JsyScopedSelection,
     JsyFileChooser,
     JsyGuidedForm,
     JsyQuantity,

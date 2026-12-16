@@ -10,6 +10,8 @@ import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 
+import { checkSelection, checkSelectionEvents } from "./selection.mjs";
+
 const origin = "http://127.0.0.1:4200";
 const local = process.env.PATH.split(delimiter)
   .map((dir) => join(dir, "chromium-browser"))
@@ -52,6 +54,7 @@ async function consumer(build, options = {}) {
       "date-time",
       "guided-forms",
       "files",
+      "record-inspector",
       "start",
     ].includes(path)
       ? "index.html"
@@ -312,6 +315,16 @@ async function ownership() {
   await expectOwner(button(angular(page), "Try two files"), "JsyButton");
   await checkFileEvents(chooser);
   await expectOwner(chooser.locator("li button").first(), "JsyButton");
+  await visit(page, "record-inspector", "Selection and inspection");
+  const records = angular(page).locator("archive-desk");
+  await expectComponent(records.locator("jsy-scoped-selection"), "JsyScopedSelection");
+  await expectOwner(records.locator("dialog"), "JsyDialog");
+  await expectOwner(button(records, "Select visible"), "JsyButton");
+  for (const field of await records.locator("jsy-field").all()) {
+    await expectComponent(field, "JsyField");
+    await expectOwner(field.locator("input, select"), "JsyFieldControl");
+  }
+  await checkSelectionEvents(records);
   await page.close();
 }
 
@@ -589,6 +602,7 @@ async function interactionExamples() {
     ["date-time", "Date and time", checkDateTime],
     ["guided-forms", "Guided forms", checkGuidedForm],
     ["files", "File chooser", checkFiles],
+    ["record-inspector", "Selection and inspection", checkSelection],
   ]) {
     const { page } = await consumer("docs");
     await page.clock.install();
@@ -613,6 +627,7 @@ async function documentation(page) {
     ["date-time", "Date and time"],
     ["guided-forms", "Guided forms"],
     ["files", "File chooser"],
+    ["record-inspector", "Selection and inspection"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -634,6 +649,7 @@ async function documentation(page) {
       const names = [`${file}.html`, file === "angular" ? "angular.ts" : "native.js"];
       if (path === "guided-forms") names.push("plan.js");
       if (path === "files") names.push("attachments.js");
+      if (path === "record-inspector") names.push("records.js");
       for (const [index, name] of names.entries()) {
         const code = scope.locator("pre code").nth(index);
         await code.waitFor();
@@ -710,6 +726,12 @@ async function documentation(page) {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/record-inspector/native.html`);
+  const log = page.getByRole("checkbox", { name: /Basin log B24/ });
+  await log.press("Space");
+  assert.ok(await log.isChecked());
+  assert.ok(await page.getByRole("checkbox", { name: /Reef survey/ }).isDisabled());
+  assert.equal(await page.getByRole("button").count(), 0);
   await page.goto(`${origin}/examples/files/native.html`);
   const picker = page.locator("input.jsy-file");
   assert.ok(await picker.isVisible());
@@ -778,6 +800,7 @@ async function narrow() {
     "Date and time",
     "Guided forms",
     "File chooser",
+    "Selection and inspection",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -791,6 +814,15 @@ async function narrow() {
     });
     if (name !== "Getting started") await angular(page).locator("pre code").first().waitFor();
     await fits(page);
+    if (name === "Selection and inspection") {
+      await button(angular(page), "Select visible").tap();
+      await button(angular(page), "Review selected").tap();
+      const review = page.getByRole("dialog");
+      await review.waitFor();
+      assert.ok(await review.evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await button(review, "Close review").tap();
+      await review.waitFor({ state: "hidden" });
+    }
     if (name === "Dialogs") {
       await button(angular(page), "Edit title").tap();
       const dialog = page.getByRole("dialog");
@@ -824,14 +856,14 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
   assert.match(inputs, /node_modules\/@24vlh\/jsy-angular\//);
   assert.doesNotMatch(
     inputs,
-    /node_modules\/@angular\/(?:forms|router)\/|jsy-angular-forms|projects\/jsy-angular\/src/,
+    /node_modules\/@angular\/(?:forms|router)\/|jsy-angular-(?:forms|operations)|projects\/jsy-angular\/src/,
   );
   await page.close();
 
@@ -947,6 +979,21 @@ async function selective() {
     "jsy-file-chooser li:first-child button",
     "report-attachments label:first-child .jsy-checkbox",
   ]);
+  await visit(full, "record-inspector", "Selection and inspection");
+  await button(angular(full), "Select visible").click();
+  await button(angular(full), "Review selected").click();
+  await full.locator("dialog:modal").waitFor();
+  await checkImports(full, [
+    "#archive",
+    "#record-search",
+    "jsy-scoped-selection .jsy-collection",
+    "jsy-scoped-selection li:first-child",
+    "jsy-scoped-selection [aria-current=true]",
+    "jsy-scoped-selection li:first-child input",
+    "archive-desk .jsy-notice",
+    "dialog:modal",
+    "dialog:modal button",
+  ]);
   await full.close();
 }
 
@@ -991,7 +1038,7 @@ try {
   );
   await interactionExamples();
   console.log(
-    "Announcements, tabs, commands, search, quantity, date/time, guided form and file chooser interactions passed.",
+    "Announcements, tabs, commands, search, quantity, date/time, guided form, file chooser, selection and inspection interactions passed.",
   );
   await nativeFallbacks();
   await narrow();

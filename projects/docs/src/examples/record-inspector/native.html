@@ -1,0 +1,58 @@
+<fieldset class="jsy-choices" data-fallback>
+  <legend>Coast records</legend>
+  <label class="jsy-choice"><input type="checkbox" class="jsy-checkbox"> Basin log B12 · North gauge</label>
+  <label class="jsy-choice"><input type="checkbox" class="jsy-checkbox"> Basin log B24 · South gauge</label>
+  <label class="jsy-choice"><input type="checkbox" class="jsy-checkbox"> Pier survey P08 · East gauge</label>
+  <label class="jsy-choice"><input type="checkbox" class="jsy-checkbox" disabled> Reef survey R19 · View only</label>
+</fieldset>
+<div class="jsy-stack" data-desk hidden>
+  <div class="jsy-cluster">
+    <div class="jsy-field">
+      <label class="jsy-field__label" for="plain-archive">Archive</label>
+      <select class="jsy-select" id="plain-archive"><option>Coast</option><option>River</option></select>
+    </div>
+    <div class="jsy-field">
+      <label class="jsy-field__label" for="plain-search">Find records</label>
+      <input class="jsy-text-input" id="plain-search" type="search" placeholder="Name or ID">
+    </div>
+  </div>
+  <div class="jsy-stack">
+    <div>
+      <ul class="jsy-collection" aria-label="Records"></ul>
+      <p data-empty hidden>No matching records.</p>
+    </div>
+    <div class="jsy-cluster">
+      <button class="jsy-button" type="button" data-select>Select visible</button>
+      <button class="jsy-button jsy-button--quiet" type="button" data-clear>Clear hidden</button>
+      <button class="jsy-button jsy-button--primary" type="button" data-review aria-haspopup="dialog">Review selected</button>
+    </div>
+    <span role="status" data-counts></span>
+    <div id="plain-detail" class="jsy-notice">
+      <div class="jsy-notice__content jsy-cluster">
+        <div aria-live="polite">
+          <strong></strong>
+          <p class="jsy-notice__message"></p>
+          <small hidden>Hidden by filter</small>
+        </div>
+        <button class="jsy-button jsy-button--quiet" type="button" data-return>Return to list</button>
+      </div>
+    </div>
+  </div>
+  <div class="jsy-cluster">
+    <button class="jsy-button" type="button" data-refresh>Refresh records</button>
+    <small role="status"></small>
+  </div>
+</div>
+
+<dialog class="jsy-dialog" aria-labelledby="plain-review-title">
+  <header class="jsy-dialog__header">
+    <h3 id="plain-review-title" tabindex="-1" class="jsy-dialog__title">Review selected records</h3>
+  </header>
+  <div class="jsy-dialog__body jsy-stack">
+    <strong></strong>
+    <ul></ul>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button class="jsy-button" type="button">Close review</button>
+  </footer>
+</dialog>

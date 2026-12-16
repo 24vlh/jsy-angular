@@ -9,6 +9,7 @@ import { mount as guided } from "./examples/guided-forms/native.js";
 import { mount as menus } from "./examples/menus/native.js";
 import { mount as notifications } from "./examples/notifications/native.js";
 import { mount as quantities } from "./examples/quantities/native.js";
+import { mount as records } from "./examples/record-inspector/native.js";
 import { mount as search } from "./examples/searchable-selection/native.js";
 import { mount as tabs } from "./examples/tabs/native.js";
 
@@ -108,5 +109,12 @@ export class NativeGuidedForms {
 export class NativeFiles {
   constructor() {
     mountExample(files);
+  }
+}
+
+@Component({ selector: "native-records", templateUrl: "./examples/record-inspector/native.html" })
+export class NativeRecords {
+  constructor() {
+    mountExample(records);
   }
 }

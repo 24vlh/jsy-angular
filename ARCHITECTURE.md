@@ -1,6 +1,6 @@
 # JSY Angular architecture
 
-The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The guide installs one Angular archive and one CSS archive. Content, media and operations remain proposals.
+The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection and record inspection. The guide installs one Angular archive and one CSS archive. Content and media remain proposals.
 
 ## How an interaction crosses the boundary
 
@@ -33,6 +33,8 @@ In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the applic
 - A guided form accepts one review request at a time. The host increments the draft revision on every edit, including a change of destination. A cancelled request, a superseded revision or a changed step invalidates its reply. Pass the original request to `finishReview` before applying a result. The host confirms only a matching reviewed revision and validates replacement data before changing any part of the draft.
 - `jsy-file-chooser` presents a native file input and a drop target. Each `filesProposed` event contains one batch. The input clears after selection so the user can choose the same file again. Cancellation and removal requests are separate events. The control restores focus when the host removes the focused row.
 - The application decides which files to keep, how to validate them and when to process them. Supply display metadata with unique IDs even for identical names. Keep any accepted file objects with the host for explicit submission. The guide uses metadata only. It never uploads a selection or puts filenames in the address, copied source or saved preferences.
+- `jsy-scoped-selection` renders a checkbox and an inspection button for each visible record. A revision identifies the displayed records, the complete checked set and the inspected record. The control reports visible and hidden counts and requests changes against that revision. The application supplies the next accepted state and the inspector content.
+- The host checks eligibility, resolves merged and missing records and retires outstanding work when the workspace changes. Preserve checked IDs across filters to review hidden records. Use stable IDs to restore focus after a reorder and provide a focus target for an empty list.
 - The application supplies routes, data access, product text, artwork, authorisation, validation policy and persistent preferences. Components expose the choices and results. They never install a global theme, choose a product identity or silently write preferences.
 - Guard browser-only work during server rendering. Release observers, timers, event listeners and media resources when their owner changes or is destroyed. Ignore late results for a previous resource. A media integration loads external resources only when the host explicitly enables it.
 
@@ -54,7 +56,7 @@ Build `@24vlh/jsy-angular` with the Angular CLI library builder (`@angular/build
 | `@24vlh/jsy-angular/forms`      | Form integration, validation presentation and coordinated fields               |
 | `@24vlh/jsy-angular/content`    | Editorial collections, navigation and reading tools                            |
 | `@24vlh/jsy-angular/media`      | Galleries, players and playlists                                               |
-| `@24vlh/jsy-angular/operations` | Application shells, panes, metrics, status, progress and review controls       |
+| `@24vlh/jsy-angular/operations` | Scoped selection and inspection, with workspace and review controls planned    |
 
 Secondary entries can use the root. Keep the root independent of them and avoid circular imports between groups. Export supported symbols explicitly. Keep demonstration services and fixtures outside the library. Importing a button must never initialise a player, load a dashboard or require a forms adapter.
 
@@ -71,7 +73,7 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 
 The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
 
-The reading-list control, labelled fields, article previews, report editor, results, station tabs, menus, searchable selection, quantity, date/time, guided form and file chooser examples use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
+The reading-list control, labelled fields, article previews, report editor, results, station tabs, menus, searchable selection, quantity, date/time, guided form, file chooser and record inspector examples use the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
 
 ## Compatibility and releases
 

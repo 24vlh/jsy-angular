@@ -1,0 +1,59 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <jsy-field controlId="archive" label="Archive">
+      <select jsyFieldControl #archive class="jsy-select" [value]="state().archive"
+        (change)="desk.open(archive.value)">
+        <option>Coast</option>
+        <option>River</option>
+      </select>
+    </jsy-field>
+    <jsy-field controlId="record-search" label="Find records">
+      <input jsyFieldControl #search class="jsy-text-input" type="search" placeholder="Name or ID"
+        [value]="state().query" (input)="desk.filter(search.value)">
+    </jsy-field>
+  </div>
+  <jsy-scoped-selection #scope listLabel="Records" inspectorId="record-detail" [returnTarget]="search"
+    [snapshot]="state().snapshot" [summary]="summary" emptyLabel="No matching records."
+    selectVisibleLabel="Select visible" clearHiddenLabel="Clear hidden"
+    (toggleRequested)="desk.toggle($event)" (inspectRequested)="desk.inspect($event)"
+    (selectVisibleRequested)="desk.change('select', $event)" (clearHiddenRequested)="desk.change('clear', $event)">
+    <button jsySelectionActions jsyButton type="button" variant="primary" aria-haspopup="dialog"
+      [disabled]="!scope.counts().checked || state().pending" (click)="reviewing.set(true)">Review selected</button>
+    <div jsyInspector class="jsy-notice">
+      <div class="jsy-notice__content jsy-cluster">
+        <div aria-live="polite">
+          @if (state().inspected; as row) {
+            <strong>Inspecting {{ row.label }} · {{ row.id }}</strong>
+            <p class="jsy-notice__message">{{ row.reading }}</p>
+            @if (!state().snapshot.items.includes(row)) { <small>Hidden by filter</small> }
+          } @else {
+            <strong>Choose a record to inspect.</strong>
+          }
+        </div>
+        <button jsyButton type="button" variant="quiet" (click)="scope.focusRecord()">Return to list</button>
+      </div>
+    </div>
+  </jsy-scoped-selection>
+  <div class="jsy-cluster">
+    <button jsyButton type="button" [busy]="state().pending" (click)="desk.refresh()">Refresh records</button>
+    <small role="status">{{ state().message || (state().pending ? "Refreshing. Selection paused." : "") }}</small>
+  </div>
+</div>
+
+<dialog jsyDialog [opened]="reviewing()" titleId="review-title" [initialFocus]="heading"
+  [returnTarget]="search" (closeRequested)="reviewing.set(false)">
+  <header class="jsy-dialog__header">
+    <h3 #heading id="review-title" tabindex="-1" class="jsy-dialog__title">Review selected records</h3>
+  </header>
+  <div class="jsy-dialog__body jsy-stack">
+    <strong>{{ state().archive }} · {{ scope.counts().checked }} selected · {{ scope.counts().hidden }} hidden by filter</strong>
+    <ul>
+      @for (row of state().selected; track row.id) {
+        <li>{{ row.label }} · {{ row.id }} @if (scope.hiddenIds().includes(row.id)) { <strong>&nbsp;Hidden by filter</strong> }</li>
+      }
+    </ul>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" (click)="reviewing.set(false)">Close review</button>
+  </footer>
+</dialog>

@@ -20,6 +20,7 @@ import {
   Menus,
   Notifications,
   Quantities,
+  RecordInspector,
   SearchableSelection,
   Start,
   Surfaces,
@@ -99,6 +100,12 @@ const pages = [
     label: "File chooser",
     component: Files,
     icon: "M2 7V5a1 1 0 0 1 1-1h6l2 2h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7ZM2 9h20M12 17v-5m-2 2 2-2 2 2",
+  },
+  {
+    path: "record-inspector",
+    label: "Selection and inspection",
+    component: RecordInspector,
+    icon: "M3 4h7v7H3zM4 7l2 2 3-4M14 5h7m-7 4h5M3 15h7m-7 4h5m12-2a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 3 3",
   },
 ];
 const routes: Routes = [

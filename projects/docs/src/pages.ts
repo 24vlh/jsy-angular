@@ -12,6 +12,7 @@ import { ReportPlan } from "./examples/guided-forms/angular";
 import { StationCommands } from "./examples/menus/angular";
 import { ReportResults } from "./examples/notifications/angular";
 import { DepthEditor } from "./examples/quantities/angular";
+import { ArchiveDesk } from "./examples/record-inspector/angular";
 import { StationSearch } from "./examples/searchable-selection/angular";
 import { StationViews } from "./examples/tabs/angular";
 import {
@@ -25,6 +26,7 @@ import {
   NativeMenus,
   NativeNotifications,
   NativeQuantities,
+  NativeRecords,
   NativeSearch,
   NativeTabs,
 } from "./native";
@@ -119,3 +121,10 @@ export class GuidedForms {}
   host: { class: "jsy-stack" },
 })
 export class Files {}
+
+@Component({
+  imports: [Comparison, ArchiveDesk, NativeRecords],
+  templateUrl: "./record-inspector.html",
+  host: { class: "jsy-stack" },
+})
+export class RecordInspector {}

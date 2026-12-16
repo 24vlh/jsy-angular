@@ -23,6 +23,7 @@ class Source {
     this.loading.set(true);
     const name = this.language();
     const names = [`${name}.html`, name === "angular" ? "angular.ts" : "native.js"];
+    if (this.example() === "record-inspector") names.push("records.js");
     if (this.example() === "files") names.push("attachments.js");
     if (this.example() === "guided-forms") names.push("plan.js");
     try {
@@ -59,6 +60,7 @@ const dependencies = {
   "date-time": ["button", "field", "date-time"],
   "guided-forms": ["button", "field", "choice", "steps", "disclosure"],
   files: ["button", "field", "choice", "file", "icon"],
+  "record-inspector": ["button", "field", "choice", "collection", "notice", "dialog"],
   menus: ["button", "choice", "icon", "status", "popover", "menu"],
   "searchable-selection": ["button", "icon", "field", "combobox"],
   notifications: ["button", "choice", "notice", "toast"],
@@ -94,11 +96,14 @@ export class Comparison {
       "date-time": "JsyButton",
       "guided-forms": "JsyButton",
       files: "JsyButton",
+      "record-inspector": "JsyButton, JsyDialog",
       fields: "JsyButton",
       notifications: "type JsyAnnouncement, JsyAnnouncements, JsyButton",
       tabs: "JsyButton, type JsyTab, JsyTabs",
     };
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
+    if (example === "record-inspector")
+      return `${root}\nimport { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";\nimport { JsyScopedSelection } from "@24vlh/jsy-angular/operations";`;
     if (example === "files")
       return `${root}\nimport { JsyFileChooser } from "@24vlh/jsy-angular/forms";`;
     if (example === "guided-forms")
