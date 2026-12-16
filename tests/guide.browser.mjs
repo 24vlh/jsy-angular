@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
@@ -50,6 +51,7 @@ async function consumer(build, options = {}) {
       "quantities",
       "date-time",
       "guided-forms",
+      "files",
       "start",
     ].includes(path)
       ? "index.html"
@@ -303,6 +305,13 @@ async function ownership() {
   }
   await expectOwner(button(plan, "Continue"), "JsyButton");
   await checkGuideRequests(plan);
+  await visit(page, "files", "File chooser");
+  const chooser = angular(page).locator("jsy-file-chooser");
+  await expectComponent(chooser, "JsyFileChooser");
+  await expectField(chooser.locator("jsy-field"));
+  await expectOwner(button(angular(page), "Try two files"), "JsyButton");
+  await checkFileEvents(chooser);
+  await expectOwner(chooser.locator("li button").first(), "JsyButton");
   await page.close();
 }
 
@@ -579,6 +588,7 @@ async function interactionExamples() {
     ["quantities", "Quantity input", checkQuantity],
     ["date-time", "Date and time", checkDateTime],
     ["guided-forms", "Guided forms", checkGuidedForm],
+    ["files", "File chooser", checkFiles],
   ]) {
     const { page } = await consumer("docs");
     await page.clock.install();
@@ -602,6 +612,7 @@ async function documentation(page) {
     ["quantities", "Quantity input"],
     ["date-time", "Date and time"],
     ["guided-forms", "Guided forms"],
+    ["files", "File chooser"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -609,9 +620,20 @@ async function documentation(page) {
       [native(page), "native"],
       [angular(page), "angular"],
     ]) {
+      if (path === "files") {
+        // Compare all copied sources against disk with a live local selection.
+        const name = "only-in-the-preview.txt";
+        await scope.locator('input[type="file"]').setInputFiles({
+          name,
+          mimeType: "text/plain",
+          buffer: Buffer.from("Sample"),
+        });
+        await scope.getByText(name, { exact: true }).waitFor();
+      }
       await scope.locator("guide-source summary").click();
       const names = [`${file}.html`, file === "angular" ? "angular.ts" : "native.js"];
       if (path === "guided-forms") names.push("plan.js");
+      if (path === "files") names.push("attachments.js");
       for (const [index, name] of names.entries()) {
         const code = scope.locator("pre code").nth(index);
         await code.waitFor();
@@ -688,6 +710,16 @@ async function documentation(page) {
 
 async function nativeFallbacks() {
   const { page } = await consumer("docs", { javaScriptEnabled: false });
+  await page.goto(`${origin}/examples/files/native.html`);
+  const picker = page.locator("input.jsy-file");
+  assert.ok(await picker.isVisible());
+  await picker.setInputFiles({
+    name: "Sample.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("A"),
+  });
+  assert.equal(await picker.evaluate((el) => el.files[0].name), "Sample.txt");
+  assert.ok(await page.locator("ul").isHidden());
   await page.goto(`${origin}/examples/guided-forms/native.html`);
   await page.getByLabel("Report name").fill("Dawn report");
   const folder = page.getByLabel("Team folder", { exact: true });
@@ -745,6 +777,7 @@ async function narrow() {
     "Quantity input",
     "Date and time",
     "Guided forms",
+    "File chooser",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -791,7 +824,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -901,6 +934,19 @@ async function selective() {
     "report-plan button[type=submit]",
     "report-plan summary",
   ]);
+  await visit(full, "files", "File chooser");
+  await button(angular(full), "Try two files").click();
+  await full.locator("jsy-file-chooser li").first().waitFor();
+  await checkImports(full, [
+    "jsy-file-chooser .jsy-file-drop",
+    "jsy-file-chooser .jsy-icon",
+    "#report-files",
+    "#report-files-hint",
+    "jsy-file-chooser .jsy-file-list",
+    "jsy-file-chooser li:first-child",
+    "jsy-file-chooser li:first-child button",
+    "report-attachments label:first-child .jsy-checkbox",
+  ]);
   await full.close();
 }
 
@@ -945,7 +991,7 @@ try {
   );
   await interactionExamples();
   console.log(
-    "Announcements, tabs, commands, search, quantity, date/time and guided form interactions passed.",
+    "Announcements, tabs, commands, search, quantity, date/time, guided form and file chooser interactions passed.",
   );
   await nativeFallbacks();
   await narrow();

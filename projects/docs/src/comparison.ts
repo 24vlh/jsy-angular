@@ -23,6 +23,7 @@ class Source {
     this.loading.set(true);
     const name = this.language();
     const names = [`${name}.html`, name === "angular" ? "angular.ts" : "native.js"];
+    if (this.example() === "files") names.push("attachments.js");
     if (this.example() === "guided-forms") names.push("plan.js");
     try {
       this.files.set(
@@ -57,6 +58,7 @@ const dependencies = {
   quantities: ["button", "field", "quantity"],
   "date-time": ["button", "field", "date-time"],
   "guided-forms": ["button", "field", "choice", "steps", "disclosure"],
+  files: ["button", "field", "choice", "file", "icon"],
   menus: ["button", "choice", "icon", "status", "popover", "menu"],
   "searchable-selection": ["button", "icon", "field", "combobox"],
   notifications: ["button", "choice", "notice", "toast"],
@@ -91,11 +93,14 @@ export class Comparison {
       quantities: "JsyButton",
       "date-time": "JsyButton",
       "guided-forms": "JsyButton",
+      files: "JsyButton",
       fields: "JsyButton",
       notifications: "type JsyAnnouncement, JsyAnnouncements, JsyButton",
       tabs: "JsyButton, type JsyTab, JsyTabs",
     };
     const root = `import { ${names[example]} } from "@24vlh/jsy-angular";`;
+    if (example === "files")
+      return `${root}\nimport { JsyFileChooser } from "@24vlh/jsy-angular/forms";`;
     if (example === "guided-forms")
       return `${root}\nimport { JsyField, JsyFieldControl, JsyFormStep, JsyGuidedForm, type JsyReviewRequest } from "@24vlh/jsy-angular/forms";`;
     if (example === "quantities")

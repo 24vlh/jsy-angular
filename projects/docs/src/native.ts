@@ -4,6 +4,7 @@ import { mount as dateTime } from "./examples/date-time/native.js";
 import { mount as dialogs } from "./examples/dialogs/native.js";
 import { mount as display } from "./examples/display/native.js";
 import { mount as fields } from "./examples/fields/native.js";
+import { mount as files } from "./examples/files/native.js";
 import { mount as guided } from "./examples/guided-forms/native.js";
 import { mount as menus } from "./examples/menus/native.js";
 import { mount as notifications } from "./examples/notifications/native.js";
@@ -100,5 +101,12 @@ export class NativeDateTime {
 export class NativeGuidedForms {
   constructor() {
     mountExample(guided);
+  }
+}
+
+@Component({ selector: "native-files", templateUrl: "./examples/files/native.html" })
+export class NativeFiles {
+  constructor() {
+    mountExample(files);
   }
 }

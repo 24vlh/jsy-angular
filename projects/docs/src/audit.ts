@@ -13,6 +13,7 @@ import {
   JsyDateTime,
   JsyField,
   JsyFieldControl,
+  JsyFileChooser,
   JsyFormStep,
   JsyGuidedForm,
   JsyQuantity,
@@ -22,6 +23,7 @@ import "./main";
 
 Object.assign(window, {
   installedComponents: {
+    JsyFileChooser,
     JsyGuidedForm,
     JsyQuantity,
     JsyDateTime,
