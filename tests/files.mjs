@@ -33,6 +33,8 @@ export async function checkFileEvents(chooser) {
     "cancel",
     ids[1],
   ]);
+  // The host receives the ID synchronously. Wait for Angular to render the accepted list.
+  await chooser.locator("li").nth(1).waitFor({ state: "detached" });
   assert.equal(await chooser.locator("li .jsy-file-list__size").innerText(), "7 bytes");
 }
 
