@@ -2,6 +2,7 @@ import {
   Buttons,
   Cards,
   DateTime,
+  DeveloperInterfaces,
   Dialogs,
   Fields,
   Files,
@@ -188,6 +189,19 @@ export const sections = [
         component: Cards,
         api: "Cards · Fields · Dialogs",
         icon: "M3 4h18v16H3zM3 12h18M7 16h6",
+      },
+    ],
+  },
+  {
+    label: "Developer tools",
+    id: "topic-developer-tools",
+    pages: [
+      {
+        path: "developer",
+        label: "Developer interfaces",
+        component: DeveloperInterfaces,
+        api: "JsyDeveloper · JsyCodeBlock",
+        icon: "M3 4h18v16H3zM3 9h18M9 9v11M6 6.5h1m2 0h1",
       },
     ],
   },

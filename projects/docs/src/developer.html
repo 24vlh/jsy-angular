@@ -1,0 +1,81 @@
+<h1 class="jsy-manual__title">Developer interfaces</h1>
+<p>Build a handbook that keeps a reader’s place and draft while they look up a setting or compare files.</p>
+<guide-imports example="developer">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="developer"
+      heading="Project handbook"
+      instructions="Choose manual setup. Name the kit and open Disk list reference. Back to setup returns to your draft. To inspect the recording interval, open Files and choose sampling.ini.">
+      <kit-handbook/>
+    </section>
+    <section guideExample example="developer" entry="command-sample.component.ts"
+      heading="Copy a console command"
+      instructions="Turn off Wrap lines and scroll to the final option. Copy includes the whole command in either display mode.">
+      <command-sample/>
+    </section>
+    <section guideExample example="developer" entry="edition-notes.ts"
+      heading="Compare two releases"
+      instructions="Switch versions to compare daily storage requirements. Each release has its own link. This local comparison leaves the handbook open.">
+      <edition-notes/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Copy a console command</strong>. The component receives one string, displays it as text and emits that same string when the reader chooses Copy. The host reports the clipboard result.</p>
+    <guide-implementation example="developer" entry="command-sample.component.ts"/>
+    <p><strong>Check the result.</strong> Paste into a text editor. The last option is <code>--include-missing</code>, even when the displayed command wraps. If the browser denies clipboard access, the source stays selectable.</p>
+
+    <h2>Full implementation</h2>
+    <p>Build the project handbook. The component opens help, handles copying and restores focus. Its template supplies the header, search field and articles. The service owns the destination links, browser history and draft for this instance.</p>
+    <ol>
+      <li>Save the three files together in a <code>kit-handbook</code> folder beside your standalone parent component. Keep their filenames.</li>
+      <li>Import <code>KitHandbook</code> from <code>./kit-handbook/kit-handbook.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;kit-handbook /&gt;&lt;/div&gt;</code> in the parent template and load the stylesheet listed below.</li>
+      <li>The sample uses Angular’s <code>Location</code> with a normal path base and reserves fragments beginning with <code>#kit-</code>. If your router owns the fragment, supply its links and accepted page ID instead.</li>
+    </ol>
+    <guide-implementation example="developer"/>
+
+    <h2>JsyDeveloper API</h2>
+    <p>Selector <code>jsy-developer</code>. Import from <code>&#64;24vlh/jsy-angular/operations</code>. Use the same string union for view IDs, article IDs and the accepted destination. The example calls this type <code>Page</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[views]</code></td><td>Required. <code>readonly JsyDeveloperView&lt;Id&gt;[]</code>. Each top link can supply a badge and groups of chapter links. Omit groups for a full-width article like Changes.</td></tr>
+        <tr><td><code>[activeId]</code></td><td>Required. An accepted <code>Id</code>. Matching a chapter also marks its parent view. An unknown ID leaves the navigation unselected and hides the rail. The host decides which content to show.</td></tr>
+        <tr><td><code>navigationId</code></td><td>Required string. Reserve one unique HTML ID per instance for the collapsible navigation. The Browse button references it through <code>aria-controls</code>.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyDeveloperLabels</code>. Supply <code>views</code> and <code>navigation</code> for the two navigation landmarks and <code>browse</code> for the narrow layout button.</td></tr>
+        <tr><td><code>[fullPage]</code></td><td>Boolean, default <code>false</code>. Set to true when the handbook owns the page. The surface fills at least the viewport height and drops its frame.</td></tr>
+        <tr><td><code>(navigationRequested)</code></td><td>Emits one <code>Id</code> on an ordinary click or Enter. Accept by updating <code>activeId</code> and the article together. Leave both unchanged to decline. Modified clicks retain native link behaviour.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Describe a destination</h3>
+    <p>A <code>JsyDeveloperLink&lt;Id&gt;</code> has an <code>id</code>, a visible <code>label</code> and a real <code>href</code>. An optional <code>icon</code> is an SVG path in a 24-unit view box. Supply the actual URL a reader should get when opening the link in another tab.</p>
+    <p>A <code>JsyDeveloperView</code> adds optional <code>badge</code> text and <code>groups</code>. Each <code>JsyDeveloperGroup</code> needs a stable <code>id</code> within its view, a <code>label</code> and a <code>links</code> array. Set <code>current</code> to <code>step</code> for ordered instructions. The default is <code>page</code>.</p>
+    <p>Keep destination IDs unique across the handbook. A view can repeat its own landing link in one group with a different label and the same URL. Supply new arrays when the structure changes.</p>
+    <h3>Place the header and tools</h3>
+    <p>Project a <code>header</code> with <code>jsyDeveloperHeader</code> and <code>class="jsy-project__header"</code> above the view links. A child marked <code>jsyDeveloperTools</code> sits above the chapter list inside the rail. Other content fills the article column. Use <code>&#64;switch</code> to render the accepted page.</p>
+
+    <h2>JsyCodeBlock API</h2>
+    <p>Selector <code>jsy-code-block</code>. The component renders a single labelled listing. Its wrapping control starts on. With wrapping off, focus the source and use the arrow keys to scroll horizontally.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[source]</code></td><td>Required string. Supply the original text, including line breaks. An empty string disables Copy.</td></tr>
+        <tr><td><code>caption</code></td><td>Required string naming the file, command or output.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyCodeLabels</code>. Supply the button labels <code>wrap</code> and <code>copy</code>.</td></tr>
+        <tr><td><code>[message]</code></td><td>Optional string, initially empty. Set the status after the host’s copy attempt and clear it for a new file.</td></tr>
+        <tr><td><code>(copyRequested)</code></td><td>Emits the complete source string. The host decides if the text may be copied, writes to the clipboard and handles denial.</td></tr>
+      </tbody>
+    </table>
+    <h2>Navigation, recovery and focus</h2>
+    <p>Below 48em of project width, Browse opens the chapter list. Escape closes it and returns focus to Browse. Following a chapter closes the list and moves focus to the article, even if the chapter is already open. If the reader moves elsewhere while the application accepts a change, focus stays there.</p>
+    <p>In the handbook, use Back and Forward to retrace a visit. Only the destination goes into the URL. The component-scoped service retains the draft while switching views. Reloading the page starts a fresh draft, even when a bookmark opens the review step directly.</p>
+    <h3>Recover a failed import</h3>
+    <ol>
+      <li>In Setup, choose <strong>Import a plan</strong>, confirm both inputs and continue. Import Harbour. Its two disks are now the last valid selection.</li>
+      <li>Select Estuary and import it. The file names both a single disk and a disk list. Review stays disabled while those fields conflict. Visit Plan format and return to check that Estuary stays selected.</li>
+      <li>Choose <strong>Use last valid plan</strong>. Review Harbour and record the result. Open Migration report and simulate expiry. Back to setup now asks you to check the stations again.</li>
+    </ol>
+    <p>Try clearing the kit name or skipping the station check. Review offers a route back to the missing input. Editing a reviewed plan clears its approval. The example uses fictional data and runs no commands.</p>
+  </article>
+</guide-imports>

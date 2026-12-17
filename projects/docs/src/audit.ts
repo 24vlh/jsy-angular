@@ -20,6 +20,8 @@ import {
   JsySearchSelect,
 } from "@24vlh/jsy-angular/forms";
 import {
+  JsyCodeBlock,
+  JsyDeveloper,
   JsyLiveLog,
   JsyOutcomes,
   JsyReorder,
@@ -34,6 +36,8 @@ import "./main";
 Object.assign(window, {
   installedComponents: {
     JsyReorder,
+    JsyCodeBlock,
+    JsyDeveloper,
     JsyLiveLog,
     JsyOutcomes,
     JsyReview,

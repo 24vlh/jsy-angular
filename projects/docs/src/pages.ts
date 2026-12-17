@@ -10,6 +10,9 @@ import { SyncPanel } from "./examples/cards/sync-panel.component";
 import { DeliveryHours } from "./examples/date-time/delivery-hours";
 import { OpeningTime } from "./examples/date-time/opening-time.component";
 import { VisitEditor } from "./examples/date-time/visit-editor.component";
+import { CommandSample } from "./examples/developer/command-sample.component";
+import { EditionNotes } from "./examples/developer/edition-notes";
+import { KitHandbook } from "./examples/developer/kit-handbook.component";
 import { ClearQueue } from "./examples/dialogs/confirm";
 import { DeviceFilter } from "./examples/dialogs/filter";
 import { ReportEditor } from "./examples/dialogs/report-editor.component";
@@ -284,3 +287,17 @@ export class Outcomes {}
   host: { class: "jsy-manual" },
 })
 export class LiveActivity {}
+
+@Component({
+  imports: [
+    GuideImports,
+    GuideExample,
+    GuideImplementation,
+    CommandSample,
+    EditionNotes,
+    KitHandbook,
+  ],
+  templateUrl: "./developer.html",
+  host: { class: "jsy-manual" },
+})
+export class DeveloperInterfaces {}

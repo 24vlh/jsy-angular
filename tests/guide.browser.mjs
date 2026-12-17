@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { developerEvents, developerFlow, touchDeveloper } from "./developer.mjs";
 import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkLog, logEvents, touchLog } from "./live-log.mjs";
@@ -68,6 +69,7 @@ async function consumer(build, options = {}) {
       "review",
       "outcomes",
       "live-logs",
+      "developer",
       "start",
     ].includes(path)
       ? "index.html"
@@ -394,6 +396,16 @@ async function ownership() {
   await expectOwner(monitor.locator("dialog"), "JsyDialog");
   await expectField(monitor.locator('jsy-field[controlId="transfer-query"]'));
   await logEvents(page, monitor, openTopic);
+  await visit(page, "developer", "Developer interfaces");
+  const kit = angular(page).locator("kit-handbook");
+  await expectComponent(kit.locator("jsy-developer"), "JsyDeveloper");
+  await expectComponent(kit.locator("jsy-code-block"), "JsyCodeBlock");
+  await expectOwner(button(kit, "Copy"), "JsyButton");
+  await expectOwner(kit.locator("dialog"), "JsyDialog");
+  await developerEvents(kit);
+  await kit.getByRole("heading", { name: "Sampling intervals" }).waitFor();
+  await kit.getByRole("link", { name: "Tools", exact: true }).click();
+  await expectField(kit.locator('jsy-field[controlId="kit-search"]'));
   await visit(page, "outcomes", "Outcomes and recovery");
   const archive = angular(page).locator("archive-results");
   const outcomes = archive.locator("jsy-outcomes");
@@ -983,6 +995,7 @@ async function manualSources(page, path) {
     cards: ["sync-panel", "SyncPanel", 3],
     review: ["digest-review", "DigestReview", 2],
     outcomes: ["accept-copy", "AcceptCopy", 2],
+    developer: ["command-sample", "CommandSample", 3],
     "live-logs": ["build-log", "BuildLog", 3],
     buttons: ["print-copies", "PrintCopies", 4],
     dialogs: ["sync-details", "SyncDetails", 4],
@@ -1027,7 +1040,9 @@ async function manualSources(page, path) {
   const quickFiles = [`${selector}.component.html`, `${selector}.component.ts`];
   await quick.getByRole("tab", { name: "HTML", selected: true }).waitFor();
   assert.deepEqual(await quick.locator("ol code").allTextContents(), [
-    '@import "@24vlh/jsy-css/all.css";',
+    path === "developer"
+      ? '@import "@24vlh/jsy-css/developer.css";'
+      : '@import "@24vlh/jsy-css/all.css";',
     `import { ${component} } from "./${selector}.component";`,
     component,
     "imports",
@@ -1092,6 +1107,7 @@ async function documentation(page) {
     ["review", "Review and confirmation"],
     ["outcomes", "Outcomes and recovery"],
     ["live-logs", "Live activity"],
+    ["developer", "Developer interfaces"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1293,6 +1309,7 @@ async function narrow() {
     "Review and confirmation",
     "Outcomes and recovery",
     "Live activity",
+    "Developer interfaces",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1313,6 +1330,10 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Developer interfaces") {
+      await touchDeveloper(page);
+      await fits(page);
+    }
     if (name === "Live activity") {
       await touchLog(angular(page));
       await fits(page);
@@ -1404,7 +1425,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-developer|jsy-code-block|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1611,6 +1632,17 @@ async function selective() {
     "jsy-review .jsy-select",
     "jsy-review button[type=submit]",
   ]);
+  await visit(full, "developer", "Developer interfaces");
+  await checkImports(full, [
+    "jsy-developer .jsy-project",
+    ".jsy-project__header",
+    ".jsy-project__tabs a[aria-current]",
+    ".jsy-project__tree a[aria-current]",
+    ".jsy-developer__tasks a:first-child",
+    ".jsy-developer__title",
+    "jsy-code-block pre",
+    "jsy-code-block button:first-child",
+  ]);
   await visit(full, "live-logs", "Live activity");
   const monitor = angular(full);
   await monitor.getByRole("checkbox").last().check();
@@ -1648,7 +1680,8 @@ async function selective() {
 async function checkImports(full, parts) {
   const block = await full.locator("guide-imports > section pre code").last().textContent();
   const files = Array.from(block.matchAll(/@24vlh\/jsy-css\/([\w/-]+\.css)/g), (match) => match[1]);
-  assert.equal(files[0], "foundation.css");
+  if (new URL(full.url()).pathname === "/developer") assert.deepEqual(files, ["developer.css"]);
+  else assert.equal(files[0], "foundation.css");
   assert.ok(!files.includes("all.css"));
   const measure = () => Promise.all(parts.map((sel) => styles(angular(full).locator(sel))));
   const before = await measure();
@@ -1704,6 +1737,11 @@ try {
   await checkLog(activity.page, angular(activity.page));
   await activity.page.close();
   console.log("Live activity, retained lines, filtering, review and copy recovery passed.");
+  const handbook = await consumer("docs", { permissions: ["clipboard-read", "clipboard-write"] });
+  await visit(handbook.page, "developer", "Developer interfaces");
+  await developerFlow(handbook.page);
+  await handbook.page.close();
+  console.log("Developer navigation, history, review, recovery and literal code copying passed.");
   await outcomes();
   console.log("Per-item outcomes, selective retries and linked attempts passed.");
   await narrow();

@@ -6,10 +6,10 @@
 }
 @if (component(); as owner) {
   @if (inDialog()) {
-    <p>Save {{files().length === 1 ? "this file" : "these files together"}} in your Angular app. Import <code>{{owner.name}}</code> from <code>{{owner.file}}</code>, add it to the parent’s <code>imports</code> and put <code>{{owner.tag}}</code> inside a <code>.jsy</code> container. Load <code>&#64;24vlh/jsy-css/all.css</code> once in your global stylesheet.</p>
+    <p>Save {{files().length === 1 ? "this file" : "these files together"}} in your Angular app. Import <code>{{owner.name}}</code> from <code>{{owner.file}}</code>, add it to the parent’s <code>imports</code> and put <code>{{owner.tag}}</code> inside a <code>.jsy</code> container. Load <code>&#64;24vlh/jsy-css/{{ example() === "developer" ? "developer" : "all" }}.css</code> once in your global stylesheet.</p>
   } @else if (entry()) {
     <ol>
-      <li>In an Angular app with both JSY packages installed, load <code>&#64;import "&#64;24vlh/jsy-css/all.css";</code> once in your global stylesheet.</li>
+      <li>In an Angular app with both JSY packages installed, load <code>&#64;import "&#64;24vlh/jsy-css/{{ example() === "developer" ? "developer" : "all" }}.css";</code> once in your global stylesheet.</li>
       <li>Copy the <strong>HTML</strong> and <strong>TypeScript</strong> files below. Keep the filenames shown and save both beside your standalone parent component.</li>
       <li>In the parent’s TypeScript file, add <code>{{owner.parentImport}}</code> and include <code>{{owner.name}}</code> in the component’s <code>imports</code> array.</li>
       <li>In the parent template, add <code>&lt;div class="jsy"&gt;{{owner.tag}}&lt;/div&gt;</code>.</li>

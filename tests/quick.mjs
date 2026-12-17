@@ -6,6 +6,26 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "developer": {
+      const sample = local("command-sample");
+      const source = sample.locator("pre");
+      await act(sample, "Wrap lines");
+      assert.equal(await source.getAttribute("tabindex"), "0");
+      await act(sample, "Copy");
+      await sample.getByText("Command copied.").waitFor();
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        await source.textContent(),
+      );
+      await act(sample, "Wrap lines");
+      assert.equal(await source.getAttribute("tabindex"), null);
+      const notes = local("edition-notes");
+      await notes.getByRole("link", { name: "Version 1" }).click();
+      await notes.getByText(/48 readings/).waitFor();
+      await notes.getByRole("link", { name: "Version 2" }).click();
+      await notes.getByText(/96 readings/).waitFor();
+      break;
+    }
     case "live-logs": {
       const build = local("build-log");
       await act(build, "Pause");

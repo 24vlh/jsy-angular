@@ -1,0 +1,5 @@
+<div class="jsy-developer">
+  <jsy-code-block caption="Export readings" [source]="command"
+    [labels]="{wrap:'Wrap lines', copy:'Copy'}"
+    [message]="message()" (copyRequested)="copy($event)"/>
+</div>

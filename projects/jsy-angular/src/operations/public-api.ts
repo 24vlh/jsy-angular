@@ -1,3 +1,6 @@
+export { JsyCodeBlock, type JsyCodeLabels } from "./code-block";
+export { JsyDeveloper, type JsyDeveloperLabels } from "./developer";
+export type { JsyDeveloperGroup, JsyDeveloperLink, JsyDeveloperView } from "./developer-navigation";
 export { JsyLiveLog, type JsyLogLabels, type JsyLogSelection } from "./live-log";
 export type { JsyLogEntry, JsyLogReview, JsyLogSnapshot } from "./log-state";
 export type { JsyMoveRequest, JsyOrderProposal, JsyOrderSnapshot } from "./order";

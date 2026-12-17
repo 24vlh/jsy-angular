@@ -1,0 +1,263 @@
+<jsy-developer [views]="kit.views()" [activeId]="kit.current()" [labels]="labels()"
+  navigationId="kit-index" (navigationRequested)="kit.go($event)">
+  <header jsyDeveloperHeader class="jsy-project__header">
+    <div class="jsy-cluster">
+      <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/></svg>
+      <span>Tide lab</span><span aria-hidden="true">/</span><strong>gauge-kit</strong>
+      <span class="jsy-badge jsy-badge--outlined">v2.0</span>
+    </div>
+    <button jsyButton variant="quiet" type="button" aria-haspopup="dialog" (click)="help.set(true)">
+      <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01"/></svg>
+      Help
+    </button>
+  </header>
+  <div jsyDeveloperTools [hidden]="kit.current() !== 'tools' && kit.current() !== 'files'">
+    @if (kit.current() === "files") {
+      <jsy-field label="Find a file" controlId="kit-file-search">
+        <input #path jsyFieldControl class="jsy-text-input" type="search" [value]="kit.fileFilter()" (input)="kit.fileFilter.set(path.value)">
+      </jsy-field>
+    } @else {
+    <jsy-field label="Find a tool" controlId="kit-search">
+      <input #query jsyFieldControl class="jsy-text-input" type="search" [value]="kit.filter()"
+        (input)="kit.filter.set(query.value)">
+    </jsy-field>
+    }
+  </div>
+
+  @if (kit.from(); as step) {
+    <div><button jsyButton type="button" (click)="back(step)">Back to setup</button></div>
+  }
+  @if (kit.step()) {
+    <small>Step {{kit.step()}} of 4</small>
+    <progress class="jsy-developer__progress" aria-label="Setup progress" [value]="kit.step()" max="4"></progress>
+  }
+  @switch (kit.current()) {
+    @case ("overview") {
+      <h3 class="jsy-developer__title">Gauge kit handbook</h3>
+      <p>Record water levels at Basin and Pier. Set up a new kit or check how an existing kit takes readings.</p>
+      <nav class="jsy-developer__tasks" aria-label="Gauge kit tasks">
+        <a href="{{kit.href('setup')}}" (click)="kit.go('setup', $event)">
+          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 6a5 5 0 0 0-5 7L2 19l3 3 6-6a5 5 0 0 0 7-5l-3 3-4-4z"/></svg>
+          <span><strong>Set up a kit</strong><small>Import a plan or enter the details in four steps.</small></span>
+          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+        <a href="{{kit.href('files')}}" (click)="kit.go('files', $event)">
+          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 11h18"/></svg>
+          <span><strong>Explore the project files</strong><small>Inspect station names, units and the recording interval.</small></span>
+          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+      </nav>
+      <h4 class="jsy-developer__subtitle">Check the sensor inputs</h4>
+      <p>In the example console, this command lists the connected gauges.</p>
+      <jsy-code-block caption="Console" [source]="inspect" [labels]="codeLabels"
+        [message]="result()" (copyRequested)="copy($event)"/>
+      <p>Expect Basin and Pier. If one is missing, <a href="{{kit.href('troubleshooting')}}"
+        (click)="kit.go('troubleshooting', $event)">check the station list</a>.</p>
+    }
+    @case ("intervals") {
+      <h3 class="jsy-developer__title">Sampling intervals</h3>
+      <p>Each gauge now records every 15 minutes. A full day contains 96 readings per station.</p>
+      <aside class="jsy-notice"><div><strong>Note</strong><br>Leave a missed interval blank. A zero is a measured level.</div></aside>
+      <a href="{{kit.href('changes')}}" (click)="kit.go('changes', $event)">Compare editions</a>
+    }
+    @case ("troubleshooting") {
+      <h3 class="jsy-developer__title">Troubleshooting</h3>
+      <p>Compare the <a href="{{kit.href('stations')}}" (click)="kit.go('stations', $event)">station list</a>
+        with the <a href="{{kit.href('inspector')}}" (click)="kit.go('inspector', $event)">input inspector</a>.
+        Each station needs its own row and the unit <code>m</code>.</p>
+    }
+    @case ("setup") {
+      <h3 class="jsy-developer__title">Choose a setup route</h3>
+      <fieldset class="jsy-choices jsy-grid">
+        <legend>Where should the settings come from?</legend>
+        @for (manual of [false, true]; track manual) {
+          <label class="jsy-choice jsy-choice--card">
+            <input class="jsy-radio" type="radio" name="kit-route" [checked]="kit.manual() === manual"
+              (change)="kit.route(manual)">
+            <span><strong>{{manual ? "Enter details manually" : "Import a plan"}}</strong>
+              <small>{{manual ? "Name the kit and choose its storage." : "Choose one of four example files."}}</small>
+            </span>
+          </label>
+        }
+      </fieldset>
+      <div><button jsyButton type="button" variant="primary" (click)="kit.go('inputs')">Check inputs</button></div>
+    }
+    @case ("inputs") {
+      <h3 class="jsy-developer__title">Check both stations</h3>
+      <jsy-code-block caption="Example console" [source]="inspect" [labels]="codeLabels"
+        [message]="result()" (copyRequested)="copy($event)"/>
+      <label class="jsy-choice">
+        <input #ready type="checkbox" class="jsy-checkbox" [checked]="kit.checked()"
+          (change)="kit.checked.set(ready.checked); kit.edit()">
+        <span>Basin and Pier both appear in the results</span>
+      </label>
+      <div><button jsyButton type="button" variant="primary" [disabled]="!kit.checked()"
+        (click)="kit.go(kit.manual() ? 'details' : 'import')">Continue to details</button></div>
+    }
+    @case ("import") {
+      <h3 class="jsy-developer__title">Import a sample plan</h3>
+      <jsy-field label="Sample plan" controlId="kit-source" [error]="kit.issue() || null">
+        <select #sample jsyFieldControl class="jsy-select" (change)="kit.choose(sample.selectedIndex)">
+          @for (plan of kit.samples; track plan.name) { <option [value]="$index" [selected]="kit.sample() === $index">{{plan.name}}</option> }
+        </select>
+      </jsy-field>
+      <jsy-code-block caption="plan.json" [labels]="codeLabels" [source]="kit.source()"
+        [message]="result()" (copyRequested)="copy($event)"/>
+      <div class="jsy-cluster">
+        <button jsyButton type="button" (click)="kit.load()">Import example</button>
+        @if (kit.retained() !== null && !kit.imported()) {
+          <button jsyButton type="button" (click)="kit.restore()">Use last valid plan</button>
+        }
+        <a href="{{kit.href('format')}}" (click)="kit.go('format', $event)">Plan format</a>
+      </div>
+      @if (kit.imported()) { <output>Imported {{kit.plan().name}} · Extra disks {{kit.plan().disks}}</output> }
+      <div><button jsyButton type="button" variant="primary" [disabled]="!kit.imported()"
+        (click)="kit.go('review')">Review plan</button></div>
+    }
+    @case ("details") {
+      <h3 class="jsy-developer__title">Kit details</h3>
+        <jsy-field label="Kit name" controlId="kit-name" [error]="kit.plan().name ? null : 'Enter a kit name.'">
+          <input #name jsyFieldControl class="jsy-text-input" required maxlength="40"
+            [value]="kit.name()" (input)="kit.name.set(name.value); kit.edit()">
+        </jsy-field>
+        <jsy-field label="Extra disks" controlId="kit-disks">
+          <select #disks jsyFieldControl class="jsy-select" [value]="kit.disks()"
+            (change)="kit.disks.set(disks.value); kit.edit()">
+            <option value="0">None</option><option value="1">One</option><option value="2">Two</option>
+          </select>
+        </jsy-field>
+      <div class="jsy-cluster">
+        <button jsyButton type="button" variant="primary" [disabled]="!kit.plan().name"
+          (click)="kit.go('review')">Review plan</button>
+        <button #reference jsyButton type="button" variant="quiet" (click)="kit.go('disks')">Disk list reference</button>
+      </div>
+    }
+    @case ("review") {
+      <h3 class="jsy-developer__title">Review plan</h3>
+      <p>{{kit.plan().name || "No complete plan"}} @if (kit.plan().name) { · Extra disks {{kit.plan().disks}} }</p>
+      @if (kit.expired()) { <p role="alert">Review expired. Check the station inputs again.</p> }
+      @if (!kit.checked()) {
+        <a href="{{kit.href('inputs')}}" (click)="kit.go('inputs', $event)">Verify both stations before recording the review.</a>
+      }
+      @if (!kit.plan().name) {
+        @if (kit.manual()) {
+          <a href="{{kit.href('details')}}" (click)="kit.go('details', $event)">Enter the missing kit name.</a>
+        } @else {
+          <a href="{{kit.href('import')}}" (click)="kit.go('import', $event)">Import a valid plan.</a>
+        }
+      }
+      <div><button jsyButton type="button" variant="primary" [disabled]="!kit.ready() || kit.recorded()"
+        (click)="kit.record()">Record review</button></div>
+      <output>{{kit.recorded() ? "Review recorded in this example." : "No settings have been applied."}}</output>
+      @if (kit.recorded()) {
+        <div class="jsy-cluster">
+          <button jsyButton type="button" (click)="kit.expire()">Simulate expiry</button>
+          <a href="{{kit.href('migration')}}" (click)="kit.go('migration', $event)">Migration report</a>
+        </div>
+      }
+    }
+    @case ("files") {
+      <h3 class="jsy-developer__title">Project files</h3>
+      <div class="jsy-table-scroll">
+        <table class="jsy-table jsy-project__files">
+          <thead><tr><th scope="col">File</th><th scope="col">Latest change</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            @for (file of kit.visibleFiles(); track file.id) {
+              <tr><th scope="row"><a href="{{file.href}}" (click)="kit.go(file.id, $event)">{{file.label}}</a></th>
+                <td>{{file.note}}</td><td><span class="jsy-status" [class.jsy-status--warning]="file.id === 'sampling'">{{file.status}}</span></td></tr>
+            }
+            @empty { <tr><td colspan="3"><button jsyButton type="button" (click)="kit.fileFilter.set('')">No matches. Clear file filter</button></td></tr> }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ("sampling")
+    @case ("stations") {
+      @let sampling = kit.current() === 'sampling';
+      <nav class="jsy-breadcrumbs" aria-label="Configuration path">
+        <ol><li><a href="{{kit.href('files')}}" (click)="kit.go('files', $event)">gauge-kit</a></li>
+          <li>config</li><li aria-current="page">{{sampling ? "sampling.ini" : "stations.csv"}}</li></ol>
+      </nav>
+      <jsy-code-block [caption]="sampling ? 'Minutes between readings' : 'Station names and units'"
+        [source]="sampling ? 'interval = 15' : 'station,unit\nBasin,m\nPier,m'" [labels]="codeLabels"
+        [message]="result()" (copyRequested)="copy($event)"/>
+      @if (sampling) {
+        <a href="{{kit.href('changes')}}" (click)="kit.go('changes', $event)">Compare intervals</a>
+      }
+    }
+    @case ("notes") {
+      <h3 class="jsy-developer__title">Missing observations</h3>
+      <p>Leave a missed interval blank. A zero is a measured level.</p>
+      <a href="{{kit.href('intervals')}}" (click)="kit.go('intervals', $event)">Read about sampling intervals</a>
+    }
+    @case ("readme") {
+      <h3 class="jsy-developer__title">Gauge kit</h3>
+      <p>The recorder samples two gauges. Keep one row per station in the configuration file.</p>
+      <a href="{{kit.href('stations')}}" (click)="kit.go('stations', $event)">Check the station list</a>
+    }
+    @case ("changes") {
+      <h3 class="jsy-developer__title">Changes on main</h3>
+      <a href="{{kit.href('sampling')}}" (click)="kit.go('sampling', $event)">config/sampling.ini</a>
+      <figure class="jsy-code">
+        <figcaption class="jsy-code__filename">Interval in minutes</figcaption>
+        <pre class="jsy-code__source jsy-project__diff" dir="ltr"><code><del>− interval = 30</del><ins>+ interval = 15</ins></code></pre>
+      </figure>
+      <a href="{{kit.href('notes')}}" (click)="kit.go('notes', $event)">docs/field.md</a>
+      <pre class="jsy-code__source jsy-project__diff"><code><ins>+ Leave a missed interval blank. A zero is a measured level.</ins></code></pre>
+    }
+    @case ("tools") {
+      <h3 class="jsy-developer__title">Tool index</h3>
+      <nav class="jsy-developer__tasks" aria-label="Tool results">
+        @for (tool of kit.matches(); track tool.id) {
+          <a href="{{tool.href}}" (click)="kit.go(tool.id, $event)">
+            <span><strong>{{tool.label}}</strong><small>{{tool.note}}</small></span>
+          </a>
+        }
+      </nav>
+      @if (!kit.matches().length) {
+        <p role="status">No matching tools.</p>
+        <div><button jsyButton type="button" (click)="kit.filter.set('')">Clear filter</button></div>
+      }
+    }
+    @case ("disks") {
+      <h3 class="jsy-developer__title">Choose the number of disks</h3>
+      <p>Choose None for internal storage, One to share a disk or Two to give each station its own disk.</p>
+    }
+    @case ("format") {
+      <h3 class="jsy-developer__title">Plan reader</h3>
+      <p>Supply a kit name and one list called <code>disks</code>. Use an empty list for internal storage. A second field called <code>disk</code> makes the intended destination ambiguous.</p>
+      <a href="{{kit.href('disks')}}" (click)="kit.go('disks', $event)">Compare disk choices</a>
+    }
+    @case ("migration") {
+      <h3 class="jsy-developer__title">Migration report</h3>
+      <aside class="jsy-notice jsy-notice--warning"><strong>Pier did not respond</strong></aside>
+      <p>Inspect the destination before retrying. The transfer may have completed even though the reply never arrived.</p>
+      <details class="jsy-disclosure">
+        <summary>Inspect destination evidence</summary>
+        <div class="jsy-disclosure__body">The last reading predates the transfer. Request a fresh observation before deciding whether to retry.</div>
+      </details>
+      @if (kit.recorded()) { <div><button type="button" jsyButton (click)="kit.expire()">Simulate expiry</button></div> }
+    }
+    @case ("inspector") {
+      <h3 class="jsy-developer__title">Input inspector</h3>
+      <p>Expect Basin and Pier in the console output. A missing station blocks review.</p>
+      <jsy-code-block caption="Console" [source]="inspect" [labels]="codeLabels"
+        [message]="result()" (copyRequested)="copy($event)"/>
+    }
+  }
+
+  <dialog jsyDialog titleId="kit-help-title" [opened]="help()" (closeRequested)="help.set(false)">
+    <header class="jsy-dialog__header"><strong id="kit-help-title">{{kit.selected()?.label}} help</strong>
+      <button jsyButton type="button" (click)="help.set(false)">Close</button>
+    </header>
+    <div class="jsy-dialog__body">
+      @switch (kit.selected()?.id) {
+        @case ("setup") { Check both stations and give the kit a name before recording a review. A change to the draft clears the review. }
+        @case ("files") { Open the interval file to compare it with the previous edition. }
+        @case ("changes") { The minus sign marks the previous value. The plus sign marks the current value. }
+        @case ("tools") { Search the index by name or purpose. Back to setup returns to your draft. }
+        @default { Set up a fictional kit, read its files or compare the sampling intervals. Commands are examples and never run here. }
+      }
+    </div>
+  </dialog>
+</jsy-developer>

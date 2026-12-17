@@ -48,6 +48,7 @@ export abstract class ExampleFiles {
 }
 
 const dependencies = {
+  developer: [],
   "live-logs": ["button", "choice", "field", "log", "status", "dialog"],
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
   reorder: ["button", "icon", "choice", "card", "reorder"],
@@ -83,6 +84,10 @@ const dependencies = {
 };
 
 const declarations = {
+  developer: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import { JsyCodeBlock, JsyDeveloper } from "@24vlh/jsy-angular/operations";
+import type { JsyDeveloperLink, JsyDeveloperView } from "@24vlh/jsy-angular/operations";`,
   "live-logs": `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import {
@@ -171,12 +176,16 @@ import { JsyWorkspace } from "@24vlh/jsy-angular/operations";`,
 })
 export class GuideImports {
   readonly example = input.required<Example>();
-  readonly imports = computed(() => [
-    "foundation.css",
-    ...dependencies[this.example()].map((name) => `components/${name}.css`),
-    ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
-    ...(this.example() === "workspace" ? ["patterns/workspace.css"] : []),
-  ]);
+  readonly imports = computed(() =>
+    this.example() === "developer"
+      ? ["developer.css"]
+      : [
+          "foundation.css",
+          ...dependencies[this.example()].map((name) => `components/${name}.css`),
+          ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
+          ...(this.example() === "workspace" ? ["patterns/workspace.css"] : []),
+        ],
+  );
   readonly reference = computed(() => {
     if (this.example() === "review") return "plan";
     if (this.example() === "outcomes") return "transfers";
