@@ -91,7 +91,11 @@ export async function videoFlow(page) {
   assert.equal(await group.locator(".jsy-video__time").count(), 5);
   await button(group, "Seek to 0:13").click();
   await at(page, 13);
-  assert.equal(await group.locator(".jsy-card strong").innerText(), "13.0 s");
+  // The native seek can finish before Angular renders the confirmed position.
+  await group
+    .locator(".jsy-card strong")
+    .filter({ hasText: /^13\.0 s$/ })
+    .waitFor();
 
   const gate = page.locator("preview-gate");
   assert.equal(await gate.locator("video,track").count(), 0);
