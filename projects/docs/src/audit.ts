@@ -9,7 +9,7 @@ import {
   JsySurface,
   JsyTabs,
 } from "@24vlh/jsy-angular";
-import { JsyReading } from "@24vlh/jsy-angular/content";
+import { JsyReading, JsySharing } from "@24vlh/jsy-angular/content";
 import {
   JsyDateTime,
   JsyField,
@@ -41,6 +41,7 @@ import "./main";
 Object.assign(window, {
   installedComponents: {
     JsyReading,
+    JsySharing,
     JsyReorder,
     JsyCodeBlock,
     JsyCodeFiles,

@@ -5,6 +5,7 @@ import {
   computed,
   contentChild,
   ElementRef,
+  type InputSignal,
   inject,
   input,
   output,
@@ -13,6 +14,8 @@ import {
   untracked,
   viewChildren,
 } from "@angular/core";
+
+type TabActivation = "automatic" | "manual";
 
 export interface JsyTab {
   readonly id: string;
@@ -57,7 +60,7 @@ export class JsyTabs {
   readonly label = input.required<string>();
   readonly items = input.required<readonly JsyTab[]>();
   readonly activeId = input.required<string | null>();
-  readonly activation = input<"automatic" | "manual">("automatic");
+  readonly activation: InputSignal<TabActivation> = input<TabActivation>("automatic");
   readonly orientation = input<"horizontal" | "vertical">("horizontal");
   readonly returnTarget = input<HTMLElement | null>(null);
   readonly selectionRequested = output<string>();

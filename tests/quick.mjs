@@ -6,6 +6,41 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "sharing": {
+      const article = local("article-link");
+      const field = article.getByRole("textbox", { name: "Public address" });
+      assert.equal(await article.getByRole("radio").count(), 0);
+      assert.ok(await field.evaluate((el) => el.readOnly && !el.disabled));
+      assert.equal(await field.inputValue(), "https://example.org/notes/tides");
+      await act(article, "Copy link");
+      await article.getByText("Link copied.", { exact: true }).waitFor();
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        await field.inputValue(),
+      );
+      const help = local("help-link");
+      const open = help.getByRole("button", { name: "Get help link" });
+      await open.press("Enter");
+      const dialog = help.getByRole("dialog", { name: "Help link" });
+      await dialog.locator("button:focus").waitFor();
+      await act(dialog, "Copy link");
+      const address = dialog.locator("#help-address:focus");
+      await address.waitFor();
+      assert.deepEqual(await address.evaluate((el) => [el.selectionStart, el.selectionEnd]), [
+        0,
+        (await address.inputValue()).length,
+      ]);
+      await page.keyboard.press("Control+c");
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        "https://example.org/help/keyboard",
+      );
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await help.locator("button:focus").waitFor();
+      assert.ok(await open.evaluate((el) => document.activeElement === el));
+      break;
+    }
     case "code": {
       const pair = local("sample-pair");
       await pair.getByRole("tab", { name: "reading.json" }).press("ArrowRight");

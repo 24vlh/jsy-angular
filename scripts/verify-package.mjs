@@ -59,7 +59,7 @@ export async function inspectArchive(archive) {
   // Match each generated module and its map to every entry that uses it.
   const consumers = {
     button: [".", "./content", "./forms", "./operations"],
-    field: ["./forms", "./operations"],
+    field: ["./content", "./forms", "./operations"],
     // The tabs chunk also exports the shared dialog directive.
     tabs: [".", "./operations"],
   };

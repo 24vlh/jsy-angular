@@ -6,3 +6,10 @@ export {
   JsyReadingSection,
   type JsyReadRequest,
 } from "./reading";
+export type {
+  JsyLinkCopyRequest,
+  JsyShareDestination,
+  JsyShareRequest,
+  JsyShareSnapshot,
+} from "./share-state";
+export { JsySharing, type JsySharingLabels } from "./sharing";

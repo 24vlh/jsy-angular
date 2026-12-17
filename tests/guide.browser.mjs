@@ -21,6 +21,7 @@ import { checkResultEvents, checkResultsTable } from "./results.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 import { checkReview, checkReviewEvents, touchReview } from "./review.mjs";
 import { checkSelection, checkSelectionEvents } from "./selection.mjs";
+import { sharingEvents, sharingFlow, touchSharing } from "./sharing.mjs";
 import { touchTrend, trendEvents, trendFlow } from "./trends.mjs";
 import { checkWorkspace, checkWorkspaceEvents } from "./workspace.mjs";
 
@@ -80,6 +81,7 @@ async function consumer(build, options = {}) {
       "developer",
       "code",
       "reading",
+      "sharing",
       "start",
     ].includes(path)
       ? "index.html"
@@ -456,6 +458,29 @@ async function ownership() {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await codeEvents(page);
+  await visit(page, "sharing", "Sharing preview");
+  async function checkSharing(root) {
+    const preview = root.locator("jsy-sharing");
+    await expectComponent(preview, "JsySharing");
+    await expectField(preview.locator("jsy-field"));
+    await expectOwner(button(preview, "Copy link"), "JsyButton");
+  }
+  await checkSharing(page.locator("film-links"));
+  await expectField(page.locator('film-links jsy-field[controlId="film-time"]'));
+  await checkSharing(page.locator("article-link"));
+  const help = page.locator("help-link");
+  await expectOwner(help.locator("dialog"), "JsyDialog");
+  await expectOwner(button(help, "Get help link"), "JsyButton");
+  await button(help, "Get help link").click();
+  await checkSharing(help.getByRole("dialog"));
+  await button(help, "Close").click();
+  await help.getByRole("dialog").waitFor({ state: "hidden" });
+  await sharingEvents(page);
+  const clone = page.locator("film-links jsy-sharing");
+  const reviewed = await clone.getByRole("textbox").inputValue();
+  await clone.evaluate((element) => element.replaceWith(element.cloneNode(true)));
+  assert.equal(await clone.getByRole("textbox").inputValue(), reviewed);
+  await assert.rejects(expectComponent(clone, "JsySharing"), /Missing installed JsySharing/);
   await visit(page, "live-logs", "Live activity");
   const monitor = angular(page).locator("transfer-monitor");
   await expectComponent(monitor.locator("jsy-live-log"), "JsyLiveLog");
@@ -1069,6 +1094,7 @@ async function manualSources(page, path) {
     outcomes: ["accept-copy", "AcceptCopy", 2],
     metrics: ["port-counters", "PortCounters", 3],
     trends: ["queue-depth", "QueueDepth", 3],
+    sharing: ["article-link", "ArticleLink", 3],
     code: ["sample-pair", "SamplePair", 3],
     inspection: ["backup-check", "BackupCheck", 3],
     reading: ["print-guide", "PrintGuide", 3],
@@ -1190,6 +1216,7 @@ async function documentation(page) {
     ["developer", "Developer interfaces"],
     ["code", "Code files"],
     ["reading", "Reading progress"],
+    ["sharing", "Sharing preview"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1397,6 +1424,7 @@ async function narrow() {
     "Developer interfaces",
     "Code files",
     "Reading progress",
+    "Sharing preview",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1417,6 +1445,10 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Sharing preview") {
+      await touchSharing(page);
+      await fits(page);
+    }
     if (name === "Reading progress") {
       await touchReading(page);
       await fits(page);
@@ -1532,7 +1564,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1779,6 +1811,18 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "sharing", "Sharing preview");
+  await checkImports(full, [
+    "#film-address",
+    "#film-time",
+    "jsy-sharing .jsy-actions",
+    "jsy-sharing button",
+    "jsy-sharing .jsy-icon",
+    "jsy-sharing .jsy-segmented",
+    "jsy-sharing label:has(input:checked)",
+    ".jsy-figure__credit",
+    ".jsy-media",
+  ]);
   await visit(full, "code", "Code files");
   await checkImports(full, [
     "jsy-code-block pre",
@@ -1914,6 +1958,11 @@ try {
   await codeFlow(sources.page);
   await sources.page.close();
   console.log("File selection, wrapping, exact copy, denial and late clipboard replies passed.");
+  const sharing = await consumer("docs", { permissions: ["clipboard-read", "clipboard-write"] });
+  await visit(sharing.page, "sharing", "Sharing preview");
+  await sharingFlow(sharing.page);
+  await sharing.page.close();
+  console.log("Sharing scope, exact address, device cancellation and clipboard recovery passed.");
   const findings = await consumer("docs");
   await visit(findings.page, "inspection", "Inspection findings");
   await inspectionFlow(findings.page);

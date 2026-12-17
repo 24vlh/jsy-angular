@@ -1,0 +1,61 @@
+<h1 class="jsy-manual__title">Sharing preview</h1>
+<p>Let readers check where a link will take someone before they copy it or open the device’s sharing menu.</p>
+<guide-imports example="sharing">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="sharing" heading="Share a moment from a film"
+      instructions="Compare Article with Programme. Choose At 01:24 to include the starting second. Move the slider one step to change the address from ?t=84 to ?t=85. Copy the link or choose Share if your device supports it.">
+      <film-links/>
+    </section>
+    <section guideExample example="sharing" entry="article-link.component.ts" heading="Copy an article link"
+      instructions="Choose Copy link and paste into a text editor. Only the public address goes to the clipboard. All addresses on this page are examples.">
+      <article-link/>
+    </section>
+    <section guideExample example="sharing" entry="help-link.ts" heading="Recover a blocked copy"
+      instructions="Choose Get help link, then Copy link. This example denies clipboard access and selects the address for manual copying. Press Escape to return to the opener.">
+      <help-link/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Copy an article link</strong>. One destination needs no selector. Supply its public address and use the request’s address in the clipboard call. Replace the sample address with one your application approves.</p>
+    <guide-implementation example="sharing" entry="article-link.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Share a moment from a film</strong>. The service supplies the article and programme addresses, converts the selected second into a timed link and calls the device APIs. The template connects the range and sharing controls. The illustration stands in for a paused film.</p>
+    <ol>
+      <li>Save the three files together in a <code>film-links</code> folder beside your parent component.</li>
+      <li>Import <code>FilmLinks</code> from <code>./film-links/film-links.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;film-links /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+      <li>Use the address format your player understands. This example uses whole seconds. A start at zero produces <code>?t=0</code> while the programme link has no start time.</li>
+    </ol>
+    <guide-implementation example="sharing"/>
+    <h2>JsySharing API</h2>
+    <p>Import <code>JsySharing</code> from <code>&#64;24vlh/jsy-angular/content</code>. Use <code>&lt;jsy-sharing&gt;</code> for a choice of addresses or one read-only link.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>resourceId</code></td><td>Required string. Identify the item or edition. A new identity starts a fresh selection and clears the previous result.</td></tr>
+        <tr><td><code>controlId</code></td><td>Required string, unique on the page. Links the address to its label and names the radio group with a <code>-scope</code> suffix.</td></tr>
+        <tr><td><code>[destinations]</code></td><td>Required <code>readonly JsyShareDestination[]</code>. Include only destinations readers may see. Replace changed entries and the array together.</td></tr>
+        <tr><td><code>[selectedScope]</code></td><td>Optional <code>string | null</code>. The first destination opens by default. Change the ID to select from outside, as the time slider does. If that ID is missing, the reader must choose an available destination.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsySharingLabels</code>. Supply the group and field names, action text and feedback listed below.</td></tr>
+        <tr><td><code>(scopeRequested)</code></td><td>Emits the selected ID after a user changes the radio choice. With an external selector, store it in the same signal that supplies <code>selectedScope</code>.</td></tr>
+        <tr><td><code>(copyRequested)</code></td><td>Emits a <code>JsyLinkCopyRequest</code>. Write its <code>address</code> and complete with <code>"copied"</code> or <code>"denied"</code>.</td></tr>
+        <tr><td><code>(shareRequested)</code></td><td>Emits a <code>JsyShareRequest</code>. Pass its <code>title</code> and <code>address</code> to the device. Complete with <code>"handedOff"</code>, <code>"cancelled"</code> or <code>"failed"</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>Choose what the reader can pass on</h3>
+    <p>Give each <code>JsyShareDestination</code> a unique <code>id</code> without whitespace, a short <code>label</code> for the choice, a <code>title</code> and a single-line <code>address</code>. Use stable IDs as time changes. Supply the canonical public address from your content model. Leave out local preview paths, account details and private query parameters.</p>
+    <p><code>canCopy</code> defaults to true. Set it to false to remove the Copy button. The address stays selectable. <code>canShare</code> defaults to false. Enable it when your application can open a sharing menu. Bind a handler for every enabled action.</p>
+    <p>An empty list, a missing selection or a blank or multiline address leaves no actionable preview. A link removed from the list cannot be copied from the old preview. Use an ordinary anchor for navigation.</p>
+    <h3>Complete the request that started the action</h3>
+    <p>Both events include a <code>JsyShareSnapshot</code> with <code>resourceId</code>, <code>scope</code>, <code>title</code> and <code>address</code>. Use these values even if the player advances. Call the request’s <code>complete</code> function once, including on failure.</p>
+    <ul>
+      <li>While a request is pending, the action buttons ignore repeat activation. A change of scope, resource or active destination clears its feedback. A late reply cannot confirm the replacement link.</li>
+      <li>Start the device call directly from the user action. A resolved share request confirms a handoff only. On <code>AbortError</code> complete with <code>"cancelled"</code> and leave the clipboard alone. Keep Copy link available after other failures. See the <a class="jsy-link" href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share">Web Share API reference</a>.</li>
+      <li>On clipboard denial, the address receives focus and is selected if the reader is still on Copy link. If focus has moved elsewhere, leave it there. The read-only field also accepts manual selection at any time.</li>
+    </ul>
+    <h3>Labels and keyboard use</h3>
+    <p>Use <code>scope</code> for the group, <code>address</code> for the field and <code>unavailable</code> for a missing preview. Provide <code>copy</code>, <code>copying</code>, <code>copied</code> and <code>manual</code> for copying. Provide <code>share</code>, <code>sharing</code>, <code>handedOff</code> and <code>failed</code> for the device menu.</p>
+    <p>Use arrow keys to change the radio choice. Tab to the address to select and copy it, then to the actions. In a dialog, mount the preview while open and give <code>JsyDialog</code> the opener as its return target. Closing the dialog retires its outstanding requests.</p>
+  </article>
+</guide-imports>

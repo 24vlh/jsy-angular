@@ -21,6 +21,7 @@ import {
   Reorder,
   Review,
   SearchableSelection,
+  Sharing,
   Start,
   Surfaces,
   Tabs,
@@ -281,6 +282,19 @@ export const sections = [
         component: Reading,
         api: "JsyReading · JsyReadingSection",
         icon: "M5 3h14v18l-7-5-7 5zM9 8h6",
+      },
+    ],
+  },
+  {
+    label: "Engagement",
+    id: "topic-engagement",
+    pages: [
+      {
+        path: "sharing",
+        label: "Sharing preview",
+        component: Sharing,
+        api: "JsySharing · JsyLinkCopyRequest · JsyShareRequest",
+        icon: "M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9",
       },
     ],
   },

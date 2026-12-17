@@ -71,6 +71,9 @@ import { ReportSchedule } from "./examples/review/report-schedule.component";
 import { LanguagePicker } from "./examples/searchable-selection/language-picker.component";
 import { LockedDestination } from "./examples/searchable-selection/locked-destination";
 import { StationSearch } from "./examples/searchable-selection/station-search.component";
+import { ArticleLink } from "./examples/sharing/article-link.component";
+import { FilmLinks } from "./examples/sharing/film-links.component";
+import { HelpLink } from "./examples/sharing/help-link";
 import { ChapterTabs } from "./examples/tabs/chapter-tabs";
 import { StationViews } from "./examples/tabs/station-views.component";
 import { TicketTabs } from "./examples/tabs/ticket-tabs.component";
@@ -402,3 +405,10 @@ export class Inspection {}
   host: { class: "jsy-manual" },
 })
 export class CodeFiles {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, FilmLinks, ArticleLink, HelpLink],
+  templateUrl: "./sharing.html",
+  host: { class: "jsy-manual" },
+})
+export class Sharing {}

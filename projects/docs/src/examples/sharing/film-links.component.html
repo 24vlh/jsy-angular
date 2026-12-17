@@ -1,0 +1,48 @@
+<div class="jsy-grid">
+  <div class="jsy-stack">
+    <figure class="jsy-figure">
+      <svg class="jsy-media" width="100%" viewBox="0 0 640 224" aria-hidden="true">
+        <defs>
+          <linearGradient id="rail-dusk" x2="0" y2="1">
+            <stop stop-color="#213967"/><stop offset=".62" stop-color="#dd8074"/>
+            <stop offset="1" stop-color="#ffd891"/>
+          </linearGradient>
+          <pattern id="carriage" width="76" height="22" patternUnits="userSpaceOnUse" y="106">
+            <path fill="#f3a34e" d="M1 0h74v20H1z"/>
+            <path stroke="#283853" stroke-width="8" stroke-dasharray="9 3" d="M7 9h64"/>
+            <path stroke="#ffe5a7" stroke-width="4" stroke-dasharray="9 15" d="M7 9h60"/>
+          </pattern>
+        </defs>
+        <path fill="url(#rail-dusk)" d="M0 0h640v163H0z"/>
+        <circle cx="478" cy="81" r="44" fill="#ffe1a3"/>
+        <path fill="#755273" d="M0 92l68-34 95 50 86-17 108 30 45-18 83 21 86-49 69 26v63H0z"/>
+        <path fill="#34486c" d="m0 85 64 36 96-15 162 44 108-14 120-25 90-36v92H0z"/>
+        <path fill="#285176" d="M0 151h640v73H0z"/>
+        <path stroke="#f8a069" stroke-width="3" d="M450 164h63m-44 8h32m-61 7h66m-32 10h38m-50 13h26m-3 10h14"/>
+        <path stroke="#77a6b0" stroke-width="2" d="M45 191h122m52-12h75m-3 21h97m-60 12h76m-255-5h67m355-39h68"/>
+        <path fill="#132b46" d="M0 128h640v50h-48a41 41 0 0 0-82 0h-18a41 41 0 0 0-82 0h-18a41 41 0 0 0-82 0h-18a41 41 0 0 0-82 0h-18a41 41 0 0 0-82 0H0z"/>
+        <path fill="url(#carriage)" d="M77 106h283v20H77z"/>
+        <path fill="#ffd680" d="M360 106h18l17 15v5h-35z"/>
+        <path fill="#203652" d="M368 110h12l8 7h-20z"/>
+        <path fill="#14253a" d="M0 75l28 22 17-11 60 60 36 22L0 216zm640 16-58 43-52 36 110 33z"/>
+      </svg>
+      <figcaption class="jsy-figure__caption">
+        <strong>The last crossing</strong>
+        <span class="jsy-figure__credit">Short film · 03:20</span>
+      </figcaption>
+    </figure>
+    <jsy-field controlId="film-time" [label]="'Start at ' + film.time()">
+      <input #cue jsyFieldControl class="jsy-range" type="range" min="0" max="200" step="1"
+        [value]="film.seconds()" [attr.aria-valuetext]="film.time()" (input)="film.seek(cue.valueAsNumber)">
+    </jsy-field>
+  </div>
+  <div class="jsy-stack">
+    <jsy-sharing resourceId="crossing" controlId="film-address" [labels]="labels"
+      [destinations]="film.links()" [selectedScope]="film.scope()"
+      (scopeRequested)="film.scope.set($event)" (copyRequested)="film.copy($event)"
+      (shareRequested)="film.share($event)"/>
+    @if (!film.device()) {
+      <small>This browser has no device sharing menu. Use Copy link.</small>
+    }
+  </div>
+</div>
