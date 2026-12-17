@@ -1,0 +1,10 @@
+<div class="jsy-stack">
+  <div class="jsy-grid">
+    <jsy-metric [snapshot]="first"/>
+    <jsy-metric [snapshot]="reporting() ? received : missing"/>
+  </div>
+  <label class="jsy-choice">
+    <input type="checkbox" class="jsy-checkbox" #port [checked]="reporting()"
+      (change)="reporting.set(port.checked)"/> Port 2 reporting
+  </label>
+</div>

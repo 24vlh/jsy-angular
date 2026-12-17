@@ -9,6 +9,7 @@ import {
   GuidedForms,
   LiveActivity,
   Menus,
+  Metrics,
   Notifications,
   Outcomes,
   Quantities,
@@ -210,6 +211,13 @@ export const sections = [
     label: "Monitoring",
     id: "topic-monitoring",
     pages: [
+      {
+        path: "metrics",
+        label: "Measurement status",
+        component: Metrics,
+        api: "JsyMetric · JsyMetricSnapshot",
+        icon: "M3 19V5m0 14h18M6 13l4-5 4 4 6-7M6 16h14",
+      },
       {
         path: "live-logs",
         label: "Live activity",

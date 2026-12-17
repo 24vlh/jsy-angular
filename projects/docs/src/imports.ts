@@ -48,6 +48,7 @@ export abstract class ExampleFiles {
 }
 
 const dependencies = {
+  metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
   "live-logs": ["button", "choice", "field", "log", "status", "dialog"],
@@ -85,6 +86,15 @@ const dependencies = {
 };
 
 const declarations = {
+  metrics: `import { JsyAnnouncements, JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import type { JsyAnnouncement } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import {
+  type JsyFindingRequest,
+  JsyMetric,
+  type JsyMetricRequest,
+  type JsyMetricSnapshot,
+} from "@24vlh/jsy-angular/operations";`,
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,

@@ -6,6 +6,30 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "metrics": {
+      const ports = local("port-counters");
+      const counts = ports.locator("dl > dd:first-of-type");
+      await ports.getByText("No data", { exact: true }).waitFor();
+      assert.equal((await counts.first().textContent()).trim(), "0");
+      assert.equal(await ports.locator("time").count(), 1);
+      await ports.getByRole("checkbox").check();
+      await ports.getByText("3", { exact: true }).waitFor();
+      assert.equal(await ports.locator("time").count(), 2);
+      await ports.getByRole("checkbox").uncheck();
+      await ports.getByText("No data", { exact: true }).waitFor();
+      const disk = local("storage-age");
+      const value = disk.locator("dl");
+      await act(disk, "Advance 5 min");
+      await value.getByText("5 min ago").waitFor();
+      assert.equal((await disk.getByRole("status").innerText()).trim(), "");
+      await act(disk, "Advance 5 min");
+      await value.getByText("Last known").waitFor();
+      assert.equal(await value.locator("time").innerText(), "09:00 UTC");
+      await act(disk, "Check space · Free space · Archive");
+      await value.getByText("Current", { exact: true }).waitFor();
+      assert.equal(await value.locator("time").innerText(), "09:10 UTC");
+      break;
+    }
     case "reading": {
       const manual = local("print-guide");
       const save = manual.locator(".jsy-document__markers button");

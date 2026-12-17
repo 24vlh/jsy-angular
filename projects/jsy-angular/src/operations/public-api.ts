@@ -3,6 +3,13 @@ export { JsyDeveloper, type JsyDeveloperLabels } from "./developer";
 export type { JsyDeveloperGroup, JsyDeveloperLink, JsyDeveloperView } from "./developer-navigation";
 export { JsyLiveLog, type JsyLogLabels, type JsyLogSelection } from "./live-log";
 export type { JsyLogEntry, JsyLogReview, JsyLogSnapshot } from "./log-state";
+export { JsyMetric } from "./metric";
+export type {
+  JsyFindingRequest,
+  JsyMeasurement,
+  JsyMetricRequest,
+  JsyMetricSnapshot,
+} from "./metric-state";
 export type { JsyMoveRequest, JsyOrderProposal, JsyOrderSnapshot } from "./order";
 export {
   type JsyOutcomeItem,

@@ -9,6 +9,7 @@ import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkLog, logEvents, touchLog } from "./live-log.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
+import { metricEvents, metricFlow, touchMetric } from "./metrics.mjs";
 import { checkOutcomeEvents, checkOutcomes, touchOutcomes } from "./outcomes.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkQuick } from "./quick.mjs";
@@ -69,6 +70,7 @@ async function consumer(build, options = {}) {
       "reorder",
       "review",
       "outcomes",
+      "metrics",
       "live-logs",
       "developer",
       "reading",
@@ -391,6 +393,18 @@ async function ownership() {
   for (const action of await order.locator("jsy-reorder button").all())
     await expectOwner(action, "JsyButton");
   await checkOrderEvents(page, order);
+  await visit(page, "metrics", "Measurement status");
+  const gateway = angular(page).locator("gateway-monitor");
+  await expectComponent(gateway.locator("jsy-metric"), "JsyMetric");
+  await expectOwner(gateway.getByRole("button", { name: /^Refresh/ }), "JsyButton");
+  await expectOwner(gateway.getByRole("button", { name: /^Inspect/ }), "JsyButton");
+  await expectOwner(gateway.locator("dialog"), "JsyDialog");
+  await expectComponent(gateway.locator("jsy-announcements"), "JsyAnnouncements");
+  for (const field of await gateway.locator("jsy-field").all()) {
+    await expectComponent(field, "JsyField");
+    await expectOwner(field.locator("select"), "JsyFieldControl");
+  }
+  await metricEvents(page);
   await visit(page, "live-logs", "Live activity");
   const monitor = angular(page).locator("transfer-monitor");
   await expectComponent(monitor.locator("jsy-live-log"), "JsyLiveLog");
@@ -1002,6 +1016,7 @@ async function manualSources(page, path) {
     cards: ["sync-panel", "SyncPanel", 3],
     review: ["digest-review", "DigestReview", 2],
     outcomes: ["accept-copy", "AcceptCopy", 2],
+    metrics: ["port-counters", "PortCounters", 3],
     reading: ["print-guide", "PrintGuide", 3],
     developer: ["command-sample", "CommandSample", 3],
     "live-logs": ["build-log", "BuildLog", 3],
@@ -1114,6 +1129,7 @@ async function documentation(page) {
     ["reorder", "Reorderable lists"],
     ["review", "Review and confirmation"],
     ["outcomes", "Outcomes and recovery"],
+    ["metrics", "Measurement status"],
     ["live-logs", "Live activity"],
     ["developer", "Developer interfaces"],
     ["reading", "Reading progress"],
@@ -1317,6 +1333,7 @@ async function narrow() {
     "Reorderable lists",
     "Review and confirmation",
     "Outcomes and recovery",
+    "Measurement status",
     "Live activity",
     "Developer interfaces",
     "Reading progress",
@@ -1346,6 +1363,10 @@ async function narrow() {
     }
     if (name === "Developer interfaces") {
       await touchDeveloper(page);
+      await fits(page);
+    }
+    if (name === "Measurement status") {
+      await touchMetric(page);
       await fits(page);
     }
     if (name === "Live activity") {
@@ -1439,7 +1460,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1667,6 +1688,14 @@ async function selective() {
     "jsy-code-block pre",
     "jsy-code-block button:first-child",
   ]);
+  await visit(full, "metrics", "Measurement status");
+  await checkImports(full, [
+    "jsy-metric dl.jsy-metric",
+    "jsy-metric .jsy-status",
+    "jsy-metric button:first-child",
+    "#traffic-source",
+    "#traffic-response",
+  ]);
   await visit(full, "live-logs", "Live activity");
   const monitor = angular(full);
   await monitor.getByRole("checkbox").last().check();
@@ -1766,6 +1795,11 @@ try {
   await developerFlow(handbook.page);
   await handbook.page.close();
   console.log("Developer navigation, history, review, recovery and literal code copying passed.");
+  const network = await consumer("docs");
+  await visit(network.page, "metrics", "Measurement status");
+  await metricFlow(network.page, openTopic);
+  await network.page.close();
+  console.log("Measurement age, failed refresh, missed readings and late gateway replies passed.");
   const journal = await consumer("docs");
   await visit(journal.page, "reading", "Reading progress");
   await readingFlow(journal.page, openTopic);

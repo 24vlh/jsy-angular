@@ -1,0 +1,80 @@
+<h1 class="jsy-manual__title">Measurement status</h1>
+<p>Show when a device last reported, whether its value is still usable and what a failed refresh changed.</p>
+<guide-imports example="metrics">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="metrics" heading="Gateway traffic"
+      instructions="Refresh Studio with No response. Dismiss the message and inspect the last sample. Try Older reading, then New reading. To test a late reply, choose Hold reply, refresh, switch to Workshop and release the Studio reply.">
+      <gateway-monitor/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="metrics" entry="port-counters.component.ts"
+      heading="Zero and missing counters"
+      instructions="Port 1 reported zero drops. Turn on Port 2 reporting to replace its missing reading with a measured count.">
+      <port-counters/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="metrics" entry="storage-age.ts"
+      heading="Age of a disk check"
+      instructions="Advance the clock twice. After ten minutes this backup tool needs a new check. Choose Check space and compare the observation times.">
+      <storage-age/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Zero and missing counters</strong>. Give each port its own <code>sourceId</code>. A measured zero has an observation time. For a counter that has never answered, pass <code>reading: null</code> and give the reason.</p>
+    <guide-implementation example="metrics" entry="port-counters.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Gateway traffic</strong>. The component uses Angular’s <code>DatePipe</code> for the inspection date, the template connects the controls and the service decides which replies are usable. The example runs entirely in memory.</p>
+    <ol>
+      <li>Put the component, template and service files together in a <code>gateway-monitor</code> folder next to your parent component.</li>
+      <li>Import <code>GatewayMonitor</code> from <code>./gateway-monitor/gateway-monitor.component</code> and add it to the standalone parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;gateway-monitor /&gt;&lt;/div&gt;</code> in the parent template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+    </ol>
+    <guide-implementation example="metrics"/>
+    <h2>JsyMetric API</h2>
+    <p>Import <code>JsyMetric</code> from <code>&#64;24vlh/jsy-angular/operations</code> and put <code>&lt;jsy-metric&gt;</code> inside a <code>.jsy</code> surface. Use one component for each measurement that can be refreshed or inspected independently.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td>Required <code>JsyMetricSnapshot</code>. Replace the whole object when the source, reading, status or actions change. Treat previously supplied objects as immutable.</td></tr>
+        <tr><td><code>(refreshRequested)</code></td><td><code>JsyMetricRequest</code> contains the displayed <code>sourceId</code> and <code>observedAt</code>, or <code>null</code> for a missing reading. Start a request only if both still match.</td></tr>
+        <tr><td><code>(findingRequested)</code></td><td><code>JsyFindingRequest</code> contains the same two fields plus <code>findingId</code>. Check the ID before opening a report. The example holds the inspected snapshot still while new data arrives.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Choose the state of the measurement</h3>
+    <p>Give every snapshot a stable <code>sourceId</code>, a visible <code>source</code>, a measurement <code>label</code> and a short <code>status</code>. These are all strings. Choose an ID specific to the source, quantity and access scope. Two counters on one gateway need different IDs.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th><code>availability</code></th><th><code>reading</code></th><th>What to tell the operator</th></tr></thead>
+      <tbody>
+        <tr><td><code>"current"</code></td><td><code>JsyMeasurement</code></td><td>Give the observation time. Use the optional <code>reason</code> for context. A current value can still be outside a safe or expected range.</td></tr>
+        <tr><td><code>"stale"</code></td><td><code>JsyMeasurement</code></td><td>Keep the last confirmed value and its original time. The required <code>reason</code> explains why it is old or unconfirmed.</td></tr>
+        <tr><td><code>"missing"</code></td><td><code>null</code></td><td>Use the status in place of a number. The required <code>reason</code> explains why no reading is available.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Supply a JsyMeasurement</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Field</th><th>What to supply</th></tr></thead>
+      <tbody>
+        <tr><td><code>value</code></td><td>A finite number, including zero, or a non-empty formatted string. Keep the original number in your data model for comparisons.</td></tr>
+        <tr><td><code>unit</code></td><td>Optional string such as <code>Mbit/s</code> or <code>GiB</code>. Omit it for a count whose label names the unit.</td></tr>
+        <tr><td><code>observedAt</code></td><td>Machine-readable string for <code>time[datetime]</code>. Use a full timestamp with a time zone when comparing observations across devices or days.</td></tr>
+        <tr><td><code>time</code></td><td>The displayed time, including the date or zone when needed. A retry leaves this time unchanged until you accept a new observation.</td></tr>
+        <tr><td><code>age</code></td><td>Readable text such as “3 min ago”. Recalculate it from the observation time using the application’s clock.</td></tr>
+      </tbody>
+    </table>
+    <h3>Offer actions</h3>
+    <p>Omit either action to hide it. Supply <code>refresh</code> with a <code>label</code>, a <code>pending</code> label and a boolean <code>busy</code>. Set busy when accepting the request. The button keeps keyboard focus and ignores further activations until you clear busy. For an inspection action, supply <code>finding</code> with a stable <code>id</code> and a visible <code>label</code>.</p>
+    <p>A polite status region reports changes to the reading and refresh state. A change to the age alone stays quiet. Keep a failure reason on the measurement itself so the operator can still see it after dismissing a message.</p>
+
+    <h2>Reject an obsolete reply</h2>
+    <ol>
+      <li>Capture the source and observation time from the request. Assign a distinct identity to this attempt. In the example the service retains the attempt object itself.</li>
+      <li>When the source changes, cancel pending work where possible. Retire the attempt even if its reply can still arrive. Show only the selected source’s own report.</li>
+      <li>Before applying a response, check the attempt, source and observation again. An old request can return after the operator switches away and back. It must leave the newer request and its busy state alone.</li>
+      <li>Compare the returned sample time with the last accepted time. Keep a failure or an older sample from advancing the displayed timestamp. If you have no prior sample, keep the missing state.</li>
+    </ol>
+    <h3>Test the gateway</h3>
+    <p>Start with Studio at 10:28 UTC. Refresh with No response and then Older reading. Both leave 12.4 Mbit/s at 10:28 visible as Last known. Choose New reading and refresh to accept 18.6 Mbit/s. Switch to Workshop and request a new reading to see a measured zero.</p>
+    <p>Each simulated request advances the gateway clock by one minute. It considers a sample older than five minutes stale. The disk example uses ten minutes and a separate clock. Your application chooses the interval, checks device timestamps and decides when to stop displaying an old value.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,54 @@
+<div class="jsy-stack">
+  <div class="jsy-grid">
+    <jsy-metric [snapshot]="monitor.metric()" (refreshRequested)="monitor.refresh($event)"
+      (findingRequested)="inspect($event)"/>
+    <div class="jsy-stack">
+      <jsy-field label="Gateway" controlId="traffic-source">
+        <select #source jsyFieldControl class="jsy-select" [value]="monitor.source()"
+          (change)="monitor.switchTo(source.value)">
+          <option>Studio</option>
+          <option>Workshop</option>
+        </select>
+      </jsy-field>
+      <jsy-field label="Simulated response" controlId="traffic-response">
+        <select #response jsyFieldControl class="jsy-select" [disabled]="monitor.busy()"
+          [value]="monitor.next()" (change)="monitor.choose(response.value)">
+          <option value="timeout">No response</option>
+          <option value="older">Older reading</option>
+          <option value="new">New reading</option>
+          <option value="hold" [disabled]="!!monitor.held() && !monitor.busy()">Hold reply</option>
+        </select>
+      </jsy-field>
+      @if (monitor.held(); as held) {
+        <div><button jsyButton type="button" (click)="monitor.release(); source.focus()">Release {{held.source}} reply</button></div>
+      }
+      <small>Simulation · {{monitor.time(monitor.now())}} UTC</small>
+    </div>
+  </div>
+  <jsy-announcements label="Refresh results" [entries]="monitor.results()" [returnTarget]="source"
+    (dismissRequested)="monitor.dismiss($event)"/>
+</div>
+
+<dialog jsyDialog #details="jsyDialog" [opened]="!!inspection()" titleId="traffic-details"
+  [returnTarget]="source" (closeRequested)="inspection.set(null)" class="jsy-dialog--scroll">
+  <header class="jsy-dialog__header"><h3 id="traffic-details" class="jsy-dialog__title">Reading at inspection</h3></header>
+  <div class="jsy-dialog__body jsy-stack">
+    @if (inspection(); as item) {
+      <dl class="jsy-facts">
+        <div><dt>Gateway</dt><dd>{{item.source}}</dd></div>
+        <div><dt>Source ID</dt><dd>{{item.sourceId}}</dd></div>
+        <div><dt>Status</dt><dd>{{item.status}}</dd></div>
+        @if (item.reading; as sample) {
+          <div><dt>{{item.label}}</dt><dd dir="auto">{{sample.value}} {{sample.unit}}</dd></div>
+          <div><dt>Observed</dt><dd><time dir="auto" [attr.datetime]="sample.observedAt">{{sample.observedAt | date:"d MMM y":"UTC"}} · {{sample.time}}</time></dd></div>
+          <div><dt>Age at inspection</dt><dd>{{sample.age}}</dd></div>
+        }
+        @if (item.reason) { <div><dt>Reason</dt><dd>{{item.reason}}</dd></div> }
+      </dl>
+      <p>Each sample measures incoming traffic over one minute. A failed check leaves the last confirmed sample in place.</p>
+    }
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" (click)="details.requestClose()">Done</button>
+  </footer>
+</dialog>

@@ -36,6 +36,9 @@ import { TransferMonitor } from "./examples/live-logs/transfer-monitor.component
 import { ExportMenu } from "./examples/menus/export-menu.component";
 import { SortMenu } from "./examples/menus/sort-menu";
 import { StationCommands } from "./examples/menus/station-commands.component";
+import { GatewayMonitor } from "./examples/metrics/gateway-monitor.component";
+import { PortCounters } from "./examples/metrics/port-counters.component";
+import { StorageAge } from "./examples/metrics/storage-age";
 import { ReportResults } from "./examples/notifications/report-results.component";
 import { SaveNotice } from "./examples/notifications/save-notice.component";
 import { UndoRemoval } from "./examples/notifications/undo-removal";
@@ -348,3 +351,17 @@ export class Reading {
     });
   }
 }
+
+@Component({
+  imports: [
+    GuideImports,
+    GuideExample,
+    GuideImplementation,
+    GatewayMonitor,
+    PortCounters,
+    StorageAge,
+  ],
+  templateUrl: "./metrics.html",
+  host: { class: "jsy-manual" },
+})
+export class Metrics {}
