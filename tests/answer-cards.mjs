@@ -155,7 +155,10 @@ export async function answerEvents(page) {
   await first.press("Space");
   await status(unit, "Checking…");
   await button(unit, "Try again").click();
+  await clean(unit);
   await first.press("Space");
+  await status(unit, "Checking…");
+  assert.equal(await page.evaluate(() => window.responses.length), 2);
   await unit.evaluate((el) => {
     const host = window.ng.getComponent(el);
     host.question = { ...host.question, prompt: "Another measurement?" };
@@ -165,6 +168,7 @@ export async function answerEvents(page) {
   await clean(unit);
   await first.press("Space");
   await status(unit, "Checking…");
+  assert.equal(await page.evaluate(() => window.responses.length), 3);
   assert.deepEqual(
     await page.evaluate(() => {
       const [reset, original, current] = window.responses;
@@ -193,7 +197,10 @@ export async function answerEvents(page) {
     card.resetRequested.subscribe((id) => window.events.push(["close", id]));
   });
   const face = recall.getByRole("button");
-  for (const key of ["Space", "Enter", "Space"]) await face.press(key);
+  for (const key of ["Space", "Enter", "Space"]) {
+    await face.press(key);
+    await recall.locator(`button[aria-expanded=${key === "Space"}]:focus`).waitFor();
+  }
   const turn = recall.locator(".jsy-answer-card__turn");
   await turn.evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((a) => a.finished));
