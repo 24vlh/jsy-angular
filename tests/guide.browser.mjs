@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
+import ts from "typescript";
 import { verifyFilms } from "../scripts/css.mjs";
 import { assertPublicFile } from "../scripts/privacy.mjs";
 import { answerEvents, answerFlow, touchAnswers } from "./answer-cards.mjs";
@@ -1280,6 +1281,12 @@ async function manualSources(page, path) {
     `<div class="jsy"><${selector} /></div>`,
   ]);
   assert.deepEqual(await checkTabs(quick, true), quickFiles);
+  // The reader has the two displayed files, without any neighbouring guide examples.
+  const source = await readFile(`dist/docs/browser/examples/${path}/${quickFiles[1]}`, "utf8");
+  assert.ok(source.includes(`templateUrl: "./${quickFiles[0]}"`), path);
+  for (const { fileName } of ts.preProcessFile(source).importedFiles) {
+    assert.doesNotMatch(fileName, /^[./]/, `${path} requires an extra file: ${fileName}`);
+  }
   assert.equal(await stages.locator(selector).count(), 1);
   assert.equal(
     await stages.filter({ has: page.locator(selector) }).getAttribute("entry"),
@@ -1933,6 +1940,7 @@ async function selective() {
   await button(angular(full), "Review change").click();
   await angular(full).getByRole("alert").waitFor();
   await checkImports(full, [
+    "report-schedule .jsy-card__title",
     "report-schedule > div > .jsy-comparison .jsy-comparison__values",
     "#report-simulation",
     "jsy-review dialog:modal",
@@ -2132,6 +2140,7 @@ async function selective() {
   await button(angular(full), "Review retry").click();
   await angular(full).getByRole("dialog").waitFor();
   await checkImports(full, [
+    "archive-results .jsy-card__title",
     "archive-results .jsy-outcomes",
     "jsy-outcomes .jsy-outcomes > li:first-child",
     "jsy-outcomes .jsy-status--warning",
