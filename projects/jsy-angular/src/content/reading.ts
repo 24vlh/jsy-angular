@@ -1,11 +1,13 @@
 import { Location, NgTemplateOutlet } from "@angular/common";
 import {
+  afterNextRender,
   afterRenderEffect,
   Component,
   computed,
   contentChildren,
   Directive,
   ElementRef,
+  Injector,
   inject,
   input,
   linkedSignal,
@@ -129,6 +131,7 @@ export class JsyReading {
   readonly placeRequested = output<JsyPlaceRequest>();
 
   private readonly location = inject(Location);
+  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly elements = viewChildren<ElementRef<HTMLElement>>("section");
   protected readonly sections = contentChildren(JsyReadingSection);
@@ -180,10 +183,17 @@ export class JsyReading {
 
   protected mark(event: Event, sectionId: string) {
     const control = event.target as HTMLInputElement;
-    const read = control.checked;
-    // A native checkbox toggles before change. Wait for the accepted input, even on refusal.
-    control.checked = this.read().has(sectionId);
-    this.readRequested.emit({ documentId: this.documentId(), sectionId, read });
+    // Let a second native click invert the first, even within one render.
+    // Reconcile a refusal too. Angular can skip an unchanged [checked] binding.
+    afterNextRender(
+      {
+        write: () => {
+          if (this.host.contains(control)) control.checked = this.read().has(sectionId);
+        },
+      },
+      { injector: this.injector },
+    );
+    this.readRequested.emit({ documentId: this.documentId(), sectionId, read: control.checked });
   }
 
   protected save(id: string) {

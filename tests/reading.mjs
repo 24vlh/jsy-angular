@@ -115,7 +115,9 @@ export async function readingEvents(page) {
     for (const key of ["readRequested", "placeRequested", "activeChanged"])
       reader[key].subscribe((value) => window.readingEvents.push({ key, value }));
   });
-  await root.getByRole("checkbox").first().check();
+  const first = root.getByRole("checkbox").first();
+  await first.check();
+  await root.locator('progress[value="1"]').waitFor();
   await markers(root).last().getByRole("button").click();
   await resume(root).click();
   await landed(page, "second-window");
@@ -134,6 +136,34 @@ export async function readingEvents(page) {
     },
     { key: "placeRequested", value: { documentId: "night-watch-v1", sectionId: "second-window" } },
   ]);
+  // Two native changes before change detection must cancel each other.
+  const second = root.getByRole("checkbox").nth(1);
+  await second.evaluate((input) => {
+    input.click();
+    input.click();
+  });
+  assert.deepEqual(
+    await page.evaluate(() =>
+      window.readingEvents.filter((e) => e.key === "readRequested").map((e) => e.value.read),
+    ),
+    [true, true, false],
+  );
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))),
+      ),
+  );
+  assert.equal(await second.isChecked(), false);
+  assert.equal(await first.isChecked(), true);
+  // Declining a request leaves the input array unchanged.
+  await root.evaluate((el) => {
+    window.ng.getComponent(el).journal.mark = () => {};
+  });
+  await second.click();
+  await root.locator("input:not(:checked)").nth(1).waitFor();
+  assert.equal(await second.isChecked(), false);
+  assert.equal(await root.locator("progress").getAttribute("value"), "1");
   const result = await page.locator("#arrow").evaluate((link) => {
     const reader = window.ng.getComponent(link.closest("article"));
     let prevented;
