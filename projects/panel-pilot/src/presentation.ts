@@ -48,40 +48,55 @@ export function metrics(report: Report, now: number): JsyMetricSnapshot[] {
 
 export function review(report: Report, command: Command): JsyReviewSnapshot {
   const update = command === "update";
+  const rollback = command === "rollback";
   return {
     reviewId: report.sequence,
     target: "Harbour gateway · GW-07",
     actor: "Operator",
     revision: `Report ${report.sequence} · ${time(report.observedAt)}`,
     expiresAt: report.observedAt + lifetime,
-    scope: update ? "Relay service" : "Maintenance",
+    scope: rollback
+      ? `Reverse Relay update #${report.release.deployment}`
+      : update
+        ? "Relay service"
+        : "Maintenance",
     changes: [
-      update
-        ? { label: "Relay", current: report.running, proposed: report.available }
+      command !== "restart"
+        ? {
+            label: "Relay",
+            current: report.running,
+            proposed: rollback ? "2.4.0" : report.available,
+          }
         : { label: "System 1.8.0", current: `Boot ${report.boot}`, proposed: "New boot" },
     ],
-    consequences: update
+    consequences: rollback
       ? [
-          "The stable channel supplies the update. Relay stops briefly.",
-          report.blocker === "rollback"
-            ? "Rollback is unavailable."
-            : `The previous release stays available for rollback. Check that ${report.available} starts.`,
+          "Relay stops briefly while the previous build is restored.",
+          "Check that Relay is running 2.4.0 before resuming work.",
         ]
-      : [
-          "All services stop and the panel loses access.",
-          "Reconnect and verify the boot number and access before resuming work.",
-        ],
+      : update
+        ? [
+            "The stable channel supplies the update. Relay stops briefly.",
+            report.blocker === "rollback"
+              ? "Rollback is unavailable."
+              : `The previous release stays available for rollback. Check that ${report.available} starts.`,
+          ]
+        : [
+            "All services stop and the panel loses access.",
+            "Reconnect and verify the boot number and access before resuming work.",
+          ],
     blockers: update && report.blocker !== "none" ? [blockers[report.blocker]] : [],
-    allowed: report.access === "ready",
+    allowed: report.access === "ready" && report.release.allowed[command],
   };
 }
 
 export function reviewLabels(command: Command): JsyReviewLabels {
   const update = command === "update";
   return {
-    open: update ? "Review update" : "Review restart",
-    title: update ? "Update Relay" : "Restart gateway",
-    confirm: update ? "Install update" : "Restart gateway",
+    open: command === "rollback" ? "Review rollback" : update ? "Review update" : "Review restart",
+    title: command === "rollback" ? "Roll back Relay" : update ? "Update Relay" : "Restart gateway",
+    confirm:
+      command === "rollback" ? "Restore 2.4.0" : update ? "Install update" : "Restart gateway",
     cancel: "Cancel",
     current: "Current",
     proposed: "Proposed",
@@ -95,6 +110,19 @@ export function reviewLabels(command: Command): JsyReviewLabels {
 
 export function progress(report: Report, pending: Pending) {
   const accepted = report.sequence === pending.sequence;
+  if (pending.command !== "restart" && !report.release.allowed[pending.command]) {
+    return {
+      action: "Check recovery",
+      message: "The release is on hold. Check recovery before verifying Relay.",
+    };
+  }
+  if (pending.command === "rollback")
+    return {
+      action: "Check restored version",
+      message: accepted
+        ? `Rollback accepted for update #${pending.original}. Last observed version was ${report.running}.`
+        : `Relay is still running ${report.running}. Check again for 2.4.0.`,
+    };
   if (pending.command === "update")
     return {
       action: "Check version",

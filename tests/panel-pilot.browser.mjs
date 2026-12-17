@@ -66,10 +66,11 @@ async function fits(page) {
     );
   }
 }
-async function simulate(page, scenario, blocker = "none", action = "Read report") {
+async function simulate(page, scenario, blocker = "none", action = "Read report", fault = "none") {
   await click(page, "Simulation controls");
   await dialog(page).getByLabel("Next report").selectOption(scenario);
   await dialog(page).getByLabel("Update compatibility").selectOption(blocker);
+  if (fault !== "none") await dialog(page).getByLabel("Change proposal").selectOption(fault);
   await click(page, action);
   await dialog(page).waitFor({ state: "hidden" });
 }
@@ -220,6 +221,182 @@ async function installed(node, selector, name) {
   );
 }
 
+async function install(page) {
+  await click(page, "Review update");
+  await click(page, "Install update");
+  await click(page, "Check version");
+  await text(page, "Relay is still running 2.4.0. Check again for 2.5.0.");
+  await click(page, "Check version");
+  await text(page, "Relay 2.5.0 verified on GW-07.");
+}
+
+async function recovery() {
+  const page = await open({ start: "interrupted" });
+  await text(page, "Release interrupted");
+  assert.ok(await button(page, "Review update").isDisabled());
+  assert.ok(await button(page, "Review restart").isEnabled());
+  await click(page, "Release details");
+  await text(page, "GW-07 · Relay");
+  assert.ok(await button(page, "Review update").isDisabled());
+  assert.equal(await relay(page).locator("jsy-review").count(), 0);
+  await click(page, "Check recovery");
+  await text(page, "Repair in progress");
+  assert.ok(await button(page, "Review restart").isDisabled());
+  await simulate(page, "stale");
+  await text(page, "Workspace unavailable");
+  await click(page, "Reconnect");
+  await text(page, "Update available");
+  assert.ok(await button(page, "Review update").isEnabled());
+  await simulate(page, "advisory");
+  await text(page, "Release warning");
+  await click(page, "Review update");
+  await click(page, "Install update");
+  await simulate(page, "interrupted");
+  await text(page, "Release interrupted");
+  await page.reload();
+  await text(page, "Repair in progress");
+  await version(page, "2.4.0");
+  assert.equal(await page.locator("jsy-review").count(), 0);
+  await click(page, "Check recovery");
+  await text(page, "Relay is still running 2.4.0. Check again for 2.5.0.");
+  await click(page, "Check version");
+  await text(page, "Relay 2.5.0 verified on GW-07.");
+  await page.close();
+}
+
+async function decisions() {
+  const page = await open();
+  for (const fault of ["action", "target", "session", "revision", "direct", "origin"]) {
+    await simulate(page, "normal", "none", "Read report", fault);
+    await text(page, "Proposal rejected");
+    assert.equal(await page.locator("jsy-review").count(), 0);
+    assert.ok(await button(page, "Review update").isDisabled());
+    assert.ok(await button(page, "Review restart").isDisabled());
+    assert.equal(await dialog(page).count(), 0);
+  }
+  await click(page, "Refresh report");
+  await text(page, "Update available");
+  await click(page, "Review update");
+  await dialog(page).waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("jsy-review button:focus").waitFor();
+  await version(page, "2.4.0");
+  await page.close();
+}
+
+async function rollback() {
+  const page = await open({
+    viewport: { width: 320, height: 640 },
+    hasTouch: true,
+    colorScheme: "dark",
+  });
+  await install(page);
+  await page.reload();
+  await button(page, "Review rollback").tap();
+  await dialog(page).waitFor();
+  assert.match(await dialog(page).innerText(), /Reverse Relay update #1/);
+  await fits(page);
+  await page.keyboard.press("Escape");
+  await page.locator("jsy-review button:focus").waitFor();
+  await version(page, "2.5.0");
+  await simulate(page, "normal", "none", "Read report", "origin");
+  await text(page, "Proposal rejected");
+  assert.equal(await button(page, "Review rollback").count(), 0);
+  await click(page, "Refresh report");
+  await button(page, "Review rollback").tap();
+  await button(page, "Restore 2.4.0").tap();
+  await text(page, "Rollback accepted for update #1. Last observed version was 2.5.0.");
+  await simulate(page, "unrelated");
+  await text(page, "Verification interrupted");
+  await click(page, "Reconnect");
+  await text(page, "Relay is still running 2.5.0. Check again for 2.4.0.");
+  await click(page, "Release details");
+  await page.getByText(/rollback applied/).waitFor();
+  await simulate(page, "held");
+  await version(page, "2.5.0");
+  assert.equal(await page.locator("jsy-review").count(), 0);
+  await fits(page);
+  await page.reload();
+  await text(page, "Rollback verified. Relay 2.4.0 is running after reversing update #1.");
+  await version(page, "2.4.0");
+  assert.ok(await button(page, "Review update").isEnabled());
+  assert.equal(await button(page, "Review rollback").count(), 0);
+  await page.close();
+}
+
+async function ineligible() {
+  const page = await open();
+  await click(page, "Review update");
+  await click(page, "Install update");
+  await simulate(page, "failed");
+  await text(page, "Update failed");
+  await version(page, "2.4.0");
+  assert.equal(await button(page, "Review rollback").count(), 0);
+  for (const scenario of ["irreversible", "superseded", "failed"]) {
+    await simulate(page, "normal", "none", "Start over");
+    await install(page);
+    if (scenario === "failed") {
+      await click(page, "Review rollback");
+      await click(page, "Restore 2.4.0");
+    }
+    await simulate(page, scenario);
+    await text(page, "Rollback unavailable");
+    await version(page, "2.5.0");
+    assert.equal(await button(page, "Review rollback").count(), 0);
+    await page.reload();
+    await text(page, "Rollback unavailable");
+    assert.equal(await button(page, "Review rollback").count(), 0);
+  }
+  await page.close();
+}
+
+async function earlierSession() {
+  const page = await open();
+  await click(page, "Review update");
+  await click(page, "Install update");
+  await button(page, "Check version").waitFor();
+  // The earlier pilot persisted the accepted command without a package job.
+  await page.evaluate(() => {
+    const key = "gateway-simulation-v1";
+    const { last, pending } = JSON.parse(sessionStorage.getItem(key));
+    delete last.release;
+    delete pending.original;
+    sessionStorage.setItem(key, JSON.stringify({ last, pending }));
+  });
+  await page.reload();
+  await text(page, "Relay is still running 2.4.0. Check again for 2.5.0.");
+  await click(page, "Check version");
+  await text(page, "Relay 2.5.0 verified on GW-07.");
+  await click(page, "Review rollback");
+  await click(page, "Restore 2.4.0");
+  await button(page, "Check restored version").waitFor();
+  await page.evaluate(() => {
+    const key = "gateway-simulation-v1";
+    const record = JSON.parse(sessionStorage.getItem(key));
+    record.job.original += 1;
+    sessionStorage.setItem(key, JSON.stringify(record));
+  });
+  await page.reload();
+  await text(page, "Workspace unavailable");
+  assert.equal(await page.locator("jsy-review").count(), 0);
+  await page.close();
+}
+
+async function expiredRollback() {
+  const page = await open({ clock: true });
+  await install(page);
+  await click(page, "Review rollback");
+  await dialog(page).waitFor();
+  await page.clock.fastForward(91_000);
+  await dialog(page).getByRole("alert").waitFor();
+  assert.ok(await button(page, "Restore 2.4.0").isDisabled());
+  await click(page, "Cancel");
+  await click(page, "Refresh report");
+  await click(page, "Review rollback");
+  assert.ok(await button(page, "Restore 2.4.0").isEnabled());
+  await page.close();
+}
+
 async function ownership() {
   const page = await open({ build: "panel-pilot-audit" });
   const metric = page.locator("jsy-metric dt").first();
@@ -235,6 +412,10 @@ async function ownership() {
     assert.ok(await installed(button(page, submit), "dialog", "JsyDialog"));
     await click(page, "Cancel");
   }
+  await install(page);
+  await click(page, "Review rollback");
+  assert.ok(await installed(button(page, "Restore 2.4.0"), "jsy-review", "JsyReview"));
+  await click(page, "Cancel");
   await page
     .locator("jsy-metric")
     .first()
@@ -248,10 +429,16 @@ try {
   await update();
   await restart();
   await expiry();
+  await recovery();
+  await decisions();
+  await rollback();
+  await ineligible();
+  await earlierSession();
+  await expiredRollback();
   await ownership();
   assert.deepEqual(errors, []);
   console.log(
-    "Control panel startup, service verification, boot and access checks, expiry and installed ownership passed.",
+    "Control panel startup, service verification, boot and access checks, expiry, release recovery, proposals, rollback and installed ownership passed.",
   );
 } finally {
   await browser.close();

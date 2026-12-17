@@ -1,6 +1,6 @@
 # Control panel
 
-Run a gateway update and restart in a single browser tab. All reports, commands and faults are simulated. The panel does not connect to a device.
+Review a service update, recover an interrupted release and check a gateway restart in a single browser tab. All reports, commands and faults are simulated. The panel does not connect to a device.
 
 ## Run locally
 
@@ -28,7 +28,38 @@ Open [Control panel](http://127.0.0.1:4212/). The app installs the packed JSY An
 2. Cancel. Select **No conflict** and read a new report. Open a fresh review and choose **Install update**.
 3. Check **Last observed**. Relay is still at 2.4.0. Choose **Check version** once to see the old release running, then again to verify 2.5.0.
 
-A configuration conflict, an incompatible build or a missing rollback copy also blocks the update. The pilot uses a fixed stable channel and shows whether rollback is available. It does not execute a rollback.
+A configuration conflict, an incompatible build or a missing rollback copy also blocks the update. The pilot uses a fixed stable channel.
+
+## Recover an interrupted release
+
+1. Open **Simulation controls**, select **Interrupted release** under **Next report** and choose **Start over**.
+2. **Review update** is disabled. Expand **Release details** to inspect the target. The same restriction applies there. A restart is still available.
+3. Choose **Check recovery**. During repair the gateway also prohibits a restart. Choose **Check recovery** again. The new report lifts the hold.
+4. To compare, select **Release warning only** and choose **Read report**. The warning leaves the actions available.
+
+You can also interrupt an accepted update. Read an **Interrupted release** report before checking the running version. Follow **Check recovery** to resume verification of the original request.
+
+## Reject a mismatched review
+
+In **Simulation controls**, set **Change proposal** to **Wrong target** and choose **Read report**. A rejected proposal cannot open confirmation. **Refresh report** requests a new proposal. Try the other options to check action, operator session, report number, decision path and original operation.
+
+Reading a report runs directly. Updating, restarting and rolling back always require review. The panel checks the proposal before displaying the review and checks it again when you confirm.
+
+## Restore a verified update
+
+1. Complete the update to 2.5.0. Open **Release details** and find the deployment number. Choose **Review rollback** and check that the review names that same update.
+2. Choose **Restore 2.4.0**. The first **Check restored version** shows the rollback package applied while Relay is still running 2.5.0.
+3. Choose **Check restored version** again. Only a later observation of the original build running 2.4.0 completes the reversal.
+
+Use **Next report** to test a failure at the relevant point.
+
+| When                   | Report                 | Expected result                                                                               |
+| ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
+| A change is pending    | Unrelated receipt      | Verification stops. Reconnect to check the original request.                                  |
+| A change is pending    | Change failed          | The running version stays unchanged. No rollback is offered for a failed change.              |
+| The package is applied | Service still starting | Verification stays open until the service reports the expected version.                       |
+| The update is verified | Rollback copy retired  | Rollback disappears because the recovery copy is gone.                                        |
+| The update is verified | Replacement deployment | Relay still runs 2.5.0 under a different deployment. The previous rollback no longer applies. |
 
 ## Verify a restart
 
@@ -46,6 +77,6 @@ To interrupt verification, choose **Cached report** and **Read report**. Reconne
 
 - [Report validation and command rules](src/panel.ts) check identity, schema, release, readings, chronology and the reviewed report number.
 - [Simulated responses](src/simulator.ts) advance on explicit checks. This deterministic fixture cannot establish real network, device or update behaviour.
-- [The application](src/app.ts) stores the baseline and pending request in session storage. [The template](src/app.html) renders the installed components with [JSY styles](src/styles.css).
+- [The application](src/app.ts) stores the report, verified update identity, pending request and simulated package job in tab storage. A reload checks the existing job without dispatching it again. [The template](src/app.html) renders the installed components with [JSY styles](src/styles.css).
 
 Run `pnpm test` for the state transitions. After installing the consumers and Chromium as described in the [repository instructions](../../README.md), run `pnpm run test:panel` for the production and audit browser checks. The browser tests only serve files from the built panel.
