@@ -2,9 +2,11 @@
 
 The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews, per-item outcomes, live logs, measurement status, trend inspection, inspection findings, developer interfaces and code files. The `content` entry provides reading progress, section navigation, sharing previews, answer cards and saved items. The `media` entry provides card carousels, image viewers, captioned video and programme queues. The guide installs one Angular archive and one CSS archive.
 
-## An independent consumer
+## Independent consumers
 
 The [disk recovery pilot](projects/disk-pilot/README.md) installs its own copies of the packed libraries. It uses the public operations entry for selection, review and results. Its application code owns identity checks, the simulated connector, browser storage, request history and retry eligibility. Nothing in the guide, Angular library or CSS reads the pilot's records. The browser commits a reviewed plan to IndexedDB before sending it. A loopback host passes each command to a separate Node process. The connector commits the simulated effects and receipts together in SQLite. An interruption can leave the browser with a plan and no response. On reopening, the app requests evidence using the original run, attempt and disk identities. Only the original winner of the local revision check can submit that plan. The connector independently rejects conflicting requests and duplicate effects.
+
+The [control panel](projects/panel-pilot/README.md) has its own installation and frozen lockfile. Its simulator supplies untrusted samples to a report validator. The application stores a baseline and at most one pending command in tab storage. The next valid sample must have a higher sequence and a later observation time. For a restart, a second report must establish access on the same new boot. The installed metric, review and live log components display the resulting state. They have no knowledge of the simulated gateway, acceptable release or recovery policy.
 
 ## How an interaction crosses the boundary
 

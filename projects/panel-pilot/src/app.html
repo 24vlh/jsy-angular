@@ -1,0 +1,165 @@
+<div class="jsy-wrap jsy-shell">
+  <header class="jsy-shell__header">
+    <div class="jsy-cluster">
+      <h1 class="jsy-shell__title">
+        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H20Q22 3 22 5V8Q22 10 20 10H4Q2 10 2 8V5Q2 3 4 3 M4 14H20Q22 14 22 16V19Q22 21 20 21H4Q2 21 2 19V16Q2 14 4 14 M18 6V7M18 17V18"/></svg>
+        Control panel
+      </h1>
+      <span class="jsy-badge">Simulation</span>
+    </div>
+    <div class="jsy-cluster">
+      @if (!problem() && !pending()) {
+        <button jsyButton type="button" (click)="refresh('normal',false)">
+          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+          Refresh report
+        </button>
+      }
+      <button #controls jsyButton type="button" aria-haspopup="dialog" (click)="scenario.value='normal'; conflict.value=blocker(); settings.set(true)">
+        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/></svg>
+        Simulation controls
+      </button>
+    </div>
+  </header>
+
+  <main class="jsy-shell__content jsy-stack">
+    @let r = report();
+    @let failure = problem();
+    @let waiting = step();
+    @let disconnected = pending()?.command === "restart" && pending()?.sequence === r?.sequence;
+    @let ready = !failure && !expired() && r?.access === "ready" && pending()?.command !== "restart";
+    <div class="jsy-cluster">
+      <h2 class="jsy-shell__title" #summary tabindex="-1">Harbour gateway</h2>
+      <span class="jsy-badge jsy-status" [class.jsy-badge--positive]="ready" [class.jsy-status--positive]="ready"
+        [class.jsy-badge--warning]="!ready" [class.jsy-status--warning]="!ready" role="status">
+        {{ failure ? "Unverified" : disconnected ? "Disconnected" : expired() ? "Report expired" : ready ? "Connected" : "Verifying restart" }}
+      </span>
+      <span class="jsy-toolbar__end">GW-07 @if (r && !failure && !disconnected) { · Report {{r.sequence}} · {{time(r.observedAt)}} }</span>
+    </div>
+    @if (failure) {
+      <div class="jsy-notice jsy-notice--warning" role="alert">
+        <div class="jsy-notice__content jsy-stack">
+          <strong>{{ pending() ? "Verification interrupted" : "Workspace unavailable" }}</strong>
+          <p class="jsy-notice__message">{{problems[failure]}}</p>
+          @if (pending()) { <p>The request is still open. Reconnect to check its outcome.</p> }
+          @if (failure !== "storage") {
+            <div class="jsy-cluster"><button #next jsyButton type="button" variant="primary" (click)="refresh()">Reconnect</button></div>
+          }
+        </div>
+      </div>
+    } @else if (r) {
+      @if (waiting) {
+        <div role="status" class="jsy-notice">
+          <div class="jsy-notice__content jsy-cluster">
+            <strong>{{waiting.message}}</strong>
+            <button #next jsyButton type="button" variant="primary" class="jsy-toolbar__end" (click)="refresh()">{{waiting.action}}</button>
+          </div>
+        </div>
+      } @else if (result() && !expired()) {
+        <div role="status" class="jsy-notice jsy-notice--success"><strong>{{result()}}</strong></div>
+      }
+      @if (!disconnected) {
+        @if (expired()) {
+          <div role="status" class="jsy-notice jsy-notice--warning">These values are from the last report. {{waiting ? "Continue verification to refresh them." : "Refresh the report before reviewing a change."}}</div>
+        }
+        <div class="jsy-grid">
+          @for (metric of readings(); track metric.sourceId) { <jsy-metric [snapshot]="metric"/> }
+        </div>
+        <div class="jsy-grid">
+          <section aria-label="Relay service" class="jsy-card jsy-card--panel">
+            <header class="jsy-card__header">
+              <h3 class="jsy-card__title">
+                <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13H6L10 3L15 21L18 13H23"/></svg>
+                Relay service
+              </h3>
+              @let installed = r.running === r.available;
+              <span class="jsy-badge jsy-status" [class.jsy-status--positive]="installed && ready" [class.jsy-badge--positive]="installed && ready"
+                [class.jsy-status--warning]="!installed || !ready" [class.jsy-badge--warning]="!installed || !ready">
+                {{ !ready ? "Last report" : pending() ? "Checking update" : installed ? "Up to date" : r.blocker === "none" ? "Update available" : "Update blocked" }}
+              </span>
+            </header>
+            <div class="jsy-card__body">
+              <dl class="jsy-facts jsy-facts--actions">
+                <div><dt>{{ready && !pending() ? "Running" : "Last observed"}}</dt><dd>{{r.running}}</dd></div>
+                <div><dt>Available</dt><dd>{{r.available}}</dd></div>
+                <div><dt>Source</dt><dd>Stable channel</dd></div>
+                <div><dt>Recovery</dt><dd>{{ r.blocker === "rollback" ? "Rollback unavailable" : "Rollback supported" }}</dd></div>
+              </dl>
+              @if (!pending() && !installed) {
+                @if (r.blocker !== "none") {
+                  <div class="jsy-notice jsy-notice--warning"><div class="jsy-notice__content">
+                    <strong>{{blockers[r.blocker]}}</strong>
+                    <p class="jsy-notice__message">To simulate the fix, choose No conflict in Simulation controls and read a new report.</p>
+                  </div></div>
+                }
+                <jsy-review idPrefix="update" [snapshot]="update()" [labels]="updateLabels" (confirmRequested)="approve('update',$event)"/>
+              }
+            </div>
+          </section>
+          <section aria-label="Maintenance" class="jsy-card jsy-card--panel">
+            <header class="jsy-card__header">
+              <h3 class="jsy-card__title">
+                <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4A6 6 0 0 1 21 3L17 7V10H20L23 7A6.5 6.5 0 0 1 15 15L8 22Q5 24 3 21Q2 19 4 17L11 10A6 6 0 0 1 14 4Z"/></svg>
+                Maintenance
+              </h3>
+              <span class="jsy-badge jsy-status" [class.jsy-status--positive]="ready" [class.jsy-badge--positive]="ready"
+                [class.jsy-status--warning]="!ready" [class.jsy-badge--warning]="!ready">
+                {{ ready ? "Access verified" : expired() ? "Last report" : r.boot !== pending()?.boot ? "Access pending" : "Previous boot" }}
+              </span>
+            </header>
+            <div class="jsy-card__body">
+              <dl class="jsy-facts jsy-facts--actions">
+                <div><dt>Device</dt><dd>{{r.device}}</dd></div>
+                <div><dt>System</dt><dd>{{r.system}}</dd></div>
+                <div><dt>Boot</dt><dd>{{r.boot}}</dd></div>
+                <div><dt>Last check</dt><dd>{{time(r.observedAt)}}</dd></div>
+              </dl>
+              @if (!pending()) {
+                <jsy-review idPrefix="restart" [snapshot]="restart()" [labels]="restartLabels"
+                  confirmVariant="negative" (confirmRequested)="approve('restart',$event)"/>
+              }
+            </div>
+          </section>
+        </div>
+      }
+    }
+    @if (log().total) {
+      <section class="jsy-stack">
+        <h2 class="jsy-shell__title">Activity</h2>
+        <jsy-live-log [snapshot]="log()" [labels]="logLabels"/>
+      </section>
+    }
+  </main>
+</div>
+
+<dialog jsyDialog class="jsy-dialog--scroll" [opened]="settings()" titleId="controls-title"
+  [initialFocus]="title" [returnTarget]="controls" (closeRequested)="settings.set(false)">
+  <header class="jsy-dialog__header">
+    <h2 id="controls-title" #title tabindex="-1" class="jsy-dialog__title">Simulation controls</h2>
+  </header>
+  <div class="jsy-dialog__body jsy-stack">
+    <p>Reports come from a simulated gateway in this tab. Each check reads one report. Reloading also checks any open request.</p>
+    <label class="jsy-field">
+      <span class="jsy-field__label">Next report</span>
+      <select #scenario class="jsy-select">
+        @for (option of scenarios; track option[0]) { <option [value]="option[0]">{{option[1]}}</option> }
+      </select>
+    </label>
+    <label class="jsy-field">
+      <span class="jsy-field__label">Update compatibility</span>
+      <select #conflict class="jsy-select" [value]="blocker()">
+        <option value="none">No conflict</option>
+        <option value="dependency">Missing dependency</option>
+        <option value="configuration">Configuration conflict</option>
+        <option value="rollback">No rollback copy</option>
+        <option value="release">Incompatible build</option>
+      </select>
+    </label>
+    <p>Choose Start over to clear this tab’s request and activity and open a new workspace with the selected report.</p>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" variant="quiet" (click)="settings.set(false)">Cancel</button>
+    <button jsyButton type="button" (click)="simulate(scenario.value,conflict.value,true)">Start over</button>
+    <button jsyButton type="button" variant="primary" [disabled]="problem()==='storage'"
+      (click)="simulate(scenario.value,conflict.value)">Read report</button>
+  </footer>
+</dialog>

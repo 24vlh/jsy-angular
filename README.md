@@ -6,6 +6,10 @@ JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://
 
 The [disk recovery pilot](projects/disk-pilot/README.md) runs independently of the guides. It records attempts in the browser and runs a separate local connector with SQLite for simulated devices. With the tools and CSS prepared as below, run `pnpm pilot` and open [Disk recovery](http://127.0.0.1:4211/). Under **Simulation controls**, select **Interrupt after the next commit**. Review a connection and reopen the window to recover its results.
 
+## Try the control panel
+
+Run `pnpm panel` after preparing the tools and CSS below. Open the [control panel](http://127.0.0.1:4212/) and choose **Review restart**. The first reply still identifies the previous boot. Follow the [control panel walkthrough](projects/panel-pilot/README.md) to check startup failures, service updates and access after maintenance. All readings and commands are simulated in the current tab.
+
 ## Try the guide
 
 Use the Node.js version in `.node-version`, Git and the pnpm version in `package.json`. From this repository run
@@ -137,9 +141,9 @@ pnpm exec playwright install --only-shell chromium
 pnpm check
 ```
 
-Set `CHROMIUM_PATH` to an existing Chromium executable to use that instead. The full check covers public files, formatting, styling boundaries, unit tests, Angular compilation, packed files and installed browser journeys. It builds the guide, the standalone disk pilot, their test entries for checking installed component and directive instances and a button-only consumer. The [verification workflow](.github/workflows/verify.yml) runs the same checks with read-only repository access.
+Set `CHROMIUM_PATH` to an existing Chromium executable to use that instead. The full check covers public files, formatting, styling boundaries, unit tests, Angular compilation, packed files and installed browser journeys. It builds the guide, both standalone pilots, their test entries for checking installed component and directive instances and a button-only consumer. The [verification workflow](.github/workflows/verify.yml) runs the same checks with read-only repository access.
 
-- `pnpm build` compiles the library. `pnpm run verify:package` packs it and checks the frozen dependency locks, peer resolution and installed bytes for both the guide and the disk pilot.
-- After changing the library, review the source, run `pnpm adopt` to update both consumer locks and restart any running previews. Commit the reviewed locks with the change. Changes to consumer code alone require no adoption.
+- `pnpm build` compiles the library. `pnpm run verify:package` packs it and checks the frozen dependency locks, peer resolution and installed bytes for the guide, disk pilot and control panel.
+- After changing the library, review the source, run `pnpm adopt` to update all three consumer locks and restart any running previews. Commit the reviewed locks with the change. Changes to consumer code alone require no adoption.
 - `pnpm run build:docs` builds the prepared app in `dist/docs/browser`. Serve its routes from the site root with an index fallback. Only the guide needs the additional layout stylesheet.
 - `pnpm privacy` checks tracked and new non-ignored files. Review staged content and commit metadata before pushing. No verification command publishes a package or deploys the guide.

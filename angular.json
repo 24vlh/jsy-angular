@@ -142,6 +142,47 @@
           }
         }
       }
+    },
+    "panel-pilot": {
+      "projectType": "application",
+      "root": "projects/panel-pilot",
+      "sourceRoot": "projects/panel-pilot/src",
+      "prefix": "panel",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "projects/panel-pilot/tsconfig.json",
+            "browser": "projects/panel-pilot/src/main.ts",
+            "index": "projects/panel-pilot/src/index.html",
+            "outputPath": "dist/panel-pilot",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": ["projects/panel-pilot/src/styles.css"]
+          },
+          "configurations": {
+            "audit": {
+              "optimization": false,
+              "browser": "projects/panel-pilot/src/audit.ts",
+              "tsConfig": "projects/panel-pilot/tsconfig.audit.json",
+              "outputPath": "dist/panel-pilot-audit"
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "panel-pilot:build",
+            "prebundle": false
+          }
+        }
+      }
     }
   }
 }

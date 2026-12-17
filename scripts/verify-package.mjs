@@ -152,11 +152,9 @@ async function verifyConsumers() {
   const adopt = process.argv.includes("--adopt");
   const backups = new Map();
   try {
-    const projects = process.argv.includes("--pilot")
-      ? ["disk-pilot"]
-      : process.argv.includes("--docs")
-        ? ["docs"]
-        : ["docs", "disk-pilot"];
+    const consumers = { "--docs": "docs", "--pilot": "disk-pilot", "--panel": "panel-pilot" };
+    const flag = Object.keys(consumers).find((key) => process.argv.includes(key));
+    const projects = flag ? [consumers[flag]] : Object.values(consumers);
     for (const project of projects) {
       const cwd = resolve("projects", project);
       const lock = join(cwd, "pnpm-lock.yaml");
