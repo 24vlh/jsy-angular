@@ -6,6 +6,23 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "code": {
+      const pair = local("sample-pair");
+      await pair.getByRole("tab", { name: "reading.json" }).press("ArrowRight");
+      await pair.getByRole("tab", { name: "reading.ts", selected: true }).waitFor();
+      assert.match(await pair.locator("pre code").textContent(), /"m" \| "ft"/);
+      await act(pair, "Copy reading.ts");
+      await pair.getByText("Copied reading.ts", { exact: true }).waitFor();
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        await pair.locator("pre code").textContent(),
+      );
+      await act(pair, "Wrap lines");
+      await pair.getByRole("tab", { name: "reading.ts" }).press("Home");
+      await pair.locator("pre.jsy-code__source--scroll").waitFor();
+      assert.equal(await pair.locator("output").textContent(), "");
+      break;
+    }
     case "inspection": {
       const backup = local("backup-check");
       await act(backup, "Next");

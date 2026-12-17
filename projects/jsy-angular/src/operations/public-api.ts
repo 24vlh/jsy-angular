@@ -1,4 +1,6 @@
 export { JsyCodeBlock, type JsyCodeLabels } from "./code-block";
+export { JsyCodeFiles, type JsyCodeFilesLabels } from "./code-files";
+export type { JsyCodeCopyRequest, JsyCodeFile } from "./code-state";
 export { JsyDeveloper, type JsyDeveloperLabels } from "./developer";
 export type { JsyDeveloperGroup, JsyDeveloperLink, JsyDeveloperView } from "./developer-navigation";
 export { JsyInspection } from "./inspection";

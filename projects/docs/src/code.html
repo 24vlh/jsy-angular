@@ -1,0 +1,60 @@
+<h1 class="jsy-manual__title">Code files</h1>
+<p>Keep related files together. Choose a file, wrap long lines and copy the original text with its indentation intact.</p>
+<guide-imports example="code">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="code" heading="Inspect a connection badge"
+      instructions="Select status.js and choose Copy. Now check Hold next reply, copy again and load v2 before releasing the reply. The script changes from Connected to Online. The old reply leaves v2 alone. Copy is disabled for notes.txt.">
+      <badge-source/>
+    </section>
+    <section guideExample example="code" entry="sample-pair.component.ts" heading="Match a reading to its type"
+      instructions="Focus reading.json and use the arrow keys to see which units reading.ts accepts. Turn off Wrap lines and switch back. The choice carries across files.">
+      <sample-pair/>
+    </section>
+    <section guideExample example="code" entry="manual-copy.ts" heading="Copy without clipboard access"
+      instructions="This example always declines the write. Choose Copy to select just the settings, then use the device’s Copy command. The blank line between sections belongs in the file.">
+      <manual-copy/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Match a reading to its type</strong>. The component supplies two files and writes the selected source to the clipboard. The template gives this tab list its own name and ID prefix.</p>
+    <guide-implementation example="code" entry="sample-pair.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Inspect a connection badge</strong>. The service supplies each version of the markup, script and notes. The template connects the viewer to a version switch and a control that delays the clipboard reply.</p>
+    <ol>
+      <li>Save all three files together in a <code>badge-source</code> folder beside your parent component.</li>
+      <li>Import <code>BadgeSource</code> from <code>./badge-source/badge-source.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;badge-source /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+    </ol>
+    <guide-implementation example="code"/>
+    <h2>JsyCodeFiles API</h2>
+    <p>Import <code>JsyCodeFiles</code> from <code>&#64;24vlh/jsy-angular/operations</code>. Use <code>&lt;jsy-code-files&gt;</code> when readers need file selection or clipboard feedback. For one command with your own feedback, use <a class="jsy-link" href="/developer">JsyCodeBlock in Developer interfaces</a>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[files]</code></td><td>Required <code>readonly JsyCodeFile[]</code>. Supply a new array when the collection changes. One file has no tab bar. An empty array shows the empty message.</td></tr>
+        <tr><td><code>idPrefix</code> and <code>label</code></td><td>Required strings. Give each viewer a unique prefix without spaces for its tab and panel IDs. Name the tab list for assistive technology.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyCodeFilesLabels</code>. Provide text for <code>wrap</code>, <code>copy</code>, <code>copying</code>, <code>manual</code> and <code>empty</code>. Supply <code>copied(name)</code> for success and optionally <code>copyName(name)</code> to name each Copy button.</td></tr>
+        <tr><td><code>[currentFileId]</code></td><td>Optional <code>string | null</code>. Set the initial file or change this value to select a file from outside. By default the first file opens. The active ID survives a refresh if still present.</td></tr>
+        <tr><td><code>[numbered]</code></td><td>Boolean, default <code>true</code>. Add line numbers and basic syntax colouring to wrapped code. The unwrapped view shows plain, horizontally scrollable text.</td></tr>
+        <tr><td><code>(fileRequested)</code></td><td>Emits the selected ID as a string on a user tab change. Selection works without a listener. Use this event to remember the reader’s place.</td></tr>
+        <tr><td><code>(wrapChanged)</code></td><td>Emits a boolean after a toggle. Wrapping starts on and applies across the files in one viewer.</td></tr>
+        <tr><td><code>(copyRequested)</code></td><td>Emits a <code>JsyCodeCopyRequest</code>. Handle each request and call its own <code>complete</code> function with the outcome.</td></tr>
+      </tbody>
+    </table>
+    <h3>Prepare a file</h3>
+    <p>Each <code>JsyCodeFile</code> needs a stable, unique <code>id</code> without whitespace, a display <code>name</code>, a string <code>revision</code> and the original <code>source</code> string. Set <code>label</code> for a shorter tab title. The filename remains visible above the source.</p>
+    <p>Replace the file object and update its revision when content changes. Keep unchanged objects if you want to retain their state. The viewer renders source as text. It never evaluates scripts or inserts markup from the file.</p>
+    <h3>Handle a clipboard request</h3>
+    <ol>
+      <li>Use <code>request.id</code> and <code>request.revision</code> to identify the version. Pass <code>request.source</code> directly to your clipboard provider. Reading rendered lines can lose whitespace.</li>
+      <li>Start the write in the click handler. Call <code>request.complete("copied")</code> only after it succeeds. If clipboard access is missing or the write fails, call <code>request.complete("denied")</code>.</li>
+      <li>On denial the listing switches to plain text. The viewer selects that file for manual copying when focus remains on Copy and the reader has no selection elsewhere. Otherwise the reader can select the text directly.</li>
+    </ol>
+    <p>A second request supersedes the first. Switching away, replacing the active file or closing the viewer also retires the previous reply. Returning to the original tab cannot revive it. The badge example delays the reply only. A successful write may already have changed the clipboard.</p>
+    <h3>Decide what readers can copy</h3>
+    <p>An empty source or <code>copyAllowed: false</code> disables the Copy button. Readers can still select visible text. Keep private data out of the file collection.</p>
+    <h3>Read with a keyboard</h3>
+    <p>Tab to the selected filename. Left and Right cycle through files in reading order. Home and End go to the first and last. Tab through the panel and actions to the listing. With wrapping off, scroll long lines there without moving the whole page.</p>
+  </article>
+</guide-imports>

@@ -22,6 +22,7 @@ import {
 } from "@24vlh/jsy-angular/forms";
 import {
   JsyCodeBlock,
+  JsyCodeFiles,
   JsyDeveloper,
   JsyInspection,
   JsyLiveLog,
@@ -42,6 +43,7 @@ Object.assign(window, {
     JsyReading,
     JsyReorder,
     JsyCodeBlock,
+    JsyCodeFiles,
     JsyDeveloper,
     JsyMetric,
     JsyInspection,

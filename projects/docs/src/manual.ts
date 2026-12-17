@@ -1,25 +1,10 @@
-import { JsyButton, JsyDialog, JsyTabs } from "@24vlh/jsy-angular";
-import { NgTemplateOutlet } from "@angular/common";
-import { Component, computed, input, linkedSignal, type OnInit, signal } from "@angular/core";
+import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { type JsyCodeCopyRequest, JsyCodeFiles } from "@24vlh/jsy-angular/operations";
+import { Component, computed, input, type OnInit, signal } from "@angular/core";
 import { ExampleFiles } from "./imports";
 
-// Bind text nodes only. The source is never parsed as HTML or run by the viewer.
-function highlight(line: string) {
-  const tokens =
-    /(<!--.*?-->|\/\/.*$)|("[^"]*"|'[^']*')|(<\/?[\w-]+|\b(?:const|let|function|return|if|else|for|of|true|false|null|new|import|from|class|export|async|await|readonly|private|type|this|void)\b)/g;
-  const parts: { text: string; style: string }[] = [];
-  let at = 0;
-  for (const token of line.matchAll(tokens)) {
-    if (at < token.index) parts.push({ text: line.slice(at, token.index), style: "" });
-    const style = token[1] ? "comment" : token[2] ? "literal" : "keyword";
-    parts.push({ text: token[0], style: `jsy-code__${style}` });
-    at = token.index + token[0].length;
-  }
-  if (at < line.length) parts.push({ text: line.slice(at), style: "" });
-  return parts;
-}
-
 const examples = {
+  code: "badge-source",
   inspection: "document-review",
   trends: "gateway-history",
   metrics: "gateway-monitor",
@@ -50,14 +35,14 @@ const examples = {
 
 @Component({
   selector: "guide-implementation",
-  imports: [JsyButton, JsyTabs, NgTemplateOutlet],
+  imports: [JsyButton, JsyCodeFiles],
   host: { "[class.jsy-manual__body]": "entry() && !inDialog()" },
   templateUrl: "./implementation.html",
 })
 export class GuideImplementation extends ExampleFiles implements OnInit {
   readonly entry = input<string>();
   readonly inDialog = input(false);
-  readonly tabs = computed(() => {
+  readonly sources = computed(() => {
     const roles =
       this.entry() && this.files().length === 2
         ? ["HTML", "TypeScript"]
@@ -65,10 +50,20 @@ export class GuideImplementation extends ExampleFiles implements OnInit {
     return this.files().map((file, i) => ({
       id: roles[i].toLowerCase(),
       label: roles[i],
-      file,
+      name: file.name,
+      source: file.code,
+      revision: file.name,
     }));
   });
-  readonly selected = linkedSignal(() => this.tabs()[0]?.id ?? "");
+  readonly labels = {
+    wrap: "Wrap lines",
+    copy: "Copy",
+    copyName: (name: string) => `Copy ${name}`,
+    empty: "No files available.",
+    copying: "Copying…",
+    copied: (name: string) => `Copied ${name}`,
+    manual: "Use your device’s Copy command on the source text.",
+  };
   readonly prefix = computed(() =>
     this.inDialog() ? "dialog-files" : this.entry() ? "quick-files" : "full-files",
   );
@@ -80,11 +75,15 @@ export class GuideImplementation extends ExampleFiles implements OnInit {
     const parentImport = `import { ${name} } from "./${ts.name.replace(/\.ts$/, "")}";`;
     return { name, tag: `<${selector} />`, file: ts.name, parentImport };
   });
-  readonly current = computed(() => {
-    const tab = this.tabs().find((item) => item.id === this.selected());
-    if (!tab) return null;
-    return { ...tab.file, lines: tab.file.code.split("\n").map(highlight) };
-  });
+
+  async copy(request: JsyCodeCopyRequest) {
+    try {
+      await navigator.clipboard.writeText(request.source);
+      request.complete("copied");
+    } catch {
+      request.complete("denied");
+    }
+  }
 
   ngOnInit() {
     void this.load();

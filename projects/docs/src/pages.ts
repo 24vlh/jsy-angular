@@ -7,6 +7,9 @@ import { ReadingList } from "./examples/buttons/reading-list.component";
 import { ReportPanel } from "./examples/cards/report-panel.component";
 import { StoragePanel } from "./examples/cards/storage-panel";
 import { SyncPanel } from "./examples/cards/sync-panel.component";
+import { BadgeSource } from "./examples/code/badge-source.component";
+import { ManualCopy } from "./examples/code/manual-copy";
+import { SamplePair } from "./examples/code/sample-pair.component";
 import { DeliveryHours } from "./examples/date-time/delivery-hours";
 import { OpeningTime } from "./examples/date-time/opening-time.component";
 import { VisitEditor } from "./examples/date-time/visit-editor.component";
@@ -392,3 +395,10 @@ export class Trends {}
   host: { class: "jsy-manual" },
 })
 export class Inspection {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, BadgeSource, SamplePair, ManualCopy],
+  templateUrl: "./code.html",
+  host: { class: "jsy-manual" },
+})
+export class CodeFiles {}

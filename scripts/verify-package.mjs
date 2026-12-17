@@ -59,13 +59,14 @@ export async function inspectArchive(archive) {
   // Match each generated module and its map to every entry that uses it.
   const consumers = {
     button: [".", "./content", "./forms", "./operations"],
-    dialog: [".", "./operations"],
     field: ["./forms", "./operations"],
+    // The tabs chunk also exports the shared dialog directive.
+    tabs: [".", "./operations"],
   };
   const shared = new Map();
   const imports = new Map();
   for await (const item of entries(archive, { strict: true })) {
-    const chunk = /^package\/fesm2022\/((button|dialog|field)-[\w-]{8}\.mjs)(\.map)?$/.exec(
+    const chunk = /^package\/fesm2022\/((button|field|tabs)-[\w-]{8}\.mjs)(\.map)?$/.exec(
       item.path,
     );
     if (chunk && !shared.has(chunk[2])) {

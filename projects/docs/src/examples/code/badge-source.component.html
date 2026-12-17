@@ -1,0 +1,18 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <strong>Connection badge · v{{badge.version()}}</strong>
+    <button #version jsyButton type="button" (click)="changeVersion()">
+      Load v{{badge.version() === 1 ? 2 : 1}}
+    </button>
+    <label class="jsy-choice">
+      <input #hold type="checkbox" class="jsy-checkbox" [checked]="badge.holdNext()"
+        [disabled]="badge.holding()" (change)="badge.holdNext.set(hold.checked)">
+      Hold next reply
+    </label>
+    @if (badge.releaseReply()) {
+      <button jsyButton type="button" (click)="badge.release(); version.focus()">Release reply</button>
+    }
+  </div>
+  <jsy-code-files idPrefix="badge" label="Connection badge files"
+    [files]="badge.files()" [labels]="labels" (copyRequested)="badge.copy($event)"/>
+</div>

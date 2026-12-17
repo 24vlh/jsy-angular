@@ -15,26 +15,6 @@
       <li>In the parent template, add <code>&lt;div class="jsy"&gt;{{owner.tag}}&lt;/div&gt;</code>.</li>
     </ol>
   }
-  <ng-template #listing>
-    @if (current(); as file) {
-      <div class="jsy-code">
-        <div class="jsy-code__header">
-          <strong>{{ file.name }}</strong>
-          <div class="jsy-code__tools">
-            <span role="status">{{message()}}</span>
-            <button type="button" jsyButton variant="quiet" [attr.aria-label]="'Copy ' + file.name" (click)="copy(file)">Copy</button>
-          </div>
-        </div>
-        <pre class="jsy-code__source jsy-code__source--numbered" dir="ltr" [attr.tabindex]="inDialog() ? null : 0" [attr.aria-label]="file.name"><code>@for (line of file.lines; track $index) {<span class="jsy-code__line">@for (token of line; track $index) {<span [class]="token.style">{{token.text}}</span>}</span>{{ $last ? "" : "\n" }}}</code></pre>
-      </div>
-    }
-  </ng-template>
-  @if (tabs().length > 1) {
-    <jsy-tabs [label]="entry() ? 'Quick implementation files' : 'Implementation files'" [idPrefix]="prefix()" [items]="tabs()" [activeId]="selected()"
-      (selectionRequested)="selected.set($event); message.set('')">
-      <ng-template><ng-container [ngTemplateOutlet]="listing"/></ng-template>
-    </jsy-tabs>
-  } @else {
-    <ng-container [ngTemplateOutlet]="listing"/>
-  }
+  <jsy-code-files [label]="entry() ? 'Quick implementation files' : 'Implementation files'"
+    [idPrefix]="prefix()" [files]="sources()" [labels]="labels" (copyRequested)="copy($event)"/>
 }

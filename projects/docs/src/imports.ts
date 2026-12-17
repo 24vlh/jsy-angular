@@ -9,7 +9,6 @@ export abstract class ExampleFiles {
   readonly files = signal<File[]>([]);
   readonly loading = signal(false);
   readonly failed = signal(false);
-  readonly message = signal("");
 
   async load() {
     if (this.files().length || this.loading()) return;
@@ -35,16 +34,6 @@ export abstract class ExampleFiles {
   }
 
   protected abstract names(): string[];
-
-  async copy(file: File) {
-    this.message.set("");
-    try {
-      await navigator.clipboard.writeText(file.code);
-      this.message.set(`Copied ${file.name}`);
-    } catch {
-      this.message.set("Select the code and copy it manually.");
-    }
-  }
 }
 
 const dependencies = {
@@ -63,6 +52,7 @@ const dependencies = {
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
+  code: ["icon", "button", "choice", "tabs", "code"],
   "live-logs": ["button", "choice", "field", "log", "status", "dialog"],
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
   reorder: ["button", "icon", "choice", "card", "reorder"],
@@ -124,6 +114,9 @@ import {
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
+  code: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyCodeFiles } from "@24vlh/jsy-angular/operations";
+import type { JsyCodeCopyRequest, JsyCodeFile } from "@24vlh/jsy-angular/operations";`,
   developer: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyCodeBlock, JsyDeveloper } from "@24vlh/jsy-angular/operations";

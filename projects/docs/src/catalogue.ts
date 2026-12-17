@@ -1,6 +1,7 @@
 import {
   Buttons,
   Cards,
+  CodeFiles,
   DateTime,
   DeveloperInterfaces,
   Dialogs,
@@ -206,6 +207,13 @@ export const sections = [
         component: DeveloperInterfaces,
         api: "JsyDeveloper · JsyCodeBlock",
         icon: "M3 4h18v16H3zM3 9h18M9 9v11M6 6.5h1m2 0h1",
+      },
+      {
+        path: "code",
+        label: "Code files",
+        component: CodeFiles,
+        api: "JsyCodeFiles · JsyCodeBlock · Copy",
+        icon: "m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16",
       },
     ],
   },

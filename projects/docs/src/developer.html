@@ -62,7 +62,11 @@
       <tbody>
         <tr><td><code>[source]</code></td><td>Required string. Supply the original text, including line breaks. An empty string disables Copy.</td></tr>
         <tr><td><code>caption</code></td><td>Required string naming the file, command or output.</td></tr>
-        <tr><td><code>[labels]</code></td><td>Required <code>JsyCodeLabels</code>. Supply the button labels <code>wrap</code> and <code>copy</code>.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyCodeLabels</code>. Supply the button labels <code>wrap</code> and <code>copy</code>. Optional <code>copyName(caption)</code> gives Copy a file-specific accessible name.</td></tr>
+        <tr><td><code>[(wrapped)]</code></td><td>Boolean, default <code>true</code>. Use two-way binding to share the wrap preference. <code>wrappedChange</code> reports a toggle.</td></tr>
+        <tr><td><code>[numbered]</code></td><td>Boolean, default <code>false</code>. Show line numbers and basic syntax colouring while wrapped.</td></tr>
+        <tr><td><code>[copyAllowed]</code></td><td>Boolean, default <code>true</code>. Set to <code>false</code> to disable Copy. Visible text remains selectable.</td></tr>
+        <tr><td><code>selectSource()</code></td><td>After rendering a plain listing, select its text for manual copy while the Copy button retains focus. For automatic recovery and multiple files, use <a class="jsy-link" href="/code">JsyCodeFiles</a>.</td></tr>
         <tr><td><code>[message]</code></td><td>Optional string, initially empty. Set the status after the host’s copy attempt and clear it for a new file.</td></tr>
         <tr><td><code>(copyRequested)</code></td><td>Emits the complete source string. The host decides if the text may be copied, writes to the clipboard and handles denial.</td></tr>
       </tbody>

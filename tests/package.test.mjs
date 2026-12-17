@@ -27,7 +27,7 @@ test("unlisted files cannot enter an archive", async (t) => {
   );
 });
 
-for (const name of ["button", "dialog", "field"]) {
+for (const name of ["button", "field", "tabs"]) {
   test(`reject duplicate ${name} modules and substituted source maps`, async (t) => {
     for (const suffix of ["", ".map"]) {
       const archive = await candidate(

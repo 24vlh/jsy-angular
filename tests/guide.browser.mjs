@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { codeEvents, codeFlow, touchCode } from "./code-files.mjs";
 import { developerEvents, developerFlow, touchDeveloper } from "./developer.mjs";
 import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
@@ -77,6 +78,7 @@ async function consumer(build, options = {}) {
       "inspection",
       "live-logs",
       "developer",
+      "code",
       "reading",
       "start",
     ].includes(path)
@@ -434,6 +436,26 @@ async function ownership() {
     await expectOwner(field.locator("input,select"), "JsyFieldControl");
   }
   await inspectionEvents(page);
+  await visit(page, "code", "Code files");
+  async function checkViewer(scope, multiple = true) {
+    const viewer = scope.locator("jsy-code-files");
+    await expectComponent(viewer, "JsyCodeFiles");
+    await expectComponent(viewer.locator("jsy-code-block"), "JsyCodeBlock");
+    if (multiple) await expectComponent(viewer.locator("jsy-tabs"), "JsyTabs");
+    else assert.equal(await viewer.getByRole("tablist").count(), 0);
+    await expectOwner(button(viewer, "Wrap lines"), "JsyButton");
+    await expectOwner(viewer.getByRole("button", { name: /^Copy / }), "JsyButton");
+  }
+  await checkViewer(page.locator("badge-source"));
+  await checkViewer(page.locator("sample-pair"));
+  await checkViewer(page.locator("manual-copy"), false);
+  await checkViewer(page.locator("article > guide-implementation[entry]"));
+  await checkViewer(page.locator("article > guide-implementation:not([entry])"));
+  await button(page, "Code for Inspect a connection badge").click();
+  await checkViewer(page.getByRole("dialog"));
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await codeEvents(page);
   await visit(page, "live-logs", "Live activity");
   const monitor = angular(page).locator("transfer-monitor");
   await expectComponent(monitor.locator("jsy-live-log"), "JsyLiveLog");
@@ -1047,6 +1069,7 @@ async function manualSources(page, path) {
     outcomes: ["accept-copy", "AcceptCopy", 2],
     metrics: ["port-counters", "PortCounters", 3],
     trends: ["queue-depth", "QueueDepth", 3],
+    code: ["sample-pair", "SamplePair", 3],
     inspection: ["backup-check", "BackupCheck", 3],
     reading: ["print-guide", "PrintGuide", 3],
     developer: ["command-sample", "CommandSample", 3],
@@ -1165,6 +1188,7 @@ async function documentation(page) {
     ["inspection", "Inspection findings"],
     ["live-logs", "Live activity"],
     ["developer", "Developer interfaces"],
+    ["code", "Code files"],
     ["reading", "Reading progress"],
   ];
   for (const [path, title] of fixtures) {
@@ -1371,6 +1395,7 @@ async function narrow() {
     "Inspection findings",
     "Live activity",
     "Developer interfaces",
+    "Code files",
     "Reading progress",
     "Getting started",
   ]) {
@@ -1406,6 +1431,10 @@ async function narrow() {
     }
     if (name === "Trend inspection") {
       await touchTrend(page);
+      await fits(page);
+    }
+    if (name === "Code files") {
+      await touchCode(page);
       await fits(page);
     }
     if (name === "Inspection findings") {
@@ -1503,7 +1532,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1750,6 +1779,15 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "code", "Code files");
+  await checkImports(full, [
+    "jsy-code-block pre",
+    ".jsy-code__line >> nth=0",
+    ".jsy-code__tools button:first-child",
+    ".jsy-tabs__tab[aria-selected=true]",
+    ".jsy-checkbox",
+    "jsy-code-block .jsy-icon",
+  ]);
   await visit(full, "inspection", "Inspection findings");
   await angular(full).locator("jsy-inspection summary").click();
   await checkImports(full, [
@@ -1871,6 +1909,11 @@ try {
   await trendFlow(traffic.page);
   await traffic.page.close();
   console.log("Trend inspection, gaps, comparison values and window changes passed.");
+  const sources = await consumer("docs", { permissions: ["clipboard-read", "clipboard-write"] });
+  await visit(sources.page, "code", "Code files");
+  await codeFlow(sources.page);
+  await sources.page.close();
+  console.log("File selection, wrapping, exact copy, denial and late clipboard replies passed.");
   const findings = await consumer("docs");
   await visit(findings.page, "inspection", "Inspection findings");
   await inspectionFlow(findings.page);
