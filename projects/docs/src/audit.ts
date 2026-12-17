@@ -33,6 +33,7 @@ import {
   JsyImageFigure,
   JsyImageViewer,
   JsyPlayer,
+  JsyProgrammeQueue,
 } from "@24vlh/jsy-angular/media";
 import {
   JsyCodeBlock,
@@ -58,6 +59,7 @@ Object.assign(window, {
     JsyImageFigure,
     JsyImageViewer,
     JsyPlayer,
+    JsyProgrammeQueue,
     JsyReading,
     JsySharing,
     JsyBookmarks,

@@ -16,7 +16,7 @@
     </ol>
   }
   @if (films().length) {
-    <p>Download the film and poster for each recording into <code>public/films/</code> in your Angular app. Keep the filenames. The example includes the transcript and caption timing.</p>
+    <p>Download the film and poster for each recording into <code>public/films/</code> in your Angular app. Keep the filenames.@if (entry() !== "chapter-notes.ts") { The example includes the transcript and caption timing. }</p>
     <ul>
       @for (film of films(); track film) {
         <li class="jsy-cluster">

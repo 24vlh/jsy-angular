@@ -1,0 +1,45 @@
+<div class="jsy-grid">
+  <a #poster class="jsy-poster" href="#tide-pier-7" aria-haspopup="dialog"
+    aria-label="Watch the midday crest at 0:07" (click)="launch($event)">
+    <img src="films/outer-pier.png" alt=""/>
+    <span class="jsy-poster__play">
+      <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg>
+    </span>
+    <span class="jsy-poster__duration" dir="ltr">0:14</span>
+  </a>
+  <div class="jsy-stack">
+    <div>
+      <small>Three films · 42 seconds</small>
+      <h3>A day on the water</h3>
+      <p>At the pier the tide rises once. A short way down the coast it rises twice. Watch the curve and listen for the chime at each peak.</p>
+    </div>
+    <div class="jsy-stack">
+      <a class="jsy-link" href="#tide-pier-7" aria-haspopup="dialog" (click)="launch($event)">Midday crest at the pier · 0:07</a>
+      <a class="jsy-link" href="#tide-quay-13" aria-haspopup="dialog" (click)="launch($event)">Evening crest at the quay · 0:13</a>
+    </div>
+  </div>
+</div>
+
+<dialog jsyDialog #screen="jsyDialog" class="jsy-theatre jsy-dialog--scroll"
+  titleId="theatre-title" [opened]="opened()" [initialFocus]="close" [returnTarget]="poster"
+  (closeRequested)="opened.set(false)" (closed)="body.scrollTop = 0">
+  <header class="jsy-dialog__header">
+    <h2 id="theatre-title" class="jsy-dialog__title">A day on the water</h2>
+    <button #close jsyButton type="button" (click)="screen.requestClose()">Close</button>
+  </header>
+  <div #body class="jsy-dialog__body jsy-playlist">
+    @if (opened()) {
+      <!-- A new incoming link starts a paused session, even for the same recording. -->
+      @for (session of [studio.session()]; track session.windowId) {
+        <div class="jsy-playlist__layout">
+          <jsy-player #player titleId="cinema-film" [source]="session.film"
+            [labels]="controls" [requestedTime]="session.start"/>
+          <jsy-programme-queue programmeId="tides" [windowId]="session.windowId"
+            [entries]="studio.entries()" [activeId]="session.film.id" [seconds]="player.seconds()"
+            [labels]="labels" [previousCursor]="studio.previous()" [nextCursor]="studio.next()"
+            (selectionRequested)="select($event,player)" (extendRequested)="studio.extend($event)"/>
+        </div>
+      }
+    }
+  </div>
+</dialog>

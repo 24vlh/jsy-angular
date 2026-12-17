@@ -19,6 +19,7 @@ import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { metricEvents, metricFlow, touchMetric } from "./metrics.mjs";
 import { checkOutcomeEvents, checkOutcomes, touchOutcomes } from "./outcomes.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
+import { queueEvents, queueFlow, touchQueue } from "./queue.mjs";
 import { checkQuick } from "./quick.mjs";
 import { readingEvents, readingFlow, touchReading } from "./reading.mjs";
 import { checkOrder, checkOrderEvents, checkTouchOrder } from "./reorder.mjs";
@@ -93,6 +94,7 @@ async function consumer(build, options = {}) {
       "carousel",
       "images",
       "video",
+      "queue",
       "start",
     ].includes(path)
       ? "index.html"
@@ -470,6 +472,20 @@ async function ownership() {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await codeEvents(page);
+  await visit(page, "queue", "Programme queue");
+  const theatre = page.locator("tidal-cinema");
+  await expectOwner(theatre.locator("dialog"), "JsyDialog");
+  const inline = page.locator("study-pair");
+  await expectComponent(inline.locator("jsy-player"), "JsyPlayer");
+  await expectComponent(inline.locator("jsy-programme-queue"), "JsyProgrammeQueue");
+  await expectComponent(page.locator("chapter-notes jsy-programme-queue"), "JsyProgrammeQueue");
+  await queueEvents(page, expectComponent, expectOwner);
+  const copiedQueue = inline.locator("jsy-programme-queue");
+  await copiedQueue.evaluate((el) => el.replaceWith(el.cloneNode(true)));
+  await assert.rejects(
+    expectComponent(copiedQueue, "JsyProgrammeQueue"),
+    /Missing installed JsyProgrammeQueue/,
+  );
   await visit(page, "video", "Video player");
   for (const tag of ["tide-studio", "basin-lesson", "preview-gate"])
     await expectComponent(page.locator(tag).locator("jsy-player"), "JsyPlayer");
@@ -1204,6 +1220,7 @@ async function manualSources(page, path) {
     carousel: ["sky-stories", "SkyStories", 3],
     images: ["route-map", "RouteMap", 3],
     video: ["basin-lesson", "BasinLesson", 3],
+    queue: ["study-pair", "StudyPair", 3],
     "answer-cards": ["unit-choice", "UnitChoice", 5],
     sharing: ["article-link", "ArticleLink", 3],
     code: ["sample-pair", "SamplePair", 3],
@@ -1333,6 +1350,7 @@ async function documentation(page) {
     ["carousel", "Card carousel"],
     ["images", "Image viewer"],
     ["video", "Video player"],
+    ["queue", "Programme queue"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1546,6 +1564,7 @@ async function narrow() {
     "Card carousel",
     "Image viewer",
     "Video player",
+    "Programme queue",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1566,6 +1585,10 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Programme queue") {
+      await touchQueue(page);
+      await fits(page);
+    }
     if (name === "Video player") {
       const heading = angular(page).locator(".jsy-manual__heading");
       assert.ok(
@@ -1713,7 +1736,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-player|timeObserved|playbackFailed|jsy-image-viewer|jsyImageFigure|jsy-carousel|jsyCarouselItem|moreRequested|jsy-bookmarks|jsySave|clearHistoryRequested|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-programme-queue|extendRequested|jsy-player|timeObserved|playbackFailed|jsy-image-viewer|jsyImageFigure|jsy-carousel|jsyCarouselItem|moreRequested|jsy-bookmarks|jsySave|clearHistoryRequested|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1960,6 +1983,28 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "queue", "Programme queue");
+  await angular(full).locator(".jsy-poster").press("Enter");
+  await angular(full).locator("dialog:modal a[aria-current=time]").waitFor();
+  await full.mouse.move(0, 0);
+  await checkImports(full, [
+    ".jsy-poster",
+    ".jsy-poster__play",
+    ".jsy-poster svg",
+    "dialog:modal",
+    "dialog:modal .jsy-dialog__header button",
+    ".jsy-playlist__layout",
+    "jsy-programme-queue",
+    ".jsy-playlist__entry",
+    ".jsy-playlist__duration",
+    ".jsy-playlist__heading >> nth=0",
+    "a[aria-current=time]",
+    ".jsy-video",
+    "video",
+    ".jsy-video__time >> nth=0",
+    "summary",
+  ]);
+  await full.keyboard.press("Escape");
   await visit(full, "video", "Video player");
   await full.mouse.move(0, 0);
   await checkImports(full, [
@@ -2183,6 +2228,11 @@ try {
   await sources.page.close();
   console.log("File selection, wrapping, exact copy, denial and late clipboard replies passed.");
   await verifyFilms("dist/docs/browser/films");
+  const queueGuide = await consumer("docs");
+  await visit(queueGuide.page, "queue", "Programme queue");
+  await queueFlow(queueGuide.page);
+  await queueGuide.page.close();
+  console.log("Programme queue, chapter links, paging and theatre return passed.");
   const videoGuide = await consumer("docs");
   await visit(videoGuide.page, "video", "Video player");
   await videoFlow(videoGuide.page);

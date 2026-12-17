@@ -11,4 +11,13 @@ export type {
   JsyVideoCue,
   JsyVideoSource,
 } from "./player-state";
+export { JsyProgrammeQueue } from "./programme-queue";
+export type {
+  JsyProgrammeChapter,
+  JsyProgrammeEntry,
+  JsyProgrammeSelection,
+  JsyQueueEdge,
+  JsyQueueLabels,
+  JsyQueueRequest,
+} from "./queue-state";
 export type { JsyCarouselEdge, JsyCarouselRange } from "./range";

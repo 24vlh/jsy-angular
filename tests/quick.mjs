@@ -8,6 +8,39 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "queue": {
+      const pair = local("study-pair");
+      const video = pair.locator("video");
+      const entries = pair.locator(".jsy-playlist__entry");
+      assert.equal(await entries.count(), 2);
+      assert.equal(await entries.first().getAttribute("href"), "films/north-basin.webm");
+      await video.focus();
+      await video.press("Space");
+      await page.waitForFunction(() => document.querySelector("study-pair video").currentTime > 0);
+      const old = await video.elementHandle();
+      await entries.last().press("Enter");
+      await pair.locator("video:focus").waitFor();
+      await page.waitForFunction(() => {
+        const v = document.querySelector("study-pair video");
+        return v.paused && v.duration === 16 && v.currentTime === 0;
+      });
+      assert.ok(
+        await old.evaluate((el) => !el.isConnected && el.paused && !el.hasAttribute("src")),
+      );
+      await old.dispose();
+      await act(pair, "Seek to 0:13");
+      await page.waitForFunction(
+        () => document.querySelector("study-pair video").currentTime === 13,
+      );
+      await act(pair, "Find current");
+      await pair.locator('a[aria-current="true"]:focus').waitFor();
+      assert.equal(await entries.last().getAttribute("aria-current"), "true");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () => document.querySelector("study-pair video").currentTime === 0,
+      );
+      break;
+    }
     case "video": {
       const lesson = local("basin-lesson");
       const video = lesson.locator("video");

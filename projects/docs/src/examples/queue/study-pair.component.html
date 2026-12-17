@@ -1,0 +1,7 @@
+<div class="jsy-playlist">
+  <div class="jsy-playlist__layout">
+    <jsy-player #player titleId="study-title" [source]="active()" [labels]="controls"/>
+    <jsy-programme-queue programmeId="compare" windowId="both" [labels]="labels"
+      [entries]="entries" [activeId]="active().id" (selectionRequested)="choose($event,player)"/>
+  </div>
+</div>

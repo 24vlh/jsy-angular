@@ -68,6 +68,9 @@ import { ArchiveResults } from "./examples/outcomes/archive-results.component";
 import { DepthEditor } from "./examples/quantities/depth-editor.component";
 import { SampleInterval } from "./examples/quantities/sample-interval";
 import { SeatCount } from "./examples/quantities/seat-count.component";
+import { ChapterNotes } from "./examples/queue/chapter-notes";
+import { StudyPair } from "./examples/queue/study-pair.component";
+import { TidalCinema } from "./examples/queue/tidal-cinema.component";
 import { LightJournal } from "./examples/reading/light-journal.component";
 import { PocketEdition } from "./examples/reading/pocket-edition";
 import { PrintGuide } from "./examples/reading/print-guide.component";
@@ -489,3 +492,10 @@ export class Images {}
   host: { class: "jsy-manual" },
 })
 export class Video {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, ChapterNotes, StudyPair, TidalCinema],
+  templateUrl: "./queue.html",
+  host: { class: "jsy-manual" },
+})
+export class Queue {}

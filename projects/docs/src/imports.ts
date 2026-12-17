@@ -52,6 +52,7 @@ const dependencies = {
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
+  queue: ["icon", "button", "link", "card", "dialog", "figure", "video", "notice", "disclosure"],
   video: ["icon", "button", "field", "card", "figure", "video", "notice", "disclosure"],
   images: ["icon", "button", "dialog", "figure"],
   carousel: ["icon", "button", "card", "link"],
@@ -134,6 +135,11 @@ import {
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
+  queue: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import {
+ JsyPlayer, JsyProgrammeQueue, type JsyPlayerLabels, type JsyProgrammeEntry,
+ type JsyProgrammeSelection, type JsyQueueLabels, type JsyQueueRequest, type JsyVideoSource
+} from "@24vlh/jsy-angular/media";`,
   video: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyPlayer, type JsyPlayerLabels, type JsyPlaybackFailure, type JsyVideoSource } from "@24vlh/jsy-angular/media";`,
@@ -258,6 +264,7 @@ export class GuideImports {
       : [
           "foundation.css",
           ...dependencies[this.example()].map((name) => `components/${name}.css`),
+          ...(this.example() === "queue" ? ["patterns/playlist.css"] : []),
           ...(this.example() === "images" ? ["patterns/gallery.css"] : []),
           ...(this.example() === "carousel" ? ["patterns/carousel.css"] : []),
           ...(this.example() === "answer-cards" ? ["patterns/question.css"] : []),
@@ -270,6 +277,7 @@ export class GuideImports {
   );
   readonly reference = computed(() => {
     if (this.example() === "bookmarks") return "reading-journey";
+    if (this.example() === "queue") return "playlist";
     if (this.example() === "reading") return "document";
     if (this.example() === "review") return "plan";
     if (this.example() === "outcomes") return "transfers";
