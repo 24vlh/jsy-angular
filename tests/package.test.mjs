@@ -27,7 +27,7 @@ test("unlisted files cannot enter an archive", async (t) => {
   );
 });
 
-for (const name of ["button", "field", "tabs"]) {
+for (const name of ["button", "dialog", "field", "tabs"]) {
   test(`reject duplicate ${name} modules and substituted source maps`, async (t) => {
     for (const suffix of ["", ".map"]) {
       const archive = await candidate(
@@ -40,6 +40,16 @@ for (const name of ["button", "field", "tabs"]) {
     }
   });
 }
+
+test("reject additional shared dialog declarations", async (t) => {
+  const archive = await candidate(
+    t,
+    "types/dialog-12345678.d.ts",
+    "export {};",
+    "types/dialog-abcdef01.d.ts",
+  );
+  await assert.rejects(inspectArchive(archive), /Unexpected archive entry/);
+});
 
 test("restricted content fails even in an allowed file", async (t) => {
   const content = JSON.stringify({ name: ["person", "example.invalid"].join("@") });

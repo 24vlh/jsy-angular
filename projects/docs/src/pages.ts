@@ -45,6 +45,9 @@ import { ReportAttachments } from "./examples/files/report-attachments.component
 import { CheckName } from "./examples/guided-forms/check-name";
 import { PrintPlan } from "./examples/guided-forms/print-plan.component";
 import { ReportPlan } from "./examples/guided-forms/report-plan.component";
+import { HarbourPrints } from "./examples/images/harbour-prints.component";
+import { ProofCopy } from "./examples/images/proof-copy";
+import { RouteMap } from "./examples/images/route-map.component";
 import { BackupCheck } from "./examples/inspection/backup-check.component";
 import { DeviceCheck } from "./examples/inspection/device-check";
 import { DocumentReview } from "./examples/inspection/document-review.component";
@@ -469,3 +472,10 @@ export class Bookmarks {}
   host: { class: "jsy-manual" },
 })
 export class Carousel {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, HarbourPrints, RouteMap, ProofCopy],
+  templateUrl: "./images.html",
+  host: { class: "jsy-manual" },
+})
+export class Images {}

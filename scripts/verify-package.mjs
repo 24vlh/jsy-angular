@@ -61,19 +61,27 @@ export async function inspectArchive(archive) {
   const consumers = {
     button: [".", "./content", "./forms", "./media", "./operations"],
     field: ["./content", "./forms", "./operations"],
-    // The tabs chunk also exports the shared dialog directive.
+    dialog: [".", "./media", "./operations"],
     tabs: [".", "./operations"],
   };
   const shared = new Map();
   const imports = new Map();
+  // JsyCloseReason is shared by the public dialog and the media viewer.
+  const typeImports = new Map();
+  let dialogTypes;
   for await (const item of entries(archive, { strict: true })) {
-    const chunk = /^package\/fesm2022\/((button|field|tabs)-[\w-]{8}\.mjs)(\.map)?$/.exec(
+    const chunk = /^package\/fesm2022\/((button|dialog|field|tabs)-[\w-]{8}\.mjs)(\.map)?$/.exec(
       item.path,
     );
     if (chunk && !shared.has(chunk[2])) {
       missing.add(`package/fesm2022/${chunk[1]}`);
       missing.add(`package/fesm2022/${chunk[1]}.map`);
       shared.set(chunk[2], chunk[1]);
+    }
+    const declaration = /^package\/types\/(dialog-[\w-]{8})\.d\.ts$/.exec(item.path);
+    if (declaration && !dialogTypes) {
+      dialogTypes = declaration[1];
+      missing.add(item.path);
     }
     if (item.type !== "File" || !missing.delete(item.path))
       throw new Error("Unexpected archive entry");
@@ -84,6 +92,13 @@ export async function inspectArchive(archive) {
       const paths = new TextDecoder().decode(content).matchAll(/from "\.\/([^"]+)"/g);
       imports.set(item.path, Array.from(paths, (match) => match[1]).sort());
     }
+    if (item.path.endsWith(".d.ts")) {
+      const paths = new TextDecoder().decode(content).matchAll(/from "\.\/([^"]+)"/g);
+      typeImports.set(
+        item.path,
+        Array.from(paths, (match) => match[1]),
+      );
+    }
     if (item.path.endsWith(".map")) {
       const map = JSON.parse(new TextDecoder().decode(content));
       for (const source of map.sources)
@@ -93,7 +108,14 @@ export async function inspectArchive(archive) {
       checkManifest(JSON.parse(new TextDecoder().decode(content)));
   }
   assert.equal(missing.size, 0, "Missing archive entries");
+  assert.ok(dialogTypes, "Missing shared dialog declarations");
+  assert.deepEqual(typeImports.get(`package/types/${dialogTypes}.d.ts`), []);
   for (const [entry, name] of Object.entries(entryPoints)) {
+    assert.deepEqual(
+      typeImports.get(`package/types/${name}.d.ts`),
+      [".", "./media"].includes(entry) ? [`${dialogTypes}.js`] : [],
+      `Shared declaration mismatch in ${name}`,
+    );
     const required = Object.keys(consumers).filter((key) => consumers[key].includes(entry));
     const files = required.map((key) => shared.get(key)).sort();
     assert.deepEqual(

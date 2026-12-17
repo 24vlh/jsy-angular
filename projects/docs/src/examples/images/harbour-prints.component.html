@@ -1,0 +1,9 @@
+<jsy-image-viewer titleId="harbour-viewer" [items]="prints" [labels]="labels">
+  <ul class="jsy-gallery" aria-label="Harbour prints">
+    @for (print of prints; track print.id) {
+      <li>
+        <figure [jsyImageFigure]="print.id" [indicator]="print.indicator" [icon]="print.icon"></figure>
+      </li>
+    }
+  </ul>
+</jsy-image-viewer>

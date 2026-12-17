@@ -8,6 +8,29 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "images": {
+      const map = local("route-map");
+      const viewer = map.getByRole("dialog", { name: "Transfer map" });
+      await map.locator("a").press("Enter");
+      await viewer.locator("section:not([aria-busy]) img").waitFor();
+      assert.equal(await viewer.getByRole("button").count(), 2);
+      await act(viewer, "Full detail");
+      const stage = viewer.locator("section:focus");
+      await stage.waitFor();
+      const left = await stage.evaluate((el) => el.scrollLeft);
+      assert.ok(left > 0);
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(
+        (x) => document.querySelector("route-map dialog section").scrollLeft > x,
+        left,
+      );
+      await act(viewer, "Fit image");
+      await viewer.locator('button[aria-label="Full detail"]').waitFor();
+      assert.equal(await viewer.locator("section").evaluate((el) => el.scrollLeft), 0);
+      await page.keyboard.press("Escape");
+      await map.locator("a:focus").waitFor();
+      break;
+    }
     case "carousel": {
       const stories = local("sky-stories");
       const track = stories.locator("ul");

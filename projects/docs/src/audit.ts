@@ -27,7 +27,12 @@ import {
   JsyQuantity,
   JsySearchSelect,
 } from "@24vlh/jsy-angular/forms";
-import { JsyCarousel, JsyCarouselItem } from "@24vlh/jsy-angular/media";
+import {
+  JsyCarousel,
+  JsyCarouselItem,
+  JsyImageFigure,
+  JsyImageViewer,
+} from "@24vlh/jsy-angular/media";
 import {
   JsyCodeBlock,
   JsyCodeFiles,
@@ -49,6 +54,8 @@ import "./main";
 Object.assign(window, {
   installedComponents: {
     JsyCarousel,
+    JsyImageFigure,
+    JsyImageViewer,
     JsyReading,
     JsySharing,
     JsyBookmarks,

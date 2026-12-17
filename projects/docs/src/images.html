@@ -1,0 +1,67 @@
+<h1 class="jsy-manual__title">Image viewer</h1>
+<p>Inspect an illustration at full size, browse the collection and return to the print you opened.</p>
+<guide-imports example="images">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="images" heading="Explore the harbour prints"
+      instructions="With a mouse, click the lighthouse, hover over the sailboat for its arrow or use the magnifier on the bridge. On touch, use the corner control on any print. Browse with the arrows and press Escape to return.">
+      <harbour-prints/>
+    </section>
+    <section guideExample example="images" entry="route-map.component.ts" heading="Inspect a route map"
+      instructions="Open the map with the arrow. Choose Full detail, then drag or use the arrow keys to follow a line. Choose Fit image to see the whole route again.">
+      <route-map/>
+    </section>
+    <section guideExample example="images" entry="proof-copy.ts" heading="Recover a damaged proof"
+      instructions="Open the cover. The first copy is deliberately incomplete. Choose Retry image to load a working copy. This small proof only needs the fitted view.">
+      <proof-copy/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Inspect a route map</strong>. Give the viewer an array containing one image. Put its ID on a figure inside the viewer. The figure links to the original and supplies the enlargement control.</p>
+    <guide-implementation example="images" entry="route-map.component.ts"/>
+    <p>To use your own map, replace the generated SVG and object URL with your file’s URL in <code>src</code>. Set <code>thumbnail</code> to a smaller preview or omit it. Update the dimensions and alternative text. An ordinary file URL needs no cleanup.</p>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Explore the harbour prints</strong>. One viewer handles the whole collection. Each figure sets its own opening control. The service supplies a small preview and a full-size illustration for each print.</p>
+    <ol>
+      <li>Save the three files together in a <code>harbour-prints</code> folder beside your parent component.</li>
+      <li>Import <code>HarbourPrints</code> from <code>./harbour-prints/harbour-prints.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;harbour-prints /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the imports below.</li>
+      <li>For a catalogue, replace each <code>art()</code> call with the original URL, thumbnail URL and thumbnail dimensions. Keep one stable ID per image and use it in <code>track</code> and <code>jsyImageFigure</code>.</li>
+    </ol>
+    <guide-implementation example="images"/>
+    <h2>JsyImageViewer API</h2>
+    <p>Import <code>JsyImageViewer</code> and <code>JsyImageFigure</code> from <code>&#64;24vlh/jsy-angular/media</code>. Place figures inside <code>&lt;jsy-image-viewer&gt;</code>. They can appear in an article, a grid or a single panel.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Viewer binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[items]</code></td><td>Required <code>readonly JsyImageItem[]</code>. The array determines Previous and Next. Reordering the same IDs keeps the current picture. Removing its ID closes the viewer.</td></tr>
+        <tr><td><code>titleId</code></td><td>Required string. Use a unique DOM ID for the dialog’s accessible title.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyImageLabels</code>. Supply <code>title</code>, <code>previous</code>, <code>next</code>, <code>close</code>, <code>detail</code>, <code>fit</code>, <code>loading</code>, <code>unavailable</code> and <code>retry</code>. Return strings from <code>enlarge(title)</code> and <code>position(number, total)</code>. Positions start at 1.</td></tr>
+        <tr><td><code>[(activeId)]</code></td><td>Optional <code>string | null</code> model. Defaults to <code>null</code> (closed). Bind a writable signal to open by ID and follow changes, or let the viewer manage it. <code>activeIdChange</code> reports model updates.</td></tr>
+        <tr><td><code>[zoomAllowed]</code></td><td>Boolean, default <code>true</code>. Set to <code>false</code> to omit Full detail for a small original.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td>Optional <code>HTMLElement</code>. Supply a focusable fallback when the original opener may disappear.</td></tr>
+        <tr><td><code>(openRequested)</code></td><td>Emits the image ID on ordinary activation of its enlargement link. The viewer opens it automatically.</td></tr>
+        <tr><td><code>(currentChanged)</code></td><td>Emits the new image ID when a navigation button, key or swipe moves to another item.</td></tr>
+        <tr><td><code>(closeRequested)</code></td><td>Emits <code>'button'</code> for Close or <code>'cancel'</code> for Escape. The viewer clears the active ID.</td></tr>
+        <tr><td><code>(retryRequested)</code></td><td>Emits the failed image ID and retries the original. Supply a replacement <code>src</code> for that item if its address has changed.</td></tr>
+      </tbody>
+    </table>
+    <h3>Image records</h3>
+    <p>Each <code>JsyImageItem</code> needs a unique non-empty <code>id</code>, a short <code>title</code>, descriptive <code>alt</code> text and an original <code>src</code>. Optional <code>caption</code> and <code>credit</code> appear with both views. Supply <code>thumbnail</code> to defer loading the original until the viewer opens. Optional numeric <code>width</code> and <code>height</code> reserve the thumbnail’s aspect ratio.</p>
+    <h3>JsyImageFigure controls</h3>
+    <p>Set <code>jsyImageFigure</code> on a <code>figure</code> to the matching ID. The <code>icon</code> input accepts <code>arrows</code> (default) or <code>magnifier</code>. Choose the click target separately with <code>indicator</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Indicator</th><th>Mouse and keyboard</th><th>Touch</th></tr></thead>
+      <tbody>
+        <tr><td><code>cursor</code> (default)</td><td>Zoom cursor across the picture. Activate anywhere on the image.</td><td>Visible corner control.</td></tr>
+        <tr><td><code>hover</code></td><td>Hover over the picture or Tab to reveal the control. Only the control opens it.</td><td>Visible corner control.</td></tr>
+        <tr><td><code>always</code></td><td>The control stays visible. Only the control opens it.</td><td>Visible corner control.</td></tr>
+      </tbody>
+    </table>
+    <h3>Navigation, detail and focus</h3>
+    <p>In the fitted view, swipe horizontally or press Left and Right. Direction follows the page. Home and End reach the first and last images. Full detail displays the original size. The arrow keys now pan, and dragging moves the image. Choose Fit image to browse with the keyboard again. The navigation buttons work in either view.</p>
+    <p>Close or press Escape to return to the exact link you used, even after browsing other images. Modified clicks keep normal browser behaviour. If modal support is unavailable, the link still points to the original.</p>
+    <h3>Replacing a failed source</h3>
+    <p>The proof example replaces one record when Retry image emits its ID. Keep the thumbnail and caption available while the original is missing. Return a new array with the same ID and a new <code>src</code>. An earlier response cannot overwrite a later picture or reopen a closed dialog.</p>
+  </article>
+</guide-imports>
