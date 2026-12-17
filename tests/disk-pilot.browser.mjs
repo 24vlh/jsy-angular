@@ -43,6 +43,15 @@ const box = (page, name) => page.getByRole("checkbox", { name, exact: true });
 const text = (page, value) => page.getByText(value, { exact: true }).first().waitFor();
 const dialog = (page) => page.getByRole("dialog");
 const results = (page) => page.locator("jsy-outcomes");
+// The native change is provisional. JsyScopedSelection restores the old mark
+// until Angular renders the accepted snapshot. Check both parts of that render.
+async function selectDisk(page, name, checked, count) {
+  const field = box(page, `Select ${name}`);
+  assert.equal(await field.isChecked(), !checked);
+  await field.click();
+  await text(page, `${count} selected · 0 hidden`);
+  assert.equal(await field.isChecked(), checked);
+}
 async function controls(page, act) {
   await button(page, "Simulation controls").click();
   await act(dialog(page));
@@ -138,10 +147,10 @@ try {
   let page = await launch();
   await text(page, "3 selected · 0 hidden");
   await fits(page);
-  for (const name of ["Atlas", "Beacon", "Cinder"]) await box(page, `Select ${name}`).uncheck();
-  await text(page, "0 selected · 0 hidden");
+  const targets = ["Atlas", "Beacon", "Cinder"];
+  for (const [i, name] of targets.entries()) await selectDisk(page, name, false, 2 - i);
   assert.ok(await button(page, "Review connection").isDisabled());
-  for (const name of ["Atlas", "Beacon", "Cinder"]) await box(page, `Select ${name}`).check();
+  for (const [i, name] of targets.entries()) await selectDisk(page, name, true, i + 1);
   await button(page, "Inspect Delta").click();
   await text(page.locator("aside"), "NV-407");
   const filter = page.getByRole("searchbox");
@@ -150,8 +159,10 @@ try {
   await button(page, "Clear hidden").click();
   await text(page, "1 selected · 0 hidden");
   await filter.fill("");
+  await button(page, "Inspect Delta").waitFor();
   await button(page, "Select visible").click();
-  await box(page, "Select Delta").uncheck();
+  await text(page, "4 selected · 0 hidden");
+  await selectDisk(page, "Delta", false, 3);
   await filter.fill("Atlas");
   await button(page, "Review connection").press("Enter");
   await text(dialog(page), "Cinder · Hidden by filter");
