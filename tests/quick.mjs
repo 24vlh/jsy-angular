@@ -19,6 +19,7 @@ export async function checkQuick(page, path) {
       );
       await act(pair, "Wrap lines");
       await pair.getByRole("tab", { name: "reading.ts" }).press("Home");
+      await pair.getByRole("tab", { name: "reading.json", selected: true }).waitFor();
       await pair.locator("pre.jsy-code__source--scroll").waitFor();
       assert.equal(await pair.locator("output").textContent(), "");
       break;

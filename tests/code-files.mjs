@@ -24,7 +24,9 @@ export async function codeFlow(page) {
   assert.ok(await button(badge, "Copy notes.txt").isDisabled());
   assert.equal(await message.textContent(), "");
   await tab(badge, "notes.txt").press("ArrowLeft");
+  await copy.waitFor();
   await button(badge, "Wrap lines").click();
+  await badge.locator("pre.jsy-code__source--scroll").waitFor();
   assert.equal(await source.textContent(), original);
   assert.equal(await badge.locator("pre").evaluate((el) => getComputedStyle(el).whiteSpace), "pre");
   const hold = async () => {
@@ -35,19 +37,25 @@ export async function codeFlow(page) {
   };
   await hold();
   await html.click();
+  await button(badge, "Copy status.html").waitFor();
   await script.click();
+  await copy.waitFor();
   await button(badge, "Release reply").click();
+  await button(badge, "Release reply").waitFor({ state: "hidden" });
   assert.equal(await message.textContent(), "");
   assert.equal(await button(badge, "Wrap lines").getAttribute("aria-pressed"), "false");
   await hold();
   await button(badge, "Load v2").click();
   await source.filter({ hasText: "Online" }).waitFor();
   await button(badge, "Release reply").click();
+  await button(badge, "Release reply").waitFor({ state: "hidden" });
   assert.equal(await message.textContent(), "");
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), original);
   await copy.click();
   await badge.getByText("Copied status.js", { exact: true }).waitFor();
   await button(badge, "Load v1").click();
+  await source.filter({ hasText: "Connected" }).waitFor();
+  assert.equal(await source.textContent(), original);
   assert.equal(await message.textContent(), "");
 
   const manual = page.locator("manual-copy");
@@ -85,6 +93,7 @@ export async function codeFlow(page) {
   await page.waitForFunction(() => getSelection()?.toString() === window.writes[1].source);
   await page.evaluate(() => getSelection().removeAllRanges());
   await send.click();
+  await pair.getByText("Copying…").waitFor();
   await script.focus();
   await page.evaluate(() => window.writes[2].reject());
   await pair.getByText(/Use your device/).waitFor();
@@ -100,6 +109,8 @@ export async function codeFlow(page) {
   await open.click();
   await dialog.locator("pre code").waitFor();
   await page.evaluate(() => window.writes[3].resolve());
+  await button(dialog, "Wrap lines").click();
+  await dialog.locator("pre.jsy-code__source--scroll").waitFor();
   assert.equal(await dialog.locator("output").textContent(), "");
   await page.keyboard.press("Escape");
 
@@ -129,6 +140,7 @@ export async function codeEvents(page) {
   await tab(badge, "status.js").click();
   await button(badge, "Wrap lines").click();
   await button(badge, "Load v2").click();
+  await badge.locator("pre code").filter({ hasText: "Online" }).waitFor();
   await button(badge, "Copy status.js").click();
   assert.deepEqual(await page.evaluate(() => window.changes), [
     "script",
@@ -138,6 +150,7 @@ export async function codeEvents(page) {
   await badge.getByText("Copied status.js").waitFor();
   const pair = page.locator("sample-pair");
   await tab(pair, "reading.ts").click();
+  await button(pair, "Copy reading.ts").waitFor();
   await pair.evaluate((el) => {
     const host = window.ng.getComponent(el);
     host.files = [{ ...host.files[0], source: "" }];
