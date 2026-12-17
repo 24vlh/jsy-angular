@@ -8,7 +8,7 @@ The [disk recovery pilot](projects/disk-pilot/README.md) runs independently of t
 
 ## Try the control panel
 
-Run `pnpm panel` after preparing the tools and CSS below. Open the [control panel](http://127.0.0.1:4212/) and choose **Review restart**. The first reply still identifies the previous boot. Follow the [control panel walkthrough](projects/panel-pilot/README.md) to check startup failures, release restrictions, verified rollback, access after maintenance and the client profile shared by Directory and Relay. For sign-in and session checks, open [Practice sign-in](http://127.0.0.1:4212/?start=signin) in a fresh tab and follow the [sign-in walkthrough](projects/panel-pilot/README.md#sign-in-once). All readings and commands are simulated in the current tab.
+Run `pnpm panel` after preparing the tools and CSS below. Open the [control panel](http://127.0.0.1:4212/) and choose **Review restart**. The first reply still identifies the previous boot. Follow the [control panel walkthrough](projects/panel-pilot/README.md) to check startup failures, release restrictions, verified rollback, access after maintenance and the client profile shared by Directory and Relay. Choose **Remote access** to [test travel readiness](projects/panel-pilot/README.md#check-remote-access-before-travelling) after a certificate change. For sign-in and session checks, open [Practice sign-in](http://127.0.0.1:4212/?start=signin) in a fresh tab and follow the [sign-in walkthrough](projects/panel-pilot/README.md#sign-in-once). All readings and commands are simulated in the current tab.
 
 ## Try the guide
 

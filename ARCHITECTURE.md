@@ -12,6 +12,8 @@ The [shared profile](projects/panel-pilot/README.md#change-a-profile-shared-by-t
 
 The [account pilot](projects/panel-pilot/README.md#sign-in-once) mounts the workspace only for a simulated Operator session. A submission records its outcome without retaining the entry. A separate status read checks the request, gateway and account. The workspace keeps its own session list. A reviewed change to a remote session updates the simulated provider while leaving the last observation intact. Only a later, complete list for the same account and gateway can settle the request. Current-tab sign-out unmounts the workspace. All provider records are local fixtures.
 
+The [remote access exercise](projects/panel-pilot/README.md#check-remote-access-before-travelling) keeps simulated certificate reports separate from route observations. An external observer checks the outside route and a local browser checks the local route. Each observation must match its source, address, certificate, device and boot. An independent on-site recovery check completes the travel decision. The pilot alone owns the criteria and time limits. It renders verified example addresses as text and contacts no host.
+
 ## How an interaction crosses the boundary
 
 Consider a panel that compares two records. The application reports a mismatch and supplies the available actions. A user selects **Review**. A dialog opens, places focus on the review content and presents the supplied details.

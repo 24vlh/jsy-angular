@@ -1,4 +1,7 @@
-@if (accountOpen()) {
+@if (remoteOpen() && !problem() && !pending() && report() && routes()) {
+  <panel-trust [gateway]="report()!" [now]="now()" [state]="routes()!" (stateChange)="routes.set($event)"
+    (leave)="closeRemote()" (refresh)="refresh('normal',false)"/>
+} @else if (accountOpen()) {
   <panel-account [now]="now()" [servicesAvailable]="!problem() && !pending()"
     (leave)="leaveAccount($event)" (signOut)="signedOut.emit()"/>
 } @else {
@@ -14,6 +17,9 @@
     <div class="jsy-cluster">
       @if (!problem() && !pending()) {
         <button jsyButton type="button" (click)="switchView()">{{profileOpen() ? "Overview" : "Client profile"}}</button>
+        @if (!profileOpen()) {
+          <button #remoteButton jsyButton type="button" (click)="openRemote()">Remote access</button>
+        }
         <button jsyButton type="button" (click)="refresh('normal',false)">
           <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
           {{recovering() ? "Check recovery" : "Refresh report"}}

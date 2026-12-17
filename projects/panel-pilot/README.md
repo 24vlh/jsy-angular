@@ -47,6 +47,28 @@ Under **Where to manage access**, the gateway administrator handles account reco
 
 The pilot keeps simulated gateway, session and request records in tab storage so pending checks survive a reload. Signing out closes the current workspace and leaves the other simulated devices unchanged. No account field or practice code is saved. The simulation makes no contact with a provider and cannot authenticate users or terminate real sessions.
 
+## Check remote access before travelling
+
+Open **Remote access** on the overview. The panel checks two sign-in routes and a recovery plan for GW-07. The selectors choose the next simulated response. Only the check buttons record results. All displayed addresses are inert examples.
+
+1. Choose **Check local sign-in**, **Check outside sign-in** and **Check recovery plan**. The local browser confirms one address. The external observer supplies no evidence. The panel shows **Not ready · 2 of 3**.
+2. Under **Simulate outside sign-in**, select **Successful sign-in**. Check outside sign-in again. Each route now shows its own address and certificate reference. The three current checks give **Ready for travel · 3 of 3** in this simulation.
+3. Choose **No contact available** and check the recovery plan again. Both sign-ins still work, but the fallback is missing. Restore **Console access confirmed** and repeat the check.
+4. Choose **Renewed certificate** under **Next simulated report** and read the certificate report. Both addresses disappear. The on-site contact remains confirmed while its check is current. Confirm each sign-in again against the new certificate.
+
+### Interpret an incomplete check
+
+| Result                               | What to check next                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| No observation                       | Request a check from the outside network. A local sign-in establishes only local access.                       |
+| Certificate changed or wrong gateway | Confirm the target and current certificate with the on-site contact. Repeat the affected sign-in.              |
+| No address reported                  | Obtain a report that identifies the route. The pilot never constructs an address from a device name.           |
+| Expired or unknown certificate       | The administrator handles renewal outside the panel. Read a replacement report before checking either route.   |
+| Check expired                        | Repeat the affected check. A sign-in and the recovery plan each last 60 seconds.                               |
+| Refresh gateway                      | The gateway report lasts 90 seconds. Refresh it first. Only current results for the same boot remain eligible. |
+
+The pilot retains checks when you return to Overview. Reloading the tab, signing out or starting over clears the travel exercise. After a gateway restart, read a new certificate report and repeat all three checks. The time limits and on-site fallback are demonstration rules. No network request, certificate issuance or real sign-in takes place.
+
 ## Open the intended workspace
 
 1. Open **Simulation controls** and set **Next report** to **Different gateway**. Choose **Start over** to try that response at startup.
@@ -133,6 +155,7 @@ If clipboard access fails, use the keyboard to copy the selected text while both
 
 ## Implementation and tests
 
+- [Remote access checks](src/trust-state.ts) match the device, boot, certificate, route, observer and time. [The travel view](src/trust.ts) presents the result with installed fields, buttons and a metric.
 - [Sign-in decisions](src/access-state.ts) keep request submission separate from the account check. [Session decisions](src/session-state.ts) compare each observation with the open request. [The account view](src/account.ts) uses the installed review and dialog controls.
 - [Profile rules](src/profile-state.ts) define the field meanings and validate the reports. [The editor](src/profile-editor.ts) uses the installed guided form, field and review controls. [The profile](src/profile.ts) checks eligibility again on every copy request.
 - [Report validation and command rules](src/panel.ts) check identity, schema, release, readings, chronology and the reviewed report number.

@@ -62,18 +62,44 @@ import {
   scenarios,
 } from "./simulator";
 
+import { RemoteAccess } from "./trust";
+import { reportCertificate, type Trust } from "./trust-state";
+
 const key = "gateway-simulation-v1";
 
 @Component({
   selector: "panel-workspace",
   providers: [SessionList],
-  imports: [Account, ClientProfile, JsyButton, JsyDialog, JsyLiveLog, JsyMetric, JsyReview],
+  imports: [
+    Account,
+    ClientProfile,
+    RemoteAccess,
+    JsyButton,
+    JsyDialog,
+    JsyLiveLog,
+    JsyMetric,
+    JsyReview,
+  ],
   templateUrl: "./app.html",
 })
 export class PanelApp {
   protected readonly sessionList = inject(SessionList);
   readonly signedOut = output<void>();
   protected readonly accountOpen = signal(false);
+  protected readonly routes = signal<Trust | null>(null);
+  protected readonly remoteOpen = signal(false);
+  private readonly remoteButton = viewChild<ElementRef<HTMLButtonElement>>("remoteButton");
+  protected openRemote() {
+    const report = this.report();
+    if (!report || this.problem() || this.pending()) return;
+    if (!this.routes())
+      this.routes.set(reportCertificate(null, report, "renewed", report.observedAt));
+    this.remoteOpen.set(true);
+  }
+  protected closeRemote() {
+    this.remoteOpen.set(false);
+    afterNextRender(() => this.remoteButton()?.nativeElement.focus(), { injector: this.injector });
+  }
   private readonly accountButton = viewChild<ElementRef<HTMLButtonElement>>("accountButton");
   protected leaveAccount(destination: "overview" | "services") {
     this.accountOpen.set(false);
@@ -441,6 +467,8 @@ export class PanelApp {
       }
       this.session.set(empty);
       this.profile.set(null);
+      this.routes.set(null);
+      this.remoteOpen.set(false);
       this.profileOpen.set(false);
       this.details.set(false);
       this.operatorSession = crypto.randomUUID();
