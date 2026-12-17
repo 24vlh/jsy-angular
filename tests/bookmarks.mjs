@@ -4,6 +4,20 @@ const button = (root, name) => root.getByRole("button", { name, exact: true });
 const message = (root, text) => root.getByText(text, { exact: true }).waitFor();
 const list = (root, name) => root.getByRole("list", { name, exact: true });
 
+// Native fragment focus happens first. The guide router then positions and focuses
+// the heading at its configured eight-pixel offset below the masthead.
+export async function followBookmark(page, link, id) {
+  await link.press("Enter");
+  await page.waitForFunction((id) => {
+    const heading = document.getElementById(id);
+    if (!heading || document.activeElement !== heading || location.hash !== `#${id}`) return false;
+    const header = document.querySelector(".masthead");
+    if (!header) return true;
+    const destination = Math.ceil(header.getBoundingClientRect().height) + 8;
+    return Math.abs(heading.getBoundingClientRect().top - destination) <= 1;
+  }, id);
+}
+
 export async function bookmarkFlow(page) {
   const journal = page.locator("sound-journal");
   const audio = journal.locator("audio");
@@ -66,9 +80,7 @@ export async function bookmarkFlow(page) {
   await message(journal, "History cleared. Bookmarks kept.");
   assert.equal(await recent.count(), 0);
   assert.equal(await places.getByRole("listitem").count(), 2);
-  await link.press("Enter");
-  await journal.locator("#bells-at-dawn:focus").waitFor();
-  assert.equal(new URL(page.url()).hash, "#bells-at-dawn");
+  await followBookmark(page, link, "bells-at-dawn");
   await cue.press("Enter");
   await journal.getByRole("slider", { name: "Bells · 00:04" }).waitFor();
   assert.ok(await button(journal, "Play").evaluate((el) => el === document.activeElement));

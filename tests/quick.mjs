@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { expectClearedAnswer } from "./answer-cards.mjs";
+import { followBookmark } from "./bookmarks.mjs";
 
 // Exercise the steps that accompany the displayed quick implementations.
 // Keep every action inside the example, including when a second form uses the same labels.
@@ -19,8 +20,7 @@ export async function checkQuick(page, path) {
       await link.waitFor({ state: "detached" });
       assert.equal(await save.getAttribute("aria-pressed"), "false");
       await save.press("Enter");
-      await link.press("Enter");
-      await article.locator("#lanterns:focus").waitFor();
+      await followBookmark(page, link, "lanterns");
       await act(article, "Remove · The lantern maker");
       await article.getByText("Your list is empty.").waitFor();
       await article.locator("strong:focus").waitFor();
