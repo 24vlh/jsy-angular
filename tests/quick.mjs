@@ -6,6 +6,32 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "reading": {
+      const manual = local("print-guide");
+      const save = manual.locator(".jsy-document__markers button");
+      const resume = manual.getByRole("link", { name: /^Resume/ });
+      await save.first().click();
+      await manual.getByRole("link", { name: "Resume · Page order" }).waitFor();
+      await save.last().click();
+      await manual.getByRole("link", { name: "Resume · Test copy" }).waitFor();
+      assert.equal(await save.first().getAttribute("aria-pressed"), "false");
+      await manual.getByRole("link", { name: "Contents", exact: true }).last().click();
+      await manual.locator("#print-contents:focus").waitFor();
+      await resume.click();
+      await manual.locator("#print-proof:focus").waitFor();
+      await save.last().click();
+      await resume.waitFor({ state: "detached" });
+      const edition = local("pocket-edition");
+      await edition.getByRole("checkbox").check();
+      await edition.getByRole("status").waitFor();
+      assert.equal(await edition.getByRole("link", { name: /^Resume/ }).count(), 0);
+      assert.equal(await edition.locator("nav a").count(), 1);
+      await act(edition, "Show full edition");
+      await edition.getByRole("link", { name: "Resume · Ink test" }).waitFor();
+      assert.equal(await edition.locator("nav a").count(), 2);
+      assert.ok(await edition.locator("input:focus").isVisible());
+      break;
+    }
     case "developer": {
       const sample = local("command-sample");
       const source = sample.locator("pre");

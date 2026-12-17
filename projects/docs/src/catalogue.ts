@@ -12,6 +12,7 @@ import {
   Notifications,
   Outcomes,
   Quantities,
+  Reading,
   RecordInspector,
   Records,
   Reorder,
@@ -235,6 +236,19 @@ export const sections = [
         component: Outcomes,
         api: "JsyOutcomes",
         icon: "M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4",
+      },
+    ],
+  },
+  {
+    label: "Reading",
+    id: "topic-reading",
+    pages: [
+      {
+        path: "reading",
+        label: "Reading progress",
+        component: Reading,
+        api: "JsyReading · JsyReadingSection",
+        icon: "M5 3h14v18l-7-5-7 5zM9 8h6",
       },
     ],
   },

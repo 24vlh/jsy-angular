@@ -1,0 +1,62 @@
+<article [jsyReading]="journal.edition" #reader="jsyReading" [labels]="labels"
+  [readIds]="journal.read()" [savedId]="journal.place()"
+  (readRequested)="journal.mark($event)" (placeRequested)="journal.save($event)">
+  <header jsyReadingHeader class="jsy-document__header">
+    <svg class="jsy-media" width="100%" viewBox="0 0 960 164" aria-hidden="true">
+      <defs>
+        <linearGradient id="evening" x2="0" y2="1">
+          <stop stop-color="#142d50"/><stop offset=".7" stop-color="#627bad"/>
+          <stop offset="1" stop-color="#efa682"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#evening)" d="M0 0H960V164H0z"/>
+      <circle cx="207" cy="72" r="30" fill="#ffe2b7"/>
+      <path fill="#fff5df" d="M94 42h3v3h-3zM291 23h2v2h-2zM377 57h2v2h-2zM611 24h3v3h-3zM884 44h2v2h-2z"/>
+      <path fill="#3c507c" d="M0 85l75 13 52-7 99 23 85-9 49 4 120-22 123 26H0Z"/>
+      <path fill="#204460" d="M0 113H960V164H0z"/>
+      <path stroke="#ecb38b" stroke-width="2" d="M159 116h81m-36 6h55m-86 7h47m-38 10h62m-39 9h52m-86 10h34"/>
+      <path stroke="#5581a2" stroke-width="2" d="M47 132h72m-41 19h26m204-29h117m25 8h79m-181 14h76m80 13h92"/>
+      <path fill="#102741" d="M524 164l34-14 66-3 40-28 48-6 28-17 73 4 32 18 115-28v74z"/>
+      <path fill="#ffe9ad" opacity=".55" d="M749 46 372 27V92L749 51Z"/>
+      <path fill="#ffefdc" d="m739 60-7 49h32l-7-49Z"/>
+      <path fill="#cc6044" d="m737 72 22 0 2 14h-26z"/>
+      <path fill="#102741" d="M733 55h30v6h-30zM737 43l11-10 11 10v12h-22zM745 98h6v11h-6z"/>
+      <path fill="#fff2b6" d="M740 45h16v8h-16z"/>
+    </svg>
+    <span class="jsy-prose__meta">Field journal · North Head</span>
+    <p class="jsy-prose__lead">Twice a minute the lighthouse sweeps the windows of the old ticket office. Tonight I have a key, a pencil and the last keeper’s notebook.</p>
+  </header>
+
+  <button jsyReadingTools type="button" jsyButton [disabled]="!journal.read().length"
+    (click)="journal.clearMarks()">Clear read marks</button>
+
+  <ng-template jsyReadingSection="first-beam" heading="The first sweep">
+    <p>The beam crosses the wall behind me. In the brief wash of light I can make out the ferry prices under three coats of paint. By the time I turn to look, the wall is blank again.</p>
+    <p>The keeper drew a small circle beside each sighting.<sup class="jsy-prose__citation"><a
+      class="jsy-link" id="circles" href="{{reader.href('ledger')}}" (click)="reader.remember($event)"
+      aria-label="Note 1, the circles">1</a></sup> On the last page there are two rows of circles and then a gap.</p>
+  </ng-template>
+
+  <ng-template jsyReadingSection="missing-minute" heading="The missing minute">
+    <p>I set my watch on the counter. At twelve seconds the window lights up. At forty-two, another sweep. I put two circles in my notebook and look down to write the time.</p>
+    <blockquote>For a whole minute the window shows me nothing but my own reflection.</blockquote>
+    <p>Then a fishing boat clears the pier. High above its deck a white tarpaulin shines for an instant. From this chair the boat had hidden the lamp.</p>
+  </ng-template>
+
+  <ng-template jsyReadingSection="second-window" heading="A second window">
+    <p>There is a pencilled arrow in the margin of the same page.<sup class="jsy-prose__citation"><a
+      class="jsy-link" id="arrow" href="{{reader.href('ledger')}}" (click)="reader.remember($event)"
+      aria-label="Note 1, the arrow">1</a></sup> It points to a sketch of the stairs. I follow them to the little room above the office.</p>
+    <p>From here the beam is clear of the tallest mast. In the gap in my own notebook I write where I was sitting.</p>
+  </ng-template>
+
+  <div jsyReadingEnd class="jsy-prose">
+    <h3>Notebook</h3>
+    <ol class="jsy-prose__references">
+      <li id="ledger" tabindex="-1"><cite>North Head watch book</cite>, page 18.
+        Two rows of circles end at a sketch of the upstairs window. This entry is fictional.
+        <a class="jsy-link" href="{{reader.returnHref('ledger', 'first-beam')}}">Return to the passage</a>
+      </li>
+    </ol>
+  </div>
+</article>

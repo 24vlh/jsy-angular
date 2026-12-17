@@ -1,0 +1,9 @@
+<article jsyReading="print" [labels]="labels"
+  [savedId]="place()" (placeRequested)="place.set($event.sectionId)">
+  <ng-template jsyReadingSection="print-layout" heading="Page order">
+    <p>Fold a sheet in half. The back cover goes on the left of the outer spread and the front cover on the right.</p>
+  </ng-template>
+  <ng-template jsyReadingSection="print-proof" heading="Test copy">
+    <p>Print one sheet on both sides. Fold it and turn the page. If the inside is upside down, switch the binding edge in the print dialog.</p>
+  </ng-template>
+</article>

@@ -5,6 +5,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/public-api.ts",
+    "./content": "./src/content/public-api.ts",
     "./forms": "./src/forms/public-api.ts",
     "./operations": "./src/operations/public-api.ts"
   },

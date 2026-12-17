@@ -13,6 +13,7 @@ const run = promisify(execFile);
 const packageName = "@24vlh/jsy-angular";
 const entryPoints = {
   ".": "24vlh-jsy-angular",
+  "./content": "24vlh-jsy-angular-content",
   "./forms": "24vlh-jsy-angular-forms",
   "./operations": "24vlh-jsy-angular-operations",
 };
@@ -57,7 +58,7 @@ export async function inspectArchive(archive) {
   const missing = new Set(expected.map((name) => `package/${name}`));
   // Match each generated module and its map to every entry that uses it.
   const consumers = {
-    button: [".", "./forms", "./operations"],
+    button: [".", "./content", "./forms", "./operations"],
     dialog: [".", "./operations"],
     field: ["./forms", "./operations"],
   };

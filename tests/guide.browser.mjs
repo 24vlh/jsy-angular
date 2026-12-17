@@ -12,6 +12,7 @@ import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkOutcomeEvents, checkOutcomes, touchOutcomes } from "./outcomes.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
 import { checkQuick } from "./quick.mjs";
+import { readingEvents, readingFlow, touchReading } from "./reading.mjs";
 import { checkOrder, checkOrderEvents, checkTouchOrder } from "./reorder.mjs";
 import { checkResultEvents, checkResultsTable } from "./results.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
@@ -70,6 +71,7 @@ async function consumer(build, options = {}) {
       "outcomes",
       "live-logs",
       "developer",
+      "reading",
       "start",
     ].includes(path)
       ? "index.html"
@@ -396,6 +398,11 @@ async function ownership() {
   await expectOwner(monitor.locator("dialog"), "JsyDialog");
   await expectField(monitor.locator('jsy-field[controlId="transfer-query"]'));
   await logEvents(page, monitor, openTopic);
+  await visit(page, "reading", "Reading progress");
+  const journal = angular(page).locator("light-journal");
+  await expectComponent(journal.locator("article"), "JsyReading");
+  await expectOwner(journal.locator(".jsy-document__markers button").first(), "JsyButton");
+  await readingEvents(page);
   await visit(page, "developer", "Developer interfaces");
   const kit = angular(page).locator("kit-handbook");
   await expectComponent(kit.locator("jsy-developer"), "JsyDeveloper");
@@ -995,6 +1002,7 @@ async function manualSources(page, path) {
     cards: ["sync-panel", "SyncPanel", 3],
     review: ["digest-review", "DigestReview", 2],
     outcomes: ["accept-copy", "AcceptCopy", 2],
+    reading: ["print-guide", "PrintGuide", 3],
     developer: ["command-sample", "CommandSample", 3],
     "live-logs": ["build-log", "BuildLog", 3],
     buttons: ["print-copies", "PrintCopies", 4],
@@ -1108,6 +1116,7 @@ async function documentation(page) {
     ["outcomes", "Outcomes and recovery"],
     ["live-logs", "Live activity"],
     ["developer", "Developer interfaces"],
+    ["reading", "Reading progress"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1122,7 +1131,7 @@ async function documentation(page) {
     await manualSources(page, path);
     assert.equal(
       await page.getByRole("link", { name: /Local CSS reference/ }).getAttribute("href"),
-      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path === "outcomes" ? "transfers" : path}.html`,
+      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path === "outcomes" ? "transfers" : path === "reading" ? "document" : path}.html`,
     );
     await fits(page);
   }
@@ -1310,6 +1319,7 @@ async function narrow() {
     "Outcomes and recovery",
     "Live activity",
     "Developer interfaces",
+    "Reading progress",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1330,6 +1340,10 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Reading progress") {
+      await touchReading(page);
+      await fits(page);
+    }
     if (name === "Developer interfaces") {
       await touchDeveloper(page);
       await fits(page);
@@ -1425,14 +1439,14 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsy-developer|jsy-code-block|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
   assert.match(inputs, /node_modules\/@24vlh\/jsy-angular\//);
   assert.doesNotMatch(
     inputs,
-    /node_modules\/@angular\/(?:forms|router)\/|jsy-angular-(?:forms|operations)|projects\/jsy-angular\/src/,
+    /node_modules\/@angular\/(?:forms|router)\/|jsy-angular-(?:content|forms|operations)|projects\/jsy-angular\/src/,
   );
   await page.close();
 
@@ -1632,6 +1646,16 @@ async function selective() {
     "jsy-review .jsy-select",
     "jsy-review button[type=submit]",
   ]);
+  await visit(full, "reading", "Reading progress");
+  await checkImports(full, [
+    ".jsy-document__layout",
+    ".jsy-contents a[aria-current]",
+    "progress.jsy-progress",
+    ".jsy-document__body section:first-child .jsy-checkbox",
+    ".jsy-document__body section:first-child button",
+    "#circles",
+    ".jsy-media",
+  ]);
   await visit(full, "developer", "Developer interfaces");
   await checkImports(full, [
     "jsy-developer .jsy-project",
@@ -1742,6 +1766,11 @@ try {
   await developerFlow(handbook.page);
   await handbook.page.close();
   console.log("Developer navigation, history, review, recovery and literal code copying passed.");
+  const journal = await consumer("docs");
+  await visit(journal.page, "reading", "Reading progress");
+  await readingFlow(journal.page, openTopic);
+  await journal.page.close();
+  console.log("Reading position, read marks, saved places and citation return passed.");
   await outcomes();
   console.log("Per-item outcomes, selective retries and linked attempts passed.");
   await narrow();

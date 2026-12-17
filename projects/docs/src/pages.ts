@@ -1,5 +1,5 @@
-import { Component } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { Component, inject } from "@angular/core";
+import { Router, RouterLink } from "@angular/router";
 import { ArchiveDrafts } from "./examples/buttons/batch";
 import { PinPanel } from "./examples/buttons/pin";
 import { PrintCopies } from "./examples/buttons/print-copies.component";
@@ -44,6 +44,9 @@ import { ArchiveResults } from "./examples/outcomes/archive-results.component";
 import { DepthEditor } from "./examples/quantities/depth-editor.component";
 import { SampleInterval } from "./examples/quantities/sample-interval";
 import { SeatCount } from "./examples/quantities/seat-count.component";
+import { LightJournal } from "./examples/reading/light-journal.component";
+import { PocketEdition } from "./examples/reading/pocket-edition";
+import { PrintGuide } from "./examples/reading/print-guide.component";
 import { ArchiveDesk } from "./examples/record-inspector/archive-desk.component";
 import { AssetList } from "./examples/record-inspector/asset-list.component";
 import { FileTable } from "./examples/records/file-table.component";
@@ -301,3 +304,47 @@ export class LiveActivity {}
   host: { class: "jsy-manual" },
 })
 export class DeveloperInterfaces {}
+
+@Component({
+  imports: [
+    GuideImports,
+    GuideExample,
+    GuideImplementation,
+    LightJournal,
+    PocketEdition,
+    PrintGuide,
+  ],
+  templateUrl: "./reading.html",
+  host: { class: "jsy-manual", "(click)": "follow($event)" },
+})
+export class Reading {
+  private readonly router = inject(Router);
+
+  // Let the router record the position before the browser jumps to a new fragment.
+  follow(event: MouseEvent) {
+    if (
+      event.defaultPrevented ||
+      event.button ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+    const link = event.target instanceof Element ? event.target.closest("a") : null;
+    if (!link || link.target || link.hasAttribute("download") || !link.hash) return;
+    const here = link.ownerDocument.location;
+    if (
+      link.origin !== here.origin ||
+      link.pathname !== here.pathname ||
+      link.search !== here.search ||
+      link.hash === here.hash
+    )
+      return;
+    event.preventDefault();
+    void this.router.navigate([], {
+      fragment: decodeURIComponent(link.hash.slice(1)),
+      queryParamsHandling: "preserve",
+    });
+  }
+}

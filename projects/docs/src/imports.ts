@@ -48,6 +48,7 @@ export abstract class ExampleFiles {
 }
 
 const dependencies = {
+  reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
   "live-logs": ["button", "choice", "field", "log", "status", "dialog"],
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
@@ -84,6 +85,9 @@ const dependencies = {
 };
 
 const declarations = {
+  reading: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
+import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
   developer: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyCodeBlock, JsyDeveloper } from "@24vlh/jsy-angular/operations";
@@ -182,11 +186,13 @@ export class GuideImports {
       : [
           "foundation.css",
           ...dependencies[this.example()].map((name) => `components/${name}.css`),
+          ...(this.example() === "reading" ? ["patterns/document.css"] : []),
           ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
           ...(this.example() === "workspace" ? ["patterns/workspace.css"] : []),
         ],
   );
   readonly reference = computed(() => {
+    if (this.example() === "reading") return "document";
     if (this.example() === "review") return "plan";
     if (this.example() === "outcomes") return "transfers";
     return this.example() === "display" ? "colour" : this.example();

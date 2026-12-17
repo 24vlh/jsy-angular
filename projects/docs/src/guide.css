@@ -25,6 +25,10 @@ guide-app,
     margin-inline-start: 0;
   }
 }
+/* Keep the article index below this application's sticky masthead. */
+.guide .jsy-document__index {
+  --jsy-document-offset: calc(var(--guide-height) + 1rem);
+}
 .guide-resources {
   display: none;
 }

@@ -1,0 +1,79 @@
+<h1 class="jsy-manual__title">Reading progress</h1>
+<p>Show readers where they are in a document. Let them mark sections as read and choose one place to resume.</p>
+<guide-imports example="reading">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="reading" heading="The light between flashes"
+      instructions="Check Read under the first section and save the second. Follow the note in A second window and return to the sentence. Back to contents takes you to Resume.">
+      <light-journal/>
+    </section>
+    <section guideExample example="reading" entry="print-guide.component.ts" heading="Save a step in a manual"
+      instructions="Save Test copy. Use Contents, then Resume. Choose Save place on the same step again to remove the bookmark.">
+      <print-guide/>
+    </section>
+    <section guideExample example="reading" entry="pocket-edition.ts" heading="A shorter edition"
+      instructions="Ink test is already saved. Switch to the pocket edition. Restore the full edition to use the bookmark again.">
+      <pocket-edition/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Save a step in a manual</strong>. A single signal holds the saved heading ID. The reader can move the bookmark or remove it without changing their current section.</p>
+    <guide-implementation example="reading" entry="print-guide.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>The light between flashes</strong>. The template supplies the story and its references. The service accepts changes for this edition and keeps them in memory while the application is open.</p>
+    <ol>
+      <li>Save all three files together in a <code>light-journal</code> folder next to the parent component.</li>
+      <li>Import <code>LightJournal</code> from <code>./light-journal/light-journal.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Put <code>&lt;div class="jsy"&gt;&lt;light-journal /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+    </ol>
+    <guide-implementation example="reading"/>
+    <h2>JsyReading API</h2>
+    <p>Import <code>JsyReading</code> and <code>JsyReadingSection</code> from <code>&#64;24vlh/jsy-angular/content</code>. Apply the component to an <code>article</code>. Give each edition a stable name and each section a unique HTML ID.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Input</th><th>Type and effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsyReading</code></td><td>Required string. Identifies the document in events. Reserve <code>name-contents</code> for the index, replacing <code>name</code> with this value.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyReadingLabels</code>. The application supplies the text and formats both counters.</td></tr>
+        <tr><td><code>[readIds]</code></td><td>Optional <code>readonly string[]</code>. Omit for a document without checkboxes. Pass <code>[]</code> to start at zero. Each published ID counts once.</td></tr>
+        <tr><td><code>[savedId]</code></td><td>Optional <code>string | null</code>. Omit to hide Save place. Pass <code>null</code> for an empty bookmark or a section ID to select it. Resume appears only while the matching section exists.</td></tr>
+        <tr><td><code>[pageUrl]</code></td><td>Optional string. By default links use Angular’s current path and query. Supply a path including the application base and query, without a fragment, to choose another address.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Accept a change</h3>
+    <p>Every event includes a <code>documentId</code>. Check it before applying a result. Only the values you bind back to the component appear as accepted changes.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Output</th><th>Payload and response</th></tr></thead>
+      <tbody>
+        <tr><td><code>(activeChanged)</code></td><td><code>JsyReadingPosition</code>. The first visible measurement and subsequent changes report a <code>sectionId</code>. Use it for a running header. Scrolling leaves all read marks and the saved place alone.</td></tr>
+        <tr><td><code>(readRequested)</code></td><td><code>JsyReadRequest</code>. Add or remove <code>sectionId</code> according to the boolean <code>read</code>. Supply a new array. Leave the input unchanged to decline.</td></tr>
+        <tr><td><code>(placeRequested)</code></td><td><code>JsyPlaceRequest</code>. Replace the bookmark with <code>sectionId</code>. Selecting the saved section again requests <code>null</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyReadingSection and slots</h3>
+    <p>Each direct <code>ng-template</code> takes two required strings. <code>jsyReadingSection</code> supplies the page-wide ID without a hash. <code>heading</code> supplies the contents link and the <code>h3</code> above your template. Put the reader below a level-two heading.</p>
+    <ul>
+      <li>Put an introduction or illustration in <code>jsyReadingHeader</code>.</li>
+      <li>Use <code>jsyReadingTools</code> for actions beside the index, such as Clear read marks.</li>
+      <li>Put notes or a link to the next chapter in <code>jsyReadingEnd</code>.</li>
+    </ul>
+    <p>Wrap a section template in <code>&#64;if</code> to remove it from both the article and its contents. Keep IDs stable across edits. A missing bookmark can then reappear when the reader restores the full edition.</p>
+    <h3>Translate the controls</h3>
+    <p>Supply <code>contents</code>, <code>back</code>, <code>read</code>, <code>save</code> and <code>resume</code> as strings. <code>position(number, total)</code> receives the current section number starting at one. <code>progress(count, total)</code> receives the number explicitly marked as read. Both functions return text.</p>
+
+    <h2>Return to the right sentence</h2>
+    <p>Export the article as <code>#reader="jsyReading"</code>. In the journal the first note link has the ID <code>circles</code> and the second has <code>arrow</code>. Both point to the same entry, <code>ledger</code>.</p>
+    <ol>
+      <li>Bind each link to <code>reader.href('ledger')</code>. Put <code>tabindex="-1"</code> on the note so the browser can focus it.</li>
+      <li>Call <code>reader.remember($event)</code> on each citation click. An ordinary activation records that occurrence. Opening another tab leaves the previous return link intact.</li>
+      <li>Use <code>reader.returnHref('ledger', 'first-beam')</code> for the return link. A reader who opened the note directly lands at the fallback heading.</li>
+    </ol>
+
+    <h2>Keep navigation and progress independent</h2>
+    <p><code>reader.current()</code> returns the active section ID, or an empty string when the article has no sections. One contents link carries <code>aria-current="location"</code>. The reading line sits one quarter of the visible window below the top inset, up to 160 pixels. A short last section can become current at the end of the page.</p>
+    <p>For a fixed masthead, set <code>scroll-padding-block-start</code> on the root and <code>--jsy-document-offset</code> on the index to clear it. At 56em of document width the index stays beside the story. On a phone, use Back to contents from any section.</p>
+    <p>Ordinary links work without a router. This guide uses Angular Router with anchor scrolling and position restoration. Its page handles unmodified links to new fragments with <code>router.navigate([], &#123; fragment, queryParamsHandling: 'preserve' &#125;)</code> before the browser jumps. This lets Back restore the previous position.</p>
+    <h3>Try leaving the article</h3>
+    <p>Save The missing minute. Visit Buttons in the sidebar and come back. Choose Resume to reach that heading. Clear read marks leaves the bookmark in place. Reloading clears both because the journal service lives in memory. For a durable save, store the edition and section ID together in your application and check that the section still exists before offering a return.</p>
+  </article>
+</guide-imports>
