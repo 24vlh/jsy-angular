@@ -75,7 +75,7 @@ export async function trustChecks({ open, button, click, text, installed, fits }
     ["missing", "Unknown"],
   ]) {
     await read(sample);
-    await text(page.locator("jsy-metric"), status);
+    await text(page.locator("panel-trust jsy-metric"), status);
     await count(page, 0);
     assert.equal(await button(page, local).count(), 0);
     assert.deepEqual(await addresses(page), []);
@@ -97,7 +97,7 @@ export async function trustChecks({ open, button, click, text, installed, fits }
   await click(page, "Refresh gateway");
   await count(page, 3);
   await click(page, "Overview");
-  await page.locator("button:focus").waitFor();
+  await button(page, remote).and(page.locator(":focus")).waitFor();
   assert.ok(await button(page, remote).evaluate((node) => node === document.activeElement));
   await click(page, "Review restart");
   await click(page, "Restart gateway");
@@ -136,10 +136,14 @@ export async function trustChecks({ open, button, click, text, installed, fits }
 
   const audit = await open({ build: "panel-pilot-audit" });
   await click(audit, remote);
-  assert.ok(await installed(audit.locator("jsy-metric dt"), "jsy-metric", "JsyMetric"));
-  const choice = audit.locator("#result-outside");
+  const view = audit.locator("panel-trust");
+  await count(view, 0);
+  const certificate = view.locator("jsy-metric dt");
+  await text(view, "Panel certificate · GW-07");
+  assert.ok(await installed(certificate, "jsy-metric", "JsyMetric"));
+  const choice = view.locator("#result-outside");
   assert.ok(await installed(choice, "jsy-field", "JsyField"));
   assert.ok(await installed(choice, "select", "JsyFieldControl"));
-  assert.ok(await installed(button(audit, outside), "button", "JsyButton"));
+  assert.ok(await installed(button(view, outside), "button", "JsyButton"));
   await audit.close();
 }
