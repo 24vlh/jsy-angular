@@ -1,25 +1,79 @@
-<h1>Guided forms</h1>
-<p>Build a report plan and check it before saving. Choose <strong>Team folder</strong> to add a folder step or <strong>This device</strong> to go straight to review. Each example keeps its own plan in memory until you leave the page.</p>
-<guide-comparison example="guided-forms">
-  <native-guided-forms native/>
-  <report-plan angular/>
-  <h2 class="guide-doc-title">Try a change of destination</h2>
-  <div>
+<h1 class="jsy-manual__title">Guided forms</h1>
+<p>Guide a person through a sequence of decisions. Keep draft values available when they move back and validate only the current step.</p>
+<guide-imports example="guided-forms">
+  <div class="jsy-manual__examples">
+    <section guideExample example="guided-forms" entry="print-plan.component.ts"
+      heading="Configure a print job"
+      instructions="Select a paper size, continue and go back. Your choice stays selected.">
+      <print-plan/>
+    </section>
+    <section guideExample example="guided-forms" entry="check-name.ts"
+      heading="Gate the next step"
+      instructions="Type a name to enable Continue. Clear the name to see the gate close.">
+      <check-name/>
+    </section>
+    <section guideExample example="guided-forms" class="jsy-manual__example--wide"
+      heading="Prepare and review a report plan"
+      instructions="Switch the destination between Team folder and This device. Import a sample plan, check the review and save it.">
+      <report-plan/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Configure a print job</strong>. The current step and revision belong to the form owner. Increment the revision on edits. Ask the form to move with <code>requestStep()</code> and accept the requested ID in <code>stepRequested</code>.</p>
+    <guide-implementation example="guided-forms" entry="print-plan.component.ts"/>
+    <p><strong>Check the result.</strong> Select A5 and continue. The summary shows A5 and focus moves to its heading. Back returns to the same selection.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Prepare and review a report plan.</strong> The component derives reachable steps from the draft. The template includes the folder step only when needed. The service validates imported plans and freezes the applicable values before review.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-plan</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportPlan</code> from <code>./report-plan/report-plan.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-plan /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="guided-forms"/>
+    <h2>JsyGuidedForm API</h2>
+    <p>Selector <code>form[jsyGuidedForm]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[compactSteps]</code></td><td><code>boolean</code> · Default <code>false</code>. Use the compact progress indicator, including at regular density.</td></tr>
+        <tr><td><code>[progressLabel]</code></td><td><code>string</code> · Required. Name the ordered list that indicates progress.</td></tr>
+        <tr><td><code>[currentId]</code></td><td><code>string</code> · Required. Set the ID of the projected step to display.</td></tr>
+        <tr><td><code>[revision]</code></td><td><code>number</code> · Required. Increment whenever an edit invalidates a pending check.</td></tr>
+        <tr><td><code>[allowedSteps]</code></td><td><code>readonly string[]</code> · Default <code>[]</code>. IDs the host permits as destinations. An empty list prevents a step request.</td></tr>
+        <tr><td><code>[canReview]</code></td><td><code>boolean</code> · Default <code>false</code>. Allow a review request for the current step.</td></tr>
+        <tr><td><code>(stepRequested)</code></td><td><code>string</code> · Event. Accept the destination by updating currentId after validation.</td></tr>
+        <tr><td><code>(reviewRequested)</code></td><td><code>JsyReviewRequest</code> · Event. Check this step and revision. Pass the original request to finishReview.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td><code>void</code> · Event. Stop outstanding work and decide which draft values to retain.</td></tr>
+        <tr><td><code>pending()</code></td><td><code>boolean</code> · Method. True during a review request.</td></tr>
+        <tr><td><code>requestStep(id)</code></td><td><code>void</code> · Method. Pass an allowed step ID to request navigation.</td></tr>
+        <tr><td><code>requestReview()</code></td><td><code>void</code> · Method. Start one review of the current step and revision.</td></tr>
+        <tr><td><code>finishReview(request)</code></td><td><code>boolean</code> · Method. Returns false if a reply no longer matches the original request.</td></tr>
+        <tr><td><code>cancel()</code></td><td><code>void</code> · Method. Invalidate a pending review and notify the host.</td></tr>
+        <tr><td><code>focusError()</code></td><td><code>void</code> · Method. Move focus to the active step’s first invalid control.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyFormStep API</h2>
+    <p>Selector <code>section[jsyFormStep]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyFormStep]</code></td><td><code>string</code> · Required. Stable ID for a direct step section. Match it in currentId and allowedSteps.</td></tr>
+        <tr><td><code>[stepLabel]</code></td><td><code>string</code> · Required. Short visible name used in the progress list.</td></tr>
+        <tr><td><code>focus(invalid)</code></td><td><code>void</code> · Method. Pass true to prefer an invalid control over the step heading.</td></tr>
+      </tbody>
+    </table>
+    <h2>Try a change of destination</h2>
     <p>Enter <strong>Harbour notes</strong>, choose <strong>Chart</strong> and continue. Select <strong>South desk</strong> and review the plan. Choose <strong>Edit details</strong> and change the destination to <strong>This device</strong>. Check that the folder disappears from the steps and the new review.</p>
     <p>Choose <strong>Save plan</strong>, then <strong>Edit plan</strong>. The last save stays visible below your draft. Choose <strong>Restore saved plan</strong> to discard later edits. Both destinations are examples. Saving writes no files and sends nothing.</p>
     <h3>Correct a rejected name</h3>
     <p>Try <strong>Tide log</strong>. The name check takes two seconds and returns you to the name field. Try again and choose <strong>Cancel check</strong> or change the name before the reply arrives. Review the corrected name. An earlier reply cannot change the new plan.</p>
     <h3>Test a replacement</h3>
     <p>Open <strong>Import a plan</strong> and import the sample. It sets the name to Sunrise survey, chooses North desk and clears both extras. Open the import again. Change <code>"version": 1</code> to <code>"version": 2</code> in the JSON and try importing again. Check that the report still has no extras and that North desk remains selected.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyGuidedForm and JsyFormStep</summary>
-      <div class="jsy-disclosure__body">
-        <p>Apply <code>jsyGuidedForm</code> to a native form. Add a <code>progressLabel</code> and one <code>section</code> per step with a unique <code>jsyFormStep</code> ID, a short <code>stepLabel</code> and a heading with <code>tabindex="-1"</code>. The ordered list follows the sections in your template. Set <code>[compactSteps]="true"</code> for a shorter indicator. This maps to <code>.jsy-steps--compact</code>. Render only eligible branches.</p>
-        <p>Bind <code>currentId</code> to the accepted step. List allowed destinations in <code>allowedSteps</code>. Call <code>requestStep(id)</code> and handle <code>stepRequested</code> to accept or decline. Focus moves after acceptance. To report errors, show the first affected step, bind the field errors and call <code>focusError()</code>.</p>
-        <p>Increment <code>revision</code> for every draft or destination change. Set <code>canReview</code> when the step permits review. Call <code>requestReview()</code> and handle <code>reviewRequested</code>. Use <code>pending()</code> for progress and <code>cancel()</code> to invalidate a request and emit <code>cancelRequested</code>.</p>
-        <p>Pass the original request to <code>finishReview(request)</code>. Only apply the reply if it returns true. Confirm the reviewed revision again on save. Your application owns the plan format, routes, validation, storage and confirmation.</p>
-        <p>Copy <code>plan.js</code> alongside either example. It contains the sample and its import rules. With scripts disabled, the HTML example keeps both sets of fields available for editing.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyGuidedForm and JsyFormStep</h3>
+    <p>Apply <code>jsyGuidedForm</code> to a native form. Add a <code>progressLabel</code> and one <code>section</code> per step with a unique <code>jsyFormStep</code> ID, a short <code>stepLabel</code> and a heading with <code>tabindex="-1"</code>. The ordered list follows the sections in your template. Set <code>[compactSteps]="true"</code> for a shorter indicator. This maps to <code>.jsy-steps--compact</code>. Render only eligible branches.</p>
+    <p>Bind <code>currentId</code> to the accepted step. List allowed destinations in <code>allowedSteps</code>. Call <code>requestStep(id)</code> and handle <code>stepRequested</code> to accept or decline. Focus moves after acceptance. To report errors, show the first affected step, bind the field errors and call <code>focusError()</code>.</p>
+    <p>Increment <code>revision</code> for every draft or destination change. Set <code>canReview</code> when the step permits review. Call <code>requestReview()</code> and handle <code>reviewRequested</code>. Use <code>pending()</code> for progress and <code>cancel()</code> to invalidate a request and emit <code>cancelRequested</code>.</p>
+    <p>Pass the original request to <code>finishReview(request)</code>. Only apply the reply if it returns true. Confirm the reviewed revision again on save. Your application owns the plan format, routes, validation, storage and confirmation.</p>
+  </article>
+</guide-imports>

@@ -1,23 +1,63 @@
-<h1>Resizable workspace</h1>
-<p>Open <strong>Pier survey P08</strong> and drag the divider to give the list more room. Choose <strong>Hide list</strong>, then <strong>Show list</strong>. The width and the open survey should both return. On narrow screens the reading appears below the list.</p>
-<guide-comparison example="workspace">
-  <native-workspace native/>
-  <log-workspace angular/>
-  <h2 class="guide-doc-title">Adjust the two panes</h2>
-  <div>
-    <p>Use <strong>List width</strong> to set the share of the workspace given to the list. This example starts at 36% and allows 28% to 60%. Each example keeps its own width while the page is open.</p>
+<h1 class="jsy-manual__title">Resizable workspace</h1>
+<p>Keep a list and a detail view together. Let people resize or hide the list and keep a safe place to return focus.</p>
+<guide-imports example="workspace">
+  <div class="jsy-manual__examples">
+    <section guideExample example="workspace" entry="note-workspace.component.ts" class="jsy-manual__example--wide"
+      heading="Resize a notes list"
+      instructions="Drag the divider or use its arrow keys. Hide the list, then bring it back.">
+      <note-workspace/>
+    </section>
+    <section guideExample example="workspace" class="jsy-manual__example--wide"
+      heading="Inspect and return to a record"
+      instructions="Choose Pier survey P08, hide the list and use the return action. Focus follows the active record.">
+      <log-workspace/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Resize a notes list</strong>. Supply whole percentages for <code>bounds</code> and <code>preferredSize</code>. Accept size and collapse requests independently. The detail heading remains mounted when the list is hidden.</p>
+    <guide-implementation example="workspace" entry="note-workspace.component.ts"/>
+    <p><strong>Check the result.</strong> Widen the list. Reset width returns it to 35%. At narrow widths open and close the list and check the selected note.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Inspect and return to a record.</strong> The service keeps the records and active item. The component owns list width, visibility and focus after rendering. The template labels both regions and connects each row to the detail panel.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>log-workspace</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>LogWorkspace</code> from <code>./log-workspace/log-workspace.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;log-workspace /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="workspace"/>
+    <h2>JsyWorkspace API</h2>
+    <p>Selector <code>jsy-workspace</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[listId]</code></td><td><code>string</code> · Required. Stable ID connecting the visibility control to its pane.</td></tr>
+        <tr><td><code>[listLabel]</code></td><td><code>string</code> · Required. Name the list for assistive technology.</td></tr>
+        <tr><td><code>[detailLabel]</code></td><td><code>string</code> · Required. Name the detail region independently of the list.</td></tr>
+        <tr><td><code>[widthLabel]</code></td><td><code>string</code> · Required. Accessible name for the draggable and keyboard-adjustable separator.</td></tr>
+        <tr><td><code>[resetLabel]</code></td><td><code>string</code> · Required. Text of the button that requests the original pane width.</td></tr>
+        <tr><td><code>[hideLabel]</code></td><td><code>string</code> · Required. Action name while the list is visible.</td></tr>
+        <tr><td><code>[showLabel]</code></td><td><code>string</code> · Required. Action name while the list is hidden.</td></tr>
+        <tr><td><code>[bounds]</code></td><td><code>JsyWorkspaceBounds</code> · Required. Provide min and max as ascending whole percentages from 1 to 99.</td></tr>
+        <tr><td><code>[preferredSize]</code></td><td><code>number</code> · Required. Accepted list width as a percentage. The control clamps it to the bounds.</td></tr>
+        <tr><td><code>[collapsed]</code></td><td><code>boolean</code> · Default <code>false</code>. Hide the list while preserving its width preference.</td></tr>
+        <tr><td><code>[focusFallback]</code></td><td><code>HTMLElement</code> · Required. A mounted element in the detail pane that can receive focus when the list disappears.</td></tr>
+        <tr><td><code>(sizeChanged)</code></td><td><code>number</code> · Event. Store this percentage after a pointer or keyboard resize.</td></tr>
+        <tr><td><code>(resetRequested)</code></td><td><code>void</code> · Event. Restore the preferred list width in the host.</td></tr>
+        <tr><td><code>(collapseRequested)</code></td><td><code>boolean</code> · Event. True requests a hidden list. Update collapsed to accept.</td></tr>
+        <tr><td><code>size()</code></td><td><code>number</code> · Method. Read the current list percentage, including the drag preview.</td></tr>
+      </tbody>
+    </table>
+    <h2>Adjust the two panes</h2>
+    <p>Use <strong>List width</strong> to set the share of the workspace given to the list. This example starts at 36% and allows 28% to 60%. The application keeps its own width while the page is open.</p>
     <p>Focus the divider and press Left or Right to move it by two percentage points. Home and End reach the limits. Enter, a double-click on the divider or <strong>Reset width</strong> restores 36%. Press Escape during a drag to cancel it.</p>
     <h3>Try a narrow window</h3>
     <p>Below 42em of available space, the list sits above the reading and the width controls disappear. Choose a record to reach the reading. <strong>Back to list</strong> returns to its name, reopening the list if you hid it. Widen the window to restore the previous split.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyWorkspace</summary>
-      <div class="jsy-disclosure__body">
-        <p>Project the two panes with <code>jsyWorkspaceList</code> and <code>jsyWorkspaceDetail</code>. Give the list a unique <code>listId</code> and replace it when switching to another workspace. Supply <code>listLabel</code>, <code>detailLabel</code>, <code>widthLabel</code>, <code>resetLabel</code>, <code>hideLabel</code> and <code>showLabel</code>.</p>
-        <p>To include the Sidebar icon, project a decorative SVG with <code>jsyWorkspaceToggleIcon</code> and <code>aria-hidden="true"</code>. Keep the same drawing when switching between Hide list and Show list. The label and <code>aria-expanded</code> communicate the state. You can omit the icon.</p>
-        <p>Set <code>bounds</code> to whole percentages with <code>min</code> and <code>max</code> between 1 and 99. Pass <code>preferredSize</code> and <code>collapsed</code> from your application. Accept <code>sizeChanged</code> by updating the preferred percentage. Handle <code>resetRequested</code> with your chosen default and <code>collapseRequested</code> with the requested visibility state.</p>
-        <p>The component previews a drag locally. Releasing the divider sends the width request. Cancelling or changing workspace discards the preview. The application decides whether to persist a preference. Keep <code>focusFallback</code> available when the divider disappears. This example uses the heading of the inspected record.</p>
-        <p>JSY CSS applies <code>--jsy-workspace-list</code> to the panes and handles stacking. For plain HTML, call <code>mount</code> on the example container and run its cleanup when removing it. With scripts disabled, the links lead to the individual readings.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyWorkspace</h3>
+    <p>Project the two panes with <code>jsyWorkspaceList</code> and <code>jsyWorkspaceDetail</code>. Give the list a unique <code>listId</code> and replace it when switching to another workspace. Supply <code>listLabel</code>, <code>detailLabel</code>, <code>widthLabel</code>, <code>resetLabel</code>, <code>hideLabel</code> and <code>showLabel</code>.</p>
+    <p>To include the Sidebar icon, project a decorative SVG with <code>jsyWorkspaceToggleIcon</code> and <code>aria-hidden="true"</code>. Keep the same drawing when switching between Hide list and Show list. The label and <code>aria-expanded</code> communicate the state. You can omit the icon.</p>
+    <p>Set <code>bounds</code> to whole percentages with <code>min</code> and <code>max</code> between 1 and 99. Pass <code>preferredSize</code> and <code>collapsed</code> from your application. Accept <code>sizeChanged</code> by updating the preferred percentage. Handle <code>resetRequested</code> with your chosen default and <code>collapseRequested</code> with the requested visibility state.</p>
+    <p>The component previews a drag locally. Releasing the divider sends the width request. Cancelling or changing workspace discards the preview. The application decides whether to persist a preference. Keep <code>focusFallback</code> available when the divider disappears. This example uses the heading of the inspected record.</p>
+    <p>JSY CSS applies <code>--jsy-workspace-list</code> to the panes and handles stacking.</p>
+  </article>
+</guide-imports>

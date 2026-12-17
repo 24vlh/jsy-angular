@@ -1,0 +1,9 @@
+<div class="jsy-stack">
+  <div><button jsyButton #clear type="button" (click)="update([])">Clear selection</button></div>
+  <jsy-scoped-selection listLabel="Assets" inspectorId="asset-detail" [returnTarget]="clear"
+    selectVisibleLabel="Select all assets" clearHiddenLabel="Clear hidden" emptyLabel="No assets"
+    [snapshot]="state()" [summary]="summary" (toggleRequested)="toggle($event.id)"
+    (selectVisibleRequested)="update($event.ids)" (inspectRequested)="update(state().checkedIds,$event.id)">
+    <p jsyInspector>{{state().activeId}} · {{state().activeId === 'Cover' ? 'Image' : 'Video'}}</p>
+  </jsy-scoped-selection>
+</div>

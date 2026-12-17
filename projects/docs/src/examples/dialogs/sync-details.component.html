@@ -1,0 +1,26 @@
+<div class="jsy-cluster">
+  <button jsyButton type="button" aria-haspopup="dialog"
+    (click)="open.set(true)">
+    Sync details
+  </button>
+  <span>Last sync at 09:42</span>
+</div>
+
+<dialog jsyDialog #details="jsyDialog"
+  [opened]="open()"
+  titleId="sync-title"
+  descriptionId="sync-summary"
+  (closeRequested)="open.set(false)">
+  <header class="jsy-dialog__header">
+    <h2 class="jsy-dialog__title" id="sync-title">Sync details</h2>
+  </header>
+  <div class="jsy-dialog__body" id="sync-summary">
+    All 18 files are up to date. No transfers are pending.
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" variant="primary"
+      (click)="details.requestClose()">
+      Done
+    </button>
+  </footer>
+</dialog>

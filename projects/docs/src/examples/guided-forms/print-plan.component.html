@@ -1,0 +1,17 @@
+<form jsyGuidedForm #job="jsyGuidedForm" progressLabel="Print setup" [compactSteps]="true"
+  [currentId]="step()" [revision]="revision()" [allowedSteps]="['paper','summary']"
+  (stepRequested)="step.set($event)" (submit)="$event.preventDefault()">
+  <section jsyFormStep="paper" stepLabel="Paper" class="jsy-stack">
+    <h3 tabindex="-1">Choose paper</h3>
+    <label>Paper size
+      <select #paper class="jsy-select" (change)="choose(paper.value)">
+        <option>A4</option><option>A5</option>
+      </select>
+    </label>
+    <button jsyButton type="button" (click)="job.requestStep('summary')">Continue</button>
+  </section>
+  <section jsyFormStep="summary" stepLabel="Check" class="jsy-stack">
+    <h3 tabindex="-1">Ready to print on {{size()}}</h3>
+    <button jsyButton type="button" (click)="job.requestStep('paper')">Back</button>
+  </section>
+</form>

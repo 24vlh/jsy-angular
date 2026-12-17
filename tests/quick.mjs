@@ -1,0 +1,214 @@
+import assert from "node:assert/strict";
+
+// Exercise the steps that accompany the displayed quick implementations.
+// Keep every action inside the example, including when a second form uses the same labels.
+export async function checkQuick(page, path) {
+  const local = (tag) => page.locator(tag);
+  const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
+  switch (path) {
+    case "fields": {
+      const field = local("folder-name");
+      await act(field, "Create folder");
+      await field.getByRole("alert").waitFor();
+      const input = field.getByRole("textbox");
+      assert.ok(await input.evaluate((el) => el.matches(":focus")));
+      await input.fill("Notes");
+      await input.press("Enter");
+      await field.getByText("Created Notes").waitFor();
+      const caption = local("caption-limit");
+      await caption.getByRole("textbox").fill("Blue");
+      await caption.getByText("76 characters left").waitFor();
+      break;
+    }
+    case "display": {
+      const preview = local("reading-density");
+      await preview.locator("select").selectOption("compact");
+      await preview.locator("[data-jsy-density=compact]").waitFor();
+      await act(preview, "Reset spacing");
+      await preview.locator("[data-jsy-density=regular]").waitFor();
+      await act(local("night-chart"), "Night display");
+      await local("night-chart").locator("[data-jsy-appearance=light]").waitFor();
+      break;
+    }
+    case "notifications": {
+      const scope = local("save-notice");
+      await act(scope, "Save draft");
+      await act(scope, "Save draft");
+      await scope.getByText("Revision 2", { exact: true }).waitFor();
+      await act(scope, "Dismiss save Draft saved");
+      assert.ok(
+        await scope
+          .getByRole("button", { name: "Save draft" })
+          .evaluate((el) => el.matches(":focus")),
+      );
+      const undo = local("undo-removal");
+      await act(undo, "Remove map from queue");
+      await act(undo, "Undo");
+      await undo.getByText("Remove map from queue").waitFor();
+      break;
+    }
+    case "tabs": {
+      const scope = local("ticket-tabs");
+      const details = scope.getByRole("tab", { name: "Details" });
+      await details.press("ArrowRight");
+      await scope.getByText(/Assigned to support/).waitFor();
+      await page.keyboard.press("Home");
+      await scope.getByText(/Awaiting review/).waitFor();
+      const chapter = local("chapter-tabs");
+      await chapter.getByRole("tab").first().press("ArrowRight");
+      await chapter.getByText(/Walking the pier/).waitFor();
+      await page.keyboard.press("Enter");
+      await chapter.getByText(/Beyond the breakwater/).waitFor();
+      break;
+    }
+    case "menus": {
+      const scope = local("export-menu");
+      await act(scope, "Export");
+      await scope.getByRole("menuitem", { name: "Text" }).press("Enter");
+      await scope.getByText("notes.txt").waitFor();
+      const sort = local("sort-menu");
+      await act(sort, "Sort by");
+      await sort.getByRole("menuitem", { name: "Date" }).click();
+      await sort.getByText("Sorted by Date").waitFor();
+      break;
+    }
+    case "searchable-selection": {
+      const scope = local("language-picker");
+      const input = scope.getByRole("combobox");
+      await input.fill("fr");
+      await scope.getByRole("option", { name: "French" }).click();
+      await input.fill("en");
+      await input.press("Escape");
+      await scope.locator("output").getByText("French").waitFor();
+      await act(scope, "Clear language");
+      await scope.getByText("No language selected").waitFor();
+      const target = local("locked-destination");
+      assert.ok(await target.getByRole("combobox").isDisabled());
+      await act(target, "Unlock");
+      await act(target, "Clear folder");
+      assert.equal(await target.getByRole("combobox").inputValue(), "");
+      break;
+    }
+    case "quantities": {
+      const scope = local("seat-count");
+      await act(scope, "Add seat");
+      const input = scope.locator("input");
+      assert.equal(await input.inputValue(), "2");
+      await input.fill("5");
+      await scope.getByRole("alert").waitFor();
+      await input.fill("4");
+      await scope.getByText("Total £48").waitFor();
+      const interval = local("sample-interval");
+      await act(interval, "Longer");
+      await interval.getByText("40.0 samples per minute").waitFor();
+      break;
+    }
+    case "date-time": {
+      const scope = local("opening-time");
+      const time = scope.locator("[type=time]");
+      await time.fill("00:00");
+      await scope.getByText(/· 00:00/).waitFor();
+      await time.fill("");
+      await scope.getByText("Complete the date and time.").waitFor();
+      const delivery = local("delivery-hours");
+      await delivery.locator("[type=time]").fill("18:00");
+      await delivery.getByRole("alert").waitFor();
+      await delivery.locator("[type=time]").fill("17:00");
+      await delivery.getByRole("alert").waitFor({ state: "detached" });
+      break;
+    }
+    case "guided-forms": {
+      const scope = local("print-plan");
+      await scope.locator("select").selectOption("A5");
+      await act(scope, "Continue");
+      await scope.getByText(/Ready to print on A5/).waitFor();
+      await act(scope, "Back");
+      assert.equal(await scope.locator("select").inputValue(), "A5");
+      const profile = local("check-name");
+      assert.ok(await profile.getByRole("button", { name: "Continue" }).isDisabled());
+      await profile.getByRole("textbox").fill("Research");
+      await act(profile, "Continue");
+      await profile.getByText(/Workspace · Research/).waitFor();
+      break;
+    }
+    case "files": {
+      const cover = local("cover-picker");
+      const file = { name: "cover.png", mimeType: "image/png", buffer: Buffer.from("Sample") };
+      await cover.locator("input").setInputFiles(file);
+      await cover.getByText("cover.png").waitFor();
+      await cover.getByRole("button", { name: /Remove cover/ }).click();
+      await cover.getByText("No cover selected.").waitFor();
+      const batch = local("batch-size");
+      await batch.locator("input").setInputFiles([file, file]);
+      await batch.getByText("12 bytes in this batch").waitFor();
+      await batch
+        .getByRole("button", { name: /Remove cover/ })
+        .first()
+        .click();
+      await batch.getByText("6 bytes in this batch").waitFor();
+      break;
+    }
+    case "record-inspector": {
+      const scope = local("asset-list");
+      await act(scope, "Inspect Trailer");
+      await act(scope, "Select all assets");
+      await scope.getByText("2 selected").waitFor();
+      await act(scope, "Clear selection");
+      await scope.getByText("0 selected").waitFor();
+      await scope.getByText("Trailer · Video").waitFor();
+      break;
+    }
+    case "workspace": {
+      const scope = local("note-workspace");
+      await act(scope, "Tickets");
+      await scope.getByText("Ferry at 10:30").waitFor();
+      await act(scope, "Hide notes");
+      await act(scope, "Show notes");
+      await scope.locator("[aria-current=true]").getByText("Tickets").waitFor();
+      break;
+    }
+    case "records": {
+      const scope = local("file-table");
+      await act(scope, "Size (KB)");
+      await scope.locator("tbody tr:first-child").getByText("Cover").waitFor();
+      await act(scope, "Size (KB)");
+      await scope.locator("tbody tr:first-child").getByText("Index").waitFor();
+      const album = local("page-results");
+      await act(album, "Next");
+      await album.getByText("Cliffs").waitFor();
+      await act(album, "Previous");
+      await album.getByText("Dawn").waitFor();
+      break;
+    }
+    case "cards": {
+      const panel = local("sync-panel");
+      await act(panel, "Refresh");
+      await act(panel, "Refresh");
+      await panel.getByText("Snapshot 3").waitFor();
+      await act(local("storage-panel"), "Details");
+      await local("storage-panel")
+        .getByText(/Photos 12 GB/)
+        .waitFor();
+      break;
+    }
+    case "review": {
+      const scope = local("digest-review");
+      await act(scope, "Review frequency");
+      await act(scope, "Cancel");
+      await scope.getByText(/Current frequency · Weekly/).waitFor();
+      await act(scope, "Review frequency");
+      await act(scope, "Apply");
+      await scope.getByText(/Current frequency · Daily/).waitFor();
+      break;
+    }
+    case "outcomes": {
+      const scope = local("accept-copy");
+      await scope.locator("summary").click();
+      await scope.getByText(/both 48 KB/).waitFor();
+      await scope.getByRole("button", { name: /Accept/ }).click();
+      await scope.getByText("Accepted").waitFor();
+      assert.equal(await scope.getByRole("button", { name: /Accept/ }).count(), 0);
+      break;
+    }
+  }
+}

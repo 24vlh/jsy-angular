@@ -1,0 +1,5 @@
+<div class="jsy-cluster">
+  <output>Current frequency · {{plan().changes[0].current}}</output>
+  <jsy-review idPrefix="frequency" [snapshot]="plan()" [labels]="labels"
+    (confirmRequested)="apply($event)" />
+</div>

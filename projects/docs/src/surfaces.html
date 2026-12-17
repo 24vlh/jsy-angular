@@ -1,19 +1,61 @@
-<h1>Display settings</h1>
-<p>Give each article its own appearance, theme colour, density and text size. Try dark mode on one side and compact spacing on the other. The controls above the page still change the guide.</p>
-<guide-comparison example="display">
-  <native-display native/>
-  <reading-preview angular/>
-  <h2 class="guide-doc-title">One page, independent settings</h2>
-  <div>
+<h1 class="jsy-manual__title">Display settings</h1>
+<p>Give part of a page its own display settings, or let readers change the settings of an entire surface.</p>
+<guide-imports example="display">
+  <div class="jsy-manual__examples">
+    <section guideExample example="display" entry="reading-density.component.ts"
+      heading="Adjust the reading space"
+      instructions="Change density. The text around the card keeps its spacing.">
+      <reading-density/>
+    </section>
+    <section guideExample example="display" entry="night-chart.ts"
+      heading="Isolate a night display"
+      instructions="Switch the instrument panel to dark mode. It still inherits the guide’s text size.">
+      <night-chart/>
+    </section>
+    <section guideExample example="display" class="jsy-manual__example--wide"
+      heading="Confirm changes before applying them"
+      instructions="Expand the story. Turn on Confirm changes and choose a different colour. Apply or cancel without losing your place.">
+      <reading-preview/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Adjust the reading space</strong>. Bind the signal itself to <code>jsyDisplayControls</code> and its current value to <code>jsySurface</code>. The select’s name identifies which setting it changes. Accept the request by replacing the settings object.</p>
+    <guide-implementation example="display" entry="reading-density.component.ts"/>
+    <p><strong>Check the result.</strong> Select Compact. The space inside the card shrinks. Reset restores Regular and leaves the guide toolbar untouched.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Confirm changes before applying them.</strong> The component holds the pending choice separately. The service keeps accepted settings and restores the original values on reset. The template renders the article from accepted settings alone.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>reading-preview</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReadingPreview</code> from <code>./reading-preview/reading-preview.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;reading-preview /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="display"/>
+    <h2>JsySurface API</h2>
+    <p>Selector <code>[jsySurface]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsySurface]</code></td><td><code>Partial&lt;JsyDisplaySettings&gt;</code> · Required. Apply the supplied settings here. Omitted values inherit from the containing surface.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyDisplayControls API</h2>
+    <p>Selector <code>form[jsyDisplayControls]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyDisplayControls]</code></td><td><code>Signal&lt;JsyDisplaySettings&gt;</code> · Required. Pass the settings signal without calling it. Name each radio group or select after its setting.</td></tr>
+        <tr><td><code>(changeRequested)</code></td><td><code>JsyDisplaySettings</code> · Event. Proposes a complete settings object after a control changes. Update the signal to accept.</td></tr>
+        <tr><td><code>(resetRequested)</code></td><td><code>void</code> · Event. Restore the initial values in the host.</td></tr>
+      </tbody>
+    </table>
+    <p><code>JsyDisplaySettings</code> uses string values. Choose light, dark, contrast or system for appearance, rust, blue, green, teal, indigo or violet for theme, regular or compact for density and 100, 125, 150 or 200 for scale.</p>
+    <h2>One page, independent settings</h2>
     <p>Expand an article and change its settings. The article stays open. Choose <strong>System</strong> to follow the device appearance. Contrast uses a fixed action colour and remembers your chosen theme.</p>
     <p>Enable <strong>Confirm changes</strong>. Each choice proposes one change to the current settings. The controls show the accepted values until you apply the proposal. Cancel leaves the article unchanged. Reset preview cancels a pending choice and restores only that article’s display.</p>
-    <details class="jsy-disclosure">
-      <summary>JsySurface and JsyDisplayControls</summary>
-      <div class="jsy-disclosure__body">
-        <p>Bind a full or partial settings object to <code>jsySurface</code>. Omit a setting to inherit it from the surrounding surface. For example, <code>[jsySurface]="{{ "{ density: 'compact' }" }}"</code> changes only spacing.</p>
-        <p>Use a separate native form for each set of controls. Pass the signal itself to <code>[jsyDisplayControls]="settings"</code> and its current value to <code>[jsySurface]="settings()"</code>. Each request reads the latest accepted settings, even when several choices arrive before the next render. Use radio buttons or single selects named <code>appearance</code>, <code>theme</code>, <code>density</code> or <code>scale</code>. Supply labels and a choice for each accepted value.</p>
-        <p><code>changeRequested</code> supplies a new settings object. Accept it by updating the bound value. <code>resetRequested</code> lets the host choose the defaults. The guide stores preferences in this browser. The previews keep theirs only while this page is open.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsySurface and JsyDisplayControls</h3>
+    <p>Bind a full or partial settings object to <code>jsySurface</code>. Omit a setting to inherit it from the surrounding surface. For example, <code>[jsySurface]="{{ "{ density: 'compact' }" }}"</code> changes only spacing.</p>
+    <p>Use a separate native form for each set of controls. Pass the signal itself to <code>[jsyDisplayControls]="settings"</code> and its current value to <code>[jsySurface]="settings()"</code>. Each request reads the latest accepted settings, even when several choices arrive before the next render. Use radio buttons or single selects named <code>appearance</code>, <code>theme</code>, <code>density</code> or <code>scale</code>. Supply labels and a choice for each accepted value.</p>
+    <p><code>changeRequested</code> supplies a new settings object. Accept it by updating the bound value. <code>resetRequested</code> lets the host choose the defaults. The guide stores preferences in this browser. The previews keep theirs only while this page is open.</p>
+  </article>
+</guide-imports>

@@ -1,19 +1,55 @@
-<h1>Result announcements</h1>
-<p>Keep working when several results arrive together. Dismiss the saved report, retry the failed export or add a reading that disappears after eight seconds of visible time.</p>
-<guide-comparison example="notifications">
-  <native-notifications native/>
-  <report-results angular/>
-  <h2 class="guide-doc-title">What to try</h2>
-  <div>
+<h1 class="jsy-manual__title">Result announcements</h1>
+<p>Announce a result without moving focus away from the task. Give people a way to act on a failure or dismiss a message.</p>
+<guide-imports example="notifications">
+  <div class="jsy-manual__examples">
+    <section guideExample example="notifications" entry="save-notice.component.ts"
+      heading="Confirm a save"
+      instructions="Save a draft, then dismiss the notice. Focus returns to the save button.">
+      <save-notice/>
+    </section>
+    <section guideExample example="notifications" entry="undo-removal.ts"
+      heading="Offer an undo action"
+      instructions="Remove a download from the queue. Undo restores the item without leaving the page.">
+      <undo-removal/>
+    </section>
+    <section guideExample example="notifications" class="jsy-manual__example--wide"
+      heading="Manage overlapping results"
+      instructions="Dismiss the save, retry the export and add a timed reading. Pause the timer while you inspect it.">
+      <report-results/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Confirm a save</strong>. The button is the fallback focus target. Each save has a distinct ID. The component sets the entries signal and removes the notice when <code>dismissRequested</code> fires.</p>
+    <guide-implementation example="notifications" entry="save-notice.component.ts"/>
+    <p><strong>Check the result.</strong> Save twice and dismiss the latest result. Expect one current notice and focus on Save draft.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Manage overlapping results.</strong> The service updates results by ID, handles a retry and issues a timed reading. The component owns the pause preference. The template connects the list to a focusable return target.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-results</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportResults</code> from <code>./report-results/report-results.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-results /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="notifications"/>
+    <h2>JsyAnnouncements API</h2>
+    <p>Selector <code>jsy-announcements</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[entries]</code></td><td><code>readonly JsyAnnouncement[]</code> · Required. Supply the current results in display order. Update an existing ID to revise a notice.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Provide a meaningful, stable name for the control or region.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td><code>HTMLElement</code> · Required. Keep this focusable while controls can disappear. It receives focus when no suitable action remains.</td></tr>
+        <tr><td><code>[paused]</code></td><td><code>boolean</code> · Default <code>false</code>. Suspend timed dismissals until reading resumes.</td></tr>
+        <tr><td><code>(dismissRequested)</code></td><td><code>string</code> · Event. Remove the entry with this ID after dismissal or expiry.</td></tr>
+        <tr><td><code>(actionRequested)</code></td><td><code>string</code> · Event. Run the action associated with this entry ID.</td></tr>
+      </tbody>
+    </table>
+    <h2>Using the complete example</h2>
     <p>Dismiss both results with the keyboard. Focus moves to the next dismissal and then to <strong>Run checks</strong>. Run the checks again. The same save result arrives twice alongside one export failure. You should see two messages.</p>
     <p>Choose <strong>Add reading</strong>. Hover over the results, move focus into them or select <strong>Pause timers</strong>. The reading keeps its remaining time. Leave the region and resume the timer. The other results stay available until you act.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyAnnouncements</summary>
-      <div class="jsy-disclosure__body">
-        <p>Give the region a <code>label</code>, an ordered list of <code>entries</code> and a focusable <code>returnTarget</code>. Use a stable ID for one result and a new ID for a different outcome. Deliveries of an existing ID update the notice without announcing it again.</p>
-        <p>Each entry needs an <code>id</code> and <code>title</code>. A message, tone, action label and dismiss label are optional. Tone sets the visual treatment. The default live region is polite. Reserve <code>urgency: "assertive"</code> for an interruption that needs immediate attention.</p>
-        <p>Handle <code>actionRequested</code> and <code>dismissRequested</code> by ID. The host chooses how to respond. Omit <code>duration</code> for persistent results. A positive duration in milliseconds requests dismissal once. Timing pauses when the page loses focus or less than three quarters of the notice is visible.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyAnnouncements</h3>
+    <p>Give the region a <code>label</code>, an ordered list of <code>entries</code> and a focusable <code>returnTarget</code>. Use a stable ID for one result and a new ID for a different outcome. Deliveries of an existing ID update the notice without announcing it again.</p>
+    <p>Each entry needs an <code>id</code> and <code>title</code>. A message, tone, action label and dismiss label are optional. Tone sets the visual treatment. The default live region is polite. Reserve <code>urgency: "assertive"</code> for an interruption that needs immediate attention.</p>
+    <p>Handle <code>actionRequested</code> and <code>dismissRequested</code> by ID. The host chooses how to respond. Omit <code>duration</code> for persistent results. A positive duration in milliseconds requests dismissal once. Timing pauses when the page loses focus or less than three quarters of the notice is visible.</p>
+  </article>
+</guide-imports>

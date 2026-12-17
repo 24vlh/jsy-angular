@@ -12,13 +12,13 @@ Consider a panel that compares two records. The application reports a mismatch a
 | Accessible names, keyboard interaction, focus movement, close requests and focus restoration     | JSY Angular                                 |
 | What the mismatch means, who may act, whether to allow dismissal, when to retry and what to save | Application                                 |
 
-In the [report editor](projects/docs/src/examples/dialogs/angular.ts) the application handles the form submission, simulates a failed request and keeps the draft for retry. Neither directive interprets a report, starts a request or writes a preference.
+In the [report editor](projects/docs/src/examples/dialogs/report-editor.component.ts) the application handles the form submission, simulates a failed request and keeps the draft for retry. Neither directive interprets a report, starts a request or writes a preference.
 
 ## Component contracts
 
 - Prefer native controls. Use `Jsy` for exported class names, `jsyButton`-style attributes on native elements and `jsy-` element names for composite controls. Use standalone declarations, strict templates, typed inputs and outputs, and stable identifiers. Provide projection slots for content and actions.
 - Keep keyboard focus, active tabs and other transient interaction state close to the control. Document who owns each value, the default, the events emitted and how cancellation works. Treat caller data as read-only.
-- `button[jsyButton]` maps `variant` to default, primary, quiet or ink. Native `type`, accessible names and form behaviour belong to the markup. Either `busy` or `disabled` disables the control. Busy also sets `aria-busy`. There is no second activation event.
+- `button[jsyButton]` maps `variant` to default, primary, quiet, ink or negative. Native `type`, accessible names and form behaviour belong to the markup. Either `busy` or `disabled` disables the control. Busy also sets `aria-busy`. There is no second activation event.
 - `dialog[jsyDialog]` takes `opened` and `titleId`. Set `descriptionId`, `initialFocus` and `returnTarget` when needed. The native modal handles focus containment. Native cancellation emits `closeRequested("cancel")` and calling the exported directive’s `requestClose()` emits `closeRequested("button")`. Keep the dialog mounted and set `opened` to false to accept. The directive closes it, restores focus to the opener or fallback and emits `closed`. Direct native close commands and dialog-method forms bypass that agreement.
 - `jsy-field` supplies the label, optional hint and active error for one projected input, select or textarea marked `jsyFieldControl`. Reserve a unique `controlId` and its `-hint` and `-error` suffixes. The directive combines any supplied description IDs with the current messages. The native element keeps its value, constraints and events. The host clears obsolete feedback and ignores stale responses.
 - `[jsySurface]` maps the supplied subset of `JsyDisplaySettings` to a JSY CSS surface. Inheritance and system appearance follow CSS. `form[jsyDisplayControls]` reads a signal of accepted settings at the time of each request. It emits `changeRequested` for a supported choice or `resetRequested` on reset. Use form-local radios and single selects. The host picks which choices to offer, whether to accept a change and which settings to restore. The controls reflect the accepted settings after rendering.
@@ -78,9 +78,9 @@ Declare Angular core, common and JSY CSS as required peers. Isolate forms-specif
 | `tests/`                | Installed consumer checks, browser journeys and accessibility tests             |
 | `scripts/`              | Build, local preview and verification commands                                  |
 
-The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL with a live example, native HTML equivalent, imports, inputs, outputs, keyboard behaviour and failure cases. Show the actual packages side by side under the same theme and density. Link to the CSS reference for the visual contract. Keep examples usable at full page size. Both examples run locally even when the separate CSS guide is offline.
+The `pnpm dev` server runs on loopback port 4200. Give each capability a direct URL. Start with distinct working Angular examples. Provide a Code dialog for each one using its actual source files. Follow the examples with quick and full implementations, the API, interaction and recovery details and the required imports. The full implementation separates the component, template and service. The guide owns the page layout and display settings.
 
-Every comparison uses the same installed CSS on each side. The plain examples include HTML and JavaScript. Angular examples include a template and component. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry. The application owns the comparison layout and display settings.
+Use the CSS guide for standalone HTML examples and visual comparisons under matching themes and densities. Angular examples must run with the CSS package installed even if that guide is offline. A separate audit entry uses the package exports to check the installed component and directive instances. The production guide omits the audit entry.
 
 ## Compatibility and releases
 

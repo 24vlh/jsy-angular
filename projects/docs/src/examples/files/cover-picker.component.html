@@ -1,0 +1,4 @@
+<jsy-file-chooser controlId="cover" label="Cover image" actionLabel="Choose an image"
+  accept="image/*" removeLabel="Remove" [files]="files()" [error]="error()"
+  [status]="files().length ? 'Cover selected.' : 'No cover selected.'"
+  (filesProposed)="choose($event)" (removeRequested)="files.set([]); error.set(null)" />

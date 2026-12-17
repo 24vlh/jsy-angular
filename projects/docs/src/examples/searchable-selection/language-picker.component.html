@@ -1,0 +1,4 @@
+<jsy-search-select controlId="language" label="Language" browseLabel="Browse languages"
+  clearLabel="Clear language" loadingLabel="Filtering…" [selected]="value()" [results]="matches()"
+  (queryChanged)="find($event)" (selectionRequested)="choose($event)" (cleared)="value.set(null)" />
+<output>{{ value()?.label ?? 'No language selected' }}</output>

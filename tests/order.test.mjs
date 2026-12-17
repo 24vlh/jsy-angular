@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accept, initialOrder, refresh } from "../projects/docs/src/examples/reorder/tools.js";
+import { accept, initialOrder, refresh } from "../projects/docs/src/examples/reorder/tools.ts";
 import { moveTo, readOrder, sameIds } from "../projects/jsy-angular/src/operations/order.ts";
 
 test("moves across a fixed slot keep its position and report the next movable ID", () => {

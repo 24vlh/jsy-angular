@@ -9,6 +9,7 @@ import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { checkOutcomeEvents, checkOutcomes, touchOutcomes } from "./outcomes.mjs";
 import { checkDateTime, checkQuantity } from "./quantities-and-dates.mjs";
+import { checkQuick } from "./quick.mjs";
 import { checkOrder, checkOrderEvents, checkTouchOrder } from "./reorder.mjs";
 import { checkResultEvents, checkResultsTable } from "./results.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
@@ -79,7 +80,7 @@ async function consumer(build, options = {}) {
   return { page, requests };
 }
 
-const angular = (page) => page.locator('section[aria-label="Angular"]');
+const angular = (page) => page.locator("section[guideExample]:not([entry])");
 const native = (page) => page.locator('section[aria-label="Native HTML"]');
 const button = (root, name) => root.getByRole("button", { name, exact: true });
 const focused = (loc) => loc.evaluate((el) => el === document.activeElement);
@@ -101,7 +102,7 @@ async function visit(page, path, title) {
   await page.goto(`${origin}/${path}`);
   await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
   assert.equal(await page.title(), `${title} · JSY Angular`);
-  assert.equal(page.url(), `${origin}/${path || "dialogs"}`);
+  assert.equal(page.url(), `${origin}/${path || "start"}`);
   await fits(page);
 }
 
@@ -222,7 +223,9 @@ async function ownership() {
   const results = angular(page);
   const saved = button(results, "Dismiss Report saved");
   await saved.focus();
-  await results.locator("report-results").evaluate((node) => window.ng.getComponent(node).update());
+  await results
+    .locator("report-results")
+    .evaluate((node) => window.ng.getComponent(node).store.update());
   await button(results, "Dismiss New reading").waitFor();
   assert.ok(await focused(saved));
   await page.keyboard.press("Enter");
@@ -245,7 +248,7 @@ async function ownership() {
   await button(search, "Browse stations").click();
   await search.getByRole("option", { name: "South quay" }).waitFor();
   await search.evaluate((node) => {
-    window.older = window.ng.getComponent(node).results();
+    window.older = window.ng.getComponent(node).store.results();
   });
   await input.fill("pier");
   await search.getByText("2 found").waitFor();
@@ -253,14 +256,18 @@ async function ownership() {
   await search.locator("[aria-selected=true]").waitFor();
   await search.evaluate((node) => {
     const host = window.ng.getComponent(node);
-    const snapshot = host.results();
-    host.results.set({ ...snapshot, options: snapshot.options.slice(1), status: "Option removed" });
+    const snapshot = host.store.results();
+    host.store.results.set({
+      ...snapshot,
+      options: snapshot.options.slice(1),
+      status: "Option removed",
+    });
   });
   await search.getByText("Option removed").waitFor();
   assert.equal(await input.getAttribute("aria-activedescendant"), null);
   await search.evaluate((node) => {
     const host = window.ng.getComponent(node);
-    host.results.set(window.older);
+    host.store.results.set(window.older);
     window.ng.applyChanges(host);
   });
   assert.deepEqual(await search.getByRole("option").allTextContents(), ["Outer pier"]);
@@ -455,17 +462,15 @@ async function edit(page, root) {
 
 async function controls(page) {
   await page.clock.install();
-  await visit(page, "", "Dialogs");
-  assert.deepEqual(
-    await styles(button(native(page), "Edit title")),
-    await styles(button(angular(page), "Edit title")),
+  await visit(page, "", "Getting started");
+  await page.locator("#navigation").getByRole("link", { name: "Dialogs", exact: true }).click();
+  await page.getByRole("heading", { level: 1, name: "Dialogs" }).waitFor();
+  assert.equal(await native(page).count(), 0);
+  assert.ok(
+    await button(angular(page), "Edit title").evaluate((el) =>
+      el.classList.contains("jsy-button--primary"),
+    ),
   );
-  const divider = await page
-    .locator("guide-comparison > section")
-    .last()
-    .evaluate((el) => getComputedStyle(el).borderTopWidth);
-  assert.equal(divider, "0px");
-  await edit(page, native(page));
   assert.equal(await angular(page).locator("h3").textContent(), "Harbour observations");
   await edit(page, angular(page));
   await page.getByRole("link", { name: "Buttons", exact: true }).click();
@@ -474,7 +479,8 @@ async function controls(page) {
   // Complete navigation, then hold the simulated response until both the busy
   // state and an independent disable request have actually been observed.
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
-  for (const scope of [native(page), angular(page)]) {
+  {
+    const scope = angular(page);
     const action = button(scope, "Save for later");
     await action.focus();
     assert.ok(await focused(action));
@@ -495,7 +501,8 @@ async function controls(page) {
   }
   await page.clock.resume();
   await page.getByRole("link", { name: "Labelled fields", exact: true }).click();
-  for (const scope of [native(page), angular(page)]) {
+  {
+    const scope = angular(page);
     const field = scope.getByRole("textbox", { name: "Report title" });
     await button(scope, "Check title").click();
     await scope.getByRole("alert").waitFor();
@@ -516,7 +523,7 @@ async function controls(page) {
   await page.goForward();
   await page.locator('a[aria-current=page][href="/fields"]').waitFor();
   await page.getByRole("link", { name: "JSY Angular" }).click();
-  await button(angular(page), "Edit title").waitFor();
+  await page.getByRole("heading", { level: 1, name: "Getting started" }).waitFor();
 }
 
 async function feedback() {
@@ -525,7 +532,8 @@ async function feedback() {
   await visit(page, "fields", "Labelled fields");
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
 
-  for (const scope of [native(page), angular(page)]) {
+  {
+    const scope = angular(page);
     const title = scope.getByRole("textbox", { name: "Report title" });
     const code = scope.getByRole("textbox", { name: "Report code" });
     const id = await code.getAttribute("id");
@@ -610,11 +618,12 @@ async function displaySettings() {
   };
   const backdrop = (scope) =>
     scope.locator("article").evaluate((el) => getComputedStyle(el).backgroundColor);
-  const light = await backdrop(native(page));
-  for (const [scope, other] of [
-    [native(page), angular(page)],
-    [angular(page), native(page)],
-  ]) {
+  const scope = angular(page);
+  const light = await backdrop(scope);
+  const other = page.locator("reading-density .jsy-card");
+  const independent = async () =>
+    assert.equal(await other.getAttribute("data-jsy-appearance"), "light");
+  {
     const mode = (value) => scope.locator(`[name=appearance][value=${value}]`);
     const select = (name, value) => scope.locator(`select[name=${name}]`).selectOption(value);
     const confirm = scope.getByRole("checkbox", { name: "Confirm changes" });
@@ -635,8 +644,7 @@ async function displaySettings() {
     const changed = await styles(button(scope, "Show less"));
     assert.notEqual(changed[0], initial[0]);
     assert.notEqual(changed[2], initial[2]);
-    await current(other, "light");
-    assert.deepEqual(await styles(button(other, "Read more")), initial);
+    await independent();
     assert.ok(await guide.locator("[name=appearance][value=light]").isChecked());
     assert.equal(await page.evaluate(() => localStorage.length), 0);
 
@@ -654,7 +662,7 @@ async function displaySettings() {
     assert.equal(await backdrop(scope), light);
     await page.emulateMedia({ colorScheme: "dark" });
     assert.equal(await backdrop(scope), dark);
-    assert.equal(await backdrop(other), light);
+    await independent();
     await page.emulateMedia({ colorScheme: "light" });
     await select("theme", "rust");
     await button(scope, "Cancel").waitFor();
@@ -670,11 +678,11 @@ async function displaySettings() {
   await angular(page).locator("[name=appearance][value=contrast]").click();
   await button(angular(page), "Apply change").click();
   await current(angular(page), "contrast");
-  await current(native(page), "light");
+  await independent();
   await page.reload();
   await page.locator(".guide[data-jsy-appearance=dark]").waitFor();
   await current(angular(page), "light");
-  await current(native(page), "light");
+  await independent();
   await page.close();
 }
 
@@ -695,7 +703,8 @@ async function interactionExamples() {
     await page.clock.install();
     await visit(page, path, title);
     await page.clock.pauseAt(new Date(Date.now() + 60_000));
-    for (const scope of [native(page), angular(page)]) {
+    {
+      const scope = angular(page);
       if (path === "guided-forms")
         assert.ok(await scope.locator(".jsy-steps--compact").isVisible());
       await check(page, scope);
@@ -707,7 +716,7 @@ async function interactionExamples() {
 async function workspaces() {
   const { page } = await consumer("docs", { hasTouch: true });
   await visit(page, "workspace", "Resizable workspace");
-  for (const scope of [native(page), angular(page)]) await checkWorkspace(page, scope);
+  await checkWorkspace(page, angular(page));
   await page.close();
 }
 
@@ -717,19 +726,9 @@ async function orders() {
     viewport: { width: 1440, height: 1040 },
   });
   await visit(page, "reorder", "Reorderable lists");
-  for (const root of [
-    native(page).locator("native-order"),
-    angular(page).locator("quick-access"),
-  ]) {
-    await checkOrder(page, root);
-  }
+  await checkOrder(page, angular(page).locator("quick-access"));
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const root of [
-    native(page).locator("native-order"),
-    angular(page).locator("quick-access"),
-  ]) {
-    await checkTouchOrder(page, root);
-  }
+  await checkTouchOrder(page, angular(page).locator("quick-access"));
   await angular(page).locator("quick-access a").first().tap();
   await page.getByRole("heading", { level: 1, name: "File chooser" }).waitFor();
   await page.goBack();
@@ -740,25 +739,215 @@ async function orders() {
 async function reviews() {
   const { page } = await consumer("docs", { viewport: { width: 1440, height: 1040 } });
   await visit(page, "review", "Review and confirmation");
-  for (const root of [
-    native(page).locator("native-review"),
-    angular(page).locator("report-schedule"),
-  ]) {
-    await checkReview(page, root);
-  }
+  await checkReview(page, angular(page).locator("report-schedule"));
   await page.close();
 }
 
 async function outcomes() {
   const { page } = await consumer("docs", { viewport: { width: 1440, height: 1040 } });
   await visit(page, "outcomes", "Outcomes and recovery");
-  for (const root of [
-    native(page).locator("native-outcomes"),
-    angular(page).locator("archive-results"),
-  ]) {
-    await checkOutcomes(page, root);
-  }
+  await checkOutcomes(page, angular(page).locator("archive-results"));
   await page.close();
+}
+
+async function manualInteractions(page, path) {
+  if (path === "buttons") {
+    const copies = page.locator("print-copies");
+    const add = button(copies, "Add copy");
+    for (let i = 1; i < 5; i++) await add.click();
+    assert.ok(await add.isDisabled());
+    await button(copies, "Reset").click();
+    assert.ok(await button(copies, "Reset").isDisabled());
+    const drafts = page.locator("archive-drafts");
+    await drafts.getByRole("checkbox").first().check();
+    await button(drafts, "Archive selected (1)").click();
+    await drafts.getByText("1 of 3 archived").waitFor();
+    assert.equal(await drafts.getByRole("checkbox").count(), 2);
+    await button(drafts, "Restore all").click();
+    await drafts.getByText("0 of 3 archived").waitFor();
+    const pin = button(page, "Pin panel");
+    await pin.press("Space");
+    await page.getByText("Pinned to dashboard", { exact: true }).waitFor();
+    assert.equal(await pin.getAttribute("aria-pressed"), "true");
+  } else if (path === "dialogs") {
+    const filter = page.locator("device-filter");
+    await button(filter, "Filter devices").click();
+    await filter.getByRole("checkbox").check();
+    await page.keyboard.press("Escape");
+    await filter.getByText("3 of 3 devices").waitFor();
+    await button(filter, "Filter devices").click();
+    assert.equal(await filter.getByRole("checkbox").isChecked(), false);
+    await filter.getByRole("checkbox").check();
+    await button(filter, "Apply filter").click();
+    await filter.getByText("1 of 3 devices").waitFor();
+    assert.equal(await filter.locator(".jsy-status").count(), 1);
+    const info = button(page, "Sync details");
+    await info.click();
+    await button(page, "Done").click();
+    await page.locator("sync-details dialog").waitFor({ state: "hidden" });
+    assert.ok(await focused(info));
+    await button(page, "Clear queue").click();
+    assert.ok(await focused(button(page, "Keep uploads")));
+    await button(page, "Clear uploads").click();
+    const undo = button(page, "Undo");
+    await undo.waitFor();
+    assert.ok(await focused(undo));
+    await undo.click();
+    assert.ok(await button(page, "Clear queue").isEnabled());
+  } else if (path === "reorder") {
+    const exports = page.locator("export-queue");
+    const schedule = page.locator("show-schedule");
+    assert.equal(await page.locator(".jsy-reorder:visible").count(), 2);
+    await button(exports, "Move Trailer up").click();
+    await button(exports, "Save priority").click();
+    await exports.getByText("Saved. Trailer exports first.").waitFor();
+    await button(exports, "Move Poster up").press("Enter");
+    await button(exports, "Revert").click();
+    await exports.getByText("Saved order restored.").waitFor();
+    assert.equal(await exports.locator("li strong").first().textContent(), "Trailer");
+    await button(schedule, "Move Music up").press("ArrowUp");
+    await button(schedule, "Save schedule").click();
+    await schedule.getByText("Saved. Headlines is first.").waitFor();
+    assert.deepEqual(await schedule.locator("li strong").allTextContents(), [
+      "Headlines",
+      "Music",
+      "Live interview",
+      "Weather",
+    ]);
+    await button(page, "Reorder stops").click();
+    await button(page, "Move Old pier up").click();
+    await button(page, "Save route").click();
+    assert.equal(await page.locator("trip-stops li").first().textContent(), "Old pier");
+    await button(page, "Edit playlist").click();
+    assert.equal(await page.locator("film-playlist li:first-child button").count(), 0);
+    await button(page, "Move Night crossing up").click();
+    await button(page, "Save playlist").click();
+    const tracks = page.locator("film-playlist li");
+    assert.match(await tracks.first().textContent(), /Opening titles/);
+    assert.match(await tracks.nth(1).textContent(), /Night crossing/);
+  }
+}
+
+function jsyImports(code) {
+  const members = new Set();
+  for (const [, type, names, module] of code.matchAll(
+    /import (type )?\{([^{}]+)\} from "(@24vlh\/jsy-angular[^"]*)";/g,
+  )) {
+    for (const name of names
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)) {
+      members.add(`${module} ${type ?? ""}${name}`);
+    }
+  }
+  return members;
+}
+
+async function manualSources(page, path) {
+  await manualInteractions(page, path);
+  await checkQuick(page, path);
+  const stages = page.locator("section[guideExample]");
+  const [selector, component, count] = {
+    display: ["reading-density", "ReadingDensity", 3],
+    fields: ["folder-name", "FolderName", 3],
+    notifications: ["save-notice", "SaveNotice", 3],
+    tabs: ["ticket-tabs", "TicketTabs", 3],
+    menus: ["export-menu", "ExportMenu", 3],
+    "searchable-selection": ["language-picker", "LanguagePicker", 3],
+    quantities: ["seat-count", "SeatCount", 3],
+    "date-time": ["opening-time", "OpeningTime", 3],
+    "guided-forms": ["print-plan", "PrintPlan", 3],
+    files: ["cover-picker", "CoverPicker", 3],
+    workspace: ["note-workspace", "NoteWorkspace", 2],
+    "record-inspector": ["asset-list", "AssetList", 2],
+    records: ["file-table", "FileTable", 3],
+    cards: ["sync-panel", "SyncPanel", 3],
+    review: ["digest-review", "DigestReview", 2],
+    outcomes: ["accept-copy", "AcceptCopy", 2],
+    buttons: ["print-copies", "PrintCopies", 4],
+    dialogs: ["sync-details", "SyncDetails", 4],
+    reorder: ["export-queue", "ExportQueue", 5],
+  }[path];
+  assert.equal(await stages.count(), count);
+  assert.equal(await native(page).count(), 0);
+  assert.equal(await page.getByText(/install the preview packages/i).count(), 0);
+  const headings = await page.locator(".jsy-manual__body > h2").allTextContents();
+  assert.deepEqual(headings.slice(0, 2), ["Quick implementation", "Full implementation"]);
+  assert.match(headings[2], / API$/);
+  async function checkFile(scope) {
+    const code = scope.locator("pre code");
+    await code.waitFor();
+    const file = await scope.locator(".jsy-code__header strong").textContent();
+    const actual = await readFile(`projects/docs/src/examples/${path}/${file}`, "utf8");
+    assert.equal(await code.textContent(), actual);
+    await button(scope, `Copy ${file}`).click();
+    await scope.getByText(`Copied ${file}`, { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), actual);
+    return file;
+  }
+  async function checkTabs(scope, quick = false) {
+    const files = [];
+    const tabs = scope.getByRole("tab");
+    assert.deepEqual(
+      await tabs.allTextContents(),
+      quick
+        ? ["HTML", "TypeScript"]
+        : path === "reorder"
+          ? ["Component", "Template", "Service", "Data"]
+          : ["Component", "Template", "Service"],
+    );
+    for (const tab of await tabs.all()) {
+      await tab.click();
+      await scope.getByRole("tab", { name: await tab.textContent(), selected: true }).waitFor();
+      files.push(await checkFile(scope));
+    }
+    return files;
+  }
+  const quick = page.locator("article > guide-implementation[entry]");
+  const quickFiles = [`${selector}.component.html`, `${selector}.component.ts`];
+  await quick.getByRole("tab", { name: "HTML", selected: true }).waitFor();
+  assert.deepEqual(await quick.locator("ol code").allTextContents(), [
+    '@import "@24vlh/jsy-css/all.css";',
+    `import { ${component} } from "./${selector}.component";`,
+    component,
+    "imports",
+    `<div class="jsy"><${selector} /></div>`,
+  ]);
+  assert.deepEqual(await checkTabs(quick, true), quickFiles);
+  assert.equal(await stages.locator(selector).count(), 1);
+  assert.equal(
+    await stages.filter({ has: page.locator(selector) }).getAttribute("entry"),
+    quickFiles[1],
+  );
+  const walkthrough = page.locator("article > guide-implementation:not([entry])");
+  await walkthrough.getByRole("tab").first().waitFor();
+  await walkthrough.getByRole("tab", { name: "Component", selected: true }).waitFor();
+  const expected = await checkTabs(walkthrough);
+  const sources = await Promise.all(
+    expected
+      .filter((name) => name.endsWith(".ts"))
+      .map((name) => readFile(`projects/docs/src/examples/${path}/${name}`, "utf8")),
+  );
+  const imports = await page.locator("guide-imports > section pre code").first().textContent();
+  assert.deepEqual(jsyImports(imports), jsyImports(sources.join("\n")), path);
+  for (const stage of await stages.all()) {
+    const trigger = stage.getByRole("button", { name: /^Code for / });
+    await trigger.click();
+    const modal = stage.locator("dialog.jsy-manual__source:modal");
+    await modal.locator("pre code").first().waitFor();
+    const entry = await stage.getAttribute("entry");
+    if (entry === quickFiles[1]) {
+      assert.deepEqual(await checkTabs(modal, true), quickFiles);
+      assert.equal(
+        await modal.getByRole("tab", { name: "HTML" }).getAttribute("id"),
+        "dialog-files-tab-html",
+      );
+    } else if (entry) assert.equal(await checkFile(modal), entry);
+    else assert.deepEqual(await checkTabs(modal), expected);
+    await page.keyboard.press("Escape");
+    await modal.waitFor({ state: "hidden" });
+    assert.ok(await focused(trigger));
+  }
 }
 
 async function documentation(page) {
@@ -785,44 +974,15 @@ async function documentation(page) {
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
-    for (const [scope, file] of [
-      [native(page), "native"],
-      [angular(page), "angular"],
-    ]) {
-      if (path === "files") {
-        // Compare all copied sources against disk with a live local selection.
-        const name = "only-in-the-preview.txt";
-        await scope.locator('input[type="file"]').setInputFiles({
-          name,
-          mimeType: "text/plain",
-          buffer: Buffer.from("Sample"),
-        });
-        await scope.getByText(name, { exact: true }).waitFor();
-      }
-      await scope.locator("guide-source summary").click();
-      const names = [`${file}.html`, file === "angular" ? "angular.ts" : "native.js"];
-      if (path === "guided-forms") names.push("plan.js");
-      if (path === "files") names.push("attachments.js");
-      if (path === "record-inspector") names.push("records.js");
-      if (path === "reorder") names.push("tools.js");
-      if (path === "review") names.push("schedule.js");
-      if (path === "outcomes") names.push("archive.js");
-      if (path === "records") names.push("stations.js");
-      for (const [index, name] of names.entries()) {
-        const code = scope.locator("pre code").nth(index);
-        await code.waitFor();
-        assert.equal(
-          await code.textContent(),
-          await readFile(`projects/docs/src/examples/${path}/${name}`, "utf8"),
-        );
-      }
+    if (path === "files") {
+      const scope = angular(page);
+      const name = "only-in-the-preview.txt";
+      await scope
+        .locator('input[type="file"]')
+        .setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from("Sample") });
+      await scope.getByText(name, { exact: true }).waitFor();
     }
-    await button(angular(page), "Copy angular.html").click();
-    await angular(page).getByText("Copied angular.html", { exact: true }).waitFor();
-    assert.equal(
-      await page.evaluate(() => navigator.clipboard.readText()),
-      await angular(page).locator("pre code").first().textContent(),
-    );
+    await manualSources(page, path);
     assert.equal(
       await page.getByRole("link", { name: /Local CSS reference/ }).getAttribute("href"),
       `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path === "outcomes" ? "transfers" : path}.html`,
@@ -841,8 +1001,8 @@ async function documentation(page) {
       '.guide[data-jsy-appearance=dark][data-jsy-theme=violet][data-jsy-density=compact][data-jsy-scale="125"]',
     )
     .waitFor();
-  const compact = page.locator("main [data-jsy-density=compact] a");
-  const regular = page.getByRole("link", { name: "Try the report editor" });
+  const compact = button(page.locator("compact-tools"), "Next");
+  const regular = button(page.locator("print-copies"), "Add copy");
   const before = await styles(compact);
   assert.deepEqual(before, await styles(regular));
   await page.locator("input[name=density]").first().check();
@@ -851,7 +1011,7 @@ async function documentation(page) {
   assert.deepEqual(await styles(compact), before);
   const height = (link) => link.evaluate((el) => parseFloat(getComputedStyle(el).minHeight));
   assert.ok((await height(regular)) > (await height(compact)));
-  await button(page, "Reset").click();
+  await button(page.locator("guide-display"), "Reset").click();
   await page
     .locator(
       '.guide[data-jsy-appearance=light][data-jsy-theme=blue][data-jsy-density=regular][data-jsy-scale="100"]',
@@ -889,19 +1049,9 @@ async function panels() {
     reducedMotion: "reduce",
   });
   await visit(page, "cards", "Application panels");
-  const plain = native(page).locator("native-panel");
-  const ng = angular(page).locator("report-panel");
+  const root = angular(page).locator("report-panel");
   const negative = (root) => root.locator(".jsy-button--negative");
-  for (const selector of [
-    ".jsy-card__header",
-    ".jsy-card__body",
-    ".jsy-facts__value",
-    ".jsy-card__actions button",
-    ".jsy-button--negative",
-  ]) {
-    assert.deepEqual(await styles(ng.locator(selector)), await styles(plain.locator(selector)));
-  }
-  for (const root of [plain, ng]) {
+  {
     const edit = button(root, "Edit");
     const copy = button(root, "Copy");
     await copy.click();
@@ -979,103 +1129,12 @@ async function panels() {
   await page.locator("input[name=density][value=compact]").check();
   await page.locator('.guide[data-jsy-density="compact"]').waitFor();
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
-  for (const root of [ng, plain]) {
+  {
     const copy = button(root, "Copy");
     assert.equal((await copy.boundingBox()).height, 38);
     await copy.click();
     await root.getByText("Select the text and copy it manually.").waitFor();
   }
-  await page.close();
-}
-
-async function nativeFallbacks() {
-  const { page } = await consumer("docs", { javaScriptEnabled: false });
-  await page.goto(`${origin}/examples/outcomes/native.html`);
-  assert.equal(await page.getByRole("button").count(), 0);
-  assert.equal(await page.getByRole("checkbox").count(), 0);
-  assert.deepEqual(await page.locator(".jsy-status").allTextContents(), [
-    "Accepted",
-    "Unknown",
-    "Failed",
-  ]);
-  await page.locator("summary").nth(1).press("Enter");
-  await page.getByText(/connection closed/).waitFor();
-  await page.goto(`${origin}/examples/review/native.html`);
-  assert.equal(await page.getByRole("button").count(), 0);
-  assert.equal(await page.getByRole("combobox").count(), 0);
-  assert.deepEqual(await page.locator("dl").first().locator("dd").allTextContents(), [
-    "Weekly",
-    "Daily",
-  ]);
-  await page.goto(`${origin}/examples/reorder/native.html`);
-  assert.equal(await page.getByRole("button").count(), 0);
-  assert.deepEqual(
-    await page.getByRole("link").evaluateAll((links) => links.map((a) => a.pathname)),
-    ["/workspace", "/records", "/files", "/start"],
-  );
-  await page.goto(`${origin}/examples/cards/native.html`);
-  assert.equal(await page.getByRole("button").count(), 1);
-  await button(page, "Data table").press("Enter");
-  assert.equal(await page.getByRole("rowheader").count(), 3);
-  await button(page, "Close").press("Enter");
-  await page.goto(`${origin}/examples/records/native.html`);
-  assert.equal(await page.getByRole("rowheader").count(), 11);
-  assert.ok(await page.getByRole("table", { name: "Morning readings" }).isVisible());
-  assert.equal(await page.getByRole("button").count(), 0);
-  assert.equal(await page.getByRole("searchbox").count(), 0);
-  await page.goto(`${origin}/examples/workspace/native.html`);
-  assert.equal(await page.getByRole("link").count(), 4);
-  assert.equal(await page.getByRole("heading").count(), 4);
-  assert.equal(await page.getByRole("button").count(), 0);
-  assert.equal(await page.getByRole("separator").count(), 0);
-  await page.locator('[href="#plain-P08"]').click();
-  assert.ok(page.url().endsWith("#plain-P08"));
-  assert.match(await page.locator("#plain-P08").innerText(), /East gauge/);
-  await page.goto(`${origin}/examples/record-inspector/native.html`);
-  const log = page.getByRole("checkbox", { name: /Basin log B24/ });
-  await log.press("Space");
-  assert.ok(await log.isChecked());
-  assert.ok(await page.getByRole("checkbox", { name: /Reef survey/ }).isDisabled());
-  assert.equal(await page.getByRole("button").count(), 0);
-  await page.goto(`${origin}/examples/files/native.html`);
-  const picker = page.locator("input.jsy-file");
-  assert.ok(await picker.isVisible());
-  await picker.setInputFiles({
-    name: "Sample.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("A"),
-  });
-  assert.equal(await picker.evaluate((el) => el.files[0].name), "Sample.txt");
-  assert.ok(await page.locator("ul").isHidden());
-  await page.goto(`${origin}/examples/guided-forms/native.html`);
-  await page.getByLabel("Report name").fill("Dawn report");
-  const folder = page.getByLabel("Team folder", { exact: true });
-  await folder.selectOption("South desk");
-  assert.equal(await folder.inputValue(), "South desk");
-  assert.equal(await page.getByRole("button").count(), 0);
-  assert.ok(await page.getByRole("checkbox", { name: "Map" }).isChecked());
-  await page.goto(`${origin}/examples/quantities/native.html`);
-  const depth = page.getByRole("spinbutton", { name: "Water depth (m)" });
-  await depth.press("ArrowUp");
-  assert.equal(await depth.inputValue(), "1.5");
-  assert.equal(await page.getByRole("button").count(), 1);
-  await page.goto(`${origin}/examples/date-time/native.html`);
-  const day = page.getByLabel("Visit date");
-  const clock = page.getByLabel("Arrival time (optional)");
-  await day.fill("2027-06-11");
-  assert.equal(await day.inputValue(), "2027-06-11");
-  assert.equal(await clock.inputValue(), "");
-  await clock.fill("00:00");
-  assert.equal(await clock.inputValue(), "00:00");
-  await page.goto(`${origin}/examples/searchable-selection/native.html`);
-  const select = page.getByRole("combobox", { name: "Station" });
-  await select.selectOption("outer");
-  assert.equal(await select.inputValue(), "outer");
-  await page.goto(`${origin}/examples/menus/native.html`);
-  const east = page.getByRole("checkbox", { name: "East channel" });
-  await east.check();
-  assert.ok(await east.isChecked());
-  assert.equal(await page.getByRole("button").count(), 0);
   await page.close();
 }
 
@@ -1116,23 +1175,31 @@ async function narrow() {
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await button(page, "Browse").tap();
-    await page.getByRole("link", { name, exact: true }).tap();
+    await page.locator("#navigation").getByRole("link", { name, exact: true }).tap();
     await page.locator("#navigation").waitFor({ state: "hidden" });
     await page.getByRole("heading", { level: 1, name }).waitFor();
     await page.evaluate(() => {
       document.documentElement.dir = "rtl";
       for (const d of document.querySelectorAll("details")) d.open = true;
     });
-    if (name !== "Getting started") await angular(page).locator("pre code").first().waitFor();
+    if (name !== "Getting started") {
+      await angular(page)
+        .getByRole("button", { name: /^Code for / })
+        .tap();
+      await angular(page).locator("pre code").first().waitFor();
+      await fits(page);
+      await button(angular(page), "Close").tap();
+    }
     await fits(page);
     if (name === "Outcomes and recovery") {
-      for (const area of [native(page), angular(page)]) await touchOutcomes(area);
+      await touchOutcomes(angular(page));
     }
     if (name === "Review and confirmation") {
-      for (const area of [native(page), angular(page)]) await touchReview(area);
+      await touchReview(angular(page));
     }
     if (name === "Reorderable lists") {
-      for (const area of [native(page), angular(page)]) {
+      {
+        const area = angular(page);
         await button(area, "Arrange").tap();
         await button(area, "Move Files up").tap();
         await area.getByText("Files moved to position 2 of 4.").waitFor();
@@ -1386,16 +1453,20 @@ async function selective() {
     "#desk-notes",
   ]);
   await visit(full, "reorder", "Reorderable lists");
+  await checkImports(full, [
+    "quick-access .jsy-card__title",
+    "quick-access .jsy-launcher",
+    "quick-access .jsy-launcher li:first-child a",
+  ]);
+  await visit(full, "reorder", "Reorderable lists");
   await button(angular(full), "Arrange").click();
   await checkImports(full, [
-    "native-order .jsy-launcher",
-    "native-order .jsy-launcher li:first-child a",
-    "jsy-reorder .jsy-checkbox",
-    "jsy-reorder .jsy-reorder",
-    "jsy-reorder li:first-child .jsy-reorder__handle",
-    "jsy-reorder li:first-child [data-move=up]",
-    "jsy-reorder li:first-child [data-move=down] svg",
-    "jsy-reorder .jsy-button--primary",
+    "quick-access jsy-reorder .jsy-checkbox",
+    "quick-access jsy-reorder .jsy-reorder",
+    "quick-access jsy-reorder li:first-child .jsy-reorder__handle",
+    "quick-access jsy-reorder li:first-child [data-move=up]",
+    "quick-access jsy-reorder li:first-child [data-move=down] svg",
+    "quick-access jsy-reorder .jsy-button--primary",
   ]);
   await visit(full, "review", "Review and confirmation");
   await angular(full)
@@ -1404,7 +1475,7 @@ async function selective() {
   await button(angular(full), "Review change").click();
   await angular(full).getByRole("alert").waitFor();
   await checkImports(full, [
-    "native-review .jsy-comparison__values:visible",
+    "report-schedule > div > .jsy-comparison .jsy-comparison__values",
     "#report-simulation",
     "jsy-review dialog:modal",
     "jsy-review .jsy-dialog__body",
@@ -1419,7 +1490,7 @@ async function selective() {
   await button(angular(full), "Review retry").click();
   await angular(full).getByRole("dialog").waitFor();
   await checkImports(full, [
-    "native-outcomes .jsy-outcomes",
+    "archive-results .jsy-outcomes",
     "jsy-outcomes .jsy-outcomes > li:first-child",
     "jsy-outcomes .jsy-status--warning",
     "jsy-outcomes progress:not([value])",
@@ -1435,11 +1506,11 @@ async function selective() {
 
 // Load only the files a reader would copy from the implementation section.
 async function checkImports(full, parts) {
-  const block = await full.locator("guide-comparison > section pre code").last().textContent();
+  const block = await full.locator("guide-imports > section pre code").last().textContent();
   const files = Array.from(block.matchAll(/@24vlh\/jsy-css\/([\w/-]+\.css)/g), (match) => match[1]);
   assert.equal(files[0], "foundation.css");
   assert.ok(!files.includes("all.css"));
-  const measure = () => Promise.all(parts.map((sel) => styles(full.locator(sel))));
+  const measure = () => Promise.all(parts.map((sel) => styles(angular(full).locator(sel))));
   const before = await measure();
   await full.evaluate(async (files) => {
     const all = document.querySelector('[href="/css/all.css"]');
@@ -1466,7 +1537,7 @@ try {
   await controls(page);
   await documentation(page);
   await page.close();
-  console.log("Native and Angular controls, recovery, navigation, settings and copies passed.");
+  console.log("Angular controls, recovery, navigation, settings and copies passed.");
   await feedback();
   await displaySettings();
   console.log(
@@ -1486,7 +1557,6 @@ try {
   console.log("Review invalidation, blocked changes and attempt inspection passed.");
   await outcomes();
   console.log("Per-item outcomes, selective retries and linked attempts passed.");
-  await nativeFallbacks();
   await narrow();
   await selective();
   assert.deepEqual(errors, []);

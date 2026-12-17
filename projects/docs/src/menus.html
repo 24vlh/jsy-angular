@@ -1,18 +1,56 @@
-<h1>Command menus</h1>
-<p>Keep the frequent action one click away. Use <strong>Select all</strong> to add every station, or open the arrow and choose <strong>Add by status</strong>, then <strong>Delayed</strong> to add just East channel.</p>
-<guide-comparison example="menus">
-  <native-menus native/>
-  <station-commands angular/>
-  <h2 class="guide-doc-title">When a command changes</h2>
-  <div>
+<h1 class="jsy-manual__title">Command menus</h1>
+<p>Group related commands under a labelled button and run each action by its stable ID.</p>
+<guide-imports example="menus">
+  <div class="jsy-manual__examples">
+    <section guideExample example="menus" entry="export-menu.component.ts"
+      heading="Choose an export format"
+      instructions="Choose a format. The output shows which file the command would produce.">
+      <export-menu/>
+    </section>
+    <section guideExample example="menus" entry="sort-menu.ts"
+      heading="Explain an unavailable command"
+      instructions="Inspect the reason for the disabled choice. The other sort options still work.">
+      <sort-menu/>
+    </section>
+    <section guideExample example="menus" class="jsy-manual__example--wide"
+      heading="Select stations by status"
+      instructions="Use the primary action, then open Selection commands. Clear the selection and add only online stations.">
+      <station-commands/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Choose an export format</strong>. The command ID is independent of its label. Handle <code>commandRequested</code> in the parent and update the status without opening another menu.</p>
+    <guide-implementation example="menus" entry="export-menu.component.ts"/>
+    <p><strong>Check the result.</strong> Open Export, move to Text and press Enter. The menu closes and the filename becomes notes.txt. Escape closes without changing the choice.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Select stations by status.</strong> A split button offers the frequent action directly. The service derives the menu from selection and refresh state, then applies each command to the set of checked IDs. The component provides one independent service per menu.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>station-commands</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>StationCommands</code> from <code>./station-commands/station-commands.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;station-commands /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="menus"/>
+    <h2>JsyCommandMenu API</h2>
+    <p>Selector <code>jsy-command-menu</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[menuId]</code></td><td><code>string</code> · Required. Unique ID for the popup controlled by the trigger.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Provide a meaningful, stable name for the control or region.</td></tr>
+        <tr><td><code>[backLabel]</code></td><td><code>string</code> · Required. Name the command that returns to the parent menu.</td></tr>
+        <tr><td><code>[commands]</code></td><td><code>readonly JsyCommand[]</code> · Required. Supply a tree of uniquely identified commands. Set disabledReason to explain unavailable actions.</td></tr>
+        <tr><td><code>[split]</code></td><td><code>boolean</code> · Default <code>false</code>. Project a primary button beside the menu trigger.</td></tr>
+        <tr><td><code>[variant]</code></td><td><code>JsyButtonVariant</code> · Default <code>&quot;default&quot;</code>. Choose the visual treatment of the trigger using the same options as JsyButton.</td></tr>
+        <tr><td><code>(commandRequested)</code></td><td><code>string</code> · Event. Run the leaf command identified by this ID.</td></tr>
+        <tr><td><code>(openChanged)</code></td><td><code>boolean</code> · Event. True on opening and false on closing. Use this to start or stop background refreshes.</td></tr>
+      </tbody>
+    </table>
+    <h2>When a command changes</h2>
     <p>Enable <strong>Refresh while open</strong> and open the menu. After a short delay, Add latest station becomes unavailable. Focus stays on that command so you can read the reason. Neither Enter nor a click runs it. Close the menu to end the simulated refresh.</p>
     <p>Use Up, Down, Home, End or type the first letters of a command. Right opens the submenu and Left returns. Those arrows reverse in a right-to-left layout. Escape returns one level or closes the menu. Tab leaves without making a selection.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyCommandMenu</summary>
-      <div class="jsy-disclosure__body">
-        <p>Give the menu a unique <code>menuId</code>, an accessible <code>label</code> and a <code>backLabel</code>. Each command has a stable, unique ID and a label. Add <code>children</code> for a submenu or <code>disabledReason</code> to explain why an item cannot run.</p>
-        <p>Supply a primary button and enable <code>split</code> for two joined controls. An optional <code>triggerIcon</code> replaces the visible trigger text. <code>openChanged</code> reports the popup state. Only an enabled leaf emits <code>commandRequested</code>. The host checks availability and performs the action.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyCommandMenu</h3>
+    <p>Give the menu a unique <code>menuId</code>, an accessible <code>label</code> and a <code>backLabel</code>. Each command has a stable, unique ID and a label. Add <code>children</code> for a submenu or <code>disabledReason</code> to explain why an item cannot run.</p>
+    <p>Supply a primary button and enable <code>split</code> for two joined controls. An optional <code>triggerIcon</code> replaces the visible trigger text. <code>openChanged</code> reports the popup state. Only an enabled leaf emits <code>commandRequested</code>. The host checks availability and performs the action.</p>
+  </article>
+</guide-imports>

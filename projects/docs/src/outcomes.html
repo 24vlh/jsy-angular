@@ -1,22 +1,53 @@
-<h1>Outcomes and recovery</h1>
-<p>Find out which reports reached the archive before retrying a copy. Inspect the <strong>Wind log</strong>, select it for retry and choose <strong>Review retry</strong>. Leave the other failure unselected. These examples run in memory and copy no files.</p>
-<guide-comparison example="outcomes">
-  <native-outcomes native/>
-  <archive-results angular/>
-  <h2 class="guide-doc-title">Follow one report across attempts</h2>
-  <div>
+<h1 class="jsy-manual__title">Outcomes and recovery</h1>
+<p>Show what happened to each item in a batch. Keep uncertain results separate from confirmed failures and offer only the actions each result supports.</p>
+<guide-imports example="outcomes">
+  <div class="jsy-manual__examples">
+    <section guideExample example="outcomes" entry="accept-copy.component.ts" class="jsy-manual__example--wide"
+      heading="Accept a verified copy"
+      instructions="Read the size check and accept the result. The evidence remains available.">
+      <accept-copy/>
+    </section>
+    <section guideExample example="outcomes" class="jsy-manual__example--wide"
+      heading="Recover a partial archive"
+      instructions="Inspect the uncertain copy and retry the failed one. Switch between attempts before accepting the verified result.">
+      <archive-results/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Accept a verified copy</strong>. Bind the batch identity and items as one snapshot. On acknowledgement, check the attempt, revision and item before replacing the result. An accepted item has no further action.</p>
+    <guide-implementation example="outcomes" entry="accept-copy.component.ts"/>
+    <p><strong>Check the result.</strong> Choose Accept. The status changes to Accepted, the action disappears and the size evidence is still readable.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Recover a partial archive.</strong> The service matches replies to the target, attempt, item and stage. The component keeps attempt history alive when the results are hidden. The template supplies a review for the selected retry.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>archive-results</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ArchiveResults</code> from <code>./archive-results/archive-results.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;archive-results /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="outcomes"/>
+    <h2>JsyOutcomes API</h2>
+    <p>Selector <code>jsy-outcomes</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyOutcomeSnapshot</code> · Required. Group items by target, attempt ID and revision. Give each result a stable item and stage ID.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>JsyOutcomeLabels</code> · Required. Supply the visible action names, messages and accessible label functions used by the component.</td></tr>
+        <tr><td><code>[retryReview]</code></td><td><code>JsyRetryReview | null</code> · Default <code>null</code>. Supply a unique ID prefix, labels and a function that creates a review for the retry request.</td></tr>
+        <tr><td><code>(inspectRequested)</code></td><td><code>JsyOutcomeRequest</code> · Event. Request evidence for the original item and stage before deciding whether work can be retried.</td></tr>
+        <tr><td><code>(acknowledgeRequested)</code></td><td><code>JsyOutcomeRequest</code> · Event. Accept only the matching item and stage in the current attempt.</td></tr>
+        <tr><td><code>(retryRequested)</code></td><td><code>JsyRetryRequest</code> · Event. Review and retry only the requested IDs for the matching target, attempt and revision.</td></tr>
+      </tbody>
+    </table>
+    <h2>Follow one report across attempts</h2>
     <p>Expand a report name to see the evidence for its status. The bar counts two stages, copying and verification. A dashed bar means progress is unknown. A verified report still needs your decision to accept it.</p>
     <p>Turn on <strong>Simulate one unrelated reply</strong> before inspecting the Wind log. The archive replies about the Visibility log instead. The Wind log stays unknown. Inspect it again to get the matching result.</p>
     <p>After confirming a retry, choose <strong>Hide results</strong> and reopen them. Work continues while hidden. Switch between attempts to see the original failures and the new results. Retry the remaining failure separately, or select both failed reports together on a fresh page.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyOutcomes</summary>
-      <div class="jsy-disclosure__body">
-        <p>Pass an immutable <code>JsyOutcomeSnapshot</code> and translated labels. Supply a target, attempt ID, optional parent attempt ID and a revision. Advance the revision when the visible attempt, evidence or available actions change. Each item needs a stable unique ID and the ID of its current stage.</p>
-        <p>Supply status text, a short explanation, supporting evidence and an optional progress measurement. Omit <code>value</code> if progress is unknown. Choose the available action for each item. Explain an unavailable action in the item detail.</p>
-        <p><code>inspectRequested</code> and <code>acknowledgeRequested</code> identify the attempt, target, revision, item and stage. Check the returned evidence against the original request. Keep unknown results unresolved until the evidence matches.</p>
-        <p>Set <code>retryReview</code> to use <code>JsyReview</code> before emitting <code>retryRequested</code>. Without it, the retry button proposes the selected IDs directly. A new revision clears the selection. Recheck eligibility before starting a new attempt and retain the original one.</p>
-        <p>Copy <code>archive.js</code> with either example. In an application, store outstanding work and its history independently of the view. Closing the view does not cancel or reverse an operation.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyOutcomes</h3>
+    <p>Pass an immutable <code>JsyOutcomeSnapshot</code> and translated labels. Supply a target, attempt ID, optional parent attempt ID and a revision. Advance the revision when the visible attempt, evidence or available actions change. Each item needs a stable unique ID and the ID of its current stage.</p>
+    <p>Supply status text, a short explanation, supporting evidence and an optional progress measurement. Omit <code>value</code> if progress is unknown. Choose the available action for each item. Explain an unavailable action in the item detail.</p>
+    <p><code>inspectRequested</code> and <code>acknowledgeRequested</code> identify the attempt, target, revision, item and stage. Check the returned evidence against the original request. Keep unknown results unresolved until the evidence matches.</p>
+    <p>Set <code>retryReview</code> to use <code>JsyReview</code> before emitting <code>retryRequested</code>. Without it, the retry button proposes the selected IDs directly. A new revision clears the selection. Recheck eligibility before starting a new attempt and retain the original one.</p>
+    <p>In an application, store outstanding work and its history independently of the view. Closing the view does not cancel or reverse an operation.</p>
+  </article>
+</guide-imports>

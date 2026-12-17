@@ -1,0 +1,15 @@
+<jsy-workspace listId="notes" listLabel="Notes" detailLabel="Open note"
+  widthLabel="Notes width" resetLabel="Reset width" hideLabel="Hide notes" showLabel="Show notes"
+  [bounds]="{min:25,max:60}" [preferredSize]="width()" [collapsed]="hidden()" [focusFallback]="title"
+  (sizeChanged)="width.set($event)" (resetRequested)="width.set(35)" (collapseRequested)="hidden.set($event)">
+  <div jsyWorkspaceList>
+    @for (name of ['Packing','Tickets']; track name) {
+      <button type="button" class="jsy-workspace__item" (click)="note.set(name)"
+        [attr.aria-current]="note() === name ? 'true' : null">{{name}}</button>
+    }
+  </div>
+  <article jsyWorkspaceDetail>
+    <h3 #title tabindex="-1">{{note()}}</h3>
+    <p>{{note() === 'Packing' ? 'Camera and charger' : 'Ferry at 10:30'}}</p>
+  </article>
+</jsy-workspace>

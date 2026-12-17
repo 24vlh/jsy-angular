@@ -1,23 +1,77 @@
-<h1>Reorderable lists</h1>
-<p>Choose <strong>Arrange</strong> to move shortcuts without opening them. Move <strong>Files</strong> up twice, then choose <strong>Cancel</strong>. Repeat the move and choose <strong>Save order</strong> to keep Files first.</p>
-<guide-comparison example="reorder">
-  <native-order native/>
-  <quick-access angular/>
-  <h2 class="guide-doc-title">Try a move three ways</h2>
-  <div>
-    <p>Click an arrow or focus it and press Enter or Space. You can also press the Up and Down arrow keys. Focus follows the shortcut, and the message below the list gives its new position. Turn off <strong>Drag handles</strong> to use just the buttons.</p>
-    <p>Drag the dotted handle over another movable shortcut. The line shows where the shortcut will land. Release outside the list or press Escape to cancel that drag. Press Escape again or choose Cancel to discard the entire draft.</p>
-    <h3>Change the available tools</h3>
-    <p><strong>Refresh tools</strong> removes Files or brings it back. Each refresh starts a new draft from the saved order. Guide keeps the last position in this example. Each panel keeps its own order until you leave the page. The links open other guide pages.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyReorder</summary>
-      <div class="jsy-disclosure__body">
-        <p>Project the links into <code>jsy-reorder</code>. Switch <code>mode</code> from <code>view</code> to <code>arrange</code> to show the editor. Pass the Arrange button as <code>returnTarget</code>. Supply translated names and position messages through <code>JsyReorderLabels</code>. Put optional controls in <code>jsyReorderOptions</code>.</p>
-        <p>Pass a <code>JsyOrderSnapshot</code> with a revision and unique <code>orderedIds</code>. Omit <code>movableIds</code> to allow every item to move. IDs outside that set keep their slots. Replace the snapshot and advance the revision when the accepted order or available tools change.</p>
-        <p>Set <code>[dragHandles]="true"</code> to offer dragging. The buttons work independently. Each <code>moveRequested</code> reports the revision, moved ID and the next movable ID in <code>beforeId</code>, or null at the end. Use this event to observe the draft.</p>
-        <p>Save emits <code>orderProposed</code> with the revision and the full order. Check that the revision, membership and allowed positions are still valid before accepting. Supply the accepted snapshot and return to view mode. On <code>cancelRequested</code>, return to view mode with the previous snapshot.</p>
-        <p>Copy <code>tools.js</code> with either example. It supplies the sample destinations and checks proposals. Without scripts, the HTML keeps all four links available in their original order.</p>
-      </div>
-    </details>
+<h1 class="jsy-manual__title">Reorderable lists</h1>
+<p>Let people change the order of items and review the result before saving.</p>
+<guide-imports example="reorder">
+  <div class="jsy-manual__examples">
+    <section guideExample example="reorder" entry="export-queue.component.ts"
+      heading="Prioritise exports"
+      instructions="Drag a handle or use the arrows. Save priority keeps the new order. Revert restores the last saved sequence.">
+      <export-queue/>
+    </section>
+    <section guideExample example="reorder" entry="schedule.ts"
+      heading="Arrange a broadcast"
+      instructions="Move Music up past the interview. The interview stays third. Save or revert without leaving the editor.">
+      <show-schedule/>
+    </section>
+    <section guideExample example="reorder" entry="stops.ts"
+      heading="Reorder a route"
+      instructions="Move a stop with the arrow buttons or arrow keys. Save the route to keep the new sequence for this visit.">
+      <trip-stops/>
+    </section>
+    <section guideExample example="reorder" entry="playlist.ts"
+      heading="Keep the opener fixed"
+      instructions="Edit the playlist and drag either scene by its handle. Opening titles stays first. Cancel restores the saved order.">
+      <film-playlist/>
+    </section>
+    <section guideExample example="reorder" class="jsy-manual__example--wide"
+      heading="Quick access"
+      instructions="Move Files and choose Save order. Arrange again and refresh the tools to see how a changed list resets the draft.">
+      <quick-access/>
+    </section>
   </div>
-</guide-comparison>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build the <strong>Prioritise exports</strong> list with two files. The move controls appear immediately. Save priority keeps the new order in memory until the component is destroyed.</p>
+    <guide-implementation example="reorder" entry="export-queue.component.ts"/>
+    <p><code>order()</code> reads the saved IDs and their revision. <code>labels</code> supplies the item names, button text and position announcements. Moving an item edits a draft inside <code>JsyReorder</code>.</p>
+    <p><code>save()</code> accepts the proposed IDs if the revision still matches. <code>reset()</code> keeps the last saved IDs. Both advance the revision so the editor starts a fresh draft without closing.</p>
+    <p><strong>Check the result.</strong> Move Trailer above Poster and choose Save priority. Move Poster back to the top and choose Revert. Trailer should be first again.</p>
+    <h3>Keep an item in place</h3>
+    <p>To keep Poster first, add this property after <code>orderedIds</code> in the initial <code>order</code> signal.</p>
+    <pre><code>movableIds: ["Trailer", "Subtitles", "Audio mix"],</code></pre>
+    <p>Omit <code>movableIds</code> to let every item move. An empty array fixes every slot.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Arrange the shortcuts in a desktop launcher.</strong> In normal use the tiles open tools. In Arrange mode the same tools become movable rows, with Guide reserved for the last slot.</p>
+    <ol>
+      <li>Create a <code>quick-access</code> folder beside your parent component. Save the three Angular files and the <code>tools.ts</code> data file below together.</li>
+      <li>The <strong>component</strong> switches modes and reports the result. The <strong>template</strong> supplies the launcher and arrange controls. The <strong>service</strong> holds the accepted order. The <strong>data</strong> file supplies the icons, labels, fixed positions and proposal checks.</li>
+      <li>Import <code>QuickAccess</code> from <code>./quick-access/quick-access.component</code> in your parent, add it to <code>imports</code> and render <code>&lt;quick-access /&gt;</code> inside a <code>.jsy</code> container.</li>
+      <li>Replace the guide destinations in the template with your own routes. Keep the tool IDs stable when translating labels or changing their links.</li>
+    </ol>
+    <guide-implementation example="reorder"/>
+    <p><strong>Check the result.</strong> Arrange the list, move Files twice and save. Files should become the first shortcut. Start a new draft and refresh the tools. The saved order is the basis for the new list, and Guide stays last.</p>
+    <h2>JsyReorder API</h2>
+    <p>Selector <code>jsy-reorder</code>. All order types and <code>JsyReorderLabels</code> are exported from the operations entry point.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyOrderSnapshot</code>, required. A numeric <code>revision</code>, a readonly string array <code>orderedIds</code> and optional <code>movableIds</code>. Duplicate ordered IDs are invalid.</td></tr>
+        <tr><td><code>[mode]</code></td><td><code>"view" | "arrange"</code>, required. View projects your original content. Arrange renders a draft with move controls, Save and Cancel.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>JsyReorderLabels</code>, required. Provide strings for <code>list</code>, <code>fixed</code>, <code>save</code> and <code>cancel</code> and the three label functions below.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td><code>HTMLElement</code>, required. Pass a stable element to receive focus when returning to view mode. For an editor that stays open, use a status element with <code>tabindex="-1"</code>.</td></tr>
+        <tr><td><code>[dragHandles]</code></td><td><code>boolean</code>, default <code>false</code>. Offers pointer handles when at least two items can move. Arrow buttons remain available.</td></tr>
+        <tr><td><code>jsyReorderOptions</code></td><td>Projection slot. Add this attribute to a child element for controls shown only while arranging, such as Refresh tools.</td></tr>
+        <tr><td><code>(moveRequested)</code></td><td><code>JsyMoveRequest</code>. Reports <code>revision</code>, moved <code>id</code> and <code>beforeId</code>, the next movable ID or <code>null</code> at the end. Use to observe a draft move.</td></tr>
+        <tr><td><code>(orderProposed)</code></td><td><code>JsyOrderProposal</code>. Save supplies the source revision and full <code>orderedIds</code> including fixed items. The host decides whether to persist it.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td><code>void</code>. Discard the draft. Return to view or start another edit with the saved IDs.</td></tr>
+      </tbody>
+    </table>
+    <h3>Supply accessible labels</h3>
+    <p><code>item(id)</code> returns the visible name. <code>move(id, direction)</code> names a button, for example “Move Files up”. Direction is <code>up</code> or <code>down</code>. <code>position(id, position, total)</code> announces the new one-based position after a move. Each function returns a string.</p>
+    <h2>Accept, reject or refresh</h2>
+    <p>For an editor that opens on demand, start with <code>mode="view"</code> and project the normal list into the component. Pass the opener as <code>returnTarget</code>. Switch to <code>arrange</code> when it is activated and return to <code>view</code> after acceptance or cancellation.</p>
+    <p>Keep the accepted snapshot stable while editing. For a stored order, check the proposal against the current revision, membership and fixed positions. The Quick access example puts these checks in <code>accept()</code> in <code>tools.ts</code>. Replace the example’s local update with your persistence call.</p>
+    <p>On success supply a new snapshot with an increased revision. If saving fails, keep the draft open and explain how to retry. If the available items change, supply the refreshed snapshot and explain that the previous draft was reset.</p>
+    <h3>Keyboard and touch</h3>
+    <p>Press Enter or Space on a move button, or use the Up and Down arrows. Focus follows the moved item. During a drag, release outside the list or press Escape to cancel that drag. Escape again discards the draft when the host accepts cancellation.</p>
+  </article>
+</guide-imports>

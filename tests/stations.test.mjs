@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { StationResults } from "../projects/docs/src/examples/records/stations.js";
+import { StationResults } from "../projects/docs/src/examples/records/station-table.service.ts";
 
 test("superseded searches cannot replace a newer sort, page, or count", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });

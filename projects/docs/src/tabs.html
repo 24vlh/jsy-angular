@@ -1,19 +1,57 @@
-<h1>Tabs</h1>
-<p>Keep related views in one place. Move through a station report with the arrow keys, then close Activity while its readings load. Focus should land on Notes and the late result should stay out of that panel.</p>
-<guide-comparison example="tabs">
-  <native-tabs native/>
-  <station-views angular/>
-  <h2 class="guide-doc-title">Keyboard and selection</h2>
-  <div>
+<h1 class="jsy-manual__title">Tabs</h1>
+<p>Show one panel at a time while keeping related views in the same part of the page.</p>
+<guide-imports example="tabs">
+  <div class="jsy-manual__examples">
+    <section guideExample example="tabs" entry="ticket-tabs.component.ts"
+      heading="Switch between views"
+      instructions="Select History or use the arrow keys to reach it.">
+      <ticket-tabs/>
+    </section>
+    <section guideExample example="tabs" entry="chapter-tabs.ts"
+      heading="Choose when to load a panel"
+      instructions="Move focus with the arrow keys. Press Enter to open the focused chapter.">
+      <chapter-tabs/>
+    </section>
+    <section guideExample example="tabs" class="jsy-manual__example--wide"
+      heading="Handle a tab closing during a request"
+      instructions="Open Activity and close the tab while it loads. Reopen it with Reset and try manual activation.">
+      <station-views/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Switch between views</strong>. Each item’s stable ID selects the panel. Store the requested ID in a signal and branch on the item passed to the projected template.</p>
+    <guide-implementation example="tabs" entry="ticket-tabs.component.ts"/>
+    <p><strong>Check the result.</strong> Focus Details and press Right Arrow. Both the selected tab and the panel should change. Home returns to Details.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Handle a tab closing during a request.</strong> The service owns the available views. The component guards responses with a request number and decides which tab to accept. The template supplies one panel for each view.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>station-views</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>StationViews</code> from <code>./station-views/station-views.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;station-views /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="tabs"/>
+    <h2>JsyTabs API</h2>
+    <p>Selector <code>jsy-tabs</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[idPrefix]</code></td><td><code>string</code> · Required. Choose a unique, stable prefix for the IDs generated inside this instance.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Provide a meaningful, stable name for the control or region.</td></tr>
+        <tr><td><code>[items]</code></td><td><code>readonly JsyTab[]</code> · Required. Use one stable ID and label per tab. Disable unavailable items individually.</td></tr>
+        <tr><td><code>[activeId]</code></td><td><code>string | null</code> · Required. ID of the panel to display. Use null when there is no selection.</td></tr>
+        <tr><td><code>[activation]</code></td><td><code>&quot;automatic&quot; | &quot;manual&quot;</code> · Default <code>&quot;automatic&quot;</code>. Automatic selects on focus. Manual waits for Enter or Space.</td></tr>
+        <tr><td><code>[orientation]</code></td><td><code>&quot;horizontal&quot; | &quot;vertical&quot;</code> · Default <code>&quot;horizontal&quot;</code>. Set the visual axis and matching arrow keys.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td><code>HTMLElement | null</code> · Default <code>null</code>. Keep this focusable while controls can disappear. It receives focus when no suitable action remains.</td></tr>
+        <tr><td><code>(selectionRequested)</code></td><td><code>string</code> · Event. Update the selected ID to show the requested panel.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and selection</h2>
     <p>Tab into the list. Left and Right follow the reading direction. Choose <strong>Vertical tabs</strong> to use Up and Down. Home and End reach the first and last available tabs. Archive stays disabled.</p>
     <p>With <strong>Manual selection</strong>, arrows move focus and Enter or Space opens the focused tab. Use this for slow panels. With <strong>Keep current tab</strong>, the example declines a change. The selected panel stays visible. Reset tabs restores all four views.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyTabs</summary>
-      <div class="jsy-disclosure__body">
-        <p>Supply a unique <code>idPrefix</code>, an accessible <code>label</code> and <code>items</code> with unique, stable IDs. Use IDs without spaces. Set <code>disabled</code> for unavailable views. The default orientation is horizontal and activation is automatic.</p>
-        <p>Bind the accepted key to <code>activeId</code>. Update it in response to <code>selectionRequested</code> to accept. When the current item disappears, the list requests an eligible neighbour. Supply a focusable <code>returnTarget</code> if the last tab can disappear.</p>
-        <p>Put the panel content inside <code>&lt;ng-template let-view&gt;</code>. Only the selected view mounts. Keep drafts and data in the host, associate responses with their original requests and ignore obsolete work.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyTabs</h3>
+    <p>Supply a unique <code>idPrefix</code>, an accessible <code>label</code> and <code>items</code> with unique, stable IDs. Use IDs without spaces. Set <code>disabled</code> for unavailable views. The default orientation is horizontal and activation is automatic.</p>
+    <p>Bind the accepted key to <code>activeId</code>. Update it in response to <code>selectionRequested</code> to accept. When the current item disappears, the list requests an eligible neighbour. Supply a focusable <code>returnTarget</code> if the last tab can disappear.</p>
+    <p>Put the panel content inside <code>&lt;ng-template let-view&gt;</code>. Only the selected view mounts. Keep drafts and data in the host, associate responses with their original requests and ignore obsolete work.</p>
+  </article>
+</guide-imports>

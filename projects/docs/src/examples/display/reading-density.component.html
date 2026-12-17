@@ -1,0 +1,15 @@
+<form class="jsy-stack" [jsyDisplayControls]="settings"
+  (changeRequested)="settings.set($event)" (resetRequested)="settings.set(initial)">
+  <div class="jsy-card" [jsySurface]="settings()">
+    <div class="jsy-card__body"><strong>Weekly digest</strong><p>Three articles saved for later.</p></div>
+  </div>
+  <div class="jsy-cluster">
+    <label>Reading space
+      <select class="jsy-select" name="density">
+        <option value="regular">Regular</option>
+        <option value="compact">Compact</option>
+      </select>
+    </label>
+    <button class="jsy-button" type="reset">Reset spacing</button>
+  </div>
+</form>

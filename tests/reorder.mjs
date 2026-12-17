@@ -185,7 +185,7 @@ export async function checkOrderEvents(page, root) {
   await drag(page, root, 1, 0);
   await root.evaluate((el) => {
     const app = window.ng.getComponent(el);
-    app.order.update((s) => ({ ...s, revision: s.revision + 1 }));
+    app.access.current.update((s) => ({ ...s, revision: s.revision + 1 }));
   });
   await root.locator(".jsy-reorder__moving").waitFor({ state: "hidden" });
   await page.mouse.up();
@@ -197,7 +197,7 @@ export async function checkOrderEvents(page, root) {
   assert.ok(await focused(button(root, "Move Workspace up")));
   await root.evaluate((el) => {
     const app = window.ng.getComponent(el);
-    app.order.update((s) => ({ ...s, revision: s.revision + 1, movableIds: [] }));
+    app.access.current.update((s) => ({ ...s, revision: s.revision + 1, movableIds: [] }));
   });
   await root.locator(".jsy-reorder__actions").waitFor({ state: "hidden" });
   assert.ok(await focused(button(root, "Cancel")));

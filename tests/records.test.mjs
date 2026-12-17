@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RecordDesk } from "../projects/docs/src/examples/record-inspector/records.js";
+import { RecordDesk } from "../projects/docs/src/examples/record-inspector/archive-desk.service.ts";
 
 test("ignore old requests and reject a batch containing an ineligible record", () => {
   const desk = new RecordDesk();

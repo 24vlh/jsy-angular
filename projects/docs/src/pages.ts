@@ -1,184 +1,276 @@
-import { JsySurface } from "@24vlh/jsy-angular";
 import { Component } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { Comparison } from "./comparison";
-import { ReadingList } from "./examples/buttons/angular";
-import { ReportPanel } from "./examples/cards/angular";
-import { VisitEditor } from "./examples/date-time/angular";
-import { ReportEditor } from "./examples/dialogs/angular";
-import { ReadingPreview } from "./examples/display/angular";
-import { ReportFields } from "./examples/fields/angular";
-import { ReportAttachments } from "./examples/files/angular";
-import { ReportPlan } from "./examples/guided-forms/angular";
-import { StationCommands } from "./examples/menus/angular";
-import { ReportResults } from "./examples/notifications/angular";
-import { ArchiveResults } from "./examples/outcomes/angular";
-import { DepthEditor } from "./examples/quantities/angular";
-import { ArchiveDesk } from "./examples/record-inspector/angular";
-import { StationTable } from "./examples/records/angular";
-import { QuickAccess } from "./examples/reorder/angular";
-import { ReportSchedule } from "./examples/review/angular";
-import { StationSearch } from "./examples/searchable-selection/angular";
-import { StationViews } from "./examples/tabs/angular";
-import { LogWorkspace } from "./examples/workspace/angular";
-import {
-  NativeButtons,
-  NativeDateTime,
-  NativeDialogs,
-  NativeDisplay,
-  NativeFields,
-  NativeFiles,
-  NativeGuidedForms,
-  NativeMenus,
-  NativeNotifications,
-  NativeOrder,
-  NativeOutcomes,
-  NativePanel,
-  NativeQuantities,
-  NativeRecords,
-  NativeResults,
-  NativeReview,
-  NativeSearch,
-  NativeTabs,
-  NativeWorkspace,
-} from "./native";
+import { ArchiveDrafts } from "./examples/buttons/batch";
+import { PinPanel } from "./examples/buttons/pin";
+import { PrintCopies } from "./examples/buttons/print-copies.component";
+import { ReadingList } from "./examples/buttons/reading-list.component";
+import { ReportPanel } from "./examples/cards/report-panel.component";
+import { StoragePanel } from "./examples/cards/storage-panel";
+import { SyncPanel } from "./examples/cards/sync-panel.component";
+import { DeliveryHours } from "./examples/date-time/delivery-hours";
+import { OpeningTime } from "./examples/date-time/opening-time.component";
+import { VisitEditor } from "./examples/date-time/visit-editor.component";
+import { ClearQueue } from "./examples/dialogs/confirm";
+import { DeviceFilter } from "./examples/dialogs/filter";
+import { ReportEditor } from "./examples/dialogs/report-editor.component";
+import { SyncDetails } from "./examples/dialogs/sync-details.component";
+import { CompactTools } from "./examples/display/compact-tools";
+import { NightChart } from "./examples/display/night-chart";
+import { ReadingDensity } from "./examples/display/reading-density.component";
+import { ReadingPreview } from "./examples/display/reading-preview.component";
+import { CaptionLimit } from "./examples/fields/caption-limit";
+import { FolderName } from "./examples/fields/folder-name.component";
+import { ReportFields } from "./examples/fields/report-fields.component";
+import { BatchSize } from "./examples/files/batch-size";
+import { CoverPicker } from "./examples/files/cover-picker.component";
+import { ReportAttachments } from "./examples/files/report-attachments.component";
+import { CheckName } from "./examples/guided-forms/check-name";
+import { PrintPlan } from "./examples/guided-forms/print-plan.component";
+import { ReportPlan } from "./examples/guided-forms/report-plan.component";
+import { ExportMenu } from "./examples/menus/export-menu.component";
+import { SortMenu } from "./examples/menus/sort-menu";
+import { StationCommands } from "./examples/menus/station-commands.component";
+import { ReportResults } from "./examples/notifications/report-results.component";
+import { SaveNotice } from "./examples/notifications/save-notice.component";
+import { UndoRemoval } from "./examples/notifications/undo-removal";
+import { AcceptCopy } from "./examples/outcomes/accept-copy.component";
+import { ArchiveResults } from "./examples/outcomes/archive-results.component";
+import { DepthEditor } from "./examples/quantities/depth-editor.component";
+import { SampleInterval } from "./examples/quantities/sample-interval";
+import { SeatCount } from "./examples/quantities/seat-count.component";
+import { ArchiveDesk } from "./examples/record-inspector/archive-desk.component";
+import { AssetList } from "./examples/record-inspector/asset-list.component";
+import { FileTable } from "./examples/records/file-table.component";
+import { PageResults } from "./examples/records/page-results";
+import { StationTable } from "./examples/records/station-table.component";
+import { ExportQueue } from "./examples/reorder/export-queue.component";
+import { FilmPlaylist } from "./examples/reorder/playlist";
+import { QuickAccess } from "./examples/reorder/quick-access.component";
+import { ShowSchedule } from "./examples/reorder/schedule";
+import { TripStops } from "./examples/reorder/stops";
+import { DigestReview } from "./examples/review/digest-review.component";
+import { ReportSchedule } from "./examples/review/report-schedule.component";
+import { LanguagePicker } from "./examples/searchable-selection/language-picker.component";
+import { LockedDestination } from "./examples/searchable-selection/locked-destination";
+import { StationSearch } from "./examples/searchable-selection/station-search.component";
+import { ChapterTabs } from "./examples/tabs/chapter-tabs";
+import { StationViews } from "./examples/tabs/station-views.component";
+import { TicketTabs } from "./examples/tabs/ticket-tabs.component";
+import { LogWorkspace } from "./examples/workspace/log-workspace.component";
+import { NoteWorkspace } from "./examples/workspace/note-workspace.component";
+import { GuideImports } from "./imports";
+import { GuideExample, GuideImplementation } from "./manual";
 
 @Component({
-  imports: [Comparison, ReportEditor, NativeDialogs],
+  imports: [
+    GuideImports,
+    ReportEditor,
+    DeviceFilter,
+    GuideExample,
+    GuideImplementation,
+    SyncDetails,
+    ClearQueue,
+  ],
   templateUrl: "./dialogs.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Dialogs {}
 
 @Component({
-  imports: [Comparison, ReadingList, NativeButtons],
+  imports: [
+    GuideImports,
+    ReadingList,
+    ArchiveDrafts,
+    GuideExample,
+    GuideImplementation,
+    PrintCopies,
+    PinPanel,
+  ],
   templateUrl: "./buttons.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Buttons {}
 
 @Component({
-  imports: [Comparison, ReportFields, NativeFields],
+  imports: [
+    GuideImports,
+    ReportFields,
+    GuideExample,
+    GuideImplementation,
+    FolderName,
+    CaptionLimit,
+  ],
   templateUrl: "./fields.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Fields {}
 
 @Component({
-  imports: [RouterLink, JsySurface],
+  imports: [RouterLink, CompactTools, GuideExample, PrintCopies, GuideImplementation],
   templateUrl: "./start.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Start {}
 
 @Component({
-  imports: [Comparison, ReadingPreview, NativeDisplay],
+  imports: [
+    GuideImports,
+    ReadingPreview,
+    GuideExample,
+    GuideImplementation,
+    ReadingDensity,
+    NightChart,
+  ],
   templateUrl: "./surfaces.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Surfaces {}
 
 @Component({
-  imports: [Comparison, ReportResults, NativeNotifications],
+  imports: [
+    GuideImports,
+    ReportResults,
+    GuideExample,
+    GuideImplementation,
+    SaveNotice,
+    UndoRemoval,
+  ],
   templateUrl: "./notifications.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Notifications {}
 
 @Component({
-  imports: [Comparison, StationViews, NativeTabs],
+  imports: [GuideImports, StationViews, GuideExample, GuideImplementation, TicketTabs, ChapterTabs],
   templateUrl: "./tabs.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Tabs {}
 
 @Component({
-  imports: [Comparison, StationCommands, NativeMenus],
+  imports: [GuideImports, StationCommands, GuideExample, GuideImplementation, ExportMenu, SortMenu],
   templateUrl: "./menus.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Menus {}
 
 @Component({
-  imports: [Comparison, StationSearch, NativeSearch],
+  imports: [
+    GuideImports,
+    StationSearch,
+    GuideExample,
+    GuideImplementation,
+    LanguagePicker,
+    LockedDestination,
+  ],
   templateUrl: "./searchable-selection.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class SearchableSelection {}
 
 @Component({
-  imports: [Comparison, DepthEditor, NativeQuantities],
+  imports: [
+    GuideImports,
+    DepthEditor,
+    GuideExample,
+    GuideImplementation,
+    SeatCount,
+    SampleInterval,
+  ],
   templateUrl: "./quantities.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Quantities {}
 
 @Component({
-  imports: [Comparison, VisitEditor, NativeDateTime],
+  imports: [
+    GuideImports,
+    VisitEditor,
+    GuideExample,
+    GuideImplementation,
+    OpeningTime,
+    DeliveryHours,
+  ],
   templateUrl: "./date-time.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class DateTime {}
 
 @Component({
-  imports: [Comparison, ReportPlan, NativeGuidedForms],
+  imports: [GuideImports, ReportPlan, GuideExample, GuideImplementation, PrintPlan, CheckName],
   templateUrl: "./guided-forms.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class GuidedForms {}
 
 @Component({
-  imports: [Comparison, ReportAttachments, NativeFiles],
+  imports: [
+    GuideImports,
+    ReportAttachments,
+    GuideExample,
+    GuideImplementation,
+    CoverPicker,
+    BatchSize,
+  ],
   templateUrl: "./files.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Files {}
 
 @Component({
-  imports: [Comparison, ArchiveDesk, NativeRecords],
+  imports: [GuideImports, ArchiveDesk, GuideExample, GuideImplementation, AssetList],
   templateUrl: "./record-inspector.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class RecordInspector {}
 
 @Component({
-  imports: [Comparison, LogWorkspace, NativeWorkspace],
+  imports: [GuideImports, LogWorkspace, GuideExample, GuideImplementation, NoteWorkspace],
   templateUrl: "./workspace.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Workspace {}
 
 @Component({
-  imports: [Comparison, StationTable, NativeResults],
+  imports: [GuideImports, StationTable, GuideExample, GuideImplementation, FileTable, PageResults],
   templateUrl: "./records.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Records {}
 
 @Component({
-  imports: [Comparison, ReportPanel, NativePanel],
+  imports: [GuideImports, ReportPanel, GuideExample, GuideImplementation, SyncPanel, StoragePanel],
   templateUrl: "./cards.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Cards {}
 
 @Component({
-  imports: [Comparison, QuickAccess, NativeOrder],
+  imports: [
+    GuideImports,
+    QuickAccess,
+    ExportQueue,
+    ShowSchedule,
+    GuideExample,
+    GuideImplementation,
+    TripStops,
+    FilmPlaylist,
+  ],
   templateUrl: "./reorder.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Reorder {}
 
 @Component({
-  imports: [Comparison, ReportSchedule, NativeReview],
+  imports: [GuideImports, ReportSchedule, GuideExample, GuideImplementation, DigestReview],
   templateUrl: "./review.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Review {}
 
 @Component({
-  imports: [Comparison, ArchiveResults, NativeOutcomes],
+  imports: [GuideImports, ArchiveResults, GuideExample, GuideImplementation, AcceptCopy],
   templateUrl: "./outcomes.html",
-  host: { class: "jsy-stack" },
+  host: { class: "jsy-manual" },
 })
 export class Outcomes {}

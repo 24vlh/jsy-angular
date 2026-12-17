@@ -1,0 +1,11 @@
+<jsy-reorder
+  mode="arrange"
+  [snapshot]="order()"
+  [labels]="labels"
+  [dragHandles]="true"
+  [returnTarget]="status"
+  (moveRequested)="message.set('Unsaved changes')"
+  (orderProposed)="save($event)"
+  (cancelRequested)="reset()"
+/>
+<output #status tabindex="-1">{{ message() }}</output>

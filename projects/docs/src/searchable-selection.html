@@ -1,19 +1,64 @@
-<h1>Searchable selection</h1>
-<p>Find one station without losing the current choice. Type <strong>pier</strong>, then replace it with <strong>outer</strong> before the first reply arrives. Only Outer pier should remain. Press Enter to select it.</p>
-<guide-comparison example="searchable-selection">
-  <native-search native/>
-  <station-search angular/>
-  <h2 class="guide-doc-title">Searching and choosing</h2>
-  <div>
+<h1 class="jsy-manual__title">Searchable selection</h1>
+<p>Let someone type a query, inspect matches and accept a single option. Keep the saved choice separate from the text being edited.</p>
+<guide-imports example="searchable-selection">
+  <div class="jsy-manual__examples">
+    <section guideExample example="searchable-selection" entry="language-picker.component.ts"
+      heading="Filter a short list"
+      instructions="Type fr and select French. Clear the choice or open the list again.">
+      <language-picker/>
+    </section>
+    <section guideExample example="searchable-selection" entry="locked-destination.ts"
+      heading="Lock a destination"
+      instructions="Unlock the field to remove the current destination. Restore it to resume editing.">
+      <locked-destination/>
+    </section>
+    <section guideExample example="searchable-selection" class="jsy-manual__example--wide"
+      heading="Search a station directory"
+      instructions="Type pier and quickly replace it with south. The slower response must leave South quay in the list.">
+      <station-search/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Filter a short list</strong>. Return the request’s <code>resultId</code> with the matching options. Accept a selection only from those results. Keep the selected object available when the query changes.</p>
+    <guide-implementation example="searchable-selection" entry="language-picker.component.ts"/>
+    <p><strong>Check the result.</strong> Select French. Type another query and press Escape. French remains selected. Clear language removes the accepted value.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Search a station directory.</strong> The service filters stations, ignores stale replies and checks disabled items. The template uses a hidden field for the accepted ID and a separate control for restoring the original station.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>station-search</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>StationSearch</code> from <code>./station-search/station-search.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;station-search /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="searchable-selection"/>
+    <h2>JsySearchSelect API</h2>
+    <p>Selector <code>jsy-search-select</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[controlId]</code></td><td><code>string</code> · Required. Unique ID for the field. Reserve the same prefix for hint and error IDs.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Provide a meaningful, stable name for the control or region.</td></tr>
+        <tr><td><code>[hint]</code></td><td><code>string | null</code> · Default <code>null</code>. Persistent guidance linked to the input’s accessible description.</td></tr>
+        <tr><td><code>[error]</code></td><td><code>string | null</code> · Default <code>null</code>. Show a correction and mark the control invalid. Clear it with null.</td></tr>
+        <tr><td><code>[browseLabel]</code></td><td><code>string</code> · Required. Accessible name of the button that opens the list.</td></tr>
+        <tr><td><code>[clearLabel]</code></td><td><code>string</code> · Default <code>undefined</code>. Name the clear action. Omit it to hide the clear button.</td></tr>
+        <tr><td><code>[loadingLabel]</code></td><td><code>string</code> · Required. Status announced while waiting for the current query.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code> · Default <code>false</code>. Prevent editing and activation. A disabled native control is omitted from form submission.</td></tr>
+        <tr><td><code>[selected]</code></td><td><code>JsySearchOption | null</code> · Required. Supply the accepted option or null. Preserve it until the host accepts another choice.</td></tr>
+        <tr><td><code>[results]</code></td><td><code>JsySearchResults | null</code> · Required. Return options and status with the query’s resultId. Use null before results arrive.</td></tr>
+        <tr><td><code>(queryChanged)</code></td><td><code>JsySearchQuery</code> · Event. Search using query and return the same resultId.</td></tr>
+        <tr><td><code>(selectionRequested)</code></td><td><code>JsySearchChoice</code> · Event. Check the proposed id and resultId against the current enabled options before accepting.</td></tr>
+        <tr><td><code>(cleared)</code></td><td><code>void</code> · Event. Set the accepted value to null and clear any submitted ID.</td></tr>
+        <tr><td><code>close()</code></td><td><code>void</code> · Method. Close the option list before replacing a selection externally.</td></tr>
+      </tbody>
+    </table>
+    <h2>Searching and choosing</h2>
     <p>Open the list with the arrow button or use Up and Down. Focus stays in the field. The arrows skip the offline station. Enter accepts the highlighted option or a single available match. Escape and Tab discard unconfirmed text.</p>
     <p>Try <strong>east</strong> for an unavailable result or <strong>lake</strong> for no matches. While the list updates, earlier matches remain visible but cannot be chosen. Clear choice removes the accepted station. Restore station returns to North basin.</p>
-    <details class="jsy-disclosure">
-      <summary>JsySearchSelect</summary>
-      <div class="jsy-disclosure__body">
-        <p>Supply a unique <code>controlId</code>, visible label, browse label and loading message. Bind <code>selected</code> to the accepted option or null. Each option has a stable ID, a label and an optional disabled state. A clear label enables the optional clear button.</p>
-        <p>Use <code>queryChanged</code> to start a search. Return the same <code>resultId</code> with the options and status text. Check the ID and the selected option again when <code>selectionRequested</code> arrives. Handle <code>cleared</code> in the application. Call <code>close()</code> to abandon an edit during a reset.</p>
-        <p>The plain HTML starts with a native select. The enhanced examples submit only the accepted value. Matching, data access, cancellation and permission to change the value belong to the host.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsySearchSelect</h3>
+    <p>Supply a unique <code>controlId</code>, visible label, browse label and loading message. Bind <code>selected</code> to the accepted option or null. Each option has a stable ID, a label and an optional disabled state. A clear label enables the optional clear button.</p>
+    <p>Use <code>queryChanged</code> to start a search. Return the same <code>resultId</code> with the options and status text. Check the ID and the selected option again when <code>selectionRequested</code> arrives. Handle <code>cleared</code> in the application. Call <code>close()</code> to abandon an edit during a reset.</p>
+    <p>To replace the visible browse label, add <code>browseIcon</code> to a child SVG and mark it <code>aria-hidden="true"</code>. Keep <code>browseLabel</code> for the accessible name. Other child controls, such as Restore station, appear alongside the picker.</p>
+    <p>For a form submission, bind a named hidden input to the accepted ID. The example uses <code>name="station"</code>. The search text is an unconfirmed draft. Matching, data access, cancellation and permission to change the value belong to the host.</p>
+  </article>
+</guide-imports>

@@ -1,21 +1,72 @@
-<h1>Date and time</h1>
-<p>Schedule a visit before you know the arrival time. Save the suggested date with the time empty, then enter midnight and save again. Compare the two results under <strong>Saved visit</strong>.</p>
-<guide-comparison example="date-time">
-  <native-date-time native/>
-  <visit-editor angular/>
-  <h2 class="guide-doc-title">Try a delayed availability check</h2>
-  <div>
+<h1 class="jsy-manual__title">Date and time</h1>
+<p>Collect calendar dates and local times without silently adding a time zone. Keep empty values distinct from midnight.</p>
+<guide-imports example="date-time">
+  <div class="jsy-manual__examples">
+    <section guideExample example="date-time" entry="opening-time.component.ts"
+      heading="Schedule an opening"
+      instructions="Change the day or time. The summary keeps the local values you entered.">
+      <opening-time/>
+    </section>
+    <section guideExample example="date-time" entry="delivery-hours.ts"
+      heading="Limit a delivery window"
+      instructions="Choose a time outside working hours, then try the 17:00 boundary.">
+      <delivery-hours/>
+    </section>
+    <section guideExample example="date-time" class="jsy-manual__example--wide"
+      heading="Check availability before saving"
+      instructions="Save a date without a time. Try 12 June, then change the day before the reply arrives.">
+      <visit-editor/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Schedule an opening</strong>. Supply a page-unique prefix for the two controls. The edit event carries both parts and their validity. Replace the summary only when both values are present and valid.</p>
+    <guide-implementation example="date-time" entry="opening-time.component.ts"/>
+    <p><strong>Check the result.</strong> Set the time to 00:00 and check that midnight is visible. Clear the time to see the incomplete state.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Check availability before saving.</strong> The component reads both controls at submit time and checks the revision before accepting the reply. The service holds the saved visit and the example’s availability rule. The form reports calendar and time errors separately.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>visit-editor</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>VisitEditor</code> from <code>./visit-editor/visit-editor.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;visit-editor /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="date-time"/>
+    <h2>JsyDateTime API</h2>
+    <p>Selector <code>jsy-date-time</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[idPrefix]</code></td><td><code>string</code> · Required. Choose a unique, stable prefix for the IDs generated inside this instance.</td></tr>
+        <tr><td><code>[dateLabel]</code></td><td><code>string</code> · Required. Label for the native date input.</td></tr>
+        <tr><td><code>[timeLabel]</code></td><td><code>string</code> · Required. Label for the native time input.</td></tr>
+        <tr><td><code>[dateName]</code></td><td><code>string | null</code> · Default <code>null</code>. Name of the date field in form data.</td></tr>
+        <tr><td><code>[timeName]</code></td><td><code>string | null</code> · Default <code>null</code>. Name of the time field in form data.</td></tr>
+        <tr><td><code>[date]</code></td><td><code>string | null</code> · Default <code>null</code>. Calendar date in YYYY-MM-DD format or null.</td></tr>
+        <tr><td><code>[time]</code></td><td><code>string | null</code> · Default <code>null</code>. Local clock time in HH:mm format or null. Midnight is 00:00.</td></tr>
+        <tr><td><code>[dateRequired]</code></td><td><code>boolean</code> · Default <code>false</code>. Require a date independently of the time.</td></tr>
+        <tr><td><code>[timeRequired]</code></td><td><code>boolean</code> · Default <code>false</code>. Require a time independently of the date.</td></tr>
+        <tr><td><code>[minDate]</code></td><td><code>string | null</code> · Default <code>null</code>. Earliest acceptable calendar date, inclusive.</td></tr>
+        <tr><td><code>[maxDate]</code></td><td><code>string | null</code> · Default <code>null</code>. Latest acceptable calendar date, inclusive.</td></tr>
+        <tr><td><code>[minTime]</code></td><td><code>string | null</code> · Default <code>null</code>. Earliest acceptable local time.</td></tr>
+        <tr><td><code>[maxTime]</code></td><td><code>string | null</code> · Default <code>null</code>. Latest acceptable local time.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code> · Default <code>false</code>. Prevent editing and activation. A disabled native control is omitted from form submission.</td></tr>
+        <tr><td><code>[readOnly]</code></td><td><code>boolean</code> · Default <code>false</code>. Prevent edits while keeping the value available to forms.</td></tr>
+        <tr><td><code>[hint]</code></td><td><code>string | null</code> · Default <code>null</code>. Persistent guidance linked to the input’s accessible description.</td></tr>
+        <tr><td><code>[dateError]</code></td><td><code>string | null</code> · Default <code>null</code>. Correction associated with the date input only.</td></tr>
+        <tr><td><code>[timeError]</code></td><td><code>string | null</code> · Default <code>null</code>. Correction associated with the time input only.</td></tr>
+        <tr><td><code>(partsChanged)</code></td><td><code>JsyDateTimeEdit</code> · Event. Emits both values and their separate validity issues when either part changes.</td></tr>
+        <tr><td><code>(touched)</code></td><td><code>&quot;date&quot; | &quot;time&quot;</code> · Event. Identifies the part that lost focus.</td></tr>
+        <tr><td><code>read()</code></td><td><code>JsyDateTimeEdit</code> · Method. Check both parts at submission.</td></tr>
+        <tr><td><code>focus(part)</code></td><td><code>void</code> · Method. Pass date or time to focus that input.</td></tr>
+      </tbody>
+    </table>
+    <h2>Try a delayed availability check</h2>
     <p>Save <strong>12 June 2027</strong> and wait for the message that the day is full. The time field still has its own label and the same hint. The last saved visit stays visible.</p>
     <p>Try saving 12 June again. While the check runs, change the day to 14 June and save it. The slower reply for 12 June cannot replace the new result. <strong>Reset visit</strong> restores both saved fields, or the suggested day and empty time before your first save.</p>
-    <p>Each example simulates availability on this page. You can try it without booking anything. Leaving the page clears both examples.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyDateTime</summary>
-      <div class="jsy-disclosure__body">
-        <p>Supply a unique <code>idPrefix</code>, <code>dateLabel</code> and <code>timeLabel</code>. Set <code>dateName</code> and <code>timeName</code> for form submission. Both native fields share <code>hint</code>. Each has its own <code>dateError</code> or <code>timeError</code>.</p>
-        <p>Use browser strings for <code>date</code> and <code>time</code>, such as <code>2027-06-08</code> and <code>00:00</code>. Use <code>null</code> for a missing part. Set <code>dateRequired</code> and <code>timeRequired</code> independently. Both default to optional.</p>
-        <p>Set bounds with <code>minDate</code>, <code>maxDate</code>, <code>minTime</code> and <code>maxTime</code>. Use <code>readOnly</code> or <code>disabled</code> for the pair. <code>partsChanged</code> and <code>read()</code> return both strings and their <code>dateIssue</code> and <code>timeIssue</code>. Check for incomplete entries before accepting an empty part.</p>
-        <p><code>touched</code> identifies the field on blur. Use <code>focus("date")</code> or <code>focus("time")</code> after a failed submit. The application handles availability checks, time zones and storage.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyDateTime</h3>
+    <p>Supply a unique <code>idPrefix</code>, <code>dateLabel</code> and <code>timeLabel</code>. Set <code>dateName</code> and <code>timeName</code> for form submission. Both native fields share <code>hint</code>. Each has its own <code>dateError</code> or <code>timeError</code>.</p>
+    <p>Use browser strings for <code>date</code> and <code>time</code>, such as <code>2027-06-08</code> and <code>00:00</code>. Use <code>null</code> for a missing part. Set <code>dateRequired</code> and <code>timeRequired</code> independently. Both default to optional.</p>
+    <p>Set bounds with <code>minDate</code>, <code>maxDate</code>, <code>minTime</code> and <code>maxTime</code>. Use <code>readOnly</code> or <code>disabled</code> for the pair. <code>partsChanged</code> and <code>read()</code> return both strings and their <code>dateIssue</code> and <code>timeIssue</code>. Check for incomplete entries before accepting an empty part.</p>
+    <p><code>touched</code> identifies the field on blur. Use <code>focus("date")</code> or <code>focus("time")</code> after a failed submit. The application handles availability checks, time zones and storage.</p>
+  </article>
+</guide-imports>

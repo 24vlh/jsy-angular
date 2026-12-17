@@ -1,0 +1,26 @@
+<div class="jsy-manual__heading">
+  <h2>{{heading()}}</h2>
+  <button jsyButton variant="quiet" type="button" aria-haspopup="dialog"
+    [attr.aria-label]="'Code for ' + heading()" (click)="opened.set(true)">
+    <svg aria-hidden="true" class="jsy-icon" viewBox="0 0 24 24">
+      <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/>
+    </svg>
+    Code
+  </button>
+</div>
+<div class="jsy-manual__stage"><ng-content/></div>
+<p class="jsy-manual__note">{{instructions()}}</p>
+
+<dialog jsyDialog #viewer="jsyDialog" [opened]="opened()" [titleId]="titleId()"
+  class="jsy-dialog--wide jsy-dialog--scroll jsy-manual__source"
+  (closeRequested)="opened.set(false)" (closed)="body.scrollTop = 0">
+  <header class="jsy-dialog__header">
+    <h2 [id]="titleId()" class="jsy-dialog__title">{{heading()}}</h2>
+    <button jsyButton type="button" (click)="viewer.requestClose()">Close</button>
+  </header>
+  <div #body class="jsy-dialog__body jsy-stack">
+    @if (opened()) {
+      <guide-implementation [example]="example()" [entry]="entry()" [inDialog]="true"/>
+    }
+  </div>
+</dialog>

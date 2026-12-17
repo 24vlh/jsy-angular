@@ -1,20 +1,69 @@
-<h1>Quantity input</h1>
-<p>Record a water depth in quarter metres. Zero is a valid reading. Clear the number to see what happens when the reading is missing.</p>
-<guide-comparison example="quantities">
-  <native-quantities native/>
-  <depth-editor angular/>
-  <h2 class="guide-doc-title">Try a change of limit</h2>
-  <div>
-    <p>Use the plus button to reach 1.5 m. Choose <strong>Refresh limit</strong>. The maximum drops to 1 m after a short delay. Your reading stays in the field and the message explains why you cannot save it.</p>
-    <p>Enter 0 and choose <strong>Save depth</strong>. Check the saved depth, then try 0.3. <strong>Reset depth</strong> brings back your saved zero. <strong>Restore limit</strong> returns the maximum to 2 m. The two examples keep separate readings until you leave the page.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyQuantity</summary>
-      <div class="jsy-disclosure__body">
-        <p>Provide a unique <code>controlId</code>, a visible <code>label</code> and names for both buttons with <code>decreaseLabel</code> and <code>increaseLabel</code>. Add a <code>unit</code>, form <code>name</code>, <code>hint</code> and <code>error</code> as needed.</p>
-        <p>Bind <code>value</code> to the accepted number or <code>null</code> for an empty field. Set <code>min</code>, <code>max</code> and a positive <code>step</code>. The browser handles the arrow keys and fractional steps. The buttons keep focus at a limit and announce each successful change.</p>
-        <p><code>valueChanged</code> reports a number or null together with a native validity issue. Check <code>badInput</code> before treating a partial edit as empty. <code>touched</code> reports blur. Use <code>read()</code> on submit or after a limit changes and <code>focus()</code> for a rejected submission.</p>
-        <p>Use <code>required</code>, <code>readOnly</code> or <code>disabled</code> as needed. A form reset restores the accepted value. Your application decides which readings to accept and how to store them.</p>
-      </div>
-    </details>
+<h1 class="jsy-manual__title">Quantity input</h1>
+<p>Let people type a number or step through a range. Explain the accepted units, limits and increments.</p>
+<guide-imports example="quantities">
+  <div class="jsy-manual__examples">
+    <section guideExample example="quantities" entry="seat-count.component.ts"
+      heading="Choose seats"
+      instructions="Increase the count to four. Try typing a number outside the range.">
+      <seat-count/>
+    </section>
+    <section guideExample example="quantities" entry="sample-interval.ts"
+      heading="Set a fractional interval"
+      instructions="Adjust in half-second steps. Invalid or empty entries have no calculated rate.">
+      <sample-interval/>
+    </section>
+    <section guideExample example="quantities" class="jsy-manual__example--wide"
+      heading="Recheck a limit while editing"
+      instructions="Enter 1.5 m, then lower the limit. Correct the depth and save the new reading.">
+      <depth-editor/>
+    </section>
   </div>
-</guide-comparison>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Choose seats</strong>. Start with one seat. The control reports a parsed value and its validity. Show the problem in the field and calculate a price only for valid edits.</p>
+    <guide-implementation example="quantities" entry="seat-count.component.ts"/>
+    <p><strong>Check the result.</strong> At four seats the total is £48. Type 5 to display the range error, then type 2 to see £24.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Recheck a limit while editing.</strong> The service owns the saved depth and an asynchronously updated maximum. The component rechecks native validity after rendering. The form validates again on submit and focuses the field on error.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>depth-editor</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>DepthEditor</code> from <code>./depth-editor/depth-editor.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;depth-editor /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="quantities"/>
+    <h2>JsyQuantity API</h2>
+    <p>Selector <code>jsy-quantity</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[controlId]</code></td><td><code>string</code> · Required. Unique ID for the field. Reserve the same prefix for hint and error IDs.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Provide a meaningful, stable name for the control or region.</td></tr>
+        <tr><td><code>[name]</code></td><td><code>string | null</code> · Default <code>null</code>. Field name for native form submission.</td></tr>
+        <tr><td><code>[decreaseLabel]</code></td><td><code>string</code> · Required. Accessible name for the decrement button.</td></tr>
+        <tr><td><code>[increaseLabel]</code></td><td><code>string</code> · Required. Accessible name for the increment button.</td></tr>
+        <tr><td><code>[unit]</code></td><td><code>string</code> · Default <code>undefined</code>. Add a unit to the visible label. Keep the underlying value numeric.</td></tr>
+        <tr><td><code>[hint]</code></td><td><code>string | null</code> · Default <code>null</code>. Persistent guidance linked to the input’s accessible description.</td></tr>
+        <tr><td><code>[error]</code></td><td><code>string | null</code> · Default <code>null</code>. Show a correction and mark the control invalid. Clear it with null.</td></tr>
+        <tr><td><code>[value]</code></td><td><code>number | null</code> · Required. The accepted number or null for a blank field.</td></tr>
+        <tr><td><code>[min]</code></td><td><code>number | null</code> · Default <code>null</code>. Lowest accepted value. A minimum also affects the step base.</td></tr>
+        <tr><td><code>[max]</code></td><td><code>number | null</code> · Default <code>null</code>. Highest accepted value, inclusive.</td></tr>
+        <tr><td><code>[step]</code></td><td><code>number</code> · Default <code>1</code>. Positive increment. Choose a fractional step to accept decimals.</td></tr>
+        <tr><td><code>[required]</code></td><td><code>boolean</code> · Default <code>false</code>. Require a number before submission.</td></tr>
+        <tr><td><code>[readOnly]</code></td><td><code>boolean</code> · Default <code>false</code>. Prevent edits while keeping the value available to forms.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code> · Default <code>false</code>. Prevent editing and activation. A disabled native control is omitted from form submission.</td></tr>
+        <tr><td><code>(valueChanged)</code></td><td><code>JsyQuantityEdit</code> · Event. Reports the parsed value and the browser validity issue, if present.</td></tr>
+        <tr><td><code>(touched)</code></td><td><code>void</code> · Event. Use loss of focus to decide when to show validation feedback.</td></tr>
+        <tr><td><code>read()</code></td><td><code>JsyQuantityEdit</code> · Method. Read the current value and issue on submit.</td></tr>
+        <tr><td><code>focus()</code></td><td><code>void</code> · Method. Focus the number input after a failed check.</td></tr>
+      </tbody>
+    </table>
+    <h2>Try a change of limit</h2>
+    <p>Use the plus button to reach 1.5 m. Choose <strong>Refresh limit</strong>. The maximum drops to 1 m after a short delay. Your reading stays in the field and the message explains why you cannot save it.</p>
+    <p>Enter 0 and choose <strong>Save depth</strong>. Check the saved depth, then try 0.3. <strong>Reset depth</strong> brings back your saved zero. <strong>Restore limit</strong> returns the maximum to 2 m.</p>
+    <h3>JsyQuantity</h3>
+    <p>Provide a unique <code>controlId</code>, a visible <code>label</code> and names for both buttons with <code>decreaseLabel</code> and <code>increaseLabel</code>. Add a <code>unit</code>, form <code>name</code>, <code>hint</code> and <code>error</code> as needed.</p>
+    <p>Bind <code>value</code> to the accepted number or <code>null</code> for an empty field. Set <code>min</code>, <code>max</code> and a positive <code>step</code>. The browser handles the arrow keys and fractional steps. The buttons keep focus at a limit and announce each successful change.</p>
+    <p><code>valueChanged</code> reports a number or null together with a native validity issue. Check <code>badInput</code> before treating a partial edit as empty. <code>touched</code> reports blur. Use <code>read()</code> on submit or after a limit changes and <code>focus()</code> for a rejected submission.</p>
+    <p>Use <code>required</code>, <code>readOnly</code> or <code>disabled</code> as needed. A form reset restores the accepted value. Your application decides which readings to accept and how to store them.</p>
+  </article>
+</guide-imports>

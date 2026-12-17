@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Archive, review } from "../projects/docs/src/examples/outcomes/archive.js";
+import { Archive, review } from "../projects/docs/src/examples/outcomes/archive-results.service.ts";
 
 function setup(t) {
   t.mock.timers.enable({ apis: ["setTimeout"] });

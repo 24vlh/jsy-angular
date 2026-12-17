@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const button = (root, name) => root.getByRole("button", { name, exact: true });
 
 export async function checkResultsTable(page, scope) {
-  const root = scope.locator("native-results,station-table");
+  const root = scope.locator("station-table");
   const clock = page.clock;
   const press = async (name) => {
     await button(root, name).press("Enter");

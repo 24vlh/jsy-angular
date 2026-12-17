@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Schedule } from "../projects/docs/src/examples/review/schedule.js";
+import { Schedule } from "../projects/docs/src/examples/review/report-schedule.service.ts";
 import { expired, sameReview } from "../projects/jsy-angular/src/operations/review-state.ts";
 
 test("the entire decision must still match, even with a recycled ID", () => {

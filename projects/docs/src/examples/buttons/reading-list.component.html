@@ -1,0 +1,29 @@
+<form class="jsy-stack" (submit)="toggle($event)">
+  <svg aria-hidden="true" width="100%" viewBox="0 0 640 144">
+    <rect width="640" height="144" rx="8" fill="#c6e2eb"/>
+    <circle cx="470" cy="57" r="37" fill="#fff2c7"/>
+    <path d="M0 64L108 35L235 70L320 55L420 74L640 42V115H0Z" fill="#82a7b3"/>
+    <path d="M0 76H640V136Q640 144 632 144H8Q0 144 0 136Z" fill="#276785"/>
+    <path d="M370 88H534M394 103H510M424 121H487M131 122H224" stroke="#abd3d8" stroke-width="3"/>
+    <path d="M0 88H318V97H0M32 93V136M144 93V123M255 93V114M301 93V110" fill="#19344a" stroke="#19344a" stroke-width="8"/>
+    <path d="M85 88V49H143V88Z" fill="#fff3dc"/>
+    <path d="M74 50L114 25L154 50Z" fill="#b13d24"/>
+    <path d="M110 88V64H122V88M285 88V34H268" fill="none" stroke="#19344a" stroke-width="5"/>
+  </svg>
+  <div class="jsy-cluster">
+    <div>
+      <h3>A walk along the pier</h3>
+      <span role="status">{{ busy() ? "Updating list…" : saved() ? "Saved to reading list" : "6 min read" }}</span>
+    </div>
+    <div>
+      <button jsyButton type="submit" [variant]="saved() ? 'default' : 'primary'"
+        [busy]="busy()" [disabled]="locked()">
+        {{ saved() ? "Remove from list" : "Save for later" }}
+      </button>
+    </div>
+  </div>
+  <label class="jsy-choice">
+    <input #lock type="checkbox" class="jsy-checkbox" (change)="locked.set(lock.checked)">
+    Make list read-only
+  </label>
+</form>

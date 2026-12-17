@@ -156,7 +156,7 @@ const routes: Routes = [
     component,
     title: `${label} · JSY Angular`,
   })),
-  { path: "", pathMatch: "full", redirectTo: "dialogs" },
+  { path: "", pathMatch: "full", redirectTo: "start" },
   { path: "**", redirectTo: "start" },
 ];
 

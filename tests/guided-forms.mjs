@@ -200,7 +200,7 @@ export async function checkGuidedForm(page, scope) {
   await act("Continue");
   assert.equal(await folder.inputValue(), "North desk");
   await review();
-  const outside = scope.locator("guide-source summary");
+  const outside = scope.getByRole("button", { name: /^Code for / });
   await outside.focus();
   await wait(1300);
   assert.ok(await focused(outside));

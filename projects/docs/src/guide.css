@@ -1,4 +1,4 @@
-/* Only the guide chrome and comparison layout live here. */
+/* Only the guide chrome and manual layout live here. */
 .guide {
   display: block;
   min-block-size: 100dvh;
@@ -17,15 +17,13 @@
 }
 .guide-row,
 .guide-swatches,
-.guide-size,
-.guide-example-title {
+.guide-size {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--jsy-gap-inline);
 }
-.guide-row,
-.guide-example-title {
+.guide-row {
   justify-content: space-between;
 }
 .guide-mobile,
@@ -99,45 +97,9 @@
   min-inline-size: 0;
   margin-inline: auto;
 }
-.guide-example-title {
-  padding: var(--jsy-gap-inline) var(--jsy-gap);
-  background: var(--jsy-color-surface-soft);
-  border-radius: var(--jsy-radius-panel) var(--jsy-radius-panel) 0 0;
-  border-block-end: 1px solid var(--jsy-color-border);
-}
-.guide-example-body {
-  padding: var(--jsy-gap);
-  flex: auto;
-  min-inline-size: 0;
-}
-.guide-example-code {
-  padding-inline: var(--jsy-gap);
-}
-.guide-example-title h2,
 .guide-doc-title {
   margin-block: 0;
   font-size: var(--jsy-type-heading);
-}
-.guide-source {
-  border-block-start: 1px solid var(--jsy-color-border);
-  padding-block: var(--jsy-row-padding);
-}
-.guide-example-body:has(.jsy-disclosure:last-child) + .guide-example-code .guide-source {
-  border-block-start: 0;
-  padding-block-start: 0;
-}
-.guide-source > summary {
-  font-weight: 600;
-  color: var(--jsy-color-action);
-}
-.guide-source[open] > summary {
-  margin-block-end: var(--jsy-gap-inline);
-}
-.guide-code-status {
-  color: var(--jsy-color-text-muted);
-}
-.guide-code-status:empty {
-  display: none;
 }
 @media (min-width: 70rem) and (min-height: 34rem) {
   .guide-body {
@@ -188,4 +150,20 @@
   .guide-colour input {
     opacity: 1;
   }
+}
+
+.guide .jsy-manual__examples {
+  margin-block-end: 0;
+}
+
+guide-implementation {
+  display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+guide-implementation > p {
+  margin-bottom: var(--jsy-gap);
+}
+.jsy-manual__body guide-implementation .jsy-code__source {
+  max-block-size: 27rem;
 }

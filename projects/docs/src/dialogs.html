@@ -1,20 +1,66 @@
-<h1>Dialogs</h1>
-<p>Keep an edit open until the user finishes or discards it. Try either editor. Change the title and press Escape, then save. The first save fails on purpose so you can retry.</p>
-<guide-comparison example="dialogs">
-  <native-dialogs native/>
-  <report-editor angular/>
-  <h2 class="guide-doc-title">How dismissal works</h2>
-  <div>
-    <p>Escape and Cancel both ask the application to close the dialog. With unsaved changes, the application keeps the draft open and offers <strong>Keep editing</strong> and <strong>Discard changes</strong>. Accepting a close returns focus to <strong>Edit title</strong>.</p>
-    <p>During a save, the title is read-only and the buttons are disabled. Retry uses the draft that stayed in the dialog. Each editor keeps its own title until you leave this page.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyDialog inputs, outputs and focus</summary>
-      <div class="jsy-disclosure__body">
-        <p>Apply <code>jsyDialog</code> to a native dialog. Set <code>opened</code> and the heading ID in <code>titleId</code>. Use <code>descriptionId</code> for a short description.</p>
-        <p>Tab and Shift+Tab move within the modal. <code>initialFocus</code> points to a control inside it. The browser supplies the default focus. Provide a focusable <code>returnTarget</code> in case the opener disappears.</p>
-        <p><code>closeRequested</code> emits <code>cancel</code> for native cancellation and <code>button</code> for <code>requestClose()</code>. Leave <code>opened</code> true to decline. Setting it to false closes the dialog and emits <code>closed</code>.</p>
-        <p>Use a normal submit handler with <code>preventDefault()</code>. Direct calls to <code>close()</code>, the native <code>open</code> attribute and <code>method="dialog"</code> bypass the controlled flow.</p>
-      </div>
-    </details>
+<h1 class="jsy-manual__title">Dialogs</h1>
+<p>Show details, ask for confirmation or edit a draft without leaving the current view.</p>
+<guide-imports example="dialogs">
+  <div class="jsy-manual__examples">
+    <section guideExample example="dialogs" entry="sync-details.component.ts"
+      heading="Open and dismiss"
+      instructions="Open the sync summary. Done and Escape both request dismissal and return focus to Sync details.">
+      <sync-details/>
+    </section>
+    <section guideExample example="dialogs" entry="confirm.ts"
+      heading="Confirm a destructive action"
+      instructions="Focus starts on Keep uploads. Clear the queue to move focus to Undo and restore the three entries.">
+      <clear-queue/>
+    </section>
+    <section guideExample example="dialogs" entry="filter.ts"
+      heading="Filter a device list"
+      instructions="Open the drawer and select offline devices. Cancel keeps the current list. Apply filter shows the matching drive.">
+      <device-filter/>
+    </section>
+    <section guideExample example="dialogs"
+      heading="Edit a report"
+      instructions="Change the title and save. The first attempt deliberately fails. Retry keeps the edited value and commits it locally.">
+      <report-editor/>
+    </section>
   </div>
-</guide-comparison>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build the <strong>Open and dismiss</strong> example. Show a sync summary in a modal and return focus to the button that opened it.</p>
+    <guide-implementation example="dialogs" entry="sync-details.component.ts"/>
+    <p>The <code>open</code> signal starts at <code>false</code>. Sync details sets it to <code>true</code>. The <code>[opened]</code> binding tells <code>JsyDialog</code> to open the modal.</p>
+    <p><code>#details="jsyDialog"</code> gives the template a reference to the directive. Done calls <code>details.requestClose()</code>. Both Done and Escape emit <code>closeRequested</code>. Setting <code>open</code> to <code>false</code> accepts the request.</p>
+    <p>Match <code>titleId</code> and <code>descriptionId</code> to the IDs of the heading and summary. If you place multiple dialogs on one page, give each pair unique IDs.</p>
+    <p><strong>Check the result.</strong> Focus Sync details and press Enter. Press Escape, then open the dialog again and choose Done. Focus should return to Sync details both times.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Edit a report without losing a draft.</strong> Keep the last saved title on the page while a dialog holds the working copy. A failed save leaves the editor open for another attempt.</p>
+    <ol>
+      <li>Create a <code>report-editor</code> folder next to the parent component. Save the component, template and service below in that folder.</li>
+      <li>The <strong>component</strong> decides whether a close request is safe. The <strong>template</strong> connects the field, errors and actions. The <strong>service</strong> owns the accepted title. Its first request fails deliberately so you can test recovery.</li>
+      <li>Import <code>ReportEditor</code> from <code>./report-editor/report-editor.component</code> in the parent and add it to <code>imports</code>. Render <code>&lt;report-editor /&gt;</code> inside a <code>.jsy</code> container.</li>
+    </ol>
+    <guide-implementation example="dialogs"/>
+    <p><strong>Check the result.</strong> Change the title and press Escape. Keep editing should retain the draft. Save title should show a failure. Retry should update the heading, close the dialog and return focus to Edit title.</p>
+    <h2>JsyDialog API</h2>
+    <p>Selector <code>dialog[jsyDialog]</code>. Export name <code>jsyDialog</code>. A template reference such as <code>#panel="jsyDialog"</code> points to the directive.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[opened]</code></td><td><code>boolean</code>, required. After rendering, true opens the modal and false closes it. Keep your signal as the single source of truth.</td></tr>
+        <tr><td><code>titleId</code></td><td><code>string</code>, required. ID of the visible heading used for <code>aria-labelledby</code>.</td></tr>
+        <tr><td><code>descriptionId</code></td><td><code>string | null</code>, default <code>null</code>. ID of a short description for <code>aria-describedby</code>. Omit for complex content that should be read in sequence.</td></tr>
+        <tr><td><code>[initialFocus]</code></td><td><code>HTMLElement | null</code>, default <code>null</code>. Pass a focusable element inside the dialog. Otherwise the browser selects the initial target.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td><code>HTMLElement | null</code>, default <code>null</code>. Fallback if the original opener is gone or disabled. Keep this target visible after dismissal.</td></tr>
+        <tr><td><code>requestClose()</code></td><td><code>void</code>. While open, requests dismissal with reason <code>button</code>. It does not change the opened input.</td></tr>
+        <tr><td><code>(closeRequested)</code></td><td><code>JsyCloseReason</code>. Receives <code>cancel</code> for native cancellation, including Escape, or <code>button</code> for a request from the directive method.</td></tr>
+        <tr><td><code>(closed)</code></td><td><code>void</code>. Fires after the directive closes an open dialog and attempts to return focus. Use for cleanup.</td></tr>
+      </tbody>
+    </table>
+    <h2>Protect an edit</h2>
+    <p>Keep a saved value and a separate draft. The editor copies the title into the draft on open. On Cancel or Escape it checks for changes, offers a discard choice and keeps the text available for editing.</p>
+    <p>In the submit handler call <code>preventDefault()</code>, reject empty or unchanged titles and block repeat saves. While saving, keep the input read-only and decline dismissal. A failed request preserves the draft. A successful request updates the title before closing.</p>
+    <p>For a real save, replace the simulated delay and first-attempt error with your application’s request. Commit the returned title only after success. The drawer uses the same decision pattern for filter changes. Its checkbox also needs <code>components/choice.css</code> and the device indicators need <code>components/status.css</code>.</p>
+    <h3>Focus and small screens</h3>
+    <p>Check Tab and Shift+Tab inside the modal. For a destructive choice, put initial focus on the safe action. The queue example disables the opener, so it supplies Undo as the fallback. For a tall editor use <code>jsy-dialog--scroll</code> and place the scrollable <code>.jsy-dialog__body</code> between the header and footer.</p>
+    <p>Avoid binding the native <code>open</code> attribute, calling <code>close()</code> directly or submitting with <code>method="dialog"</code>. These paths bypass the application’s dismissal decision.</p>
+  </article>
+</guide-imports>

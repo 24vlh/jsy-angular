@@ -1,0 +1,55 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster" style="justify-content:space-between">
+    <div>
+      <h3 #fallback tabindex="-1">{{ title() }}</h3>
+      <span role="status">{{ phase() === "saved" ? "Title saved in this example." : "Station 04 · Daily report" }}</span>
+    </div>
+    <div>
+      <button jsyButton type="button" variant="primary" aria-haspopup="dialog"
+        (click)="edit()">Edit title</button>
+    </div>
+  </div>
+  <div class="jsy-cluster">
+    <svg aria-hidden="true" class="jsy-sparkline" viewBox="0 0 96 40">
+      <path class="jsy-trend__area" d="M0 31L16 17L32 23L48 25L64 10L80 16L96 5V40H0Z"/>
+      <path class="jsy-trend__line" d="M0 31L16 17L32 23L48 25L64 10L80 16L96 5"/>
+    </svg>
+    <strong>2.1 m</strong>
+    <span>Water level rising</span>
+  </div>
+</div>
+
+<dialog jsyDialog #editor="jsyDialog" [opened]="opened()"
+  titleId="report-heading" descriptionId="edit-title-hint"
+  [initialFocus]="field" [returnTarget]="fallback" (closeRequested)="requestClose()">
+  <form (submit)="save($event)">
+    <header class="jsy-dialog__header">
+      <h2 class="jsy-dialog__title" id="report-heading">Edit report title</h2>
+    </header>
+    <div class="jsy-dialog__body jsy-stack">
+      <jsy-field controlId="edit-title" label="Report title" hint="Use up to 60 characters.">
+        <input jsyFieldControl #field class="jsy-text-input" required maxlength="60"
+          [value]="draft()" [readOnly]="pending()" (input)="change(field.value)">
+      </jsy-field>
+      @if (confirmDiscard()) {
+        <p role="alert">You have unsaved changes. Keep editing or discard them.</p>
+      }
+      @if (phase() === "failed") {
+        <p class="jsy-field__error" role="alert">Save failed. Your draft is still here.</p>
+      }
+      @if (pending()) { <span role="status">Saving title…</span> }
+    </div>
+    <footer class="jsy-dialog__footer">
+      @if (confirmDiscard()) {
+        <button jsyButton type="button" variant="negative" (click)="opened.set(false)">Discard changes</button>
+        <button jsyButton type="button" (click)="confirmDiscard.set(false); field.focus()">Keep editing</button>
+      } @else {
+        <button jsyButton type="button" [disabled]="pending()" (click)="editor.requestClose()">Cancel</button>
+      }
+      <button jsyButton type="submit" variant="primary" [busy]="pending()"
+        [disabled]="!draft().trim() || draft().trim() === title()">
+        {{ phase() === "failed" ? "Retry" : "Save title" }}
+      </button>
+    </footer>
+  </form>
+</dialog>

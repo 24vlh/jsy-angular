@@ -1,27 +1,77 @@
-<h1>Sortable results</h1>
-<p>Choose <strong>Reports</strong> twice to bring the busiest stations to the top. Open <strong>page 2</strong> and search for <strong>Pier</strong>. The table, count, current page and sort arrow update together when the results arrive.</p>
-<guide-comparison example="records">
-  <native-results native/>
-  <station-table angular/>
-  <h2 class="guide-doc-title">Keep the last confirmed results in view</h2>
-  <div>
-    <p>Each example has its own search and displays up to four readings per page. The first sort on a new column is ascending. Searching or sorting starts at page 1. On a narrow screen, scroll the table sideways to reach every column.</p>
+<h1 class="jsy-manual__title">Sortable results</h1>
+<p>Make a table sortable and pageable. Keep the range, sort indicator and rows tied to the same accepted query.</p>
+<guide-imports example="records">
+  <div class="jsy-manual__examples">
+    <section guideExample example="records" entry="file-table.component.ts"
+      heading="Sort files by size"
+      instructions="Select Size to reverse the sort. Read the direction on the column heading.">
+      <file-table/>
+    </section>
+    <section guideExample example="records" entry="page-results.ts"
+      heading="Page through an album"
+      instructions="Use Next, then return to the first pair. The displayed range follows the page.">
+      <page-results/>
+    </section>
+    <section guideExample example="records" class="jsy-manual__example--wide"
+      heading="Search and recover a result window"
+      instructions="Search for pier. Sort the results, simulate a failed request and retry without losing the last accepted table.">
+      <station-table/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Sort files by size</strong>. The <code>jsySort</code> directive emits its field through the result window. Use one signal to calculate both the row order and the matching sort metadata. This example fits on one page.</p>
+    <guide-implementation example="records" entry="file-table.component.ts"/>
+    <p><strong>Check the result.</strong> Activate Size twice. The larger file moves to the top and then returns to the bottom. The heading announces the same order as the rows.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Search and recover a result window.</strong> The service handles queries, retries and late replies. The component publishes each accepted window in one update. The template separates the draft search term from the current result summary.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>station-table</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>StationTable</code> from <code>./station-table/station-table.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;station-table /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="records"/>
+    <h2>JsyResultWindow API</h2>
+    <p>Selector <code>jsy-result-window</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyResultSnapshot | null</code> · Required. Accepted range, sort and page targets. Pass null before the first result.</td></tr>
+        <tr><td><code>[state]</code></td><td><code>JsyResultState&lt;Request&gt;</code> · Required. Use ready, loading or failed. Include a message and request during loading or failure.</td></tr>
+        <tr><td><code>[regionLabel]</code></td><td><code>string</code> · Required. Name the scrollable region that contains the table.</td></tr>
+        <tr><td><code>[navigationLabel]</code></td><td><code>string</code> · Required. Name this set of pagination controls.</td></tr>
+        <tr><td><code>[pageLabel]</code></td><td><code>(page: number) =&gt; string</code> · Required. Return an accessible label for each page number.</td></tr>
+        <tr><td><code>[previousLabel]</code></td><td><code>string</code> · Required. Text for the preceding page action.</td></tr>
+        <tr><td><code>[nextLabel]</code></td><td><code>string</code> · Required. Text for the following page action.</td></tr>
+        <tr><td><code>[retryLabel]</code></td><td><code>string</code> · Required. Label for retrying the failed request.</td></tr>
+        <tr><td><code>[cancelLabel]</code></td><td><code>string</code> · Required. Label for cancelling the pending request.</td></tr>
+        <tr><td><code>(sortRequested)</code></td><td><code>string</code> · Event. Sort by this field and publish the accepted rows and sort indicator together.</td></tr>
+        <tr><td><code>(pageRequested)</code></td><td><code>number</code> · Event. Load this page number. Keep the previous rows until its replacement is ready.</td></tr>
+        <tr><td><code>(retryRequested)</code></td><td><code>Request</code> · Event. Retry the failed request using the original query and scope.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td><code>Request</code> · Event. Cancel only this pending request. Invalidate late replies.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsySort API</h2>
+    <p>Selector <code>th[jsySort]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsySort]</code></td><td><code>string</code> · Required. Field name for the column. Use the same key in the snapshot’s sort object.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keep the last confirmed results in view</h2>
+    <p>The application has its own search and displays up to four readings per page. The first sort on a new column is ascending. Searching or sorting starts at page 1. On a narrow screen, scroll the table sideways to reach every column.</p>
     <h3>Try a delayed or failed request</h3>
     <ol>
-      <li>Choose <strong>Clear</strong> and wait for all 11 stations. Set <strong>Next reply</strong> to <strong>Slow (6 seconds)</strong> and open page 2. Search for <strong>Bay</strong> before the page arrives. The three bays stay visible when the older reply arrives.</li>
-      <li>With Bay still active, set the next reply to Slow again and search for <strong>Pier</strong>. Choose <strong>Cancel</strong>. The search returns to Bay and the three readings stay in place.</li>
-      <li>Set the next reply to <strong>Failure</strong> and choose <strong>Level (m)</strong>. The previous order stays visible. Choose <strong>Retry</strong> to apply the requested order.</li>
-      <li>Search for <strong>Hill</strong> to see an empty result. Choose <strong>Clear</strong> to bring the stations back.</li>
+      <li>Set <strong>Next reply</strong> to <strong>Slow (6 seconds)</strong> and choose page 2. Choose <strong>Cancel</strong> before the reply arrives. The first page and its range stay in place.</li>
+      <li>Choose <strong>Failure</strong> and sort by <strong>Reports</strong>. The table keeps its last accepted order and offers <strong>Retry</strong>.</li>
+      <li>Choose <strong>Retry</strong>. The example simulates a failure only once. The new rows and the sort arrow now update together.</li>
     </ol>
-    <details class="jsy-disclosure">
-      <summary>JsyResultWindow and JsySort</summary>
-      <div class="jsy-disclosure__body">
-        <p>Project a native table with a caption and row headers. Add <code>jsySort</code> to each sortable column header and supply the field name. The component adds a button and sets <code>aria-sort</code> on the accepted column.</p>
-        <p>Supply a <code>JsyResultSnapshot</code> with the range <code>summary</code>, optional <code>description</code>, <code>total</code>, <code>sort</code>, current <code>page</code>, visible page numbers in <code>pages</code> and the <code>previous</code> and <code>next</code> targets. Use null for absent targets or for the snapshot before the first result. A total of zero hides the table. Include recovery advice in the summary.</p>
-        <p>Provide <code>regionLabel</code>, <code>navigationLabel</code>, a <code>pageLabel</code> function and labels for Previous, Next, Retry and Cancel. Handle <code>sortRequested</code> by field and <code>pageRequested</code> by number. An accepted page change focuses the current page button if focus is still in the pager.</p>
-        <p>Pass a separate <code>JsyResultState</code> with kind <code>ready</code>, <code>loading</code> or <code>failed</code>. For loading and failure, include a message and the request. The <code>cancelRequested</code> and <code>retryRequested</code> events return that request. Check its identity before acting on it.</p>
-        <p>The host supplies the query rules and rows. Accept only the latest reply and update the rows and snapshot in one operation. Copy <code>stations.js</code> with either example to run the local simulation. Without scripts, the HTML lists all readings.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyResultWindow and JsySort</h3>
+    <p>Place a <code>table</code> directly inside <code>jsy-result-window</code>. Only this element projects into the scrollable region. Give it a caption and row headers. Add <code>jsySort</code> to each sortable column header and supply the field name. The component adds a button and sets <code>aria-sort</code> on the accepted column.</p>
+    <p>Supply a <code>JsyResultSnapshot</code> with the range <code>summary</code>, optional <code>description</code>, <code>total</code>, <code>sort</code>, current <code>page</code>, visible page numbers in <code>pages</code> and the <code>previous</code> and <code>next</code> targets. Use null for absent targets or for the snapshot before the first result. A total of zero hides the table. Include recovery advice in the summary.</p>
+    <p>Provide <code>regionLabel</code>, <code>navigationLabel</code>, a <code>pageLabel</code> function and labels for Previous, Next, Retry and Cancel. Handle <code>sortRequested</code> by field and <code>pageRequested</code> by number. An accepted page change focuses the current page button if focus is still in the pager.</p>
+    <p>Pass a separate <code>JsyResultState</code> with kind <code>ready</code>, <code>loading</code> or <code>failed</code>. For loading and failure, include a message and the request. The <code>cancelRequested</code> and <code>retryRequested</code> events return that request. Check its identity before acting on it.</p>
+    <p>The host supplies the query rules and rows. Accept only the latest reply and update the rows and snapshot in one operation.</p>
+  </article>
+</guide-imports>

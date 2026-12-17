@@ -1,0 +1,5 @@
+<div class="jsy-stack">
+  <div><button jsyButton #saveButton type="button" (click)="save()">Save draft</button></div>
+  <jsy-announcements label="Draft activity" [returnTarget]="saveButton" [entries]="messages()"
+    (dismissRequested)="messages.set([])" />
+</div>

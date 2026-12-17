@@ -1,18 +1,65 @@
-<h1>Buttons</h1>
-<p>Save an article to a reading list. The button blocks a second submission while the change is pending. Select <strong>Disable this button</strong> during the update to keep it disabled afterwards.</p>
-<guide-comparison example="buttons">
-  <native-buttons native/>
-  <reading-list angular/>
-  <h2 class="guide-doc-title">Activation and busy states</h2>
-  <div>
-    <p>Activate the button with Enter or Space. The native form submits once. Save and remove change only the example you used. No account or network request is involved.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyButton inputs and events</summary>
-      <div class="jsy-disclosure__body">
-        <p>Apply <code>jsyButton</code> to a button. Set its native <code>type</code> explicitly. Give icon-only buttons a name with <code>aria-label</code>.</p>
-        <p><code>variant</code> accepts <code>default</code>, <code>primary</code>, <code>quiet</code>, <code>ink</code> or <code>negative</code>. Choose <code>negative</code> for destructive actions such as Discard edits. Name what the user will lose. Both <code>busy</code> and <code>disabled</code> default to false. Either disables activation. Busy also sets <code>aria-busy</code>.</p>
-        <p>Use a native click or form submit handler. The application supplies the action, its status and any recovery message. Changing an input never queues a click.</p>
-      </div>
-    </details>
+<h1 class="jsy-manual__title">Buttons</h1>
+<p>Run a command, toggle a setting or prevent repeat submissions with JsyButton.</p>
+<guide-imports example="buttons">
+  <div class="jsy-manual__examples">
+    <section guideExample example="buttons" entry="print-copies.component.ts"
+      heading="Limit a command"
+      instructions="Add copies up to five. Reset becomes available after the first change.">
+      <print-copies/>
+    </section>
+    <section guideExample example="buttons" entry="pin.ts"
+      heading="Toggle a preference"
+      instructions="Pin the panel and unpin it. The label stays the same while the pressed state and status change.">
+      <pin-panel/>
+    </section>
+    <section guideExample example="buttons" entry="batch.ts"
+      heading="Archive selected drafts"
+      instructions="Select one or more drafts to enable Archive. Restore all brings the archived drafts back.">
+      <archive-drafts/>
+    </section>
+    <section guideExample example="buttons"
+      heading="Reading list"
+      instructions="Make the list read-only during a save. The button stays disabled after the update until you allow edits.">
+      <reading-list/>
+    </section>
   </div>
-</guide-comparison>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build the <strong>Limit a command</strong> example. Let someone choose up to five copies and reset the count to one. Each button becomes unavailable when its action would have no effect.</p>
+    <guide-implementation example="buttons" entry="print-copies.component.ts"/>
+    <p><code>copies()</code> reads the current count. <code>copies.update(add)</code> passes that count to <code>add</code> and stores the result. Reset uses <code>copies.set(1)</code>. The output and both <code>[disabled]</code> bindings update from the same signal.</p>
+    <p><code>JsyButton</code> applies the variant and disables the native button. Use <code>type="button"</code> for these commands so they work inside a form without submitting it.</p>
+    <p><strong>Check the result.</strong> Reset starts disabled. Choose Add copy four times. At 5 of 5, Add copy should be disabled. Choose Reset to return to 1 of 5 and enable Add copy again.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Save an article for later.</strong> The form accepts a single submission. While the save is pending you can make the list read-only. When the request finishes, the button reflects both the result and the current permission.</p>
+    <ol>
+      <li>Create a <code>reading-list</code> folder next to the parent component. Save the three files below there with the names shown.</li>
+      <li>The <strong>component</strong> injects <code>ReadingListService</code> and holds the read-only preference. The <strong>template</strong> connects the submit button and the status text to signals. The <strong>service</strong> keeps the article IDs and ignores duplicate saves.</li>
+      <li>Import <code>ReadingList</code> from <code>./reading-list/reading-list.component</code> in the parent and add it to <code>imports</code>. Render <code>&lt;reading-list /&gt;</code> inside a <code>.jsy</code> container.</li>
+    </ol>
+    <guide-implementation example="buttons"/>
+    <p><strong>Check the result.</strong> Save for later should change to Remove from list. Make the list read-only during a save and the new action should stay disabled until you allow edits.</p>
+    <h2>JsyButton API</h2>
+    <p>Selector <code>button[jsyButton]</code>. The directive applies the base <code>.jsy-button</code> class and maps these inputs to the native element.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>variant</code></td><td><code>JsyButtonVariant</code>. Defaults to <code>default</code>. Use <code>primary</code> for the main action, <code>quiet</code> for a supporting command, <code>ink</code> for a neutral fill or <code>negative</code> for a destructive action.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code>, initially <code>false</code>. Disables native activation while an application condition prevents the action.</td></tr>
+        <tr><td><code>[busy]</code></td><td><code>boolean</code>, initially <code>false</code>. Sets <code>aria-busy="true"</code>, shows the CSS spinner and disables the button. Clearing busy respects the current disabled input.</td></tr>
+        <tr><td><code>(click)</code></td><td>Native <code>MouseEvent</code> handled by your component. The directive has no custom outputs. Enter and Space work without key handlers.</td></tr>
+        <tr><td><code>[attr.aria-pressed]</code></td><td>Native toggle state. Bind a boolean and keep the label constant. Omit for a one-time command.</td></tr>
+      </tbody>
+    </table>
+    <h2>Save once and recover</h2>
+    <p>The service is provided by the reading list component. Its data lasts until that component is destroyed. To share saved articles between pages, provide the service at a common parent and use a stable article ID for each card.</p>
+    <p>The reading list keeps <code>busy</code>, <code>locked</code> and <code>saved</code> separate. A simulated delay lets you see what happens if a permission changes during the save. Each panel keeps its own state until you leave the page.</p>
+    <ol>
+      <li>Prevent the native form submission. Return early if the action is already running or locked. Set busy before starting the request.</li>
+      <li>Update the saved state only after success. On failure keep the old value and explain how to retry in the status region.</li>
+      <li>Clear busy in a <code>finally</code> block. Leave the permissions signal untouched. Cancel outstanding timers or requests when the host is destroyed.</li>
+    </ol>
+    <h3>Icons and destinations</h3>
+    <p>The pin example also needs <code>components/icon.css</code>. For a square icon-only action add <code>class="jsy-button--icon"</code>, provide an <code>aria-label</code> and hide the SVG from assistive technology. For navigation use an anchor with an <code>href</code> or Angular’s <code>routerLink</code>.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,13 @@
+<jsy-result-window regionLabel="Files" navigationLabel="File pages"
+  previousLabel="Previous" nextLabel="Next" retryLabel="Retry" cancelLabel="Cancel"
+  [pageLabel]="pageLabel" [snapshot]="view()" [state]="{kind:'ready'}" (sortRequested)="reverse()">
+  <table class="jsy-table">
+    <caption>Project files</caption>
+    <thead><tr><th>File</th><th jsySort="size">Size (KB)</th></tr></thead>
+    <tbody>
+      @for (row of rows(); track row.name) {
+        <tr><th scope="row">{{row.name}}</th><td>{{row.size}}</td></tr>
+      }
+    </tbody>
+  </table>
+</jsy-result-window>

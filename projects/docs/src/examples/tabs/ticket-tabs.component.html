@@ -1,0 +1,7 @@
+<jsy-tabs idPrefix="ticket" label="Ticket views" [items]="tabs"
+  [activeId]="active()" (selectionRequested)="active.set($event)">
+  <ng-template let-tab>
+    @if (tab.id === 'details') { <p>Ticket 42 · Awaiting review</p> }
+    @else { <p>Today at 10:15 · Assigned to support</p> }
+  </ng-template>
+</jsy-tabs>

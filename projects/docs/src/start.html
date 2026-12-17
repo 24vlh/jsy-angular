@@ -1,32 +1,34 @@
-<h1>Getting started</h1>
-<p>JSY Angular adds interaction to native controls styled by JSY CSS. Compare the examples at the same size, then open the code beneath each one to copy its template and behaviour.</p>
-<div class="jsy-cluster">
-  <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-  <a class="jsy-button jsy-button--primary" routerLink="/dialogs">Try the report editor</a>
-  <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-  <a class="jsy-button" routerLink="/buttons">Compare buttons</a>
-  <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-  <a class="jsy-button" routerLink="/display">Adjust two previews</a>
+<h1 class="jsy-manual__title">Getting started</h1>
+<p>Build your first Angular control with JSY CSS, then see how a single part of the page can use its own spacing.</p>
+<div class="jsy-manual__examples">
+  <section guideExample example="buttons" entry="print-copies.component.ts" heading="Run a command"
+    instructions="Choose Add copy four times. The control stops at five. Reset restores one copy.">
+    <print-copies/>
+  </section>
+  <section guideExample example="display" entry="compact-tools.ts" heading="Keep one toolbar compact"
+    instructions="Switch the guide between Regular and Compact. This group keeps its spacing and follows the selected theme.">
+    <compact-tools/>
+  </section>
 </div>
-<p>Try
-  <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-  <a class="jsy-link" routerLink="/notifications">results that arrive together</a> or
-  <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-  <a class="jsy-link" routerLink="/tabs">close a tab while it loads</a>. The examples show how to keep focus in the current task.</p>
-<h2 class="guide-doc-title">Run the preview</h2>
-<p>Use the Angular repository’s Node and pnpm versions. The commands below fetch and verify the pinned CSS build and start the guide with the two preview archives. Neither package has a registry release.</p>
-<pre class="jsy-code jsy-code__source"><code>pnpm install --frozen-lockfile --ignore-scripts
-pnpm css
-pnpm dev</code></pre>
-<h2 class="guide-doc-title">Use one CSS installation</h2>
-<p>Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the smaller imports listed on each page. The optional <code>fonts.css</code> supplies the guide typeface. Apply <code>class="jsy"</code> to the containing surface.</p>
-<div class="jsy-card" [jsySurface]="{density:'compact'}">
-  <div class="jsy-card__body">
-    <h3>Compact example</h3>
-    <p>Change the theme above and the colour follows it. This surface keeps compact spacing even when the guide uses regular spacing.</p>
+<article class="jsy-manual__body">
+  <h2>Quick implementation</h2>
+  <p>Start with a standalone Angular component. The counter uses <code>JsyButton</code> for each action and one signal for both the displayed count and the two disabled states.</p>
+  <guide-implementation example="buttons" entry="print-copies.component.ts"/>
+  <h2>Choose a pattern</h2>
+  <p>Use a directive on an existing control when you need its native behaviour. Choose a component when several controls share focus, state or keyboard commands.</p>
+  <ul>
     <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-    <a class="jsy-button jsy-button--primary" routerLink="/fields">Try a labelled field</a>
-    <pre class="jsy-code jsy-code__source"><code>&lt;section class="jsy" data-jsy-density="compact"&gt;…&lt;/section&gt;</code></pre>
-  </div>
-</div>
-<p>The display settings stay in this browser when storage is available. Reset restores the guide defaults. Example data lasts only while you are on the page.</p>
+    <li><a class="jsy-link" routerLink="/buttons">Buttons</a> covers a command, a toggle and a pending save.</li>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <li><a class="jsy-link" routerLink="/fields">Labelled fields</a> connects validation errors to a field.</li>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <li><a class="jsy-link" routerLink="/dialogs">Dialogs</a> shows how to keep a draft when the user requests dismissal.</li>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <li><a class="jsy-link" routerLink="/records">Sortable results</a> keeps rows visible during a refresh and lets the user retry a failed request.</li>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <li><a class="jsy-link" routerLink="/display">Display settings</a> explains inheritance and local overrides.</li>
+  </ul>
+  <h2>Use the manual</h2>
+  <p>Choose <strong>Code</strong> on any example for its exact files. Quick implementation works on its own. Full implementation shows how the component, template and service work together. Use the API table for individual bindings and the imports section to load a smaller set of styles.</p>
+  <p>The toolbar stores your display settings in this browser when storage is available. The examples keep their data in memory while you are on the page.</p>
+</article>

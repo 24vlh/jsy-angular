@@ -1,22 +1,55 @@
-<h1>Review and confirmation</h1>
-<p>Check who will receive a report and how often before changing its schedule. Choose <strong>Review change</strong>, compare the two schedules and type <strong>Harbour</strong> to confirm. Each example runs in memory. No reports are sent.</p>
-<guide-comparison example="review">
-  <native-review native/>
-  <report-schedule angular/>
-  <h2 class="guide-doc-title">When a review can no longer be used</h2>
-  <div>
+<h1 class="jsy-manual__title">Review and confirmation</h1>
+<p>Show the exact change, affected target and consequences before accepting a command. Bind confirmation to the facts the person inspected.</p>
+<guide-imports example="review">
+  <div class="jsy-manual__examples">
+    <section guideExample example="review" entry="digest-review.component.ts" class="jsy-manual__example--wide"
+      heading="Review a delivery change"
+      instructions="Open the review and compare the frequencies. Cancel keeps the current setting. Confirm applies the proposed one.">
+      <digest-review/>
+    </section>
+    <section guideExample example="review" class="jsy-manual__example--wide"
+      heading="Check permissions and recover a missing reply"
+      instructions="Review delivery, then change the workspace or access during review. Try an uncertain reply and inspect the original attempt.">
+      <report-schedule/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Review a delivery change</strong>. Create a new immutable snapshot whenever the proposal changes. The host checks the emitted review ID against that snapshot and applies the proposed value only once.</p>
+    <guide-implementation example="review" entry="digest-review.component.ts"/>
+    <p><strong>Check the result.</strong> Cancel and check that Weekly remains current. Confirm the next review. It now reads Daily and a fresh review proposes Weekly.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Check permissions and recover a missing reply.</strong> The service tracks the last verified schedule and gives each proposal a new identity. The component publishes context changes. The template binds an unresolved attempt so the next action checks its status.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-schedule</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportSchedule</code> from <code>./report-schedule/report-schedule.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-schedule /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="review"/>
+    <h2>JsyReview API</h2>
+    <p>Selector <code>jsy-review</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[idPrefix]</code></td><td><code>string</code> · Required. Choose a unique, stable prefix for the IDs generated inside this instance.</td></tr>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyReviewSnapshot</code> · Required. Identify the proposed change, its actor and its consequences. Increase reviewId whenever the facts change.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>JsyReviewLabels</code> · Required. Supply the visible action names, messages and accessible label functions used by the component.</td></tr>
+        <tr><td><code>[attempt]</code></td><td><code>JsyReviewAttempt | null</code> · Default <code>null</code>. Supply a pending, unknown or checking attempt. Clear it after resolving the original operation.</td></tr>
+        <tr><td><code>[confirmVariant]</code></td><td><code>&quot;primary&quot; | &quot;negative&quot;</code> · Default <code>&quot;primary&quot;</code>. Use negative for destructive actions and primary for other confirmations.</td></tr>
+        <tr><td><code>(confirmRequested)</code></td><td><code>number</code> · Event. Recheck this review ID and the current permissions before committing the change.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td><code>void</code> · Event. Dismiss the proposal without changing the saved values.</td></tr>
+        <tr><td><code>(inspectRequested)</code></td><td><code>string</code> · Event. Look up the original uncertain attempt by ID.</td></tr>
+      </tbody>
+    </table>
+    <h2>When a review can no longer be used</h2>
     <p>Type the workspace name, then switch to <strong>Lagoon</strong> in the dialog and back to <strong>Harbour</strong>. The original scope stays visible. The previous confirmation is cleared. Cancel and open a fresh review. Try changing the account, access or revision as well.</p>
     <h3>Check the outcome</h3>
     <p>Choose <strong>Archive offline</strong> to see why delivery is blocked. With <strong>Change rejected</strong>, the last verified schedule stays in place. Correct the problem before trying again.</p>
     <p>With <strong>Lost reply</strong>, apply the schedule and note the attempt number. Choose <strong>Inspect attempt</strong> to read back that same request. Until it is verified, the previous schedule remains the last known value. Leaving this page resets the simulation.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyReview</summary>
-      <div class="jsy-disclosure__body">
-        <p>Give each instance a unique <code>idPrefix</code> and translated labels. Supply an immutable <code>JsyReviewSnapshot</code> with the target, actor, scope, revision, changes, consequences, blockers and permission. Set <code>phrase</code> for an exact, case-sensitive acknowledgement or omit it for a button confirmation. Never ask for a secret.</p>
-        <p>Use increasing non-negative integer review IDs. Issue a new ID whenever the facts change, even after switching back or after a rejected request. Optional <code>expiresAt</code> is an absolute deadline in milliseconds since the Unix epoch. Expiry can only block submission.</p>
-        <p>On <code>confirmRequested</code>, recheck the ID, permissions, scope, dependencies and deadline at the application boundary. Associate one attempt with the accepted request. Send <code>pending</code>, <code>unknown</code> or <code>checking</code> with an attempt ID and message. Handle <code>inspectRequested</code> by reading only that attempt. Clear it once the outcome is known. Keep unresolved attempts available across navigation in a real application.</p>
-        <p>Escape and Cancel emit <code>cancelRequested</code> before submission. The projected <code>jsyReviewOptions</code> field demonstrates changing conditions. Copy <code>schedule.js</code> with either example to run the simulation.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyReview</h3>
+    <p>Give each instance a unique <code>idPrefix</code> and translated labels. Supply an immutable <code>JsyReviewSnapshot</code> with the target, actor, scope, revision, changes, consequences, blockers and permission. Set <code>phrase</code> for an exact, case-sensitive acknowledgement or omit it for a button confirmation. Never ask for a secret.</p>
+    <p>Use increasing non-negative integer review IDs. Issue a new ID whenever the facts change, even after switching back or after a rejected request. Optional <code>expiresAt</code> is an absolute deadline in milliseconds since the Unix epoch. Expiry can only block submission.</p>
+    <p>On <code>confirmRequested</code>, recheck the ID, permissions, scope, dependencies and deadline at the application boundary. Associate one attempt with the accepted request. Send <code>pending</code>, <code>unknown</code> or <code>checking</code> with an attempt ID and message. Handle <code>inspectRequested</code> by reading only that attempt. Clear it once the outcome is known. Keep unresolved attempts available across navigation in a real application.</p>
+    <p>Escape and Cancel emit <code>cancelRequested</code> before submission. The projected <code>jsyReviewOptions</code> field demonstrates changing conditions.</p>
+  </article>
+</guide-imports>

@@ -1,19 +1,62 @@
-<h1>Labelled fields</h1>
-<p>Check an empty title to see how its hint and error work together. Then check <strong>BAY-01</strong> and change it to <strong>BAY-02</strong> before the reply arrives. Each field keeps its own result.</p>
-<guide-comparison example="fields">
-  <native-fields native/>
-  <report-fields angular/>
-  <h2 class="guide-doc-title">What to try</h2>
-  <div>
+<h1 class="jsy-manual__title">Labelled fields</h1>
+<p>Give a text box, select or textarea a visible name, persistent hint and an error that belongs to the field.</p>
+<guide-imports example="fields">
+  <div class="jsy-manual__examples">
+    <section guideExample example="fields" entry="folder-name.component.ts"
+      heading="Validate a folder name"
+      instructions="Leave the field blank and choose Create folder. Type a name to clear the error.">
+      <folder-name/>
+    </section>
+    <section guideExample example="fields" entry="caption-limit.ts"
+      heading="Keep a character count"
+      instructions="Type a caption. The field’s description includes the remaining character count.">
+      <caption-limit/>
+    </section>
+    <section guideExample example="fields" class="jsy-manual__example--wide"
+      heading="Check a report code asynchronously"
+      instructions="Check BAY-01 and then BAY-02 before the first reply. Only the current code can receive an error.">
+      <report-fields/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Validate a folder name</strong>. The matching <code>controlId</code> and projected <code>jsyFieldControl</code> connect the label to the input. The form handles submission once. A failed submission sets the error and returns focus to the input.</p>
+    <guide-implementation example="fields" entry="folder-name.component.ts"/>
+    <p><strong>Check the result.</strong> Submit spaces, then enter Notes and press Enter. The hint stays visible and the status reads Created Notes.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Check a report code asynchronously.</strong> The template keeps each field’s hint and error together. The component checks the title locally and numbers each code request. The service simulates replies arriving out of order and cancels outstanding timers when the form closes.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-fields</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportFields</code> from <code>./report-fields/report-fields.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-fields /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="fields"/>
+    <h2>JsyField API</h2>
+    <p>Selector <code>jsy-field</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[controlId]</code></td><td><code>string</code> · Required. Unique ID for the field. Reserve the same prefix for hint and error IDs.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Provide a meaningful, stable name for the control or region.</td></tr>
+        <tr><td><code>[hint]</code></td><td><code>string | null</code> · Default <code>null</code>. Persistent guidance linked to the input’s accessible description.</td></tr>
+        <tr><td><code>[error]</code></td><td><code>string | null</code> · Default <code>null</code>. Show a correction and mark the control invalid. Clear it with null.</td></tr>
+        <tr><td><code>hintId() / errorId()</code></td><td><code>string</code> · Method. Read the generated IDs for the description nodes.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyFieldControl API</h2>
+    <p>Selector <code>input[jsyFieldControl],select[jsyFieldControl],textarea[jsyFieldControl]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[aria-describedby]</code></td><td><code>string | null</code> · Default <code>null</code>. Space-separated IDs of extra descriptions. The directive keeps the hint and error links.</td></tr>
+      </tbody>
+    </table>
+    <h2>Using the complete example</h2>
     <p>Click a label to focus its input. Submit an empty field with Enter. Its error joins the permanent hint in the accessible description. Edit or clear the field and the hint stays in place.</p>
     <p>The code check simulates a slow rejection. Check the new code while the old request is pending. The old reply cannot mark the new value invalid, even if you clear the field and type the original code again.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyField and JsyFieldControl</summary>
-      <div class="jsy-disclosure__body">
-        <p>Give each <code>jsy-field</code> a unique <code>controlId</code> and a visible <code>label</code>. Project one input, select or textarea marked <code>jsyFieldControl</code>. The directive assigns its ID and links the optional <code>hint</code> and <code>error</code>. Leave the generated <code>-hint</code> and <code>-error</code> IDs free.</p>
-        <p>Supply additional description IDs with <code>aria-describedby</code>. Native attributes such as <code>required</code>, <code>readonly</code> and <code>disabled</code> stay on the control. Use its normal input, change and blur events.</p>
-        <p>The application supplies the validation rules, messages and focus after a failed submit. An edit or reset invalidates earlier checks. A delayed reply never moves focus.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyField and JsyFieldControl</h3>
+    <p>Give each <code>jsy-field</code> a unique <code>controlId</code> and a visible <code>label</code>. Project one input, select or textarea marked <code>jsyFieldControl</code>. The directive assigns its ID and links the optional <code>hint</code> and <code>error</code>. Leave the generated <code>-hint</code> and <code>-error</code> IDs free.</p>
+    <p>Supply additional description IDs with <code>aria-describedby</code>. Native attributes such as <code>required</code>, <code>readonly</code> and <code>disabled</code> stay on the control. Use its normal input, change and blur events.</p>
+    <p>The application supplies the validation rules, messages and focus after a failed submit. An edit or reset invalidates earlier checks. A delayed reply never moves focus.</p>
+  </article>
+</guide-imports>

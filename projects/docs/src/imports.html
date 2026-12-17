@@ -1,0 +1,15 @@
+<ng-content/>
+<section class="jsy-stack jsy-manual__body">
+  <div class="guide-row">
+    <h2 class="guide-doc-title">Imports for the complete example</h2>
+    <a class="jsy-link" href="http://127.0.0.1:4201/{{reference()}}.html">Local CSS reference ↗</a>
+  </div>
+  <div>
+    <p>These are the JSY imports used across the example files. Add directives and components to the standalone component’s <code>imports</code> array. Keep types in TypeScript.</p>
+    <pre class="jsy-code jsy-code__source"><code>{{code()}}</code></pre>
+  </div>
+  <div>
+    <p>Choose one CSS setup. If your application already loads <code>&#64;24vlh/jsy-css/all.css</code>, the styles are included. For a smaller build, place these imports in your global stylesheet.</p>
+    <pre class="jsy-code jsy-code__source"><code>@for (file of imports(); track file) {&#64;import "&#64;24vlh/jsy-css/{{file}}";{{"\n"}}}</code></pre>
+  </div>
+</section>

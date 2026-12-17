@@ -1,0 +1,40 @@
+@if (loading()) { <span role="status">Loading code…</span> }
+@if (failed()) {
+  <div role="alert">Could not load the source.
+    <button type="button" jsyButton (click)="load()">Try again</button>
+  </div>
+}
+@if (component(); as owner) {
+  @if (inDialog()) {
+    <p>Save {{files().length === 1 ? "this file" : "these files together"}} in your Angular app. Import <code>{{owner.name}}</code> from <code>{{owner.file}}</code>, add it to the parent’s <code>imports</code> and put <code>{{owner.tag}}</code> inside a <code>.jsy</code> container. Load <code>&#64;24vlh/jsy-css/all.css</code> once in your global stylesheet.</p>
+  } @else if (entry()) {
+    <ol>
+      <li>In an Angular app with both JSY packages installed, load <code>&#64;import "&#64;24vlh/jsy-css/all.css";</code> once in your global stylesheet.</li>
+      <li>Copy the <strong>HTML</strong> and <strong>TypeScript</strong> files below. Keep the filenames shown and save both beside your standalone parent component.</li>
+      <li>In the parent’s TypeScript file, add <code>{{owner.parentImport}}</code> and include <code>{{owner.name}}</code> in the component’s <code>imports</code> array.</li>
+      <li>In the parent template, add <code>&lt;div class="jsy"&gt;{{owner.tag}}&lt;/div&gt;</code>.</li>
+    </ol>
+  }
+  <ng-template #listing>
+    @if (current(); as file) {
+      <div class="jsy-code">
+        <div class="jsy-code__header">
+          <strong>{{ file.name }}</strong>
+          <div class="jsy-code__tools">
+            <span role="status">{{message()}}</span>
+            <button type="button" jsyButton variant="quiet" [attr.aria-label]="'Copy ' + file.name" (click)="copy(file)">Copy</button>
+          </div>
+        </div>
+        <pre class="jsy-code__source jsy-code__source--numbered" dir="ltr" [attr.tabindex]="inDialog() ? null : 0" [attr.aria-label]="file.name"><code>@for (line of file.lines; track $index) {<span class="jsy-code__line">@for (token of line; track $index) {<span [class]="token.style">{{token.text}}</span>}</span>{{ $last ? "" : "\n" }}}</code></pre>
+      </div>
+    }
+  </ng-template>
+  @if (tabs().length > 1) {
+    <jsy-tabs [label]="entry() ? 'Quick implementation files' : 'Implementation files'" [idPrefix]="prefix()" [items]="tabs()" [activeId]="selected()"
+      (selectionRequested)="selected.set($event); message.set('')">
+      <ng-template><ng-container [ngTemplateOutlet]="listing"/></ng-template>
+    </jsy-tabs>
+  } @else {
+    <ng-container [ngTemplateOutlet]="listing"/>
+  }
+}

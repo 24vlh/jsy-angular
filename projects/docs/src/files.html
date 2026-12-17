@@ -1,22 +1,66 @@
-<h1>File chooser</h1>
-<p>Choose local files, drop them on the folder or try the samples. A valid selection replaces the whole list. These examples show names and sizes only. They never read file contents or upload anything.</p>
-<guide-comparison example="files">
-  <native-files native/>
-  <report-attachments angular/>
-  <h2 class="guide-doc-title">Try a replacement</h2>
-  <div>
+<h1 class="jsy-manual__title">File chooser</h1>
+<p>Collect files through a picker or by dropping them on a labelled target. Decide which files to keep before showing an accepted list.</p>
+<guide-imports example="files">
+  <div class="jsy-manual__examples">
+    <section guideExample example="files" entry="cover-picker.component.ts"
+      heading="Choose a cover"
+      instructions="Pick one local image. Review its name and size, then remove it.">
+      <cover-picker/>
+    </section>
+    <section guideExample example="files" entry="batch-size.ts"
+      heading="Measure a batch"
+      instructions="Choose several files to see their total size. Remove a row to update the total.">
+      <batch-size/>
+    </section>
+    <section guideExample example="files" class="jsy-manual__example--wide"
+      heading="Check attachments before accepting them"
+      instructions="Try two files, then try an empty one. The rejected selection leaves both previously accepted files in place.">
+      <report-attachments/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Choose a cover</strong>. The chooser emits browser files. Here the host keeps display metadata only. Pass that list back through <code>files</code> and clear it when the single row requests removal.</p>
+    <guide-implementation example="files" entry="cover-picker.component.ts"/>
+    <p><strong>Check the result.</strong> Choose an image and cancel a second pick. The first name stays visible. Remove it and the picker returns to No cover selected.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Check attachments before accepting them.</strong> The service checks the whole batch and discards late results. The template offers local samples and lets you lock the selection while a check runs. The component scopes the service to one picker.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-attachments</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportAttachments</code> from <code>./report-attachments/report-attachments.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-attachments /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="files"/>
+    <h2>JsyFileChooser API</h2>
+    <p>Selector <code>jsy-file-chooser</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[controlId]</code></td><td><code>string</code> · Required. Unique ID for the field. Reserve the same prefix for hint and error IDs.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Provide a meaningful, stable name for the control or region.</td></tr>
+        <tr><td><code>[actionLabel]</code></td><td><code>string</code> · Required. Prompt for opening the picker or dropping a file.</td></tr>
+        <tr><td><code>[removeLabel]</code></td><td><code>string</code> · Required. Verb used to name the remove action for each file.</td></tr>
+        <tr><td><code>[accept]</code></td><td><code>string | null</code> · Default <code>null</code>. Browser picker hint such as .csv or image/*. Validate dropped and picked files separately.</td></tr>
+        <tr><td><code>[multiple]</code></td><td><code>boolean</code> · Default <code>false</code>. Allow several files in one selection.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code> · Default <code>false</code>. Prevent editing and activation. A disabled native control is omitted from form submission.</td></tr>
+        <tr><td><code>[hint]</code></td><td><code>string | null</code> · Default <code>null</code>. Persistent guidance linked to the input’s accessible description.</td></tr>
+        <tr><td><code>[error]</code></td><td><code>string | null</code> · Default <code>null</code>. Show a correction and mark the control invalid. Clear it with null.</td></tr>
+        <tr><td><code>[status]</code></td><td><code>string</code> · Required. Announce progress or the accepted count when it changes.</td></tr>
+        <tr><td><code>[files]</code></td><td><code>readonly JsyFileItem[]</code> · Required. Supply metadata for the accepted list. Use stable IDs even when names repeat.</td></tr>
+        <tr><td><code>(filesProposed)</code></td><td><code>readonly File[]</code> · Event. Validate the proposed files before replacing the list. Store File objects only as long as needed.</td></tr>
+        <tr><td><code>(removeRequested)</code></td><td><code>string</code> · Event. Remove the row matching this ID from the accepted list.</td></tr>
+        <tr><td><code>(cancelled)</code></td><td><code>void</code> · Event. The picker closed without a new choice. Preserve existing files.</td></tr>
+        <tr><td><code>focus()</code></td><td><code>void</code> · Method. Return focus to the picker after clearing files.</td></tr>
+      </tbody>
+    </table>
+    <h2>Try a replacement</h2>
     <p>Choose <strong>Try two files</strong>, then <strong>Try empty file</strong>. After a short check, the message explains why the empty file was rejected. Both original files stay selected. Remove one and check where keyboard focus goes.</p>
     <p>Try the empty file again, then immediately choose the two samples. The newer selection wins even when the first check finishes later. Open the picker and cancel it. You can also choose the same file twice.</p>
     <p>Turn off <strong>Allow multiple files</strong>. This changes your next choice and keeps the existing list. Drop two files to see the correction, then try one file. <strong>Lock selection</strong> cancels a pending check and stops further changes until you unlock the list.</p>
-    <details class="jsy-disclosure">
-      <summary>JsyFileChooser</summary>
-      <div class="jsy-disclosure__body">
-        <p>Supply a unique <code>controlId</code>, visible <code>label</code>, <code>actionLabel</code> and <code>removeLabel</code>. The native file input covers the drop target and opens with the keyboard. You can project a decorative icon. Bind <code>accept</code>, <code>multiple</code> and <code>disabled</code> as needed.</p>
-        <p>Handle <code>filesProposed</code> for both picking and dropping. Check the whole batch, including count, before replacing the accepted selection. <code>accept</code> is a picker hint. Your application decides how to validate files and whether to read, keep or transfer them.</p>
-        <p>The picker clears after each choice to allow reselection. Keep any files you need in the application and use them explicitly on submission. Handle <code>cancelled</code> separately from clearing the list. Use <code>focus()</code> to return to the picker after a clear.</p>
-        <p>Pass accepted <code>files</code> as <code>JsyFileItem</code> rows with a stable unique <code>id</code>, <code>name</code>, <code>sizeLabel</code> and optional <code>issue</code>. <code>removeRequested</code> reports the row ID. Keep the row until removal succeeds. Give the picker a <code>hint</code>, current <code>status</code> and any <code>error</code>.</p>
-        <p>Copy <code>attachments.js</code> alongside either example. It supplies the sample files, extension and size checks, and simulated delays. The plain HTML keeps a visible native picker with scripts off.</p>
-      </div>
-    </details>
-  </div>
-</guide-comparison>
+    <h3>JsyFileChooser</h3>
+    <p>Supply a unique <code>controlId</code>, visible <code>label</code>, <code>actionLabel</code> and <code>removeLabel</code>. The native file input covers the drop target and opens with the keyboard. You can project a decorative icon. Bind <code>accept</code>, <code>multiple</code> and <code>disabled</code> as needed.</p>
+    <p>Handle <code>filesProposed</code> for both picking and dropping. Check the whole batch, including count, before replacing the accepted selection. <code>accept</code> is a picker hint. Your application decides how to validate files and whether to read, keep or transfer them.</p>
+    <p>The picker clears after each choice to allow reselection. Keep any files you need in the application and use them explicitly on submission. Handle <code>cancelled</code> separately from clearing the list. Use <code>focus()</code> to return to the picker after a clear.</p>
+    <p>Pass accepted <code>files</code> as <code>JsyFileItem</code> rows with a stable unique <code>id</code>, <code>name</code>, <code>sizeLabel</code> and optional <code>issue</code>. <code>removeRequested</code> reports the row ID. Keep the row until removal succeeds. Give the picker a <code>hint</code>, current <code>status</code> and any <code>error</code>.</p>
+  </article>
+</guide-imports>

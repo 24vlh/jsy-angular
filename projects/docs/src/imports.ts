@@ -1,0 +1,175 @@
+import { Component, computed, Directive, input, signal } from "@angular/core";
+
+type Example = keyof typeof dependencies;
+type File = { name: string; code: string };
+
+@Directive()
+export abstract class ExampleFiles {
+  readonly example = input.required<Example>();
+  readonly files = signal<File[]>([]);
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  readonly message = signal("");
+
+  async load() {
+    if (this.files().length || this.loading()) return;
+    this.failed.set(false);
+    this.loading.set(true);
+    const names = this.names();
+    try {
+      this.files.set(
+        await Promise.all(
+          names.map(async (name) => {
+            const response = await fetch(`/examples/${this.example()}/${name}`);
+            const code = await response.text();
+            if (!response.ok || code.startsWith("<!doctype")) throw new Error("Missing example");
+            return { name, code };
+          }),
+        ),
+      );
+    } catch {
+      this.failed.set(true);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected abstract names(): string[];
+
+  async copy(file: File) {
+    this.message.set("");
+    try {
+      await navigator.clipboard.writeText(file.code);
+      this.message.set(`Copied ${file.name}`);
+    } catch {
+      this.message.set("Select the code and copy it manually.");
+    }
+  }
+}
+
+const dependencies = {
+  cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
+  reorder: ["button", "icon", "choice", "card", "reorder"],
+  review: ["button", "field", "comparison", "dependencies", "dialog", "notice", "disclosure"],
+  outcomes: [
+    "button",
+    "field",
+    "choice",
+    "outcomes",
+    "progress",
+    "status",
+    "dialog",
+    "comparison",
+    "dependencies",
+    "notice",
+    "disclosure",
+  ],
+  records: ["button", "field", "table", "pagination"],
+  workspace: ["button", "field", "data", "icon"],
+  quantities: ["button", "field", "quantity"],
+  "date-time": ["button", "field", "date-time"],
+  "guided-forms": ["button", "field", "choice", "steps", "disclosure"],
+  files: ["button", "field", "choice", "file", "icon"],
+  "record-inspector": ["button", "field", "choice", "collection", "notice", "dialog"],
+  menus: ["button", "choice", "icon", "status", "popover", "menu"],
+  "searchable-selection": ["button", "icon", "field", "combobox"],
+  notifications: ["button", "choice", "notice", "toast"],
+  tabs: ["button", "choice", "status", "tabs"],
+  display: ["button", "card", "segmented", "field", "choice"],
+  buttons: ["button", "choice"],
+  fields: ["button", "field"],
+  dialogs: ["button", "field", "dialog", "trend"],
+};
+
+const declarations = {
+  buttons: `import { JsyButton } from "@24vlh/jsy-angular";`,
+  cards: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
+  "date-time": `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyDateTime, type JsyDateTimeParts } from "@24vlh/jsy-angular/forms";`,
+  dialogs: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
+  display: `import {
+  JsyButton,
+  JsyDisplayControls,
+  type JsyDisplaySettings,
+  JsySurface,
+} from "@24vlh/jsy-angular";`,
+  fields: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
+  files: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyFileChooser } from "@24vlh/jsy-angular/forms";`,
+  "guided-forms": `import { JsyButton } from "@24vlh/jsy-angular";
+import {
+  JsyField,
+  JsyFieldControl,
+  JsyFormStep,
+  JsyGuidedForm,
+  type JsyReviewRequest,
+} from "@24vlh/jsy-angular/forms";`,
+  menus: `import { JsyButton, JsyCommandMenu, type JsyCommand } from "@24vlh/jsy-angular";`,
+  notifications: `import { JsyAnnouncements, JsyButton, type JsyAnnouncement } from "@24vlh/jsy-angular";`,
+  outcomes: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import {
+  JsyOutcomes,
+  type JsyRetryReview,
+  type JsyOutcomeLabels,
+  type JsyOutcomeRequest,
+  type JsyRetryRequest,
+} from "@24vlh/jsy-angular/operations";`,
+  quantities: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyQuantity, type JsyQuantityEdit } from "@24vlh/jsy-angular/forms";`,
+  "record-inspector": `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import {
+  JsyScopedSelection,
+  type JsyRecordRequest,
+  type JsySelectionCounts,
+  type JsySelectionRequest,
+} from "@24vlh/jsy-angular/operations";`,
+  records: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import { JsyResultWindow, JsySort } from "@24vlh/jsy-angular/operations";`,
+  reorder: `import { JsyButton } from "@24vlh/jsy-angular";
+import {
+  type JsyOrderProposal,
+  JsyReorder,
+  type JsyReorderLabels,
+  type JsyOrderSnapshot,
+} from "@24vlh/jsy-angular/operations";`,
+  review: `import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import { JsyReview } from "@24vlh/jsy-angular/operations";`,
+  "searchable-selection": `import { JsyButton } from "@24vlh/jsy-angular";
+import {
+  JsySearchSelect,
+  type JsySearchChoice,
+  type JsySearchOption,
+  type JsySearchQuery,
+  type JsySearchResults,
+} from "@24vlh/jsy-angular/forms";`,
+  tabs: `import { JsyButton, JsyTabs, type JsyTab } from "@24vlh/jsy-angular";`,
+  workspace: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyWorkspace } from "@24vlh/jsy-angular/operations";`,
+} satisfies Record<Example, string>;
+
+@Component({
+  selector: "guide-imports",
+  templateUrl: "./imports.html",
+  host: { class: "jsy-stack" },
+})
+export class GuideImports {
+  readonly example = input.required<Example>();
+  readonly imports = computed(() => [
+    "foundation.css",
+    ...dependencies[this.example()].map((name) => `components/${name}.css`),
+    ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
+    ...(this.example() === "workspace" ? ["patterns/workspace.css"] : []),
+  ]);
+  readonly reference = computed(() => {
+    if (this.example() === "review") return "plan";
+    if (this.example() === "outcomes") return "transfers";
+    return this.example() === "display" ? "colour" : this.example();
+  });
+  readonly code = computed(() => declarations[this.example()]);
+}
