@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 
 const button = (root, name) => root.getByRole("button", { name, exact: true });
 const marked = (card) => card.locator(".jsy-question__result:visible");
-const status = (card, text) => card.getByRole("status").filter({ hasText: text }).waitFor();
+const status = (card, text) =>
+  card
+    .getByRole("status")
+    .and(card.getByText(text, { exact: true }))
+    .waitFor();
 
 async function holdFlip(card) {
   // Pause the real CSS animation at its edge, independently of machine speed.
@@ -38,9 +42,9 @@ async function turn(card, index) {
   return surface;
 }
 
-async function clean(card) {
+export async function expectClearedAnswer(card) {
   await card.locator(".jsy-answer-card--flipping").waitFor({ state: "detached" });
-  await card.getByText("Choose A or B.", { exact: true }).waitFor();
+  await status(card, "Choose A or B.");
   assert.equal(await card.locator("input:checked").count(), 0);
   assert.equal(await marked(card).count(), 0);
 }
@@ -69,13 +73,13 @@ export async function answerFlow(page) {
   assert.ok(await instant.getByRole("radio").first().isChecked());
   await turn(flip, 1);
   await button(flip, "Try again").press("Enter");
-  await clean(flip);
+  await expectClearedAnswer(flip);
   await flip.locator("input[value=a]:focus").waitFor();
   await turn(flip, 0);
   await swap.click();
   await flip.getByText("Which point is the crest?").waitFor();
-  await clean(instant);
-  await clean(flip);
+  await expectClearedAnswer(instant);
+  await expectClearedAnswer(flip);
   await flip.getByRole("radio").first().press("Space");
   await status(flip, "Incorrect. B is the crest.");
   assert.equal(await flip.locator("fieldset").innerText(), initial);
@@ -116,6 +120,7 @@ async function checkSet(page) {
   assert.ok(await check.isDisabled());
   await options.nth(1).press("Space");
   await options.first().press("Space");
+  await set.getByRole("button", { name: "Check answers", disabled: false }).waitFor();
   await check.press("Space");
   await status(set, "Waiting for a result…");
   assert.ok(await check.isDisabled());
@@ -123,19 +128,24 @@ async function checkSet(page) {
   await status(set, "Check the axes. Read time across and water height up.");
   assert.deepEqual(await marked(set).allTextContents(), ["Correct", "Incorrect", "Missed"]);
   await check.click();
+  await status(set, "Waiting for a result…");
   await options.nth(1).uncheck();
   await options.nth(2).check();
   await reply.click();
   await status(set, "Choose two readings.");
   assert.equal(await marked(set).count(), 0);
   await check.click();
+  await status(set, "Waiting for a result…");
   await button(set, "Simulate failure").click();
   await status(set, "Unable to check. Try again.");
   await check.click();
+  await status(set, "Waiting for a result…");
   await reply.click();
   await status(set, "Correct. Time and height give the two coordinates.");
   await check.click();
+  await status(set, "Waiting for a result…");
   await button(set, "Try again").click();
+  await status(set, "Choose two readings.");
   await reply.click();
   await status(set, "Choose two readings.");
   assert.equal(await set.locator("input:checked").count(), 0);
@@ -155,7 +165,7 @@ export async function answerEvents(page) {
   await first.press("Space");
   await status(unit, "Checking…");
   await button(unit, "Try again").click();
-  await clean(unit);
+  await expectClearedAnswer(unit);
   await first.press("Space");
   await status(unit, "Checking…");
   assert.equal(await page.evaluate(() => window.responses.length), 2);
@@ -165,7 +175,7 @@ export async function answerEvents(page) {
     window.ng.applyChanges(host);
   });
   await unit.getByText("Another measurement?").waitFor();
-  await clean(unit);
+  await expectClearedAnswer(unit);
   await first.press("Space");
   await status(unit, "Checking…");
   assert.equal(await page.evaluate(() => window.responses.length), 3);
@@ -226,7 +236,7 @@ export async function touchAnswers(page) {
   await card.locator("label").last().tap();
   await status(card, "Incorrect. A rises by 2 m.");
   await button(card, "Try again").tap();
-  await clean(card);
+  await expectClearedAnswer(card);
   const recall = page.locator("mental-recall");
   await recall.getByRole("button").tap();
   await recall.locator("button[aria-expanded=true]").waitFor();

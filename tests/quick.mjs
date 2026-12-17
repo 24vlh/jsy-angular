@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { expectClearedAnswer } from "./answer-cards.mjs";
 
 // Exercise the steps that accompany the displayed quick implementations.
 // Keep every action inside the example, including when a second form uses the same labels.
@@ -16,8 +17,8 @@ export async function checkQuick(page, path) {
       await unit.getByText("Correct. Metres measure height.").waitFor();
       assert.equal(await unit.locator(".jsy-question__result:visible").count(), 1);
       await act(unit, "Try again");
-      await unit.locator("input:focus").waitFor();
-      assert.equal(await unit.locator(":checked").count(), 0);
+      await expectClearedAnswer(unit);
+      await unit.locator("input[value=m]:focus").waitFor();
       break;
     }
     case "sharing": {
