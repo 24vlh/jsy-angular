@@ -1,5 +1,10 @@
 import { Component, inject } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
+import { ChartNotes } from "./examples/answer-cards/chart-notes";
+import { GlossaryEntry } from "./examples/answer-cards/glossary-entry";
+import { MentalRecall } from "./examples/answer-cards/mental-recall";
+import { TidePractice } from "./examples/answer-cards/tide-practice.component";
+import { UnitChoice } from "./examples/answer-cards/unit-choice.component";
 import { ArchiveDrafts } from "./examples/buttons/batch";
 import { PinPanel } from "./examples/buttons/pin";
 import { PrintCopies } from "./examples/buttons/print-copies.component";
@@ -412,3 +417,19 @@ export class CodeFiles {}
   host: { class: "jsy-manual" },
 })
 export class Sharing {}
+
+@Component({
+  imports: [
+    GuideImports,
+    GuideExample,
+    GuideImplementation,
+    TidePractice,
+    MentalRecall,
+    GlossaryEntry,
+    UnitChoice,
+    ChartNotes,
+  ],
+  templateUrl: "./answer-cards.html",
+  host: { class: "jsy-manual" },
+})
+export class AnswerCards {}

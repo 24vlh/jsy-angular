@@ -6,6 +6,20 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "answer-cards": {
+      const unit = local("unit-choice");
+      const answers = unit.getByRole("radio");
+      await answers.last().press("Space");
+      await unit.getByText("Incorrect. Seconds measure time.").waitFor();
+      assert.equal(await unit.locator(".jsy-question__result:visible").count(), 2);
+      await page.keyboard.press("ArrowLeft");
+      await unit.getByText("Correct. Metres measure height.").waitFor();
+      assert.equal(await unit.locator(".jsy-question__result:visible").count(), 1);
+      await act(unit, "Try again");
+      await unit.locator("input:focus").waitFor();
+      assert.equal(await unit.locator(":checked").count(), 0);
+      break;
+    }
     case "sharing": {
       const article = local("article-link");
       const field = article.getByRole("textbox", { name: "Public address" });

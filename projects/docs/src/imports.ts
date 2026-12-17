@@ -52,6 +52,7 @@ const dependencies = {
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
+  "answer-cards": ["button", "choice", "answer-card"],
   sharing: ["field", "segmented", "button", "icon", "actions", "figure"],
   code: ["icon", "button", "choice", "tabs", "code"],
   "live-logs": ["button", "choice", "field", "log", "status", "dialog"],
@@ -115,6 +116,8 @@ import {
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
+  "answer-cards": `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyQuestion, type JsyAnswerRequest, type JsyQuestionItem } from "@24vlh/jsy-angular/content";`,
   sharing: `import { JsySharing } from "@24vlh/jsy-angular/content";
 import type { JsyLinkCopyRequest, JsyShareDestination, JsyShareRequest } from "@24vlh/jsy-angular/content";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
@@ -219,6 +222,7 @@ export class GuideImports {
       : [
           "foundation.css",
           ...dependencies[this.example()].map((name) => `components/${name}.css`),
+          ...(this.example() === "answer-cards" ? ["patterns/question.css"] : []),
           ...(this.example() === "reading" ? ["patterns/document.css"] : []),
           ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
           ...(["workspace", "inspection"].includes(this.example())

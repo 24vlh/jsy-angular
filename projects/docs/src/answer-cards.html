@@ -1,0 +1,79 @@
+<h1 class="jsy-manual__title">Answer cards</h1>
+<p>Choose an answer, check several choices together or turn a card over to test your memory.</p>
+<guide-imports example="answer-cards">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="answer-cards" heading="Compare instant feedback with a flip"
+      instructions="Choose A on each chart. Swap questions and try the same answers again. The entire second card turns before it shows the result. Reduced motion skips the turn.">
+      <tide-practice/>
+    </section>
+    <section guideExample example="answer-cards" entry="mental-recall.ts" heading="Test your recall"
+      instructions="Think of the term, then press Space or tap the card to check. Turn it back to practise again.">
+      <mental-recall/>
+    </section>
+    <section guideExample example="answer-cards" entry="unit-choice.component.ts" heading="Check one choice"
+      instructions="Choose Seconds, then use the arrow keys to change your answer. Try again clears both marks.">
+      <unit-choice/>
+    </section>
+    <section guideExample example="answer-cards" entry="glossary-entry.ts" heading="Look up a definition"
+      instructions="Open the definitions of trough and crest. Keep both visible while you check how to measure wave height.">
+      <glossary-entry/>
+    </section>
+    <section guideExample example="answer-cards" entry="chart-notes.ts" heading="Check a set of answers"
+      instructions="Choose Time and Wind speed. Press Check answers, then Return result. Check again, change a choice and return the old result. The revised set stays unmarked.">
+      <chart-notes/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Check one choice</strong>. Each radio change sends its option ID to <code>check</code>. The component supplies both the sentence to announce and the marks to show beside the options.</p>
+    <guide-implementation example="answer-cards" entry="unit-choice.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Compare instant feedback with a flip</strong>. One template renders both charts. Each position keeps its radio group and reveal mode when you swap the questions. The service pairs each chart with its answer key.</p>
+    <ol>
+      <li>Save the three files together in a <code>tide-practice</code> folder beside your parent component.</li>
+      <li>Import <code>TidePractice</code> from <code>./tide-practice/tide-practice.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;tide-practice /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+      <li>To use your own diagrams, change the curve, point coordinates, options and key together. Include the values in the option labels so the question also works without the drawing.</li>
+    </ol>
+    <guide-implementation example="answer-cards"/>
+    <h2>JsyQuestion API</h2>
+    <p>Import <code>JsyQuestion</code> and its types from <code>&#64;24vlh/jsy-angular/content</code>. Use <code>&lt;jsy-question&gt;</code> when the application needs a selection to evaluate.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[question]</code></td><td>Required <code>JsyQuestionItem</code>. Supply a string <code>id</code>, a <code>prompt</code> and a non-empty <code>options</code> array of string <code>id</code> and <code>label</code> pairs. Give every option a distinct, non-empty ID. Set <code>multiple: true</code> for checkboxes and an explicit check button.</td></tr>
+        <tr><td><code>name</code></td><td>Required string. Give each card its own native group name, even if two cards ask the same question. Reusing the name can clear another card’s radio selection.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyQuestionLabels</code>. Provide <code>instruction</code>, <code>check</code>, <code>checking</code>, <code>reset</code> and <code>unavailable</code>. The words <code>correct</code>, <code>incorrect</code> and <code>missed</code> label individual options.</td></tr>
+        <tr><td><code>revealMode</code></td><td><code>"instant"</code> by default. Choose <code>"flip"</code> to wait for the whole card to finish turning before showing the marks and explanation.</td></tr>
+        <tr><td><code>[reducedMotion]</code></td><td>Boolean, default <code>false</code>. Set to <code>true</code> to skip this card’s turn. The system’s reduced motion preference still applies when false.</td></tr>
+        <tr><td><code>jsyQuestionDiagram</code></td><td>Optional projection slot. Add the attribute to a diagram between the opening and closing tags. It appears between the legend and the options.</td></tr>
+        <tr><td><code>(answerRequested)</code></td><td>Emits a <code>JsyAnswerRequest</code> for each radio change or explicit check. Read <code>questionId</code> and <code>values</code>, the selected IDs in option order. Call <code>complete(result)</code> once.</td></tr>
+        <tr><td><code>(resetRequested)</code></td><td>Emits the question ID after Try again or an enclosing form reset. Use it to cancel outstanding work in the application.</td></tr>
+      </tbody>
+    </table>
+    <h3>Return a result</h3>
+    <p>Send a <code>JsyAnswerResult</code> with a short <code>message</code> and an array of <code>marks</code>. Each mark pairs an option <code>id</code> with one <code>state</code> from <code>JsyAnswerMark</code>. Omit options that should stay neutral.</p>
+    <ul>
+      <li>Use <code>"correct"</code> to identify the right answer. For an incorrect A/B choice, also mark the chosen option <code>"incorrect"</code>.</li>
+      <li>For a set, use <code>"missed"</code> to distinguish an omitted answer from a wrong selection. The card adds a dashed outline and the supplied word.</li>
+      <li>Call <code>complete(null)</code> if checking fails. An empty message, an unknown option or a repeated mark also shows <code>unavailable</code>. Choose Try again or check the set again.</li>
+    </ul>
+    <h2>JsyRecall API</h2>
+    <p>Import <code>JsyRecall</code> from the same content entry. Use <code>&lt;jsy-recall&gt;</code> for an answer the reader checks privately. With selective CSS, load foundation and answer-card for this control alone.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[card]</code></td><td>Required <code>JsyRecallCard</code> with string <code>id</code>, <code>prompt</code>, <code>answer</code> and optional <code>explanation</code>. A new object starts on the question.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyRecallLabels</code>. Supply <code>reveal</code> and <code>hide</code>. An optional <code>caption</code> introduces the front of a flip card.</td></tr>
+        <tr><td><code>mode</code></td><td><code>"flip"</code> by default. Use <code>"disclosure"</code> for native details or <code>"compact"</code> for a shorter summary. Changing the mode closes the answer.</td></tr>
+        <tr><td><code>(revealRequested)</code> and <code>(resetRequested)</code></td><td>Emit the card ID when a reader opens or closes the answer. Revealing a definition tells you nothing about whether the reader knew it.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keep feedback with its question</h2>
+    <p>Keep the question object stable during an attempt. Replace it when the prompt, options or answer key change, even if the ID stays the same. A replacement clears the selection and stops the turn. Replies for an earlier attempt are ignored, including after a reset or a second choice of the same answer.</p>
+    <p>For remote checks, handle failed requests and timeouts in your service. Keep any protected answer key on the server. Your application decides how many attempts to allow, how to score a response and whether to store progress.</p>
+    <h3>Keyboard and motion</h3>
+    <p>Press Space to choose a radio and use the arrow keys to move within its group. Tab between checkboxes and press Space to toggle each one. Try again returns focus to the first option. A single status region announces the result without moving focus.</p>
+    <p>Press Enter or Space on the recall button to switch faces. Only the current face is exposed to assistive technology. With reduced motion, the answer appears as soon as it is available.</p>
+  </article>
+</guide-imports>

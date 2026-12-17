@@ -1,3 +1,10 @@
+export { JsyQuestion, type JsyQuestionLabels } from "./question";
+export type {
+  JsyAnswerMark,
+  JsyAnswerRequest,
+  JsyAnswerResult,
+  JsyQuestionItem,
+} from "./question-state";
 export {
   type JsyPlaceRequest,
   JsyReading,
@@ -6,6 +13,7 @@ export {
   JsyReadingSection,
   type JsyReadRequest,
 } from "./reading";
+export { JsyRecall, type JsyRecallCard, type JsyRecallLabels } from "./recall";
 export type {
   JsyLinkCopyRequest,
   JsyShareDestination,

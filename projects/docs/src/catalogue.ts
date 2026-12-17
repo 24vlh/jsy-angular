@@ -1,4 +1,5 @@
 import {
+  AnswerCards,
   Buttons,
   Cards,
   CodeFiles,
@@ -295,6 +296,13 @@ export const sections = [
         component: Sharing,
         api: "JsySharing · JsyLinkCopyRequest · JsyShareRequest",
         icon: "M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9",
+      },
+      {
+        path: "answer-cards",
+        label: "Answer cards",
+        component: AnswerCards,
+        api: "JsyQuestion · JsyAnswerRequest · JsyRecall",
+        icon: "M3 5h18v14H3zM6 12l2 2 4-5M15 10h3m-3 4h3",
       },
     ],
   },

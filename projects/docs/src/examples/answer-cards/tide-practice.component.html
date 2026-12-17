@@ -1,0 +1,29 @@
+<div class="jsy-stack">
+  <div class="jsy-grid">
+    @for (mode of modes; track mode; let i = $index) {
+      @let chart = practice.charts[swapped() ? 1 - i : i];
+      <div class="jsy-stack">
+        <strong>{{ mode === "instant" ? "Instant feedback" : "After a flip" }}</strong>
+        <jsy-question [name]="'tide-' + mode" [question]="chart.question"
+          [labels]="labels" [revealMode]="mode" (answerRequested)="practice.check($event)">
+          <svg jsyQuestionDiagram class="jsy-answer-card__diagram" aria-hidden="true"
+            viewBox="0 0 360 112" fill="none" stroke="currentColor">
+            <path d="M4 20H356M4 56H356M4 92H356" stroke-dasharray="3 5" opacity=".3"/>
+            <path [attr.d]="chart.curve + 'V108H4Z'" fill="currentColor" opacity=".08" stroke="none"/>
+            <path [attr.d]="chart.curve" stroke-width="2.75" stroke-linecap="round"/>
+            @for (point of [chart.a, chart.b]; track $index) {
+              <circle [attr.cx]="point[0]" [attr.cy]="point[1]" r="15" fill="currentColor"/>
+              <text [attr.x]="point[0]" [attr.y]="point[1]" dy=".35em" text-anchor="middle"
+                fill="var(--jsy-color-on-action)" stroke="none" font-size="17" font-weight="600">
+                {{ $first ? "A" : "B" }}
+              </text>
+            }
+          </svg>
+        </jsy-question>
+      </div>
+    }
+  </div>
+  <div class="jsy-cluster">
+    <button type="button" jsyButton (click)="swapped.set(!swapped())">Swap questions</button>
+  </div>
+</div>

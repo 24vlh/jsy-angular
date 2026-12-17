@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { answerEvents, answerFlow, touchAnswers } from "./answer-cards.mjs";
 import { codeEvents, codeFlow, touchCode } from "./code-files.mjs";
 import { developerEvents, developerFlow, touchDeveloper } from "./developer.mjs";
 import { checkFileEvents, checkFiles } from "./files.mjs";
@@ -82,6 +83,7 @@ async function consumer(build, options = {}) {
       "code",
       "reading",
       "sharing",
+      "answer-cards",
       "start",
     ].includes(path)
       ? "index.html"
@@ -458,6 +460,30 @@ async function ownership() {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await codeEvents(page);
+  await visit(page, "answer-cards", "Answer cards");
+  for (const selector of ["tide-practice", "unit-choice", "chart-notes"]) {
+    const questions = page.locator(`${selector} jsy-question`);
+    assert.equal(await questions.count(), selector === "tide-practice" ? 2 : 1);
+    for (const question of await questions.all()) {
+      await expectComponent(question, "JsyQuestion");
+      await expectOwner(button(question, "Try again"), "JsyButton");
+    }
+  }
+  await expectOwner(button(page.locator("chart-notes"), "Check answers"), "JsyButton");
+  await expectOwner(button(page.locator("tide-practice"), "Swap questions"), "JsyButton");
+  await expectComponent(page.locator("mental-recall jsy-recall"), "JsyRecall");
+  const terms = page.locator("glossary-entry jsy-recall");
+  assert.equal(await terms.count(), 4);
+  for (const term of await terms.all()) await expectComponent(term, "JsyRecall");
+  await answerEvents(page);
+  for (const [selector, type] of [
+    ["unit-choice jsy-question", "JsyQuestion"],
+    ["mental-recall jsy-recall", "JsyRecall"],
+  ]) {
+    const target = page.locator(selector);
+    await target.evaluate((el) => el.replaceWith(el.cloneNode(true)));
+    await assert.rejects(expectComponent(target, type), new RegExp(`Missing installed ${type}`));
+  }
   await visit(page, "sharing", "Sharing preview");
   async function checkSharing(root) {
     const preview = root.locator("jsy-sharing");
@@ -1094,6 +1120,7 @@ async function manualSources(page, path) {
     outcomes: ["accept-copy", "AcceptCopy", 2],
     metrics: ["port-counters", "PortCounters", 3],
     trends: ["queue-depth", "QueueDepth", 3],
+    "answer-cards": ["unit-choice", "UnitChoice", 5],
     sharing: ["article-link", "ArticleLink", 3],
     code: ["sample-pair", "SamplePair", 3],
     inspection: ["backup-check", "BackupCheck", 3],
@@ -1217,6 +1244,7 @@ async function documentation(page) {
     ["code", "Code files"],
     ["reading", "Reading progress"],
     ["sharing", "Sharing preview"],
+    ["answer-cards", "Answer cards"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1425,6 +1453,7 @@ async function narrow() {
     "Code files",
     "Reading progress",
     "Sharing preview",
+    "Answer cards",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1445,6 +1474,10 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Answer cards") {
+      await touchAnswers(page);
+      await fits(page);
+    }
     if (name === "Sharing preview") {
       await touchSharing(page);
       await fits(page);
@@ -1564,7 +1597,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1811,6 +1844,23 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "answer-cards", "Answer cards");
+  // Removing the guide shell changes the available width. Keep the chart grid at its
+  // measured width so the container-relative prompt is compared at the same size.
+  await angular(full)
+    .locator("tide-practice .jsy-grid")
+    .evaluate((grid) => {
+      grid.style.inlineSize = getComputedStyle(grid).inlineSize;
+    });
+  await checkImports(full, [
+    ".jsy-answer-card--pick >> nth=0",
+    ".jsy-question__prompt >> nth=0",
+    ".jsy-question__options >> nth=0",
+    ".jsy-choice >> nth=0",
+    ".jsy-radio >> nth=0",
+    ".jsy-answer-card__diagram >> nth=0",
+    "jsy-question button >> nth=0",
+  ]);
   await visit(full, "sharing", "Sharing preview");
   await checkImports(full, [
     "#film-address",
@@ -1958,6 +2008,11 @@ try {
   await codeFlow(sources.page);
   await sources.page.close();
   console.log("File selection, wrapping, exact copy, denial and late clipboard replies passed.");
+  const answers = await consumer("docs");
+  await visit(answers.page, "answer-cards", "Answer cards");
+  await answerFlow(answers.page);
+  await answers.page.close();
+  console.log("Answer cards, motion, keyboard interaction and stale results passed.");
   const sharing = await consumer("docs", { permissions: ["clipboard-read", "clipboard-write"] });
   await visit(sharing.page, "sharing", "Sharing preview");
   await sharingFlow(sharing.page);
