@@ -7,19 +7,28 @@ import { resolve } from "node:path";
 export const cssArchive = resolve(".cache/jsy-css.tgz");
 const commit = "97c33be0faf5a37c661d1c7f127f29d2b3223cae";
 const expected = "0a0a24965e35e4625dc32d4b3720417cbbd882f583aa5a7751aedcda7c23921c";
+const guideStyle = resolve(".cache/guide/guide.css");
+const guideDigest = "6a1c268212d70f2577db29b2ec6d3366477f4f3fd8e2bf0b582239b85bb49664";
 
-export async function verifyCss(file = cssArchive) {
+export async function verifyCss(file = cssArchive, guide = guideStyle) {
   const digest = createHash("sha256")
     .update(await readFile(file))
     .digest("hex");
   assert.equal(digest, expected, "Unexpected JSY CSS archive");
+  assert.equal(
+    createHash("sha256")
+      .update(await readFile(guide))
+      .digest("hex"),
+    guideDigest,
+    "Unexpected JSY guide stylesheet. Run pnpm css.",
+  );
   return digest;
 }
 
 // Temporary acquisition until the CSS preview has a registry release.
-// Only the checksum-verified tarball survives the build.
+// The reference interface stays separate from the published component styles.
 if (import.meta.main) {
-  await mkdir(".cache", { recursive: true });
+  await mkdir(".cache/guide", { recursive: true });
   const cwd = await mkdtemp(resolve(".cache/css-"));
   const run = (tool, ...args) => execFileSync(tool, args, { cwd, stdio: "inherit" });
   try {
@@ -30,7 +39,9 @@ if (import.meta.main) {
     run("pnpm", "build");
     const file = resolve(cwd, "preview.tgz");
     run("pnpm", "--dir", "dist/jsy-css", "pack", "--ignore-scripts", "--out", file);
-    console.log("Verified @24vlh/jsy-css SHA-256", await verifyCss(file));
+    const guide = resolve(cwd, "docs/guide.css");
+    console.log("Verified @24vlh/jsy-css SHA-256", await verifyCss(file, guide));
+    await rename(guide, guideStyle);
     await rename(file, cssArchive);
   } finally {
     await rm(cwd, { recursive: true, force: true });

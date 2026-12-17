@@ -47,6 +47,11 @@
             "styles": ["projects/docs/src/guide.css"],
             "assets": [
               {
+                "glob": "guide.css",
+                "input": ".cache/guide",
+                "output": "css"
+              },
+              {
                 "glob": "**/*",
                 "input": "projects/docs/node_modules/@24vlh/jsy-css",
                 "output": "css",

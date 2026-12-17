@@ -12,7 +12,7 @@ pnpm css
 pnpm dev
 ```
 
-`pnpm css` builds an exact public CSS commit in a temporary directory, verifies its SHA-256 digest and retains the archive in `.cache`. Run it once per CSS pin. The [pin and checksum](scripts/css.mjs) let a clean clone work without a CSS checkout. `pnpm dev` builds the Angular archive, checks registry policy metadata for the guide lock, installs the guide offline from the prepared store and starts the [local guide](http://127.0.0.1:4200/). The separate HTML reference on port 4201 is optional.
+`pnpm css` builds an exact public CSS commit in a temporary directory, verifies the SHA-256 digests of the package and guide stylesheet, and keeps both in `.cache`. Run it once per CSS pin or when upgrading an archive-only cache. The documentation app uses the same shell styles as the HTML guide. The Angular library ships neither stylesheet. The [pin and checksum](scripts/css.mjs) let a clean clone work without a CSS checkout. `pnpm dev` builds the Angular archive, checks registry policy metadata for the guide lock, installs the guide offline from the prepared store and starts the [local guide](http://127.0.0.1:4200/). The separate HTML reference on port 4201 is optional.
 
 - [Dialogs](http://127.0.0.1:4200/dialogs) lets you edit a report title. Press Escape after editing to see how the host declines dismissal. Save, inspect the simulated failure and retry. Focus returns to the opener.
 - [Buttons](http://127.0.0.1:4200/buttons) covers a copy limit, a toggle, bulk archiving and a reading list. Change the read-only setting during a save to test independent busy and disabled inputs.

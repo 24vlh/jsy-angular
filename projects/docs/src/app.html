@@ -1,46 +1,84 @@
+@let route = location();
 <div class="guide" [jsySurface]="display.settings()">
   <a class="jsy-sr-only jsy-skip" href="#content" (click)="$event.preventDefault(); content.focus()">Skip to example</a>
-  <header class="guide-head">
-    <div class="guide-row">
+  <nav guide-display class="masthead" aria-label="JSY Angular guide"
+    [preferences]="display" [(panel)]="panel" (search)="searching.set(true)"></nav>
+  @if (searching()) {
+    <guide-search (dismiss)="searching.set(false)"/>
+  }
+  <div class="workspace">
+    <aside #sidebar class="sidebar" id="navigation" aria-label="Guide catalogue" [class.shown]="panel()==='navigation'">
       <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-      <a class="jsy-identity" routerLink="/" (click)="panel.set(null)">
-        <svg class="jsy-icon guide-brand" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M2 7 12 2 22 7 12 12 2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/>
-        </svg>
-        JSY Angular
+      <a class="guide-all" routerLink="/start" fragment="catalogue" (click)="panel.set(null)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All pages
       </a>
-      <div class="jsy-cluster guide-links">
-        <a href="http://127.0.0.1:4201/">CSS guide</a>
-        <a href="https://github.com/24vlh/jsy-angular">GitHub</a>
-      </div>
-      <div class="guide-mobile">
-        <button jsyButton type="button" variant="quiet" aria-controls="navigation"
-          [attr.aria-expanded]="panel()==='navigation'" (click)="toggle('navigation')">Browse</button>
-        <button jsyButton type="button" variant="quiet" aria-controls="display"
-          [attr.aria-expanded]="panel()==='display'" (click)="toggle('display')">Display</button>
-      </div>
-    </div>
-    <guide-display id="display" [preferences]="display" [class.shown]="panel()==='display'"/>
-  </header>
-  <div class="guide-body">
-    <nav id="navigation" aria-label="Guide" [class.shown]="panel()==='navigation'">
-      <div class="jsy-navigation">
-        @for (page of pages; track page.path) {
-          <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-          <a class="jsy-navigation__item" [routerLink]="'/'+page.path" routerLinkActive
-            ariaCurrentWhenActive="page" (click)="panel.set(null)">
-            <svg class="jsy-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="page.icon"/></svg>
-            {{page.label}}
-          </a>
+      <nav aria-label="Angular documentation">
+        @for (section of sections; track section.id) {
+          <details>
+            <summary>{{section.label}}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+            @for (page of section.pages; track page.path) {
+              <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+              <a [routerLink]="'/'+page.path" [attr.aria-current]="page.path===route.current.path ? 'page' : null"
+                (click)="panel.set(null)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="page.icon"/></svg>{{page.label}}
+              </a>
+            }
+          </details>
         }
-      </div>
+      </nav>
       <div class="guide-resources">
         <a href="http://127.0.0.1:4201/">CSS guide</a>
         <a href="https://github.com/24vlh/jsy-angular">GitHub</a>
       </div>
-    </nav>
-    <main #content id="content" tabindex="-1" (click)="panel.set(null)">
-      <router-outlet/>
-    </main>
+    </aside>
+    <div class="guide-pane">
+      <nav class="guide-location" aria-label="Guide location">
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a routerLink="/start" [fragment]="route.current.sectionId">{{route.current.section}}</a>
+        <div class="guide-steps">
+          @if (route.previous; as previous) {
+            <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+            <a [routerLink]="'/'+previous.path" title="Previous · {{previous.label}}">
+              <span class="jsy-sr-only">Previous · {{previous.label}}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+            </a>
+          }
+          @if (route.next; as next) {
+            <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+            <a [routerLink]="'/'+next.path" title="Next · {{next.label}}">
+              <span class="jsy-sr-only">Next · {{next.label}}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          }
+        </div>
+      </nav>
+      <main #content id="content" tabindex="-1">
+        <router-outlet/>
+        @if (route.current.path === "start") {
+          <nav class="jsy-page-directory guide-directory" aria-labelledby="catalogue">
+            <h2 id="catalogue" tabindex="-1">All pages</h2>
+            @for (section of sections; track section.id) {
+              <section class="jsy-page-directory__group">
+                <h3 class="jsy-page-directory__heading" [id]="section.id" tabindex="-1">{{section.label}}</h3>
+                <ul class="jsy-page-directory__list">
+                  @for (page of section.pages; track page.path) {
+                    <li>
+                      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+                      <a class="jsy-page-directory__link" [routerLink]="'/'+page.path">
+                        <span>
+                          <span class="jsy-page-directory__title">{{page.label}}</span>
+                          <span class="jsy-page-directory__summary">{{page.api}}</span>
+                        </span>
+                        <span class="jsy-page-directory__arrow" aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </nav>
+        }
+      </main>
+    </div>
   </div>
 </div>

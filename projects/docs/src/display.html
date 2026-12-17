@@ -1,32 +1,62 @@
 @let prefs = preferences();
-<form class="guide-row guide-preferences" aria-label="Guide settings"
+@let settings = prefs.settings();
+<!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+<a class="brand" [attr.aria-label]="'JSY Angular'" routerLink="/">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12 2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
+  <span>JSY Angular</span>
+</a>
+<button class="guide-browse" type="button" aria-controls="navigation"
+  [attr.aria-expanded]="panel()==='navigation'" (click)="panel.set(panel()==='navigation' ? null : 'navigation')">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg>Browse
+</button>
+<button class="guide-find" type="button" aria-label="Search guide" aria-haspopup="dialog"
+  aria-keyshortcuts="Control+k Meta+k" (click)="search.emit()">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+  <span>Search guide</span><kbd>Ctrl K</kbd>
+</button>
+<a href="http://127.0.0.1:4201/" class="repo">CSS guide
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+</a>
+<a href="https://github.com/24vlh/jsy-angular" class="repo">GitHub
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+</a>
+<button type="reset" form="options" class="guide-reset">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v7h7M3.3 11a9 9 0 1 1 2.4 7.5"/></svg>Reset
+</button>
+<button class="guide-display" type="button" aria-controls="options" aria-label="Display"
+  [attr.aria-expanded]="panel()==='display'" (click)="panel.set(panel()==='display' ? null : 'display')">
+  Display <span>{{settings.appearance}} · {{settings.theme}} · {{settings.density}} · {{settings.scale}}%</span>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+<form id="options" aria-label="Guide display settings"
   [jsyDisplayControls]="prefs.settings" (changeRequested)="prefs.change($event)"
   (resetRequested)="prefs.change(defaults)">
-  <fieldset class="jsy-segmented" aria-label="Appearance">
-    @for (mode of choices.appearance; track mode) {
-      <label><input type="radio" name="appearance" [value]="mode">{{mode}}</label>
-    }
-  </fieldset>
-  <fieldset class="guide-swatches" aria-label="Theme colour">
-    <strong>Theme colour</strong>
+  <fieldset class="choice modes" aria-label="Appearance">
+  <label><input type="radio" name="appearance" value="light"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.6 4.6 6 6m12 12 1.4 1.4m0-14.8L18 6M6 18l-1.4 1.4M7 12a5 5 0 1 1 10 0 5 5 0 1 1-10 0Z"/></svg>Light</label>
+  <label><input type="radio" name="appearance" value="dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>Dark</label>
+  <label><input type="radio" name="appearance" value="contrast"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20Z"/><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20Z"/></svg>Contrast</label>
+  <label><input type="radio" name="appearance" value="system"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h20v14H2zm10 14v4m-5 0h10"/></svg>System</label>
+</fieldset>
+  <fieldset class="choice accents" aria-label="Theme colour">
+    <span>Theme colour</span>
     @for (colour of choices.theme; track colour) {
-      <label class="jsy guide-colour" for="theme-{{colour}}" [attr.data-jsy-theme]="colour" [title]="colour"><span class="jsy-sr-only">{{colour}}</span>
-        <input type="radio" name="theme" id="theme-{{colour}}" [attr.aria-label]="colour"
-          [value]="colour">
+      <label for="theme-{{colour}}" class="jsy" [attr.data-jsy-theme]="colour" [title]="colour | titlecase">
+        <span class="jsy-sr-only">{{colour | titlecase}}</span>
+        <input type="radio" name="theme" id="theme-{{colour}}" [value]="colour">
       </label>
     }
   </fieldset>
-  <fieldset class="jsy-segmented" aria-label="Density">
+  <fieldset class="choice density" aria-label="Density">
+    <span>Density</span>
     @for (density of choices.density; track density) {
-      <label><input type="radio" name="density" [value]="density">{{density}}</label>
+      <label><input type="radio" name="density" [value]="density">{{density | titlecase}}</label>
     }
   </fieldset>
-  <label class="guide-size"><strong>Text size</strong>
-    <select class="jsy-select" name="scale">
+  <label class="choice size">Text size
+    <select name="scale" aria-label="Example text size">
       @for (scale of choices.scale; track scale) {
         <option [value]="scale">{{scale}}%</option>
       }
     </select>
   </label>
-  <button jsyButton type="reset" variant="quiet">Reset</button>
 </form>

@@ -147,7 +147,7 @@ export async function checkLog(page, root) {
   assert.equal(await root.getByText(/Older lines expired/).count(), 0);
 }
 
-export async function logEvents(page, root) {
+export async function logEvents(page, root, openTopic) {
   await root.locator("jsy-live-log").evaluate((node) => {
     const log = window.ng.getComponent(node);
     window.reviews = [];
@@ -173,7 +173,7 @@ export async function logEvents(page, root) {
     (node) => window.ng.getComponent(node).feed.connected,
   );
   assert.equal(await connected.evaluate((read) => read()), true);
-  await page.locator("#navigation").getByRole("link", { name: "Buttons", exact: true }).click();
+  await openTopic(page, "Buttons");
   await page.locator("print-copies").waitFor();
   assert.equal(await connected.evaluate((read) => read()), false);
   await connected.dispose();

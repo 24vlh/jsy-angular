@@ -1,14 +1,15 @@
 import {
   JSY_DISPLAY_OPTIONS,
-  JsyButton,
   JsyDisplayControls,
   type JsyDisplaySettings,
 } from "@24vlh/jsy-angular";
-import { Component, input, signal } from "@angular/core";
+import { TitleCasePipe } from "@angular/common";
+import { Component, input, model, output, signal } from "@angular/core";
+import { RouterLink } from "@angular/router";
 
 const defaults: JsyDisplaySettings = {
   appearance: "light",
-  theme: "blue",
+  theme: "rust",
   density: "regular",
   scale: "100",
 };
@@ -46,11 +47,13 @@ export class Preferences {
 }
 
 @Component({
-  selector: "guide-display",
-  imports: [JsyButton, JsyDisplayControls],
+  selector: "nav[guide-display]",
+  imports: [JsyDisplayControls, RouterLink, TitleCasePipe],
   templateUrl: "./display.html",
 })
 export class Display {
+  readonly panel = model<"display" | "navigation" | null>(null);
+  readonly search = output<void>();
   readonly preferences = input.required<Preferences>();
   readonly choices = JSY_DISPLAY_OPTIONS;
   readonly defaults = defaults;

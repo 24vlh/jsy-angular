@@ -219,7 +219,7 @@ export async function checkWorkspaceEvents(page, workspace) {
   // Leaving the page during a held drag must release capture without committing.
   await startDrag(page, workspace, 6);
   await expectSize(workspace, 42);
-  await page.getByRole("link", { name: "Buttons", exact: true }).evaluate((link) => link.click());
+  await page.locator('#navigation a[href="/buttons"]').evaluate((link) => link.click());
   await page.getByRole("heading", { name: "Buttons", level: 1 }).waitFor();
   await page.mouse.up();
   assert.deepEqual(await page.evaluate(() => window.workspaceEvents), [

@@ -215,7 +215,7 @@ async function ownership() {
 
   await visit(page, "display", "Display settings");
   await expectOwner(page.locator(".guide"), "JsySurface");
-  await expectOwner(page.locator("guide-display form"), "JsyDisplayControls");
+  await expectOwner(page.locator(".masthead form"), "JsyDisplayControls");
   await expectOwner(angular(page).locator("article"), "JsySurface");
   await expectOwner(angular(page).locator("form"), "JsyDisplayControls");
   await visit(page, "notifications", "Result announcements");
@@ -393,7 +393,7 @@ async function ownership() {
   await expectOwner(button(monitor, "Pause view"), "JsyButton");
   await expectOwner(monitor.locator("dialog"), "JsyDialog");
   await expectField(monitor.locator('jsy-field[controlId="transfer-query"]'));
-  await logEvents(page, monitor);
+  await logEvents(page, monitor, openTopic);
   await visit(page, "outcomes", "Outcomes and recovery");
   const archive = angular(page).locator("archive-results");
   const outcomes = archive.locator("jsy-outcomes");
@@ -469,10 +469,109 @@ async function edit(page, root) {
   assert.ok(await focused(open));
 }
 
+async function openTopic(page, name, touch = false) {
+  const sidebar = page.locator("#navigation");
+  const group = sidebar.locator("details").filter({ has: page.getByText(name, { exact: true }) });
+  const activate = (item) => (touch ? item.tap() : item.click());
+  if (!(await group.evaluate((details) => details.open))) await activate(group.locator("summary"));
+  await activate(sidebar.getByRole("link", { name, exact: true }));
+}
+
+async function guideShell() {
+  const { page, requests } = await consumer("docs");
+  await visit(page, "buttons", "Buttons");
+  assert.ok(requests.has("css/guide.css"));
+  const header = page.locator(".masthead");
+  const sidebar = page.locator(".sidebar");
+  const location = page.locator(".guide-location");
+  const active = sidebar.locator("details[open] [aria-current=page]");
+  assert.deepEqual(
+    await header.locator(".repo").evaluateAll((links) => links.map((link) => link.href)),
+    ["http://127.0.0.1:4201/", "https://github.com/24vlh/jsy-angular"],
+  );
+  assert.equal(await sidebar.locator("details[open]").count(), 1);
+  assert.equal((await active.textContent()).trim(), "Buttons");
+  assert.equal((await location.locator("a").first().textContent()).trim(), "Actions and icons");
+  const top = await header.boundingBox();
+  const menu = await sidebar.boundingBox();
+  const strip = await location.boundingBox();
+  assert.equal(menu.y, Math.ceil(top.height));
+  assert.equal(strip.x, menu.width);
+  assert.equal(strip.y, top.height);
+  assert.ok(
+    (await header.locator("#options").boundingBox()).y >
+      (await header.locator(".brand").boundingBox()).y,
+  );
+  const beforeScale = await active.boundingBox();
+  await header.locator("select").selectOption("200");
+  await page.locator('.guide[data-jsy-scale="200"]').waitFor();
+  assert.deepEqual(await active.boundingBox(), beforeScale);
+  await button(header, "Reset").click();
+  await location.getByRole("link", { name: "Next · Labelled fields" }).click();
+  await sidebar.locator('a[href="/fields"][aria-current]').waitFor();
+  await location.getByRole("link", { name: "Previous · Buttons" }).click();
+  await page.waitForURL(`${origin}/buttons`);
+  await sidebar.locator(".guide-all").click();
+  await page.locator("#catalogue").waitFor();
+  await page.waitForFunction(
+    () => document.getElementById("catalogue").getBoundingClientRect().top < innerHeight,
+  );
+  assert.equal(
+    await page.locator(".guide-directory a").count(),
+    await sidebar.locator("details a").count(),
+  );
+  await page.locator(".guide-directory a[href='/reorder']").click();
+  await page.waitForURL(`${origin}/reorder`);
+  const search = button(header, "Search guide");
+  await search.focus();
+  await page.keyboard.press("Control+k");
+  const popup = page.locator("#guide-search:modal");
+  const field = popup.getByRole("searchbox");
+  await field.waitFor();
+  assert.ok(await focused(field));
+  await field.fill("JsyDialog");
+  await popup.locator("select").selectOption({ label: "Forms and input" });
+  await popup.getByText("No matching pages").waitFor();
+  await button(popup, "Clear").click();
+  assert.ok(await focused(field));
+  await field.fill("JsyDialog");
+  await popup.getByRole("link", { name: /Dialogs/ }).waitFor();
+  assert.equal(await popup.getByRole("link").count(), 1);
+  await field.press("ArrowDown");
+  assert.ok(await focused(popup.getByRole("link")));
+  await page.keyboard.press("Escape");
+  await popup.waitFor({ state: "hidden" });
+  assert.ok(await focused(search));
+  await search.click();
+  await field.fill("JsyDialog");
+  await field.press("Enter");
+  await sidebar.locator('a[href="/dialogs"][aria-current]').waitFor();
+  await page.setViewportSize({ width: 1105, height: 768 });
+  await fits(page);
+  assert.equal(
+    (await header.locator(".brand").boundingBox()).y,
+    (await button(header, "Display").boundingBox()).y,
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button(header, "Browse").click();
+  await active.waitFor();
+  assert.ok(await focused(active));
+  assert.ok(await sidebar.getByRole("link", { name: "CSS guide" }).isVisible());
+  await page.keyboard.press("Escape");
+  await sidebar.waitFor({ state: "hidden" });
+  assert.ok(await focused(button(header, "Browse")));
+  await button(header, "Display").click();
+  await header.locator("#options").waitFor();
+  await page.keyboard.press("Escape");
+  await header.locator("#options").waitFor({ state: "hidden" });
+  assert.ok(await focused(button(header, "Display")));
+  await page.close();
+}
+
 async function controls(page) {
   await page.clock.install();
   await visit(page, "", "Getting started");
-  await page.locator("#navigation").getByRole("link", { name: "Dialogs", exact: true }).click();
+  await openTopic(page, "Dialogs");
   await page.getByRole("heading", { level: 1, name: "Dialogs" }).waitFor();
   assert.equal(await native(page).count(), 0);
   assert.ok(
@@ -482,7 +581,7 @@ async function controls(page) {
   );
   assert.equal(await angular(page).locator("h3").textContent(), "Harbour observations");
   await edit(page, angular(page));
-  await page.getByRole("link", { name: "Buttons", exact: true }).click();
+  await openTopic(page, "Buttons");
   await page.waitForURL(`${origin}/buttons`);
   await page.getByRole("heading", { level: 1, name: "Buttons" }).waitFor();
   // Complete navigation, then hold the simulated response until both the busy
@@ -509,7 +608,7 @@ async function controls(page) {
     await action.waitFor();
   }
   await page.clock.resume();
-  await page.getByRole("link", { name: "Labelled fields", exact: true }).click();
+  await openTopic(page, "Labelled fields");
   {
     const scope = angular(page);
     const field = scope.getByRole("textbox", { name: "Report title" });
@@ -601,7 +700,7 @@ async function feedback() {
     await submitCode("BAY-01");
   }
   await page.clock.resume();
-  await page.getByRole("link", { name: "Buttons", exact: true }).click();
+  await openTopic(page, "Buttons");
   await button(angular(page), "Save for later").waitFor();
   await page.goBack();
   await angular(page).getByRole("textbox", { name: "Report code" }).waitFor();
@@ -613,7 +712,7 @@ async function feedback() {
 async function displaySettings() {
   const { page } = await consumer("docs", { colorScheme: "light" });
   await visit(page, "display", "Display settings");
-  const guide = page.locator("guide-display");
+  const guide = page.locator(".masthead");
   const current = async (scope, appearance, theme = "blue", density = "regular", scale = "100") => {
     await scope
       .locator(
@@ -1033,16 +1132,16 @@ async function documentation(page) {
   assert.deepEqual(await styles(compact), before);
   const height = (link) => link.evaluate((el) => parseFloat(getComputedStyle(el).minHeight));
   assert.ok((await height(regular)) > (await height(compact)));
-  await button(page.locator("guide-display"), "Reset").click();
+  await button(page.locator(".masthead"), "Reset").click();
   await page
     .locator(
-      '.guide[data-jsy-appearance=light][data-jsy-theme=blue][data-jsy-density=regular][data-jsy-scale="100"]',
+      '.guide[data-jsy-appearance=light][data-jsy-theme=rust][data-jsy-density=regular][data-jsy-scale="100"]',
     )
     .waitFor();
   assert.equal(await page.locator("select").inputValue(), "100");
 
   // Exercise all four controls in a single turn so no render can separate them.
-  const stored = await page.locator("guide-display form").evaluate((form) => {
+  const stored = await page.locator(".masthead form").evaluate((form) => {
     form.querySelector('input[value="dark"]').click();
     form.querySelector("#theme-violet").click();
     form.querySelector('input[value="compact"]').click();
@@ -1172,7 +1271,7 @@ async function narrow() {
   await page.locator("select").selectOption("200");
   await page.locator('.guide[data-jsy-scale="200"]').waitFor();
   await button(page, "Display").tap();
-  await page.locator("guide-display").waitFor({ state: "hidden" });
+  await page.locator(".masthead form").waitFor({ state: "hidden" });
   for (const name of [
     "Dialogs",
     "Buttons",
@@ -1198,7 +1297,7 @@ async function narrow() {
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await button(page, "Browse").tap();
-    await page.locator("#navigation").getByRole("link", { name, exact: true }).tap();
+    await openTopic(page, name, true);
     await page.locator("#navigation").waitFor({ state: "hidden" });
     await page.getByRole("heading", { level: 1, name }).waitFor();
     await page.evaluate(() => {
@@ -1566,12 +1665,15 @@ async function checkImports(full, parts) {
       all.before(link);
       await ready;
     }
+    document.querySelector('[href="/css/guide.css"]').remove();
     all.remove();
   }, files);
   assert.deepEqual(await measure(), before);
 }
 
 try {
+  await guideShell();
+  console.log("Guide shell, catalogue, search and mobile navigation passed.");
   await ownership();
   console.log("Installed ownership and markup replacement passed.");
   const { page } = await consumer("docs", { permissions: ["clipboard-read", "clipboard-write"] });
