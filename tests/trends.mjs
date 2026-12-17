@@ -92,6 +92,17 @@ export async function trendFlow(page) {
   await selected("09:12", 12, "32 Mbit/s", "35 Mbit/s");
   assert.equal((await panel.getByRole("status").innerText()).trim(), "");
   assert.ok(await panel.locator("details").evaluate((el) => el.open));
+
+  // Both sources end at index 12. Change the native value and source before one render.
+  await panel.evaluate((host) => {
+    const input = host.querySelector("input");
+    input.valueAsNumber = 0;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const gateway = host.querySelector("select");
+    gateway.value = "Studio";
+    gateway.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await selected("09:12", 12, "28 Mbit/s", "8 Mbit/s");
 }
 
 export async function trendEvents(page) {

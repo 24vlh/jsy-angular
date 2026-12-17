@@ -105,7 +105,7 @@ import {
           <input #slider class="jsy-range" type="range" dir="ltr" min="0" [max]="graph.rows.length - 1"
             step="1" [attr.value]="current.index" [value]="current.index" [attr.aria-label]="words.inspect"
             [attr.aria-valuetext]="describe(current.sample)"
-            (focus)="preview.set(null)" (input)="choose(slider.valueAsNumber)"/>
+            (focus)="preview.set(null)" (input)="slide(slider)"/>
         }
         @if (source.range; as range) {
           <button jsyButton type="button" [attr.aria-disabled]="!range.canGoEarlier || !current || null"
@@ -222,6 +222,20 @@ export class JsyTrend implements OnChanges {
     this.preview.set(null);
     this.selection.set({ id: request.sampleId, expired: false });
     return true;
+  }
+
+  protected slide(slider: HTMLInputElement) {
+    // A source switch can restore the previous index before Angular renders.
+    // In that case the binding is unchanged, but the native thumb has moved.
+    afterNextRender(
+      () => {
+        const row = this.selected();
+        if (row && this.slider()?.nativeElement === slider && slider.valueAsNumber !== row.index)
+          slider.valueAsNumber = row.index;
+      },
+      { injector: this.injector },
+    );
+    this.choose(slider.valueAsNumber);
   }
 
   protected choose(index: number) {
