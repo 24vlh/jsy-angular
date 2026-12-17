@@ -1,0 +1,68 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <button jsyButton type="button" #sample [attr.aria-pressed]="desk.snapshot().documentId === 'basin'"
+      (click)="desk.replace('basin')">Basin notes.pdf</button>
+    <button jsyButton type="button" [attr.aria-pressed]="desk.snapshot().documentId === 'pier'"
+      (click)="desk.replace('pier')">Pier plan.pdf</button>
+    <small>Fictional records. No signature verification.</small>
+  </div>
+  <jsy-inspection idPrefix="signature-review" [labels]="labels" [snapshot]="desk.snapshot()"
+    (recheckRequested)="desk.check($event)" (cancelRequested)="desk.cancel($event)"
+    (findingRequested)="desk.closePreview()" (previewRequested)="desk.preview($event)">
+    <svg jsyInspectionIcon class="jsy-icon jsy-icon--large" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 10V2h10l4 4v4M15 2v5h4M5 21h14M3 18v-6h2a1.5 1.5 0 0 1 0 3H3m6 3v-6h1a3 3 0 0 1 0 6H9m7 0v-6h5m-5 3h4"/>
+    </svg>
+  </jsy-inspection>
+  @if (desk.held()) {
+    <div><button jsyButton type="button" (click)="desk.release(); notice.focus()">Release held reply</button></div>
+  }
+  <p #notice tabindex="-1" role="status" [class.jsy-sr-only]="!desk.notice()">{{desk.notice()}}</p>
+  <div class="jsy-grid">
+    <jsy-field label="Policy for next check" controlId="sample-policy">
+      <select jsyFieldControl #policy class="jsy-select" [disabled]="desk.snapshot().action?.kind === 'running'"
+        [value]="desk.policy()" (change)="desk.policy.set(desk.policies[policy.selectedIndex])">
+        @for (option of desk.policies; track option) { <option>{{option}}</option> }
+      </select>
+    </jsy-field>
+    <jsy-field label="Simulated response" controlId="sample-response">
+      <select jsyFieldControl #response class="jsy-select" [disabled]="desk.snapshot().action?.kind === 'running'"
+        [value]="desk.reply()" (change)="desk.reply.set(desk.replies[response.selectedIndex])">
+        @for (option of desk.replies; track option) {
+          <option [disabled]="option === 'Hold reply' && !!desk.held()">{{option}}</option>
+        }
+      </select>
+    </jsy-field>
+  </div>
+  <details class="jsy-disclosure">
+    <summary>Try a local filename</summary>
+    <div class="jsy-disclosure__body">
+      <jsy-file-chooser controlId="inspection-file" label="Local PDF" actionLabel="Choose or drop one PDF"
+        accept=".pdf,application/pdf" [files]="[]" status="" removeLabel="Remove" [error]="desk.fileError()"
+        hint="Only the name and size are used. No file contents are read or uploaded."
+        (filesProposed)="desk.choose($event)"/>
+    </div>
+  </details>
+</div>
+
+<dialog jsyDialog #output="jsyDialog" class="jsy-dialog--scroll"
+  [opened]="!!desk.view()" [returnTarget]="sample" titleId="preview-heading"
+  (closeRequested)="desk.closePreview()">
+  <header class="jsy-dialog__header">
+    <h3 id="preview-heading" class="jsy-dialog__title">Output preview · {{desk.view()?.title}}</h3>
+  </header>
+  <div class="jsy-dialog__body jsy-stack">
+    <strong>{{desk.snapshot().title}} · {{desk.snapshot().revision}}</strong>
+    <p>{{desk.snapshot().report?.conclusion?.label}}</p>
+    <p>{{desk.view()?.text}}</p>
+    <jsy-field label="Example filename" controlId="sample-copy" hint="Simulation only. No file will be written.">
+      <input #filename class="jsy-text-input" jsyFieldControl [value]="desk.name()" autocomplete="off"
+        (input)="desk.rename(filename.value)"/>
+    </jsy-field>
+    <output>{{desk.receipt()}}</output>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" (click)="output.requestClose()">Close</button>
+    <button jsyButton type="button" variant="primary" [attr.aria-disabled]="desk.saving() || null" [attr.aria-busy]="desk.saving() || null"
+      (click)="desk.save(); !desk.saving() && filename.focus()">Simulate save</button>
+  </footer>
+</dialog>

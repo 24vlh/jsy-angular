@@ -23,6 +23,7 @@ import {
 import {
   JsyCodeBlock,
   JsyDeveloper,
+  JsyInspection,
   JsyLiveLog,
   JsyMetric,
   JsyOutcomes,
@@ -43,6 +44,7 @@ Object.assign(window, {
     JsyCodeBlock,
     JsyDeveloper,
     JsyMetric,
+    JsyInspection,
     JsyTrend,
     JsyLiveLog,
     JsyOutcomes,

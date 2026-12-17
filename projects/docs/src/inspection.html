@@ -1,0 +1,75 @@
+<h1 class="jsy-manual__title">Inspection findings</h1>
+<p>Review the overall result, then inspect the evidence behind each finding. Keep the last report in view while a new check runs.</p>
+<guide-imports example="inspection">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="inspection" heading="Review a signed document"
+      instructions="Select Editor and open Supporting evidence. Choose Updated certificate and Check again. The editor now passes, but the document still needs review. Open Preview report to see why.">
+      <document-review/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="inspection" entry="backup-check.component.ts"
+      heading="Can the backup be restored?"
+      instructions="The copy passed. Select Restore to check when somebody last opened a test copy. Compare that run with the current backup.">
+      <backup-check/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="inspection" entry="device-check.ts"
+      heading="Track a device fault"
+      instructions="Select Clock and reconnect the drive. The clock warning stays selected when it becomes the first row. Repeat the outage to bring the drive back into the list.">
+      <device-check/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Nightly backup</strong>. Give the complete report its own conclusion. Set a status, explanation and evidence for each check in display order. Navigation works without an event handler.</p>
+    <guide-implementation example="inspection" entry="backup-check.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Review a signed document</strong>. The service supplies fictional reports, simulates replies and owns the output preview. Each instance gets its own service.</p>
+    <ol>
+      <li>Put the three files together in a <code>document-review</code> folder next to the parent component.</li>
+      <li>Import <code>DocumentReview</code> from <code>./document-review/document-review.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;document-review /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+    </ol>
+    <guide-implementation example="inspection"/>
+    <h2>JsyInspection API</h2>
+    <p>Import <code>JsyInspection</code> and the types below from <code>&#64;24vlh/jsy-angular/operations</code>. Use <code>&lt;jsy-inspection&gt;</code> for a report with independently inspectable findings.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td><code>idPrefix</code></td><td>Required string. Give each mounted instance a unique, stable prefix without spaces. It connects the list, details and help dialog.</td></tr>
+        <tr><td><code>[snapshot]</code></td><td>Required <code>JsyInspectionSnapshot</code>. Supply the subject, completed report and optional action together. Replace changed objects and arrays.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyInspectionLabels</code>. Provide the names for navigation, evidence and help described below.</td></tr>
+        <tr><td><code>(findingRequested)</code></td><td><code>JsyInspectionSelection</code> contains the report key and <code>findingId</code>. Selecting a row, Previous or Next updates the view and emits this request. Use it to load related information.</td></tr>
+        <tr><td><code>(recheckRequested)</code></td><td>Contains <code>documentId</code>, <code>revision</code> and the displayed report’s <code>attemptId</code>, or <code>null</code> for that last field if no report exists. The application starts the next attempt.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td><code>JsyInspectionKey</code> for the running attempt. Match all three fields before cancelling. The old report keeps its original key.</td></tr>
+        <tr><td><code>(previewRequested)</code></td><td><code>JsyInspectionPreview</code> contains the completed report key, <code>scope</code> and <code>findingId</code>. A report preview uses a null finding ID. The application prepares the preview.</td></tr>
+        <tr><td><code>jsyInspectionIcon</code></td><td>Optional projection slot for an icon beside the title. Mark a decorative SVG <code>aria-hidden="true"</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>Describe the subject and report</h3>
+    <p>Give the snapshot a string <code>documentId</code>, visible <code>title</code> and string <code>revision</code>. The subject can be a document, backup or device. Identify it independently of the visible filename.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Type</th><th>Fields and meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>JsyInspectionKey</code></td><td>Three strings. <code>documentId</code> and <code>revision</code> identify the subject. Give each check its own <code>attemptId</code>, including retries of the same revision.</td></tr>
+        <tr><td><code>JsyInspectionReport</code></td><td>The matching key, a <code>conclusion</code> and an ordered array of <code>findings</code>. An empty array indicates a completed report with no findings. A null <code>report</code> means no report is available and requires an action with a message.</td></tr>
+        <tr><td><code>JsyInspectionStatus</code></td><td>Supply a text <code>label</code> for the conclusion and each finding’s <code>status</code>. Optional <code>tone</code> accepts <code>positive</code>, <code>warning</code> or <code>negative</code>. Omit it for a neutral result.</td></tr>
+        <tr><td><code>JsyInspectionFinding</code></td><td>Give each row a unique string <code>id</code>, a <code>label</code>, a <code>status</code> and a <code>detail</code> explaining the result. Add optional <code>help</code> text or <code>evidence</code>, an array of string <code>label</code> and <code>value</code> pairs.</td></tr>
+      </tbody>
+    </table>
+    <h3>Offer a check or cancellation</h3>
+    <p>Omit <code>action</code> for a read-only report. To offer a check, pass <code>&#123; kind: "check", label: "Check again" &#125;</code> and an optional <code>message</code>. During a check use <code>kind: "running"</code> with the new <code>attemptId</code>, a cancellation <code>label</code> and a status <code>message</code>. Optional <code>progress</code> ranges from 0 to 1. Omit it for an indeterminate duration.</p>
+    <h3>Choose preview scopes</h3>
+    <p>Add <code>previewLabel</code> to the report for scope <code>report</code> or to a finding for scope <code>finding</code>. Use <code>evidencePreviewLabel</code> on a finding with evidence for scope <code>evidence</code>. Each label supplies the button text. Omit unavailable actions. Previews pause during a check.</p>
+    <h3>Label the workspace</h3>
+    <p>Supply strings for the list and detail regions (<code>list</code>, <code>detail</code>), resizing (<code>width</code>, <code>reset</code>), navigation (<code>hide</code>, <code>show</code>, <code>back</code>, <code>previous</code>, <code>next</code>) and content (<code>empty</code>, <code>evidence</code>, <code>help</code>, <code>close</code>).</p>
+    <h2>Keep evidence with its revision</h2>
+    <ol>
+      <li>Keep the same finding ID across checks only when it represents the same item. The component retains it even if the order changes. It selects the first available finding after a replacement or removal.</li>
+      <li>While checking the same revision, identify the previous report as such. Clear it immediately when switching subjects or revisions. Show which policy produced the evidence.</li>
+      <li>Cancel pending work on replacement. Before applying a reply, compare its subject, revision and attempt with the active request. Retire a cancelled attempt even if its reply might arrive later.</li>
+      <li>Invalidate output when its report, selection or filename changes. Match a save response to the preview that initiated it. The example uses only in-memory data.</li>
+    </ol>
+    <h3>Test a late result</h3>
+    <p>Choose Hold reply, then Check again. Switch to Pier plan and release the held reply. The original response is ignored. Try Timeout and Retry to recover while the previous report stays available.</p>
+    <p>Choose Help and press Escape to return to the same finding. On a narrow screen, use Back to list to return to the selected row. The workspace stacks automatically.</p>
+  </article>
+</guide-imports>

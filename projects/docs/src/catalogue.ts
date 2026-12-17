@@ -7,6 +7,7 @@ import {
   Fields,
   Files,
   GuidedForms,
+  Inspection,
   LiveActivity,
   Menus,
   Metrics,
@@ -225,6 +226,13 @@ export const sections = [
         component: Trends,
         api: "JsyTrend · JsyTrendSample",
         icon: "M3 4v16h18M4 13l4-4 4 5 8-9M4 17l4-2m4 3 3-2m3-2 2-1",
+      },
+      {
+        path: "inspection",
+        label: "Inspection findings",
+        component: Inspection,
+        api: "JsyInspection · JsyInspectionReport · Evidence",
+        icon: "M5 3h10l4 4v5M5 3v18h7M14 3v5h5M8 9h3M8 13h3M19 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0m-1 2 3 2",
       },
       {
         path: "live-logs",

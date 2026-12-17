@@ -7,6 +7,7 @@ import { assertPublicFile } from "../scripts/privacy.mjs";
 import { developerEvents, developerFlow, touchDeveloper } from "./developer.mjs";
 import { checkFileEvents, checkFiles } from "./files.mjs";
 import { checkGuidedForm, checkGuideRequests } from "./guided-forms.mjs";
+import { inspectionEvents, inspectionFlow, touchInspection } from "./inspection.mjs";
 import { checkLog, logEvents, touchLog } from "./live-log.mjs";
 import { checkMenu, checkSearch } from "./menus-and-search.mjs";
 import { metricEvents, metricFlow, touchMetric } from "./metrics.mjs";
@@ -73,6 +74,7 @@ async function consumer(build, options = {}) {
       "outcomes",
       "metrics",
       "trends",
+      "inspection",
       "live-logs",
       "developer",
       "reading",
@@ -417,6 +419,21 @@ async function ownership() {
       await expectOwner(control, "JsyButton");
   }
   await trendEvents(page);
+  await visit(page, "inspection", "Inspection findings");
+  const documentDesk = angular(page).locator("document-review");
+  for (const control of await page.locator("jsy-inspection").all()) {
+    await expectComponent(control, "JsyInspection");
+    await expectComponent(control.locator("jsy-workspace"), "JsyWorkspace");
+    await expectOwner(control.locator("dialog"), "JsyDialog");
+    await expectOwner(button(control, "Next"), "JsyButton");
+  }
+  await expectComponent(documentDesk.locator("jsy-file-chooser"), "JsyFileChooser");
+  await expectOwner(documentDesk.locator(":scope > dialog"), "JsyDialog");
+  for (const field of await documentDesk.locator("jsy-field").all()) {
+    await expectComponent(field, "JsyField");
+    await expectOwner(field.locator("input,select"), "JsyFieldControl");
+  }
+  await inspectionEvents(page);
   await visit(page, "live-logs", "Live activity");
   const monitor = angular(page).locator("transfer-monitor");
   await expectComponent(monitor.locator("jsy-live-log"), "JsyLiveLog");
@@ -1030,6 +1047,7 @@ async function manualSources(page, path) {
     outcomes: ["accept-copy", "AcceptCopy", 2],
     metrics: ["port-counters", "PortCounters", 3],
     trends: ["queue-depth", "QueueDepth", 3],
+    inspection: ["backup-check", "BackupCheck", 3],
     reading: ["print-guide", "PrintGuide", 3],
     developer: ["command-sample", "CommandSample", 3],
     "live-logs": ["build-log", "BuildLog", 3],
@@ -1144,6 +1162,7 @@ async function documentation(page) {
     ["outcomes", "Outcomes and recovery"],
     ["metrics", "Measurement status"],
     ["trends", "Trend inspection"],
+    ["inspection", "Inspection findings"],
     ["live-logs", "Live activity"],
     ["developer", "Developer interfaces"],
     ["reading", "Reading progress"],
@@ -1349,6 +1368,7 @@ async function narrow() {
     "Outcomes and recovery",
     "Measurement status",
     "Trend inspection",
+    "Inspection findings",
     "Live activity",
     "Developer interfaces",
     "Reading progress",
@@ -1386,6 +1406,10 @@ async function narrow() {
     }
     if (name === "Trend inspection") {
       await touchTrend(page);
+      await fits(page);
+    }
+    if (name === "Inspection findings") {
+      await touchInspection(page);
       await fits(page);
     }
     if (name === "Live activity") {
@@ -1479,7 +1503,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1726,6 +1750,18 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "inspection", "Inspection findings");
+  await angular(full).locator("jsy-inspection summary").click();
+  await checkImports(full, [
+    "jsy-inspection .jsy-icon",
+    ".jsy-workspace__panes",
+    ".jsy-workspace__item[aria-current]",
+    ".jsy-workspace__detail summary",
+    ".jsy-status--warning >> nth=0",
+    ".jsy-facts dd >> nth=0",
+    "#sample-policy",
+    "#sample-response",
+  ]);
   await visit(full, "live-logs", "Live activity");
   const monitor = angular(full);
   await monitor.getByRole("checkbox").last().check();
@@ -1835,6 +1871,11 @@ try {
   await trendFlow(traffic.page);
   await traffic.page.close();
   console.log("Trend inspection, gaps, comparison values and window changes passed.");
+  const findings = await consumer("docs");
+  await visit(findings.page, "inspection", "Inspection findings");
+  await inspectionFlow(findings.page);
+  await findings.page.close();
+  console.log("Inspection findings, rechecks, evidence and output scopes passed.");
   const journal = await consumer("docs");
   await visit(journal.page, "reading", "Reading progress");
   await readingFlow(journal.page, openTopic);

@@ -48,6 +48,17 @@ export abstract class ExampleFiles {
 }
 
 const dependencies = {
+  inspection: [
+    "button",
+    "icon",
+    "field",
+    "file",
+    "status",
+    "data",
+    "progress",
+    "disclosure",
+    "dialog",
+  ],
   trends: ["button", "field", "table", "disclosure", "trend"],
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
@@ -87,6 +98,17 @@ const dependencies = {
 };
 
 const declarations = {
+  inspection: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl, JsyFileChooser } from "@24vlh/jsy-angular/forms";
+import {
+  JsyInspection,
+  type JsyInspectionFinding,
+  type JsyInspectionKey,
+  type JsyInspectionLabels,
+  type JsyInspectionPreview,
+  type JsyInspectionReport,
+  type JsyInspectionSnapshot,
+} from "@24vlh/jsy-angular/operations";`,
   trends: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { type JsyRangeRequest, JsyTrend, type JsyTrendLabels, type JsyTrendSnapshot } from "@24vlh/jsy-angular/operations";`,
@@ -202,7 +224,9 @@ export class GuideImports {
           ...dependencies[this.example()].map((name) => `components/${name}.css`),
           ...(this.example() === "reading" ? ["patterns/document.css"] : []),
           ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
-          ...(this.example() === "workspace" ? ["patterns/workspace.css"] : []),
+          ...(["workspace", "inspection"].includes(this.example())
+            ? ["patterns/workspace.css"]
+            : []),
         ],
   );
   readonly reference = computed(() => {

@@ -20,6 +20,7 @@ function highlight(line: string) {
 }
 
 const examples = {
+  inspection: "document-review",
   trends: "gateway-history",
   metrics: "gateway-monitor",
   reading: "light-journal",

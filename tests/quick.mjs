@@ -6,6 +6,27 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "inspection": {
+      const backup = local("backup-check");
+      await act(backup, "Next");
+      await backup.getByText("Restore · 2 / 2").waitFor();
+      await backup.locator("summary").click();
+      await backup.getByText("Run 39", { exact: true }).waitFor();
+      await backup.getByText("Review needed · Restore untested").waitFor();
+      const device = local("device-check");
+      await act(device, "Next");
+      await device.getByText(/Time source · 09:16/).waitFor();
+      await act(device, "Reconnect drive");
+      await device.getByText("Clock · 1 / 1").waitFor();
+      assert.equal(await device.getByText(/Time source · 09:16/).count(), 0);
+      await act(device, "Repeat outage");
+      await device.getByText("Clock · 2 / 2").waitFor();
+      await act(device, "Previous");
+      await device.getByText("Drive · 1 / 2").waitFor();
+      await act(device, "Reconnect drive");
+      await device.getByText("Clock · 1 / 1").waitFor();
+      break;
+    }
     case "trends": {
       const queue = local("queue-depth");
       await queue.locator("summary").click();

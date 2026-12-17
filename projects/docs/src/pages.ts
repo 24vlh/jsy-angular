@@ -30,6 +30,9 @@ import { ReportAttachments } from "./examples/files/report-attachments.component
 import { CheckName } from "./examples/guided-forms/check-name";
 import { PrintPlan } from "./examples/guided-forms/print-plan.component";
 import { ReportPlan } from "./examples/guided-forms/report-plan.component";
+import { BackupCheck } from "./examples/inspection/backup-check.component";
+import { DeviceCheck } from "./examples/inspection/device-check";
+import { DocumentReview } from "./examples/inspection/document-review.component";
 import { BuildLog } from "./examples/live-logs/build-log.component";
 import { QualityLog } from "./examples/live-logs/quality-log";
 import { TransferMonitor } from "./examples/live-logs/transfer-monitor.component";
@@ -375,3 +378,17 @@ export class Metrics {}
   host: { class: "jsy-manual" },
 })
 export class Trends {}
+
+@Component({
+  imports: [
+    GuideImports,
+    GuideExample,
+    GuideImplementation,
+    DocumentReview,
+    BackupCheck,
+    DeviceCheck,
+  ],
+  templateUrl: "./inspection.html",
+  host: { class: "jsy-manual" },
+})
+export class Inspection {}
