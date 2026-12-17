@@ -10,6 +10,7 @@ export async function codeFlow(page) {
   const html = tab(badge, "status.html");
   const script = tab(badge, "status.js");
   const copy = button(badge, "Copy status.js");
+  assert.equal(await badge.locator("pre").getAttribute("tabindex"), "0");
   assert.equal(await source.locator("#connection").count(), 0);
   assert.match(await source.textContent(), /<span id="connection"/);
   await html.press("ArrowRight");
@@ -52,6 +53,7 @@ export async function codeFlow(page) {
   const manual = page.locator("manual-copy");
   assert.equal(await manual.getByRole("tablist").count(), 0);
   await button(manual, "Copy export.ini").press("Enter");
+  assert.equal(await manual.locator("pre").getAttribute("tabindex"), "0");
   const text = await manual.locator("pre code").textContent();
   assert.match(text, /°C\n\n\[columns\][\s\S]*\n$/);
   await page.waitForFunction((expected) => getSelection()?.toString() === expected, text);

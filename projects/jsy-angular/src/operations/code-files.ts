@@ -33,7 +33,7 @@ type CopyState = "idle" | "copied" | "denied" | JsyCodeCopyRequest;
     <ng-template #listing>
       @if (active(); as file) {
         <jsy-code-block #block [source]="file.source" [caption]="file.name" [labels]="labels()"
-          [wrapped]="wrapped()" (wrappedChange)="wrap($event)" [numbered]="numbered() && state() !== 'denied'"
+          [focusableWhenWrapped]="true" [wrapped]="wrapped()" (wrappedChange)="wrap($event)" [numbered]="numbered() && state() !== 'denied'"
           [copyAllowed]="file.copyAllowed !== false" [message]="message()" (copyRequested)="copy(file, block)"/>
       }
     </ng-template>

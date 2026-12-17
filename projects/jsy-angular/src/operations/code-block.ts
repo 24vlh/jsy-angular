@@ -40,7 +40,8 @@ export interface JsyCodeLabels {
       </figcaption>
       <!-- A break opportunity outside code keeps a final newline in a manual browser selection. -->
       <pre class="jsy-code__source" dir="ltr" [class.jsy-code__source--scroll]="!wrapped()"
-        [class.jsy-code__source--numbered]="showLines()" tabindex="0" [attr.aria-label]="caption()"><code #listing>@if (showLines()) {@for (line of lines(); track $index) {<span
+        [class.jsy-code__source--numbered]="showLines()" [attr.tabindex]="!wrapped() || focusableWhenWrapped() ? 0 : null"
+        [attr.aria-label]="caption()"><code #listing>@if (showLines()) {@for (line of lines(); track $index) {<span
           class="jsy-code__line">@for (token of line; track $index) {<span
             [class]="token.tokenClass">{{token.text}}</span>}</span>{{ $last ? "" : lineBreak }}}}@else {<ng-container>{{ source() }}</ng-container>}</code><wbr></pre>
     </figure>
@@ -54,6 +55,7 @@ export class JsyCodeBlock {
   readonly copyRequested = output<string>();
   readonly wrapped = model(true);
   readonly numbered = input(false);
+  readonly focusableWhenWrapped = input(false);
   readonly copyAllowed = input(true);
   protected readonly showLines = computed(() => this.wrapped() && this.numbered());
   protected readonly lineBreak = `\n`;
