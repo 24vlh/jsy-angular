@@ -10,6 +10,8 @@ The [control panel](projects/panel-pilot/README.md) has its own installation and
 
 The [shared profile](projects/panel-pilot/README.md#change-a-profile-shared-by-two-services) separates the proposed service settings from the two role reports. The application stores the saved revision and observations in tab storage. A change discards both observations. The editor keeps the replacement choice and clears the test passphrase before review. Only verified endpoint values and an optional label reach the client JSON. The host checks both reports before rendering, when copying and before reporting a clipboard result.
 
+The [account pilot](projects/panel-pilot/README.md#sign-in-once) mounts the workspace only for a simulated Operator session. A submission records its outcome without retaining the entry. A separate status read checks the request, gateway and account. The workspace keeps its own session list. A reviewed change to a remote session updates the simulated provider while leaving the last observation intact. Only a later, complete list for the same account and gateway can settle the request. Current-tab sign-out unmounts the workspace. All provider records are local fixtures.
+
 ## How an interaction crosses the boundary
 
 Consider a panel that compares two records. The application reports a mismatch and supplies the available actions. A user selects **Review**. A dialog opens, places focus on the review content and presents the supplied details.

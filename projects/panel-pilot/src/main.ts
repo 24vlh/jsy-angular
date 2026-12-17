@@ -1,4 +1,4 @@
 import { bootstrapApplication } from "@angular/platform-browser";
-import { PanelApp } from "./app";
+import { AccessApp } from "./access";
 
-bootstrapApplication(PanelApp);
+bootstrapApplication(AccessApp);

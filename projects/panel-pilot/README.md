@@ -1,6 +1,6 @@
 # Control panel
 
-Review a service update, recover an interrupted release and check a gateway restart in a single browser tab. All reports, commands and faults are simulated. The panel does not connect to a device.
+Check access, manage sessions, edit a shared client profile and verify maintenance in one browser tab. All reports, commands and faults are simulated. The panel does not connect to a device.
 
 ## Run locally
 
@@ -13,6 +13,39 @@ pnpm panel
 ```
 
 Open [Control panel](http://127.0.0.1:4212/). The app installs the packed JSY Angular and CSS libraries against its own lockfile. Neither guide needs to be running.
+
+## Sign in once
+
+The usual panel opens a simulated Operator session in a fresh tab. To start signed out, open [Practice sign-in](http://127.0.0.1:4212/?start=signin) in a fresh tab. In a tab that already has a session, choose **Account · Operator**, **Sign out**, then **Sign out of this tab**.
+
+1. Keep **Operator** as the practice account. Enter only the four digits shown on screen. Never enter a real credential.
+2. Select **Lost reply · session created** under **Simulated sign-in reply**. Choose **Sign in**. The field clears and the count advances once.
+3. Reload the tab. The request count stays the same. Choose **Check session**. The workspace opens only after a status read confirms Operator on GW-07 for that request.
+4. Sign out and repeat with **Lost reply · no session** or **Different account**. The workspace stays closed. Enter a new code to try again.
+
+A malformed entry keeps the request count unchanged. Two incorrect four-digit codes or the **Rate limit** scenario pause sign-in for ten seconds. Reloading preserves the deadline. Choose **Reply received** to resume normal responses.
+
+## Verify another session
+
+Open **Account · Operator**. **This tab** has its own sign-out action. The other cards identify the client, device and session reference. Each reference is only a display label.
+
+1. Select **Review Studio laptop**. Confirm that the review names the desktop app, S-21 and GW-07. Choose **Revoke session**.
+2. Read the result and choose **Refresh sessions**. The panel waits for a new observation before showing **Revoked**. This tab stays signed in.
+3. Set **Simulated revocation reply** to **Lost reply · still active**. Review the Field tablet and revoke its session. Reload the page. Follow **Check sessions** and refresh the list. The tablet is still active. Any retry needs a new review.
+4. Select **Session ends during review** and review the tablet again. Refresh after submitting. **Expired** means the simulated session ended independently.
+
+| Observation                                                | Next action                                                                                  |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A reply is missing                                         | Refresh the list. Both a successful change and an unchanged session can produce this result. |
+| The session list reaches its 90-second limit during review | Cancel, refresh the list and review the target again.                                        |
+| The list is unavailable                                    | Open a fresh simulation tab. An unavailable list cannot establish who has access.            |
+| The wrong device appears in review                         | Cancel with Escape and check the reference on the intended card.                             |
+
+## Find who manages access
+
+Under **Where to manage access**, the gateway administrator handles account recovery and role changes. The identity provider manages sign-in factors. The service administrator coordinates the shared passphrase. Choose **Inspect client services** to check Directory and Relay after maintenance. Finish any pending gateway check first.
+
+The pilot keeps simulated gateway, session and request records in tab storage so pending checks survive a reload. Signing out closes the current workspace and leaves the other simulated devices unchanged. No account field or practice code is saved. The simulation makes no contact with a provider and cannot authenticate users or terminate real sessions.
 
 ## Open the intended workspace
 
@@ -100,6 +133,7 @@ If clipboard access fails, use the keyboard to copy the selected text while both
 
 ## Implementation and tests
 
+- [Sign-in decisions](src/access-state.ts) keep request submission separate from the account check. [Session decisions](src/session-state.ts) compare each observation with the open request. [The account view](src/account.ts) uses the installed review and dialog controls.
 - [Profile rules](src/profile-state.ts) define the field meanings and validate the reports. [The editor](src/profile-editor.ts) uses the installed guided form, field and review controls. [The profile](src/profile.ts) checks eligibility again on every copy request.
 - [Report validation and command rules](src/panel.ts) check identity, schema, release, readings, chronology and the reviewed report number.
 - [Simulated responses](src/simulator.ts) advance on explicit checks. This deterministic fixture cannot establish real network, device or update behaviour.

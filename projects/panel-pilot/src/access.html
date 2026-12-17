@@ -1,0 +1,51 @@
+@if (broken()) {
+  <main class="jsy-wrap jsy-reading jsy-section">
+    <div role="alert" class="jsy-notice jsy-notice--warning">The tab’s access record is unavailable. Open the simulation in a fresh tab.</div>
+  </main>
+} @else if (state().phase === "active") {
+  <panel-workspace (signedOut)="signOut()"/>
+} @else {
+  <main class="jsy-wrap jsy-reading jsy-section">
+    <section class="jsy-card jsy-card--panel" aria-labelledby="access-title">
+      <header class="jsy-card__header">
+        <h1 #next tabindex="-1" id="access-title" class="jsy-card__title">{{state().phase === "checking" ? "Check your session" : "Sign in to the control panel"}}</h1>
+        <span class="jsy-badge">Simulation</span>
+      </header>
+      <div class="jsy-card__body jsy-stack">
+        <div class="jsy-cluster">
+          <strong>Harbour gateway · GW-07</strong>
+          <small class="jsy-toolbar__end">Requests sent · {{state().attempts}}</small>
+        </div>
+        @if (state().phase === "checking") {
+          <div class="jsy-notice" [class.jsy-notice--warning]="state().reply==='lost'" role="status">
+            {{state().reply === "lost" ? "The sign-in reply was lost. Check whether a session exists before trying again." : "Request received. Check that the session belongs to Operator before opening the panel."}}
+          </div>
+          <div class="jsy-cluster"><button jsyButton variant="primary" type="button" (click)="check()">Check session</button></div>
+        } @else {
+          @if (notice()) { <p role="status">{{notice()}}</p> }
+          <form class="jsy-stack" novalidate autocomplete="off" (submit)="submit($event,account,code,reply.value)">
+            <jsy-field label="Practice account" controlId="practice-account" [error]="accountError() || null">
+              <input jsyFieldControl #account class="jsy-text-input" value="Operator" spellcheck="false" maxlength="24" required>
+            </jsy-field>
+            <div class="jsy-cluster" id="challenge">Enter these digits <strong class="jsy-badge">{{challenge()}}</strong></div>
+            <jsy-field label="Practice code" controlId="practice-code" [error]="codeError() || null"
+              hint="Use only the four digits shown here. Never enter a real credential.">
+              <input jsyFieldControl #code class="jsy-text-input" aria-describedby="challenge" inputmode="numeric" maxlength="4" size="6" required>
+            </jsy-field>
+            @if (wait()) {
+              <div class="jsy-notice jsy-notice--warning" role="status">Sign-in paused. Try again in {{wait()}} s.</div>
+            }
+            <div class="jsy-cluster">
+              <button jsyButton variant="primary" type="submit" [disabled]="wait()>0">Sign in</button>
+            </div>
+            <jsy-field label="Simulated sign-in reply" controlId="access-reply">
+              <select #reply jsyFieldControl class="jsy-select">
+                @for (option of responses; track option[0]) { <option [value]="option[0]">{{option[1]}}</option> }
+              </select>
+            </jsy-field>
+          </form>
+        }
+      </div>
+    </section>
+  </main>
+}

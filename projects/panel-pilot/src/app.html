@@ -1,3 +1,7 @@
+@if (accountOpen()) {
+  <panel-account [now]="now()" [servicesAvailable]="!problem() && !pending()"
+    (leave)="leaveAccount($event)" (signOut)="signedOut.emit()"/>
+} @else {
 <div class="jsy-wrap jsy-shell">
   <header class="jsy-shell__header">
     <div class="jsy-cluster">
@@ -13,6 +17,12 @@
         <button jsyButton type="button" (click)="refresh('normal',false)">
           <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
           {{recovering() ? "Check recovery" : "Refresh report"}}
+        </button>
+      }
+      @if (!profileOpen()) {
+        <button #accountButton jsyButton type="button" (click)="accountOpen.set(true)">
+          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg>
+          Account · Operator
         </button>
       }
       <button #controls jsyButton type="button" aria-haspopup="dialog" (click)="selectedScenario.set('normal'); settings.set(true)">
@@ -36,6 +46,14 @@
       </span>
       <span class="jsy-toolbar__end">GW-07 @if (r && !failure && !disconnected) { · Report {{r.sequence}} · {{time(r.observedAt)}} }</span>
     </div>
+    @if (!profileOpen() && sessionList.value()?.pending) {
+      <div class="jsy-notice jsy-notice--warning" role="status">
+        <div class="jsy-notice__content jsy-cluster">
+          <strong>A session change needs verification.</strong>
+          <button jsyButton type="button" (click)="accountOpen.set(true)">Check sessions</button>
+        </div>
+      </div>
+    }
     @if (failure) {
       <div class="jsy-notice jsy-notice--warning" role="alert">
         <div class="jsy-notice__content jsy-stack">
@@ -262,3 +280,4 @@
   </footer>
   }
 </dialog>
+}

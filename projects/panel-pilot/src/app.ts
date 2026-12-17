@@ -13,9 +13,11 @@ import {
   type ElementRef,
   Injector,
   inject,
+  output,
   signal,
   viewChild,
 } from "@angular/core";
+import { Account } from "./account";
 import {
   accept,
   type Blocker,
@@ -47,6 +49,7 @@ import {
   roles,
   sampleRole,
 } from "./profile-state";
+import { SessionList } from "./session-list";
 import {
   baseline,
   dispatch,
@@ -62,11 +65,25 @@ import {
 const key = "gateway-simulation-v1";
 
 @Component({
-  selector: "panel-app",
-  imports: [ClientProfile, JsyButton, JsyDialog, JsyLiveLog, JsyMetric, JsyReview],
+  selector: "panel-workspace",
+  providers: [SessionList],
+  imports: [Account, ClientProfile, JsyButton, JsyDialog, JsyLiveLog, JsyMetric, JsyReview],
   templateUrl: "./app.html",
 })
 export class PanelApp {
+  protected readonly sessionList = inject(SessionList);
+  readonly signedOut = output<void>();
+  protected readonly accountOpen = signal(false);
+  private readonly accountButton = viewChild<ElementRef<HTMLButtonElement>>("accountButton");
+  protected leaveAccount(destination: "overview" | "services") {
+    this.accountOpen.set(false);
+    if (destination === "services" && !this.problem() && !this.pending())
+      this.profileOpen.set(true);
+    else
+      afterNextRender(() => this.accountButton()?.nativeElement.focus(), {
+        injector: this.injector,
+      });
+  }
   private readonly injector = inject(Injector);
   private readonly next = viewChild<ElementRef<HTMLButtonElement>>("next");
   private readonly summary = viewChild<ElementRef<HTMLElement>>("summary");
@@ -255,6 +272,10 @@ export class PanelApp {
     const report = this.report();
     if (!report) throw new Error("Missing gateway report.");
     return report;
+  }
+
+  focusSummary() {
+    this.summary()?.nativeElement.focus();
   }
 
   private focusNext() {

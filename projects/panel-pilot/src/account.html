@@ -1,0 +1,125 @@
+<div class="jsy-wrap jsy-shell">
+  <header class="jsy-shell__header">
+    <div class="jsy-cluster">
+      <h1 #heading tabindex="-1" class="jsy-shell__title">Account and sessions</h1>
+      <span class="jsy-badge">Simulation</span>
+    </div>
+    <div class="jsy-cluster">
+      <button jsyButton type="button" (click)="leave.emit('overview')">Overview</button>
+      @if (!broken()) {
+        <button #refreshButton jsyButton type="button" (click)="refresh()">
+          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+          Refresh sessions
+        </button>
+      }
+    </div>
+  </header>
+  <main class="jsy-shell__content jsy-stack">
+    <div class="jsy-cluster">
+      <h2 class="jsy-shell__title">Operator</h2>
+      <span>Harbour gateway · GW-07</span>
+      @if (!broken()) { <small class="jsy-toolbar__end">List {{observed().version}} · {{time(observed().observedAt)}}</small> }
+    </div>
+    @if (broken()) {
+      <div role="alert" class="jsy-notice jsy-notice--warning">The session list is unavailable. Open the simulation in a fresh tab.</div>
+    } @else if (pending(); as request) {
+      <div class="jsy-notice jsy-notice--warning" role="status">
+        <div class="jsy-notice__content">
+          <strong>{{clients[request.target].name}} · Verification required</strong>
+          <div>
+            @switch (request.receipt) {
+              @case ("unknown") { The reply was lost. }
+              @case ("received") { Request received. }
+              @case ("expired") { The session ended during review. }
+            }
+            Refresh sessions to check the outcome before another decision.
+          </div>
+        </div>
+      </div>
+    } @else if (stale()) {
+      <div class="jsy-notice jsy-notice--warning" role="status">This list has expired. Refresh sessions before reviewing access.</div>
+    } @else if (message()) {
+      <div class="jsy-notice" role="status">{{message()}}</div>
+    }
+    <div class="jsy-grid">
+      <section class="jsy-card jsy-card--panel" aria-label="Current session">
+        <header class="jsy-card__header">
+          <h3 class="jsy-card__title">This tab</h3>
+          <span class="jsy-badge jsy-badge--positive">Current</span>
+        </header>
+        <div class="jsy-card__body">
+          <p>Web browser · Operator</p>
+          <div class="jsy-cluster"><button #exit jsyButton type="button" aria-haspopup="dialog" (click)="signingOut.set(true)">Sign out</button></div>
+        </div>
+      </section>
+      @if (!broken()) {
+        @for (row of rows(); track row.id) {
+          <section class="jsy-card jsy-card--panel" [attr.aria-label]="row.name">
+            <header class="jsy-card__header">
+              <h3 class="jsy-card__title">{{row.name}}</h3>
+              <span class="jsy-badge jsy-badge--subtle">{{pending() || stale() ? "Last report" : row.status}}</span>
+            </header>
+            <div class="jsy-card__body">
+              <p>{{row.app}} · {{row.reference}}</p>
+              @if (pending()) {
+                <small>Last seen · {{row.status}}</small>
+              } @else if (row.status==="Active") {
+                <jsy-review [idPrefix]="'revoke-'+row.id" [snapshot]="row.review" [labels]="row.labels" confirmVariant="negative"
+                  (confirmRequested)="request(row.id,$event,response())"/>
+              } @else {
+                <small>Sign-in required for access</small>
+              }
+            </div>
+          </section>
+        }
+      }
+    </div>
+    @if (!broken() && !pending()) {
+      <div class="jsy-cluster">
+        <jsy-field label="Simulated revocation reply" controlId="revoke-reply">
+          <select #reply jsyFieldControl class="jsy-select" (change)="response.set(reply.value)">
+            @for (option of responses; track option[0]) { <option [value]="option[0]">{{option[1]}}</option> }
+          </select>
+        </jsy-field>
+      </div>
+    }
+    <section class="jsy-card jsy-card--panel" aria-labelledby="responsibility">
+      <header class="jsy-card__header">
+        <h2 class="jsy-card__title" id="responsibility">Where to manage access</h2>
+      </header>
+      <div class="jsy-card__body">
+        <div class="jsy-grid">
+          <section class="jsy-stack">
+            <h3 class="jsy-shell__title">Account and recovery</h3>
+            <p><strong>Gateway administrator</strong></p>
+            <p>Request a role change or account recovery. Sign in again to check the account.</p>
+          </section>
+          <section class="jsy-stack">
+            <h3 class="jsy-shell__title">Sign-in factor</h3>
+            <p><strong>Identity provider</strong></p>
+            <p>Replace a lost factor in the provider’s private account settings. Return here to check sessions.</p>
+          </section>
+          <section class="jsy-stack">
+            <h3 class="jsy-shell__title">Service passphrase</h3>
+            <p><strong>Service administrator</strong></p>
+            <p>Coordinate changes for Directory and Relay. Check both services after maintenance.</p>
+            @if (servicesAvailable()) {
+              <div class="jsy-cluster"><button jsyButton type="button" (click)="leave.emit('services')">Inspect client services</button></div>
+            } @else {
+              <small>Return to Overview and complete the gateway check before inspecting services.</small>
+            }
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog jsyDialog class="jsy-dialog--scroll" [opened]="signingOut()" titleId="sign-out-title" [initialFocus]="stay"
+  [returnTarget]="exit" (closeRequested)="signingOut.set(false)">
+  <header class="jsy-dialog__header"><h2 id="sign-out-title" class="jsy-dialog__title">Sign out of this tab?</h2></header>
+  <div class="jsy-dialog__body">This closes Operator’s workspace. Other sessions stay unchanged. When you return, refresh sessions to verify any open request.</div>
+  <footer class="jsy-dialog__footer">
+    <button #stay jsyButton type="button" (click)="signingOut.set(false)">Stay signed in</button>
+    <button jsyButton type="button" variant="negative" (click)="signOut.emit()">Sign out of this tab</button>
+  </footer>
+</dialog>
