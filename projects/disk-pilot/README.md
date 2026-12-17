@@ -12,9 +12,20 @@ pnpm css
 pnpm pilot
 ```
 
+The command builds the Angular app and starts a loopback host with a separate connector process for each command. The pinned Node.js runtime includes the experimental SQLite module. No database server or registry publication is needed. Restart the command to pick up source changes.
+
 Open [Disk recovery](http://127.0.0.1:4211/). Keep the server running while you close and reopen the window. Return to the same address in the same browser profile. Another port, a different browser or a private window has separate storage.
 
-## Recover a connection
+## Interrupt a connection
+
+1. Open **Simulation controls**, select **Interrupt after the next commit** and choose **Done**. This applies once, in this window. It works on a first connection or a reviewed retry.
+2. With the three default disks selected, choose **Review connection** and **Connect read-only**. The connector saves its decisions in SQLite and exits before replying. Look for **Confirmation pending**.
+3. Close and reopen the window, or choose **Check saved requests**. Both paths look up existing records. Neither sends a connection command. You can also stop the host with Ctrl+C and restart it with `pnpm pilot` before reopening.
+4. Check for one connection, one refusal and one unconfirmed disk. Continue with the steps for Cinder and Beacon below. The final history contains four requests across two attempts, including the single reviewed retry.
+
+To repeat the exercise, use **Reset simulation** in **Simulation controls**. Earlier browser-only simulations remain available for inspection until reset. Their records cannot establish a connector result.
+
+## Inspect the selection before connecting
 
 1. Leave Atlas, Beacon and Cinder checked. Choose the **Delta** row to inspect it. The checkboxes choose targets independently of the disk you inspect.
 2. Enter `Atlas` in **Filter disks**. Check that the summary reads **3 selected · 2 hidden**. **Clear hidden** would remove the two hidden targets from the plan.
@@ -39,12 +50,25 @@ Select **Return an unrelated receipt**, choose **Done** and check Cinder's recei
 
 After releasing Beacon and confirming Cinder, choose **Select for retry** beside Beacon. Choose **Review retry**. Only NV-205 and VOL-52B5 should appear. **Cancel** sends nothing. **Retry connection** creates a fourth request in a second attempt linked to the first. The original refusal remains visible.
 
-To start over, open **Simulation controls**, choose **Reset simulation**, then **Clear history and reset**. This clears the pilot's saved attempts for all windows sharing this profile and address.
+To start over, open **Simulation controls**, choose **Reset simulation**, then **Clear history and reset**. This clears the browser history for this simulation across windows sharing the profile and address. The next simulation uses a new run ID. Previous SQLite records remain isolated.
 
-## Storage and verification
+## Where a request lives
 
-[Recovery rules](src/recovery.ts) compare the operation, request ID, device and volume before accepting evidence. The [store](src/store.ts) checks the saved revision in the same IndexedDB transaction that records the requests and simulated replies. The [session](src/session.ts) collects replies after a short delay, including after a restart. Another window can invalidate a review. Unreadable records or unavailable storage block further connections.
+| Stage             | Owner                                           | What survives interruption                                                                                             |
+| ----------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Review and submit | [Browser store](src/store.ts)                   | IndexedDB commits the targets and request IDs before the network call. A stale window cannot submit the same revision. |
+| Accept            | [Connector](connector/ledger.mjs)               | One SQLite transaction inserts the decisions and simulated connections. Failure during the batch rolls back both.      |
+| Recover           | [Session](src/session.ts)                       | The browser looks up the original attempt and stores only matching evidence. A missing reply stays unresolved.         |
+| Retry             | [Recovery rules](src/recovery.ts) and connector | A new request must refer to the original released refusal. A confirmed disk stays connected once per run.              |
 
-Browser storage can be cleared or evicted. This simulation cannot demonstrate crash recovery across a real device boundary. A real connector would need its own durable request lookup and duplicate protection.
+The [host](connector/host.mjs) binds to `127.0.0.1:4211`. Its same-origin JSON endpoint accepts only the pilot's fixed operations and synthetic identities. The [worker](connector/worker.mjs) exits after each command. It accepts a replay of an identical plan without inserting another effect. Reusing the same attempt for a different plan produces a conflict.
 
-Run `pnpm test` for the decision rules. With Chromium installed and the packages prepared, run `pnpm run test:pilot` for the production browser journey and installed-component checks. The browser test closes Chromium and reopens the same temporary profile, then removes that profile when it finishes.
+## Storage and recovery limits
+
+The default database is `projects/disk-pilot/.data/connector.sqlite` relative to the repository root. Keep the directory out of version control. The database is created on first use and survives ordinary builds and restarts. For an isolated copy, stop the host, allow any worker to finish and copy the entire data directory, including any SQLite companion files. Preserve the matching browser profile. Never overwrite another run's files.
+
+If a lookup is unavailable, restore the original host and database, then choose **Check saved requests**. A missing record can mean the browser stopped before delivery or the original database is unavailable. The app leaves the intent unresolved and does not automatically resubmit. Browser storage can be cleared or evicted. The connector cannot reconstruct a lost browser profile. This pilot tests a local simulated effect in SQLite. Physical device operations would need their own recovery guarantees.
+
+## Verify the pilot
+
+Run `pnpm test` for the decision rules, concurrent workers, rollback and transport checks. With Chromium installed and the packages prepared, run `pnpm run test:pilot`. The browser test uses a disposable profile and database. It stops the connector after commit, restarts the browser and host, checks the recorded effects and interrupts a retry. A separate exercise closes the browser before the acknowledgement reaches the app.

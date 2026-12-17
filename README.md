@@ -4,7 +4,7 @@ JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://
 
 ## Try disk recovery
 
-The [disk recovery pilot](projects/disk-pilot/README.md) runs independently of the guides. It uses simulated devices and stores attempts in the current browser profile. With the tools and CSS prepared as below, run `pnpm pilot` and open [Disk recovery](http://127.0.0.1:4211/). Close the window while replies are pending and reopen it to check the original requests.
+The [disk recovery pilot](projects/disk-pilot/README.md) runs independently of the guides. It records attempts in the browser and runs a separate local connector with SQLite for simulated devices. With the tools and CSS prepared as below, run `pnpm pilot` and open [Disk recovery](http://127.0.0.1:4211/). Under **Simulation controls**, select **Interrupt after the next commit**. Review a connection and reopen the window to recover its results.
 
 ## Try the guide
 

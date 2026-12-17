@@ -99,17 +99,20 @@ export class PilotApp {
       revision,
     );
   });
+  readonly recorded = computed(() =>
+    this.state().attempts.reduce((n, attempt) => n + attempt.rows.length, 0),
+  );
   readonly results = computed(() => {
     const state = this.state();
     return [...state.attempts].reverse().map((attempt) => ({
       time: attempt.time,
-      release: !state.released && attempt.rows.some((row) => row.result === "busy"),
+      release: !!state.run && !state.released && attempt.rows.some((row) => row.result === "busy"),
       snapshot: {
         target,
         attemptId: attempt.id,
         parentAttemptId: attempt.parent,
         revision: state.revision,
-        items: attempt.rows.map((row) => outcome(state, attempt, row)),
+        items: attempt.rows.map((row) => outcome(state, attempt, row, !!this.session.problem())),
       },
     }));
   });

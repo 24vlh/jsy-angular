@@ -13,9 +13,13 @@ const [atlas, beacon, cinder, delta] = disks;
 const connect = (state, targets, parent) =>
   apply(state, { kind: "submit", time: 123456, targets, parent });
 const pending = connect(initial(), [atlas, beacon, cinder]);
-const deliver = { kind: "deliver", attempt: "Attempt 1" };
+const replies = pending.attempts[0].rows.map(({ request }) => ({
+  ...request,
+  result: request.device === beacon.device ? "busy" : "connected",
+}));
+const deliver = { kind: "deliver", attempt: "Attempt 1", receipts: replies.slice(0, 2) };
 const mixed = apply(pending, deliver);
-const check = { kind: "check", attempt: "Attempt 1", request: pending.receipts[2].id };
+const check = { kind: "check", attempt: "Attempt 1", request: replies[2].id, receipts: replies };
 const released = apply(mixed, { kind: "release" });
 const settled = apply(released, check);
 const retry = (state, targets = [beacon]) => connect(state, targets, "Attempt 1");
@@ -27,14 +31,15 @@ test("reopening a pending attempt preserves the exact requests and cannot dispat
   assert.throws(() => apply(reopened, check));
   assert.throws(() => retry(reopened));
   const delivered = apply(reopened, deliver);
-  assert.deepEqual(delivered.receipts, pending.receipts);
+  assert.deepEqual(pending.receipts, []);
+  assert.deepEqual(delivered.receipts, replies.slice(0, 2));
   assert.deepEqual(
     delivered.attempts[0].rows.map((r) => r.result),
     ["connected", "busy", "unknown"],
   );
   assert.throws(() => apply(delivered, deliver));
   assert.throws(() => connect(delivered, [cinder]));
-  assert.throws(() => apply(delivered, { ...check, request: pending.receipts[0].id }));
+  assert.throws(() => apply(delivered, { ...check, request: replies[0].id }));
 });
 
 test("one refusal can be retried once, only after release and resolution of the original attempt", () => {
@@ -50,11 +55,18 @@ test("one refusal can be retried once, only after release and resolution of the 
   const child = restore(retry(settled));
   assert.equal(child.attempts[1].parent, "Attempt 1");
   assert.deepEqual(child.attempts[0], settled.attempts[0]);
-  assert.equal(child.receipts.length, 4);
-  assert.equal(child.receipts[3].device, beacon.device);
-  assert.notEqual(child.receipts[1].id, child.receipts[3].id);
+  assert.equal(child.receipts.length, 3);
+  const retryRequest = child.attempts[1].rows[0].request;
+  assert.equal(retryRequest.device, beacon.device);
+  assert.notEqual(replies[1].id, retryRequest.id);
   assert.throws(() => retry(child));
-  const final = restore(apply(child, { ...deliver, attempt: "Attempt 2" }));
+  const final = restore(
+    apply(child, {
+      ...deliver,
+      attempt: "Attempt 2",
+      receipts: [{ ...retryRequest, result: "connected" }],
+    }),
+  );
   assert.equal(final.attempts[1].rows[0].result, "connected");
   assert.throws(() => retry(final));
 });
@@ -67,7 +79,7 @@ test("a conflicting or changed device blocks initial execution, reconciliation a
     assert.throws(() => apply(blocked, check));
     assert.throws(() => retry(apply(settled, inventory)));
     const repaired = apply(blocked, { kind: "inventory", value: "original" });
-    assert.deepEqual(apply(repaired, check).receipts, mixed.receipts);
+    assert.deepEqual(apply(repaired, check).receipts, replies);
   }
   assert.throws(() => connect(initial(), [{ ...atlas, volume: delta.volume }]));
 });
@@ -81,22 +93,27 @@ test("a receipt has to match the request, identity, operation and outcome", () =
     { result: "maybe" },
   ]) {
     assert.equal(
-      matches(pending.attempts[0].rows[2].request, { ...pending.receipts[2], ...different }),
+      matches(pending.attempts[0].rows[2].request, { ...replies[2], ...different }),
       false,
     );
   }
-  const rejected = restore(apply(apply(released, { kind: "receipt", unrelated: true }), check));
+  const rejected = restore(
+    apply(apply(released, { kind: "receipt", unrelated: true }), {
+      ...check,
+      receipts: [{ ...replies[2], id: "unrelated" }],
+    }),
+  );
   assert.equal(rejected.attempts[0].rows[2].rejected, true);
   assert.equal(rejected.attempts[0].rows[2].result, "unknown");
   assert.throws(() => retry(rejected));
   const corrected = apply(apply(rejected, { kind: "receipt", unrelated: false }), check);
   assert.equal(corrected.attempts[0].rows[2].result, "reconciled");
-  assert.deepEqual(corrected.receipts, pending.receipts);
+  assert.deepEqual(corrected.receipts, replies);
   assert.throws(() => apply(corrected, check));
 });
 
 test("unreadable history is never mistaken for a fresh simulation", () => {
-  assert.deepEqual(restore(undefined), initial());
+  assert.equal(restore(undefined).revision, 0);
   for (const invalid of [
     null,
     {},
@@ -110,6 +127,21 @@ test("unreadable history is never mistaken for a fresh simulation", () => {
   corrupt.receipts[1].result = "connected";
   assert.throws(() => restore(corrupt));
   const cleared = restore(apply(mixed, { kind: "reset" }));
-  assert.deepEqual(cleared, initial(mixed.revision + 1));
-  assert.notEqual(connect(cleared, [atlas]).receipts[0].id, pending.receipts[0].id);
+  assert.equal(cleared.revision, mixed.revision + 1);
+  assert.notEqual(cleared.run, mixed.run);
+  assert.notEqual(connect(cleared, [atlas]).attempts[0].rows[0].request.id, replies[0].id);
+});
+
+test("browser-only history can be inspected without claiming connector evidence", () => {
+  const legacy = structuredClone(pending);
+  delete legacy.run;
+  legacy.receipts = replies;
+  const archive = restore(legacy);
+  assert.equal(archive.run, undefined);
+  assert.throws(() => apply(archive, deliver));
+  assert.throws(() => connect(archive, [delta]));
+  const fresh = apply(archive, { kind: "reset" });
+  assert.ok(fresh.run);
+  assert.deepEqual(fresh.receipts, []);
+  assert.equal(archive.attempts.length, 1);
 });

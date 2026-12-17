@@ -19,7 +19,7 @@
     "css": "node scripts/css.mjs",
     "prepare:docs": "pnpm build && node scripts/verify-package.mjs --docs",
     "dev": "pnpm run prepare:docs && ng serve docs --host 127.0.0.1 --port 4200",
-    "pilot": "pnpm build && node scripts/verify-package.mjs --pilot && ng serve disk-pilot --host 127.0.0.1 --port 4211",
+    "pilot": "pnpm build && node scripts/verify-package.mjs --pilot && pnpm run build:pilot && node projects/disk-pilot/connector/host.mjs",
     "build:pilot": "ng build disk-pilot",
     "test:pilot": "pnpm run build:pilot && ng build disk-pilot --configuration audit && node tests/disk-pilot.browser.mjs",
     "build:docs": "ng build docs",

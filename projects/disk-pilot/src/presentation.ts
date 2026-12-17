@@ -84,7 +84,12 @@ export function review(
   };
 }
 
-export function outcome(state: Session, attempt: Attempt, row: Row): JsyOutcomeItem {
+export function outcome(
+  state: Session,
+  attempt: Attempt,
+  row: Row,
+  interrupted = false,
+): JsyOutcomeItem {
   const { request, result } = row;
   const d = disk(request.device);
   const base = {
@@ -93,6 +98,7 @@ export function outcome(state: Session, attempt: Attempt, row: Row): JsyOutcomeI
     label: d.name,
     evidence: `${request.id} · ${d.device} · ${d.volume} · Read-only${row.rejected ? " · Unrelated receipt rejected." : ""}`,
   };
+  if (!state.run) return { ...base, status: "Archived", detail: `Previous result · ${result}` };
   switch (result) {
     case "connected":
       return {
@@ -109,6 +115,13 @@ export function outcome(state: Session, attempt: Attempt, row: Row): JsyOutcomeI
         detail: "Receipt matched the original request. No second request sent.",
       };
     case "pending":
+      if (interrupted)
+        return {
+          ...base,
+          status: "Awaiting confirmation",
+          tone: "warning",
+          detail: "Request saved.",
+        };
       return {
         ...base,
         status: "Waiting",
@@ -126,7 +139,7 @@ export function outcome(state: Session, attempt: Attempt, row: Row): JsyOutcomeI
           issue ||
           (row.rejected && state.unrelated
             ? "Receipt rejected. In Simulation controls, clear “Return an unrelated receipt”."
-            : "No reply. Check the saved receipt to resolve the request."),
+            : "No reply. Check the connector’s receipt to resolve the request."),
       };
     }
     case "busy": {

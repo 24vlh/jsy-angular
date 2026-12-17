@@ -32,3 +32,6 @@ playwright-report/
 test-results/
 .angular/
 out-tsc/
+
+# Local simulated disk connector history
+/projects/disk-pilot/.data/

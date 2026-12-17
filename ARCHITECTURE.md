@@ -4,7 +4,7 @@ The root entry provides buttons, dialogs, display controls, result announcements
 
 ## An independent consumer
 
-The [disk recovery pilot](projects/disk-pilot/README.md) installs its own copies of the packed libraries. It uses the public operations entry for selection, review and results. Its application code owns identity checks, the simulated connector, browser storage, request history and retry eligibility. Nothing in the guide, Angular library or CSS reads the pilot's records. An interrupted attempt can be recovered because the app stores its requests and simulated replies together before rendering the waiting state.
+The [disk recovery pilot](projects/disk-pilot/README.md) installs its own copies of the packed libraries. It uses the public operations entry for selection, review and results. Its application code owns identity checks, the simulated connector, browser storage, request history and retry eligibility. Nothing in the guide, Angular library or CSS reads the pilot's records. The browser commits a reviewed plan to IndexedDB before sending it. A loopback host passes each command to a separate Node process. The connector commits the simulated effects and receipts together in SQLite. An interruption can leave the browser with a plan and no response. On reopening, the app requests evidence using the original run, attempt and disk identities. Only the original winner of the local revision check can submit that plan. The connector independently rejects conflicting requests and duplicate effects.
 
 ## How an interaction crosses the boundary
 

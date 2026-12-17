@@ -12,8 +12,8 @@ export function openHistory(): Promise<IDBDatabase> {
   });
 }
 
-// Read, validate the revision and save the attempt and its simulated receipts
-// in one transaction. Two windows cannot both approve the same revision.
+// Only the winning window may send an intent after this transaction commits.
+// Connector evidence arrives later, in a separate revision-checked transaction.
 export function transact(
   db: IDBDatabase,
   write?: { revision: number; change: Change },
@@ -32,7 +32,7 @@ export function transact(
         if (!write) return;
         stale = write.revision !== state.revision;
         if (!stale) {
-          state = apply(state, write.change);
+          state = restore(apply(state, write.change));
           records.put(state, "session");
         }
       } catch {

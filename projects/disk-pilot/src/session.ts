@@ -1,6 +1,22 @@
 import { DestroyRef, Injectable, inject, signal } from "@angular/core";
+import { exchange, type Problem } from "./connector";
 import { type Change, initial, type Session } from "./recovery";
 import { openHistory, transact } from "./store";
+
+type Recovery =
+  | { kind: "deliver"; attempt: string }
+  | { kind: "check"; attempt: string; request: string }
+  | { kind: "release" };
+type Action = Exclude<Change, { kind: "deliver" | "check" }> | Recovery;
+const messages: Record<Problem, string> = {
+  interrupted:
+    "The connector stopped before replying. Check its saved requests or reopen the pilot.",
+  missing:
+    "The connector has no matching record. Restore the original connector history and check again.",
+  conflict:
+    "The connector record differs from this attempt. Verify the original history before checking again.",
+  unavailable: "The connector did not respond. Restore the local service and check again.",
+};
 
 @Injectable()
 export class PilotSession {
@@ -9,6 +25,8 @@ export class PilotSession {
   readonly failed = signal(false);
   readonly saving = signal(false);
   readonly notice = signal("");
+  readonly interrupt = signal(false);
+  readonly problem = signal<{ message: string; action: Recovery; revision: number } | null>(null);
   private db?: IDBDatabase;
   private channel?: BroadcastChannel;
   private readonly destroy = inject(DestroyRef);
@@ -50,10 +68,17 @@ export class PilotSession {
 
   private accept(state: Session) {
     this.state.set(state);
+    this.problem.set(null);
+    this.schedule();
+  }
+
+  private schedule() {
     clearTimeout(this.timer);
+    if (this.saving() || this.failed() || this.destroy.destroyed || this.problem()) return;
+    const state = this.state();
     const pending = state.attempts.find((a) => a.rows.some((row) => row.result === "pending"));
-    if (pending) {
-      // A reopened window collects saved replies. It cannot issue a connection.
+    if (state.run && pending) {
+      // A reopened window only asks for evidence. It never submits the saved plan.
       const delay = Math.max(0, Math.min(4500, pending.time + 4500 - Date.now()));
       this.timer = window.setTimeout(
         () => void this.save({ kind: "deliver", attempt: pending.id }, state.revision),
@@ -77,29 +102,76 @@ export class PilotSession {
     }
   }
 
-  async save(change: Change, revision = this.state().revision) {
+  private blocked(status: Problem, action: Recovery, revision: number) {
+    if (this.state().revision !== revision) return;
+    clearTimeout(this.timer);
+    this.problem.set({ message: messages[status], action, revision });
+  }
+
+  private async collect(state: Session, action: Recovery): Promise<Change | undefined> {
+    const attempt =
+      action.kind === "release"
+        ? state.attempts.find((a) => a.rows.some((row) => row.result === "busy"))
+        : state.attempts.find((a) => a.id === action.attempt);
+    if (!attempt) return;
+    const kind =
+      action.kind === "release"
+        ? "release"
+        : action.kind === "deliver"
+          ? "read"
+          : state.unrelated
+            ? "unrelated"
+            : "lookup";
+    const reply = await exchange(state, attempt, kind);
+    if (reply.status !== "ok") {
+      this.blocked(reply.status, action, state.revision);
+      return;
+    }
+    return action.kind === "release" ? action : { ...action, receipts: reply.receipts };
+  }
+
+  async save(action: Action, revision = this.state().revision) {
+    const current = this.state();
     if (
       !this.db ||
       this.failed() ||
       !this.ready() ||
       this.saving() ||
-      revision !== this.state().revision
+      revision !== current.revision ||
+      (!current.run && action.kind !== "reset")
     )
       return false;
     this.saving.set(true);
     try {
+      const change =
+        action.kind === "deliver" || action.kind === "check" || action.kind === "release"
+          ? await this.collect(current, action)
+          : action;
+      if (!change) return false;
       const { state, stale } = await transact(this.db, { change, revision });
-      if (state.revision >= this.state().revision) this.accept(state);
+      if (state.revision < this.state().revision) return false;
+      this.accept(state);
       this.notice.set(
         stale ? "Another window changed the simulation. Review the current state." : "",
       );
-      if (!stale) this.channel?.postMessage(state.revision);
-      return !stale;
+      if (stale) return false;
+      this.channel?.postMessage(state.revision);
+      if (change.kind === "reset") this.interrupt.set(false);
+      if (change.kind === "submit") {
+        const attempt = state.attempts[state.attempts.length - 1];
+        const kind = this.interrupt() ? "interrupt" : "submit";
+        this.interrupt.set(false);
+        const reply = await exchange(state, attempt, kind);
+        if (reply.status !== "ok")
+          this.blocked(reply.status, { kind: "deliver", attempt: attempt.id }, state.revision);
+      }
+      return true;
     } catch {
       this.failed.set(true);
       return false;
     } finally {
       this.saving.set(false);
+      this.schedule();
     }
   }
 }

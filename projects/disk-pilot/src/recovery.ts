@@ -35,6 +35,7 @@ export interface Attempt {
   readonly rows: Row[];
 }
 export interface Session {
+  run?: string;
   revision: number;
   inventory: Inventory;
   unrelated: boolean;
@@ -45,6 +46,7 @@ export interface Session {
 
 export function initial(revision = 0): Session {
   return {
+    run: crypto.randomUUID(),
     revision,
     inventory: "original",
     unrelated: false,
@@ -84,6 +86,8 @@ export function conflict(state: Session, expected: Identity) {
 
 export function matches(request: Request, receipt: Receipt) {
   return (
+    !!receipt &&
+    Object.keys(receipt).length === 5 &&
     request.id === receipt.id &&
     request.operation === receipt.operation &&
     request.device === receipt.device &&
@@ -100,6 +104,7 @@ export function prior(state: Session, device: string) {
 
 export function canRetry(state: Session, attempt: Attempt, row: Row) {
   return (
+    !!state.run &&
     row.result === "busy" &&
     state.released &&
     prior(state, row.request.device) === attempt &&
@@ -116,12 +121,11 @@ export type Change =
   | { kind: "receipt"; unrelated: boolean }
   | { kind: "release" }
   | { kind: "submit"; time: number; targets: Identity[]; parent?: string }
-  | { kind: "deliver"; attempt: string }
-  | { kind: "check"; attempt: string; request: string }
+  | { kind: "deliver"; attempt: string; receipts: Receipt[] }
+  | { kind: "check"; attempt: string; request: string; receipts: Receipt[] }
   | { kind: "reset" };
 
-// This is the entire simulated connector. Its immutable replies are saved with
-// the request. Looking one up never invokes the submission path.
+// This local intent must commit before the first network call.
 function submit(state: Session, change: Extract<Change, { kind: "submit" }>) {
   const { targets, parent, time } = change;
   const source = state.attempts.find((a) => a.id === parent);
@@ -151,23 +155,18 @@ function submit(state: Session, change: Extract<Change, { kind: "submit" }>) {
       volume: d.volume,
       operation: "connect-read-only",
     };
-    state.receipts.push({
-      ...request,
-      result: d === disks[1] && !state.released ? "busy" : "connected",
-    });
     return { request, result: "pending", rejected: false };
   });
   state.attempts.push({ id, parent, time, rows });
 }
 
-function lookup(state: Session, row: Row, check: boolean) {
-  const receipt = state.receipts.find((r) => r.id === row.request.id);
-  if (!receipt || conflict(state, row.request)) return;
-  if (check && state.unrelated) return { ...receipt, id: "R0-NV-999" };
-  return receipt;
+function evidence(row: Row, receipts: Receipt[]) {
+  const match = receipts.filter((receipt) => matches(row.request, receipt));
+  return match.length === 1 ? match[0] : undefined;
 }
 
 export function apply(previous: Session, change: Change): Session {
+  if (!previous.run && change.kind !== "reset") throw new Error("Archived history");
   const state = structuredClone(previous);
   switch (change.kind) {
     case "inventory":
@@ -192,12 +191,12 @@ export function apply(previous: Session, change: Change): Session {
       if (!attempt?.rows.every((row) => row.result === "pending"))
         throw new Error("Already delivered");
       for (const row of attempt.rows) {
-        const receipt = lookup(state, row, false);
-        // Cinder's reply is lost on the way back. Only an explicit lookup can settle it.
-        row.result =
-          row.request.device !== disks[2].device && receipt && matches(row.request, receipt)
-            ? receipt.result
-            : "unknown";
+        const receipt = evidence(row, change.receipts);
+        if (!receipt || conflict(state, row.request)) row.result = "unknown";
+        else {
+          state.receipts.push(receipt);
+          row.result = receipt.result;
+        }
       }
       break;
     }
@@ -206,9 +205,12 @@ export function apply(previous: Session, change: Change): Session {
       const row = attempt?.rows.find((r) => r.request.id === change.request);
       if (row?.result !== "unknown" || conflict(state, row.request))
         throw new Error("Check blocked");
-      const reply = lookup(state, row, true);
-      if (!reply || !matches(row.request, reply)) row.rejected = true;
-      else row.result = reply.result === "connected" ? "reconciled" : reply.result;
+      const reply = evidence(row, change.receipts);
+      if (!reply) row.rejected = true;
+      else {
+        state.receipts.push(reply);
+        row.result = reply.result === "connected" ? "reconciled" : reply.result;
+      }
       break;
     }
     case "reset":
@@ -230,6 +232,11 @@ export function restore(value: unknown): Session {
   };
   if (
     !state ||
+    (state.run !== undefined &&
+      (typeof state.run !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(
+          state.run,
+        ))) ||
     !Number.isSafeInteger(state.revision) ||
     state.revision < 1 ||
     !["original", "duplicate", "replacement"].includes(state.inventory) ||
@@ -241,6 +248,7 @@ export function restore(value: unknown): Session {
     invalid();
   const latest = new Map<string, { attempt: string; result: Result }>();
   const ids = new Set<string>();
+  let confirmed = 0;
   for (const [index, attempt] of state.attempts.entries()) {
     if (
       attempt.id !== `Attempt ${index + 1}` ||
@@ -257,8 +265,8 @@ export function restore(value: unknown): Session {
       const previous = latest.get(d.device);
       const receipt = state.receipts.find((r) => r.id === request.id);
       if (
-        !receipt ||
-        !matches(request, receipt) ||
+        !!receipt !== (!state.run || (result !== "pending" && result !== "unknown")) ||
+        (receipt && !matches(request, receipt)) ||
         ids.has(request.id) ||
         typeof request.id !== "string" ||
         !request.id ||
@@ -270,19 +278,21 @@ export function restore(value: unknown): Session {
         (previous
           ? previous.attempt !== attempt.parent || previous.result !== "busy" || !state.released
           : attempt.parent !== undefined) ||
-        (receipt.result === "busy" && (d !== disks[1] || previous)) ||
-        (result === "busy" && receipt.result !== "busy") ||
-        (["connected", "reconciled"].includes(result) && receipt.result !== "connected")
+        (receipt?.result === "busy" && (d !== disks[1] || previous)) ||
+        (result === "busy" && receipt?.result !== "busy") ||
+        (["connected", "reconciled"].includes(result) && receipt?.result !== "connected")
       )
         invalid();
+      if (receipt) confirmed++;
       ids.add(request.id);
       latest.set(d.device, { attempt: attempt.id, result });
     }
   }
   if (
-    ids.size !== state.receipts.length ||
+    confirmed !== state.receipts.length ||
     (state.released && !state.receipts.some((r) => r.result === "busy"))
   )
     invalid();
+  if (!state.run && !state.attempts.length) return { ...state, run: crypto.randomUUID() };
   return state;
 }

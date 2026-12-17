@@ -1,20 +1,47 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { delimiter, join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { chromium } from "playwright";
+import { serve } from "../projects/disk-pilot/connector/host.mjs";
 
 const local = process.env.PATH.split(delimiter)
   .map((dir) => join(dir, "chromium-browser"))
   .find((path) => existsSync(path));
-const origin = "http://127.0.0.1:4211";
 const profile = await mkdtemp(resolve(".cache/disk-profile-"));
+const database = join(profile, "connector.sqlite");
+const commands = [];
+let host;
+let origin;
+async function start(build, port = 0) {
+  host = await serve({ output: resolve("dist", build, "browser"), database, port });
+  origin = `http://127.0.0.1:${host.address().port}`;
+}
+async function stop() {
+  if (host?.listening) await new Promise((resolve) => host.close(resolve));
+}
+function ledger() {
+  const db = new DatabaseSync(database, { readOnly: true });
+  try {
+    return {
+      requests: db
+        .prepare("SELECT id, device, result FROM operations ORDER BY rowid")
+        .all()
+        .map((row) => ({ ...row })),
+      connected: db
+        .prepare("SELECT device FROM connections ORDER BY device")
+        .all()
+        .map((row) => row.device),
+    };
+  } finally {
+    db.close();
+  }
+}
 const errors = [];
 let context;
-async function launch(options = {}, build = "disk-pilot") {
-  const output = resolve("dist", build, "browser");
-  const files = new Set(await readdir(output, { recursive: true }));
-  context = await chromium.launchPersistentContext(profile, {
+async function launch(options = {}) {
+  context = await chromium.launchPersistentContext(join(profile, "browser"), {
     executablePath: process.env.CHROMIUM_PATH || (process.env.GITHUB_ACTIONS ? undefined : local),
     viewport: { width: 1366, height: 768 },
     ...options,
@@ -22,12 +49,12 @@ async function launch(options = {}, build = "disk-pilot") {
   context.setDefaultTimeout(9000);
   await context.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    const file = url.pathname.slice(1) || "index.html";
-    if (url.origin !== origin || !files.has(file) || route.request().method() !== "GET") {
+    if (url.origin !== origin) {
       errors.push("Unexpected network request");
       return route.abort();
     }
-    return route.fulfill({ path: join(output, file) });
+    if (url.pathname === "/connector") commands.push(route.request().postDataJSON().kind);
+    return route.continue();
   });
   context.on("weberror", (error) => errors.push(error.error().message));
   context.on("console", (message) => {
@@ -79,6 +106,10 @@ async function reset(page) {
   await text(page, "4 available");
 }
 async function requests(page) {
+  const session = await stored(page);
+  return session.attempts.flatMap((a) => a.rows.map((r) => r.request));
+}
+async function stored(page) {
   return page.evaluate(
     () =>
       new Promise((resolve, reject) => {
@@ -89,7 +120,7 @@ async function requests(page) {
             .objectStore("simulation")
             .get("session");
           record.onsuccess = () => {
-            resolve(record.result.receipts);
+            resolve(record.result);
             db.result.close();
           };
           record.onerror = () => reject(record.error);
@@ -115,7 +146,7 @@ async function installed(node, selector, name) {
 }
 
 async function audit() {
-  const page = await launch({}, "disk-pilot-audit");
+  const page = await launch();
   await reset(page);
   const inspect = button(page, "Inspect Delta");
   assert.ok(await installed(inspect, "jsy-scoped-selection", "JsyScopedSelection"));
@@ -144,9 +175,12 @@ async function audit() {
 }
 
 try {
+  await start("disk-pilot");
+  const port = host.address().port;
   let page = await launch();
   await text(page, "3 selected · 0 hidden");
   await fits(page);
+  await controls(page, (d) => box(d, "Interrupt after the next commit").check());
   const targets = ["Atlas", "Beacon", "Cinder"];
   for (const [i, name] of targets.entries()) await selectDisk(page, name, false, 2 - i);
   assert.ok(await button(page, "Review connection").isDisabled());
@@ -177,15 +211,30 @@ try {
   await button(page, "Review connection").click();
   await button(page, "Connect read-only").click();
   await text(page, "Request saved.");
+  await button(page, "Check saved requests").waitFor();
+  assert.deepEqual(commands, ["interrupt"]);
   const saved = await requests(page);
+  assert.deepEqual((await stored(page)).receipts, []);
+  const committed = ledger();
+  assert.deepEqual(
+    committed.requests.map((r) => r.id),
+    saved.map((r) => r.id),
+  );
+  assert.deepEqual(committed.connected, ["NV-104", "NV-306"]);
   assert.equal(saved.length, 3);
-  assert.equal(await page.getByRole("progressbar").count(), 3);
+  assert.equal(await page.getByText("Awaiting confirmation", { exact: true }).count(), 3);
+  assert.equal(await page.getByRole("progressbar").count(), 0);
   await context.close();
 
-  // A new Chromium process, same disk profile. No injected storage snapshots.
+  // Restart the host and Chromium. The interrupted connector already exited.
+  await stop();
+  await start("disk-pilot", port);
   page = await launch();
-  await text(page, "3 requests sent");
+  await text(page, "3 requests recorded");
   for (const status of ["Connected", "Refused", "Unconfirmed"]) await text(results(page), status);
+  assert.deepEqual(commands, ["interrupt", "read"]);
+  assert.deepEqual(ledger(), committed);
+  assert.equal((await stored(page)).receipts.length, 2);
   assert.deepEqual(await requests(page), saved);
   await button(page, "Release Beacon").click();
   await text(page, "Disk released. Resolve outstanding replies and identity conflicts first.");
@@ -221,10 +270,19 @@ try {
   assert.doesNotMatch(await dialog(page).innerText(), /Atlas|Cinder|Delta/);
   await button(page, "Cancel").click();
   assert.deepEqual(await requests(page), saved);
+  await controls(page, (d) => box(d, "Interrupt after the next commit").check());
   await button(page, "Review retry").click();
   await button(page, "Retry connection").click();
+  await button(page, "Check saved requests").click();
   await text(page, "Retry of Attempt 1");
   await text(results(page).first(), "Connected");
+  const final = ledger();
+  assert.deepEqual(final.connected, ["NV-104", "NV-205", "NV-306"]);
+  assert.equal(final.requests.length, 4);
+  assert.deepEqual(
+    commands.filter((k) => k === "submit" || k === "interrupt"),
+    ["interrupt", "interrupt"],
+  );
   const after = await requests(page);
   assert.deepEqual(after.slice(0, 3), saved);
   assert.equal(after.length, 4);
@@ -236,7 +294,7 @@ try {
     hasTouch: true,
     colorScheme: "dark",
   });
-  await text(page, "4 requests sent");
+  await text(page, "4 requests recorded");
   assert.deepEqual(await requests(page), after);
   assert.equal(await results(page).count(), 2);
   assert.equal(await results(page).getByRole("checkbox").count(), 0);
@@ -280,7 +338,7 @@ try {
     [page, second].map((p) => button(p, "Connect read-only").evaluate((b) => b.click())),
   );
   await Promise.any([page, second].map((p) => text(p, "History (1)")));
-  await Promise.any([page, second].map((p) => text(p, "3 requests sent")));
+  await Promise.any([page, second].map((p) => text(p, "3 requests recorded")));
   assert.equal((await requests(page)).length, 3);
   await second.close();
   await page.addInitScript(() => {
@@ -294,12 +352,44 @@ try {
   await text(page, "History unavailable");
   assert.equal(await button(page, "Review connection").count(), 0);
   await context.close();
+  // Close the client after the real host replies but before the browser receives
+  // the response. Leave the intercepted reply undelivered when Chromium exits.
+  page = await launch();
+  await reset(page);
+  const accepted = Promise.withResolvers();
+  await page.route(
+    "**/connector",
+    async (route) => {
+      try {
+        const response = await route.fetch();
+        accepted.resolve(await response.json());
+      } catch (error) {
+        accepted.reject(error);
+      }
+    },
+    { times: 1 },
+  );
+  await button(page, "Review connection").click();
+  await button(page, "Connect read-only").click();
+  assert.equal((await accepted.promise).status, "accepted");
+  assert.deepEqual((await stored(page)).receipts, []);
+  const beforeClose = ledger();
+  await context.close();
+  const previous = commands.length;
+  page = await launch();
+  await text(results(page), "Unconfirmed");
+  assert.deepEqual(commands.slice(previous), ["read"]);
+  assert.deepEqual(ledger(), beforeClose);
+  await context.close();
+  await stop();
+  await start("disk-pilot-audit", port);
   await audit();
   assert.deepEqual(errors, []);
   console.log(
-    "Disk pilot passed with installed packages, browser restart, selective retry, stale windows and touch.",
+    "Disk pilot passed with installed packages, post-commit connector exit, browser and host restart, selective retry, stale windows and touch.",
   );
 } finally {
   await context?.close();
+  await stop();
   await rm(profile, { recursive: true, force: true });
 }

@@ -8,7 +8,7 @@
       <span class="jsy-badge">Simulation</span>
     </div>
     <div class="jsy-cluster">
-      <button jsyButton type="button" variant="quiet" [disabled]="!session.ready() || session.failed()" (click)="showHistory(!history())">
+      <button jsyButton type="button" variant="quiet" [disabled]="!session.ready() || session.failed() || !state().run" (click)="showHistory(!history())">
         <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>
         {{history() ? "Disks" : "History (" + state().attempts.length + ")"}}
       </button>
@@ -31,6 +31,23 @@
     } @else if (!session.ready()) {
       <p role="status">Opening local history…</p>
     } @else {
+      @if (!state().run) {
+        <div class="jsy-notice" role="status"><div class="jsy-notice__content">
+          <strong>Earlier browser simulation</strong>
+          <p class="jsy-notice__message">These records predate the separate connector. You can inspect them here. To start a new run, reset the simulation in Simulation controls.</p>
+        </div></div>
+      }
+      @if (session.problem(); as problem) {
+        <div class="jsy-notice jsy-notice--warning" role="alert">
+          <div class="jsy-notice__content jsy-stack">
+            <strong>Confirmation pending</strong>
+            <p class="jsy-notice__message">{{problem.message}}</p>
+            <div><button jsyButton type="button" [disabled]="session.saving()"
+              (click)="session.save(problem.action,problem.revision)">{{ problem.action.kind==='release'?'Retry release':'Check saved requests' }}</button></div>
+          </div>
+        </div>
+      }
+      @if (session.interrupt()) { <small class="jsy-status jsy-status--warning">Next connection will stop before the reply</small> }
       @if (session.notice()) { <p role="status">{{ session.notice() }}</p> }
       @if (issue()) {
         <div role="alert" class="jsy-notice jsy-notice--warning">
@@ -52,6 +69,7 @@
                 <small>{{ available().length }} available</small>
               </header>
               <div class="jsy-card__body">
+
                 <input #query type="search" class="jsy-text-input" aria-label="Filter disks" placeholder="Filter disks"
                   [value]="filter()" (input)="search(query.value)">
                 <jsy-scoped-selection #scope [snapshot]="selection()" listLabel="Simulated disks" inspectorId="inspect-link"
@@ -100,7 +118,7 @@
       } @else {
         <div class="jsy-cluster">
           <h2 #destination class="jsy-shell__title" tabindex="-1">History</h2>
-          <small role="status"><span>{{ state().receipts.length }} {{ state().receipts.length === 1 ? 'request' : 'requests' }} sent</span>
+          <small role="status"><span>{{ recorded() }} {{ recorded() === 1 ? 'request' : 'requests' }} recorded</span>
             <span class="jsy-sr-only">
               @for (result of results(); track result.snapshot.attemptId) {
                 {{result.snapshot.attemptId}}.
@@ -132,7 +150,7 @@
         }
       }
     }
-    <small>Simulated disks only. History stays in this browser.</small>
+    <small>Simulated disks only. History stays in this browser. The connector keeps its own local records.</small>
   </main>
 
   <dialog jsyDialog class="jsy-dialog--scroll" [opened]="settings() && !session.failed()" titleId="simulation-title"
@@ -141,6 +159,16 @@
       <h2 #title id="simulation-title" tabindex="-1" class="jsy-dialog__title">Simulation controls</h2>
     </header>
     <div class="jsy-dialog__body jsy-stack">
+      @if (state().run) {
+      <div class="jsy-stack">
+        <strong>Connection recovery</strong>
+        <label class="jsy-choice">
+          <input type="checkbox" class="jsy-checkbox" [checked]="session.interrupt()" [disabled]="session.saving()"
+            (change)="session.interrupt.set(!session.interrupt())">
+          Interrupt after the next commit
+        </label>
+        <p>On your next connection or retry, the connector will save the results and stop before replying. Reopen this window to recover them.</p>
+      </div>
       <div class="jsy-stack">
         <strong>Cinder · VOL-93C6</strong>
         <p>Simulate a second device with the same volume ID, or replace the original. Either change blocks receipt checks for Cinder.</p>
@@ -162,10 +190,11 @@
           (change)="session.save({kind:'receipt', unrelated:!state().unrelated})">
         Return an unrelated receipt
       </label>
+      }
       @if (resetRevision()===null) {
         <div><button jsyButton type="button" variant="quiet" (click)="resetRevision.set(state().revision)">Reset simulation</button></div>
       } @else {
-        <p role="alert">Clear all saved attempts and restore the four original simulated disks?</p>
+        <p role="alert">Clear this browser’s attempts and start a new simulation? Previous connector records remain separate.</p>
         <div class="jsy-cluster">
           <button type="button" jsyButton (click)="resetRevision.set(null)">Keep history</button>
           <button type="button" jsyButton variant="negative" [disabled]="session.saving() || resetRevision()!==state().revision" (click)="reset()">Clear history and reset</button>
