@@ -62,9 +62,13 @@ export async function trustChecks({ open, button, click, text, installed, fits }
   await count(page, 2);
   await text(page, "Unavailable");
   await read("partial");
-  await click(page, local);
   await text(page, "No address reported");
+  await count(page, 0);
   assert.equal(await button(page, outside).count(), 0);
+  assert.deepEqual(await addresses(page), []);
+  await click(page, local);
+  await count(page, 1);
+  await text(page.getByRole("region", { name: "Local network" }).locator("header"), "Verified");
   assert.deepEqual(await addresses(page), ["dock.example"]);
   for (const [sample, status] of [
     ["expired", "Expired"],
@@ -97,6 +101,7 @@ export async function trustChecks({ open, button, click, text, installed, fits }
   assert.ok(await button(page, remote).evaluate((node) => node === document.activeElement));
   await click(page, "Review restart");
   await click(page, "Restart gateway");
+  await text(page, "Disconnected");
   assert.equal(await button(page, remote).count(), 0);
   for (const action of ["Reconnect", "Check boot", "Check access"]) await click(page, action);
   await click(page, remote);
