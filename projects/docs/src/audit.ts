@@ -31,6 +31,7 @@ import {
   JsyReview,
   JsyScopedSelection,
   JsySort,
+  JsyTrend,
   JsyWorkspace,
 } from "@24vlh/jsy-angular/operations";
 import "./main";
@@ -42,6 +43,7 @@ Object.assign(window, {
     JsyCodeBlock,
     JsyDeveloper,
     JsyMetric,
+    JsyTrend,
     JsyLiveLog,
     JsyOutcomes,
     JsyReview,

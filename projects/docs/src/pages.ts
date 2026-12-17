@@ -68,6 +68,9 @@ import { StationSearch } from "./examples/searchable-selection/station-search.co
 import { ChapterTabs } from "./examples/tabs/chapter-tabs";
 import { StationViews } from "./examples/tabs/station-views.component";
 import { TicketTabs } from "./examples/tabs/ticket-tabs.component";
+import { ColdStore } from "./examples/trends/cold-store";
+import { GatewayHistory } from "./examples/trends/gateway-history.component";
+import { QueueDepth } from "./examples/trends/queue-depth.component";
 import { LogWorkspace } from "./examples/workspace/log-workspace.component";
 import { NoteWorkspace } from "./examples/workspace/note-workspace.component";
 import { GuideImports } from "./imports";
@@ -365,3 +368,10 @@ export class Reading {
   host: { class: "jsy-manual" },
 })
 export class Metrics {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, GatewayHistory, QueueDepth, ColdStore],
+  templateUrl: "./trends.html",
+  host: { class: "jsy-manual" },
+})
+export class Trends {}

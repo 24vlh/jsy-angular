@@ -22,6 +22,7 @@ import {
   Start,
   Surfaces,
   Tabs,
+  Trends,
   Workspace,
 } from "./pages";
 
@@ -217,6 +218,13 @@ export const sections = [
         component: Metrics,
         api: "JsyMetric · JsyMetricSnapshot",
         icon: "M3 19V5m0 14h18M6 13l4-5 4 4 6-7M6 16h14",
+      },
+      {
+        path: "trends",
+        label: "Trend inspection",
+        component: Trends,
+        api: "JsyTrend · JsyTrendSample",
+        icon: "M3 4v16h18M4 13l4-4 4 5 8-9M4 17l4-2m4 3 3-2m3-2 2-1",
       },
       {
         path: "live-logs",

@@ -37,4 +37,12 @@ export {
   type JsySelectionRequest,
   type JsySelectionSnapshot,
 } from "./scoped-selection";
+export { JsyTrend } from "./trend";
+export type {
+  JsyRangeRequest,
+  JsySampleRequest,
+  JsyTrendLabels,
+  JsyTrendSample,
+  JsyTrendSnapshot,
+} from "./trend-state";
 export { JsyWorkspace, type JsyWorkspaceBounds } from "./workspace";

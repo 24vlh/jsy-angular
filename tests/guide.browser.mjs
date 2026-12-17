@@ -19,6 +19,7 @@ import { checkResultEvents, checkResultsTable } from "./results.mjs";
 import { checkResults, checkTabs } from "./results-and-tabs.mjs";
 import { checkReview, checkReviewEvents, touchReview } from "./review.mjs";
 import { checkSelection, checkSelectionEvents } from "./selection.mjs";
+import { touchTrend, trendEvents, trendFlow } from "./trends.mjs";
 import { checkWorkspace, checkWorkspaceEvents } from "./workspace.mjs";
 
 const origin = "http://127.0.0.1:4200";
@@ -71,6 +72,7 @@ async function consumer(build, options = {}) {
       "review",
       "outcomes",
       "metrics",
+      "trends",
       "live-logs",
       "developer",
       "reading",
@@ -405,6 +407,16 @@ async function ownership() {
     await expectOwner(field.locator("select"), "JsyFieldControl");
   }
   await metricEvents(page);
+  await visit(page, "trends", "Trend inspection");
+  const history = angular(page).locator("gateway-history");
+  await expectComponent(history.locator("jsy-field"), "JsyField");
+  await expectOwner(history.locator("select"), "JsyFieldControl");
+  for (const chart of await page.locator("jsy-trend").all()) {
+    await expectComponent(chart, "JsyTrend");
+    for (const control of await chart.locator("button").all())
+      await expectOwner(control, "JsyButton");
+  }
+  await trendEvents(page);
   await visit(page, "live-logs", "Live activity");
   const monitor = angular(page).locator("transfer-monitor");
   await expectComponent(monitor.locator("jsy-live-log"), "JsyLiveLog");
@@ -1017,6 +1029,7 @@ async function manualSources(page, path) {
     review: ["digest-review", "DigestReview", 2],
     outcomes: ["accept-copy", "AcceptCopy", 2],
     metrics: ["port-counters", "PortCounters", 3],
+    trends: ["queue-depth", "QueueDepth", 3],
     reading: ["print-guide", "PrintGuide", 3],
     developer: ["command-sample", "CommandSample", 3],
     "live-logs": ["build-log", "BuildLog", 3],
@@ -1130,6 +1143,7 @@ async function documentation(page) {
     ["review", "Review and confirmation"],
     ["outcomes", "Outcomes and recovery"],
     ["metrics", "Measurement status"],
+    ["trends", "Trend inspection"],
     ["live-logs", "Live activity"],
     ["developer", "Developer interfaces"],
     ["reading", "Reading progress"],
@@ -1334,6 +1348,7 @@ async function narrow() {
     "Review and confirmation",
     "Outcomes and recovery",
     "Measurement status",
+    "Trend inspection",
     "Live activity",
     "Developer interfaces",
     "Reading progress",
@@ -1367,6 +1382,10 @@ async function narrow() {
     }
     if (name === "Measurement status") {
       await touchMetric(page);
+      await fits(page);
+    }
+    if (name === "Trend inspection") {
+      await touchTrend(page);
       await fits(page);
     }
     if (name === "Live activity") {
@@ -1460,7 +1479,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1696,6 +1715,17 @@ async function selective() {
     "#traffic-source",
     "#traffic-response",
   ]);
+  await visit(full, "trends", "Trend inspection");
+  await angular(full).locator("summary").click();
+  await checkImports(full, [
+    "#traffic-gateway",
+    ".jsy-trend__chart",
+    ".jsy-trend__line--comparison >> nth=0",
+    ".jsy-range",
+    "jsy-trend summary",
+    "tr[aria-current] button",
+    "tr[aria-current] td:first-of-type",
+  ]);
   await visit(full, "live-logs", "Live activity");
   const monitor = angular(full);
   await monitor.getByRole("checkbox").last().check();
@@ -1800,6 +1830,11 @@ try {
   await metricFlow(network.page, openTopic);
   await network.page.close();
   console.log("Measurement age, failed refresh, missed readings and late gateway replies passed.");
+  const traffic = await consumer("docs");
+  await visit(traffic.page, "trends", "Trend inspection");
+  await trendFlow(traffic.page);
+  await traffic.page.close();
+  console.log("Trend inspection, gaps, comparison values and window changes passed.");
   const journal = await consumer("docs");
   await visit(journal.page, "reading", "Reading progress");
   await readingFlow(journal.page, openTopic);

@@ -1,0 +1,75 @@
+<h1 class="jsy-manual__title">Trend inspection</h1>
+<p>Choose a time to see the exact values behind a chart. Follow the same reading as the window moves.</p>
+<guide-imports example="trends">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="trends" heading="Compare gateway traffic"
+      instructions="Choose Show incoming peak, then Later 5 min. The cursor stays at 09:08. Move later again to see what happens when the peak leaves the chart. Switch to Workshop to compare directions there.">
+      <gateway-history/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="trends" entry="queue-depth.component.ts"
+      heading="An empty queue or a missed check?"
+      instructions="Choose 14:02 in All queue readings. Move the slider one minute at a time with the arrow keys. The queue emptied at 14:02, missed a check at 14:03 and reported three jobs at 14:04.">
+      <queue-depth/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="trends" entry="cold-store.ts"
+      heading="Trace a temperature change"
+      instructions="Select the high point at 02:00 to see what happened in the room. Disconnect the probe and reconnect it. Each new inspection opens the event for that hour.">
+      <cold-store/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Render queue</strong> with one sample per minute. Include a slot for each missed check so the minutes on either side keep their positions. The component draws the line, labels the slider and builds the table from that one array.</p>
+    <guide-implementation example="trends" entry="queue-depth.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Compare gateway traffic</strong>. The service holds two sets of simulated readings. The component connects the gateway selector, the two lines and a command that selects the highest incoming reading in the visible period.</p>
+    <ol>
+      <li>Save all three files together in a <code>gateway-history</code> folder beside your parent component.</li>
+      <li>Import <code>GatewayHistory</code> from <code>./gateway-history/gateway-history.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;gateway-history /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+    </ol>
+    <guide-implementation example="trends"/>
+    <h2>JsyTrend API</h2>
+    <p>Import <code>JsyTrend</code> and its types from <code>&#64;24vlh/jsy-angular/operations</code>. Use <code>&lt;jsy-trend&gt;</code> for one series or two that share the same intervals, unit and scale.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td>Required <code>JsyTrendSnapshot</code>. Replace the object and changed samples together when a reading arrives or the window moves.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyTrendLabels</code>. Supply the control names, availability messages and preview text described below.</td></tr>
+        <tr><td><code>(sampleRequested)</code></td><td><code>JsySampleRequest</code> with <code>seriesId</code> and <code>sampleId</code>. A click, tap, slider change or table selection commits the sample and emits both IDs. Use them to look up a related event.</td></tr>
+        <tr><td><code>(rangeRequested)</code></td><td><code>JsyRangeRequest</code> with <code>seriesId</code>, <code>firstId</code>, <code>lastId</code> and <code>direction</code> (<code>"earlier"</code> or <code>"later"</code>). The IDs describe the window on screen when the operator asked to move.</td></tr>
+        <tr><td><code>selectSample(request)</code></td><td>Pass a <code>JsySampleRequest</code> to a template reference such as <code>#trend</code>. Returns <code>true</code> when both IDs match. An obsolete request returns <code>false</code> and leaves the selection alone. Calling this method emits no event.</td></tr>
+        <tr><td><code>jsyTrendActions</code></td><td>Projection slot. Add this attribute to a child button for an application command such as Show incoming peak.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Build a JsyTrendSnapshot</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Field</th><th>What to supply</th></tr></thead>
+      <tbody>
+        <tr><td><code>seriesId</code></td><td>A stable string identifying the source and quantity. Keep it across updates. Change it when switching devices, even if they report at the same times.</td></tr>
+        <tr><td><code>title</code>, <code>unit</code></td><td>Visible strings. Identify the source, period or time zone in the title. Give both series the same unit.</td></tr>
+        <tr><td><code>primary</code>, <code>comparison?</code></td><td>Distinct names for the solid and dashed lines. Omit <code>comparison</code> for a single series.</td></tr>
+        <tr><td><code>min</code>, <code>max</code></td><td>Finite numbers enclosing all values, with <code>max</code> greater than <code>min</code>. Keep this scale stable across windows when comparing peaks.</td></tr>
+        <tr><td><code>samples</code></td><td>A readonly array of <code>JsyTrendSample</code> in time order at equal intervals. Use an empty array when there is no period to inspect.</td></tr>
+        <tr><td><code>range?</code></td><td>Supply <code>earlier</code> and <code>later</code> button labels with booleans <code>canGoEarlier</code> and <code>canGoLater</code>. Omit the object to hide both actions. A disabled action stays focusable and emits nothing.</td></tr>
+      </tbody>
+    </table>
+    <h3>Represent the time and both values</h3>
+    <p>Each <code>JsyTrendSample</code> has a unique string <code>id</code> and a visible <code>label</code>. Use a full timestamp as the ID for a series that spans days. Include the date or zone in the label wherever clock times repeat.</p>
+    <p>Give <code>value</code> a finite number or <code>null</code>. For a second line supply <code>comparison</code> on every row, including a <code>null</code> wherever that source missed a check. A zero is a measured value. A single reading between gaps appears as a point. The other line continues wherever its own readings are available.</p>
+    <p>The component checks IDs, labels, scale bounds and the number of columns. Validate incoming records before supplying them. For irregular observations, first choose a regular reporting interval in your application and explain how you summarise it.</p>
+
+    <h3>Label the controls and messages</h3>
+    <p>Supply seven strings in <code>JsyTrendLabels</code>. Use <code>inspect</code> for the slider name, <code>time</code> for the first column and <code>table</code> for the disclosure. Give a missed check a short <code>missing</code> label and the whole period an <code>empty</code> message. The component appends the time to <code>preview</code> and the replacement time to <code>expired</code>.</p>
+    <h2>Keep an inspection in place</h2>
+    <ul>
+      <li>Hover to preview. Move away to return to the selected time. Click or tap the plot to select the nearest interval, including a gap.</li>
+      <li>Use Left and Right on the slider, or Home and End for the limits. Its spoken value includes the time and each reading. Expand the table to choose a time directly.</li>
+      <li>On the first window or a different series the last slot is selected. An update to the same series keeps the selected ID. When it leaves the window, the status announces the change and the last visible slot becomes current.</li>
+    </ul>
+    <h3>Apply a window change</h3>
+    <p>The gateway service checks the source and both edges before moving five minutes. For remote data, keep the current window visible while loading. Disable both directions during the request. Accept a reply only for the active request and source. If it fails, leave the original window and selection in place and offer a retry.</p>
+    <p>At 09:04 in Studio the solid line has a gap while the dashed line shows 15 Mbit/s. At 09:06 both samples are missing. Use those two rows to check the table, cursor and spoken values together.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,19 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <jsy-field label="Gateway" controlId="traffic-gateway">
+      <select #source jsyFieldControl class="jsy-select" [value]="history.gateway()"
+        (change)="history.changeGateway(source.value)">
+        <option>Studio</option>
+        <option>Workshop</option>
+      </select>
+    </jsy-field>
+    <small>Simulated traffic · One sample per minute</small>
+  </div>
+  <jsy-trend #trend [snapshot]="history.window()" [labels]="labels"
+    (rangeRequested)="history.move($event)">
+    @if (history.peak(); as peak) {
+      <button jsyTrendActions jsyButton type="button" variant="primary"
+        (click)="trend.selectSample(peak)">Show incoming peak</button>
+    }
+  </jsy-trend>
+</div>

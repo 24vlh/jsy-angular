@@ -6,6 +6,36 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "trends": {
+      const queue = local("queue-depth");
+      await queue.locator("summary").click();
+      await act(queue, "14:02");
+      const slider = queue.getByRole("slider");
+      await queue.locator("tr[aria-current] button").filter({ hasText: "14:02" }).waitFor();
+      assert.equal(await slider.getAttribute("aria-valuetext"), "14:02 · Waiting 0 jobs");
+      await slider.press("ArrowRight");
+      await queue.locator("tr[aria-current] button").filter({ hasText: "14:03" }).waitFor();
+      assert.equal(await slider.getAttribute("aria-valuetext"), "14:03 · Waiting No sample");
+      await slider.press("ArrowRight");
+      await queue.locator("tr[aria-current] button").filter({ hasText: "14:04" }).waitFor();
+      assert.equal(await slider.getAttribute("aria-valuetext"), "14:04 · Waiting 3 jobs");
+      assert.equal(await queue.locator("tr[aria-current] button").textContent(), "14:04");
+      const store = local("cold-store");
+      await store.getByRole("slider").press("Home");
+      await store.getByRole("slider").press("ArrowRight");
+      await store.getByText("02:00 · Delivery door opened").waitFor();
+      await act(store, "Disconnect probe");
+      await store.getByText("Probe offline.", { exact: false }).waitFor();
+      assert.equal(await store.locator("svg, table, input").count(), 0);
+      assert.equal(await store.getByText(/Delivery door opened/).count(), 0);
+      await act(store, "Connect probe");
+      await store.getByRole("slider").waitFor();
+      assert.equal(
+        await store.getByRole("slider").getAttribute("aria-valuetext"),
+        "06:00 · Room -2 °C",
+      );
+      break;
+    }
     case "metrics": {
       const ports = local("port-counters");
       const counts = ports.locator("dl > dd:first-of-type");

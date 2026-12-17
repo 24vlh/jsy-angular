@@ -48,6 +48,7 @@ export abstract class ExampleFiles {
 }
 
 const dependencies = {
+  trends: ["button", "field", "table", "disclosure", "trend"],
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
@@ -86,6 +87,9 @@ const dependencies = {
 };
 
 const declarations = {
+  trends: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import { type JsyRangeRequest, JsyTrend, type JsyTrendLabels, type JsyTrendSnapshot } from "@24vlh/jsy-angular/operations";`,
   metrics: `import { JsyAnnouncements, JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import type { JsyAnnouncement } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
