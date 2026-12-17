@@ -24,6 +24,7 @@ import {
   canReverse,
   current,
   empty,
+  lifetime,
   observe,
   type Problem,
   problems,
@@ -32,6 +33,20 @@ import {
   validProposal,
 } from "./panel";
 import { logLabels, metrics, progress, review, reviewLabels, time } from "./presentation";
+import { ClientProfile } from "./profile";
+import {
+  approveProfile,
+  type Condition,
+  conditions,
+  initialProfile,
+  observeRole,
+  type Profile,
+  type ProfileChange,
+  type Role,
+  restoreProfile,
+  roles,
+  sampleRole,
+} from "./profile-state";
 import {
   baseline,
   dispatch,
@@ -48,7 +63,7 @@ const key = "gateway-simulation-v1";
 
 @Component({
   selector: "panel-app",
-  imports: [JsyButton, JsyDialog, JsyLiveLog, JsyMetric, JsyReview],
+  imports: [ClientProfile, JsyButton, JsyDialog, JsyLiveLog, JsyMetric, JsyReview],
   templateUrl: "./app.html",
 })
 export class PanelApp {
@@ -56,6 +71,18 @@ export class PanelApp {
   private readonly next = viewChild<ElementRef<HTMLButtonElement>>("next");
   private readonly summary = viewChild<ElementRef<HTMLElement>>("summary");
   private readonly session = signal<Session>(empty);
+  protected readonly profile = signal<Profile | null>(null);
+  protected readonly profileOpen = signal(false);
+  protected readonly conditions = Object.entries(conditions);
+  protected readonly roles = roles;
+  protected readonly profileAllowed = computed(
+    () =>
+      !this.problem() &&
+      !this.pending() &&
+      this.fault() === "none" &&
+      this.report()?.release.allowed.update === true &&
+      !this.expired(),
+  );
   protected readonly problem = signal<Problem | null>(null);
   protected readonly problems = problems;
   protected readonly blockers = blockers;
@@ -101,7 +128,7 @@ export class PanelApp {
   protected readonly restartProposal = computed(() => this.prepareChange("restart"));
   protected readonly rejected = computed(() => {
     const r = this.report();
-    if (!r || this.pending()) return false;
+    if (!r || this.pending() || this.profile()?.verifying) return false;
     return (
       (r.release.allowed.restart && !this.restartProposal()) ||
       (r.release.allowed[this.change()] &&
@@ -181,6 +208,11 @@ export class PanelApp {
             throw new Error("Release job mismatch.");
           this.job = saved.job;
         } else if (saved.job !== null) throw new Error("Unexpected release job.");
+        if ("profile" in saved) {
+          const profile = restoreProfile(saved.profile, Date.now());
+          this.profile.set(profile);
+          if (profile.verifying && !pending) this.profileOpen.set(true);
+        }
         this.session.set(session);
         this.blocker.set(this.requiredReport().blocker);
       }
@@ -209,6 +241,7 @@ export class PanelApp {
     const state = this.session();
     if (
       !state.last ||
+      this.profile()?.verifying ||
       state.pending ||
       !state.last.release.allowed[command] ||
       (command === "rollback" && !canReverse(state))
@@ -237,10 +270,20 @@ export class PanelApp {
     });
   }
 
-  private save(session: Session, job = session.pending ? this.job : null) {
+  private save(
+    session: Session,
+    job = session.pending ? this.job : null,
+    profile = this.profile(),
+  ) {
+    if (!session.last) return false;
+    if (!profile) profile = initialProfile(session.last);
+    if (session.pending || (session.last.boot !== this.report()?.boot && this.report())) {
+      profile = { ...profile, reports: { Directory: null, Relay: null } };
+    }
     try {
-      sessionStorage.setItem(key, JSON.stringify({ ...session, job }));
+      sessionStorage.setItem(key, JSON.stringify({ ...session, job, profile }));
       this.job = job;
+      this.profile.set(profile);
     } catch {
       this.problem.set("storage");
       return false;
@@ -299,7 +342,7 @@ export class PanelApp {
   }
 
   protected approve(command: Command, id: number) {
-    if (this.problem()) return;
+    if (this.problem() || this.profile()?.verifying) return;
     const now = Date.now();
     this.now.set(now);
     this.result.set("");
@@ -315,6 +358,57 @@ export class PanelApp {
     this.focusNext();
   }
 
+  protected switchView() {
+    this.profileOpen.update((open) => !open);
+    if (!this.profileOpen()) this.focusNext();
+  }
+
+  protected checkRole(role: string, condition: string = "current") {
+    this.settings.set(false);
+    const now = Date.now();
+    this.now.set(now);
+    const profile = this.profile();
+    const gateway = this.report();
+    if (
+      !profile ||
+      !gateway ||
+      !this.profileOpen() ||
+      this.problem() ||
+      this.pending() ||
+      !current(gateway, now) ||
+      !roles.includes(role as Role) ||
+      !Object.hasOwn(conditions, condition)
+    )
+      return;
+    const value = sampleRole(profile, gateway, role as Role, condition as Condition, now);
+    const next = observeRole(profile, gateway, role as Role, value, now);
+    if (this.save(this.session(), null, next)) {
+      this.record(role, `Revision ${value.revision} · ${conditions[condition as Condition]}`);
+      if (profile.verifying && !next.verifying)
+        this.record("Profile", `Both roles verified revision ${next.revision}.`);
+    }
+  }
+
+  protected applyProfile(request: ProfileChange) {
+    this.now.set(Date.now());
+    const profile = this.profile();
+    const gateway = this.report();
+    if (!profile || !gateway || !this.profileOpen() || !this.profileAllowed()) return;
+    try {
+      const changed = approveProfile(
+        profile,
+        gateway,
+        request,
+        this.now(),
+        gateway.observedAt + lifetime,
+      );
+      if (this.save(this.session(), null, changed))
+        this.record("Profile", `Revision ${changed.revision} saved. Check Directory and Relay.`);
+    } catch {
+      this.problem.set("stale");
+    }
+  }
+
   protected simulate(scenario: string, blocker: string, fault: string, reset = false) {
     this.settings.set(false);
     if (reset) {
@@ -325,6 +419,8 @@ export class PanelApp {
         return;
       }
       this.session.set(empty);
+      this.profile.set(null);
+      this.profileOpen.set(false);
       this.details.set(false);
       this.operatorSession = crypto.randomUUID();
       this.job = null;

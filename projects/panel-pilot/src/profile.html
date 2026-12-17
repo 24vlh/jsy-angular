@@ -1,0 +1,59 @@
+<div class="jsy-cluster">
+  <h3 #title tabindex="-1" class="jsy-shell__title">Client profile</h3>
+  <span class="jsy-badge jsy-badge--subtle">Revision {{profile().revision}}</span>
+  <span class="jsy-toolbar__end">{{ready() ? checks().length - problems().length : 0}} of {{checks().length}} verified</span>
+</div>
+@if (!ready()) {
+  <div class="jsy-notice jsy-notice--warning" role="status">Refresh the gateway report before checking either service.</div>
+} @else if (problems().length) {
+  <div class="jsy-notice jsy-notice--warning" role="status">
+    <div class="jsy-notice__content">
+      <strong>{{profile().verifying ? "Profile saved. Verify both services." : "Client settings unavailable"}}</strong>
+      <div class="jsy-cluster">
+        @for (item of problems(); track item.role) {
+          @if (editing()) {
+            <button jsyButton type="button" (click)="check.emit(item.role)">Check {{item.role}} · {{item.reason}}</button>
+          } @else {
+            <button jsyButton type="button" variant="quiet" (click)="inspect(item.role)">Inspect {{item.role}} · {{item.reason}}</button>
+          }
+        }
+      </div>
+    </div>
+  </div>
+} @else if (!permitted()) {
+  <div class="jsy-notice jsy-notice--warning" role="status">Profile changes are paused. Check the release and refresh the gateway report.</div>
+}
+@if (editing()) {
+  <panel-profile-editor #editor tabindex="-1" [profile]="profile()" [gateway]="gateway()" [allowed]="editable()"
+    (cancel)="cancel()" (apply)="submit($event)"/>
+} @else {
+  <div class="jsy-grid">
+    @for (item of checks(); track item.role) {
+      <section class="jsy-card jsy-card--panel" [attr.aria-label]="item.role">
+        <header class="jsy-card__header">
+          <h4 class="jsy-card__title">{{item.role}}</h4>
+          <span class="jsy-badge jsy-status" [class.jsy-status--positive]="ready() && !item.reason"
+            [class.jsy-badge--positive]="ready() && !item.reason" [class.jsy-status--warning]="!ready() || !!item.reason"
+            [class.jsy-badge--warning]="!ready() || !!item.reason">{{ready() ? item.reason || 'Verified' : 'Unverified'}}</span>
+        </header>
+        <div class="jsy-card__body">
+          <p>{{item.role==="Directory" ? "Helps clients find each other." : "Carries traffic when a direct connection fails."}}</p>
+          <dl class="jsy-facts jsy-facts--actions">
+            <div><dt>Revision</dt><dd>{{item.report?.revision ?? "Awaiting report"}}</dd></div>
+            <div><dt>Observed</dt><dd>{{item.report ? time(item.report.observedAt) : "Awaiting report"}}</dd></div>
+          </dl>
+          <div class="jsy-cluster">
+            <button #checkRole jsyButton type="button" [disabled]="!ready()" [variant]="item.reason?'primary':'default'"
+              (click)="check.emit(item.role)">Check {{item.role}}</button>
+            <button #change jsyButton type="button" variant="quiet" [disabled]="!editable()"
+              [attr.aria-label]="'Edit profile from '+item.role" (click)="edit(item.role)">Edit profile</button>
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+  @if (settings(); as source) {
+    <jsy-code-block caption="Client settings · JSON" [labels]="labels" [source]="source" [message]="copyStatus()"
+      [copyAllowed]="copyStatus()!=='Copying…'" (copyRequested)="copy($event)"/>
+  }
+}

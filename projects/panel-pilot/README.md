@@ -73,8 +73,34 @@ Choose **Review restart**, then **Restart gateway**. Readings disappear while di
 
 To interrupt verification, choose **Cached report** and **Read report**. Reconnect to continue without submitting the request again. Reloading checks the pending request against a new report. The activity list restarts on reload and retains up to 50 entries while open. Pausing the list freezes its view while new reports still arrive.
 
+## Change a profile shared by two services
+
+Choose **Client profile** in the header. Directory helps clients find each other. Relay carries traffic when a direct connection fails. Both use the same profile.
+
+1. Choose **Edit profile** on either service. Enter a different Relay port, such as 4300, and choose **Continue**.
+2. Select **Public endpoint** under **Reachability**. Enter `coast.example` and choose **Review profile**. Check the target gateway, both service names, the old and new values and the interruption warning.
+3. Choose **Apply to both roles**. The client JSON disappears. Choose **Check Directory**. One verified report is insufficient, even after reloading the tab.
+4. Choose **Check Relay**. Both reports must match the new revision, gateway boot, hostname and ports. **Copy settings** copies the displayed JSON. A successful copy says nothing about whether a client connected.
+5. Edit from the other role and return to **Local network**. The public host disappears from the draft, review and subsequent client JSON. Verify both services again.
+
+| Field                     | Rule                                                                                                                         | Blank value                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Directory and Relay ports | Different whole numbers from 1 to 65535                                                                                      | Restore 4100 and 4101 respectively       |
+| Client label              | Up to 40 letters, digits, spaces, dots, underscores or hyphens                                                               | Remove the label                         |
+| Public host               | Required for a public endpoint. Use a reserved name such as `coast.example`.                                                 | Correct the field or choose local access |
+| Replacement passphrase    | Use at least eight invented characters. The pilot discards the text before review and simulates only the replacement choice. | Keep the current passphrase              |
+
+### Check a missing or stale report
+
+While viewing **Client profile**, open **Simulation controls**. Choose a service and a fault under **Role report**, then choose **Read role report**. Select the affected role in the warning to focus its check button.
+
+Role reports expire after 60 seconds. A stopped service, a pending check, different revision, stale report or invalid endpoint removes the entire JSON block and copy action. Refresh an expired gateway report first, then check each affected service. A draft can stay open during rechecks. Reopen the review after refreshing expired evidence.
+
+If clipboard access fails, use the keyboard to copy the selected text while both reports are current. The panel can withdraw the displayed text and ignore a late reply. It cannot retrieve a copy already handed to the operating system.
+
 ## Implementation and tests
 
+- [Profile rules](src/profile-state.ts) define the field meanings and validate the reports. [The editor](src/profile-editor.ts) uses the installed guided form, field and review controls. [The profile](src/profile.ts) checks eligibility again on every copy request.
 - [Report validation and command rules](src/panel.ts) check identity, schema, release, readings, chronology and the reviewed report number.
 - [Simulated responses](src/simulator.ts) advance on explicit checks. This deterministic fixture cannot establish real network, device or update behaviour.
 - [The application](src/app.ts) stores the report, verified update identity, pending request and simulated package job in tab storage. A reload checks the existing job without dispatching it again. [The template](src/app.html) renders the installed components with [JSY styles](src/styles.css).

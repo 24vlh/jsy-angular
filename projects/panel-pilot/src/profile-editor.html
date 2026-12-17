@@ -1,0 +1,67 @@
+<section class="jsy-card jsy-card--panel" aria-label="Shared profile editor">
+  <header class="jsy-card__header">
+    <h3 class="jsy-card__title">Edit shared profile</h3>
+    <button jsyButton type="button" variant="quiet" (click)="cancel.emit()">Cancel edit</button>
+  </header>
+  <div class="jsy-card__body">
+    <p>Changes affect <strong>Directory and Relay</strong>. Both services reload and may briefly interrupt clients.</p>
+    <form jsyGuidedForm #guide="jsyGuidedForm" [compactSteps]="true" progressLabel="Profile settings"
+      [currentId]="step()" [revision]="revision()" [allowedSteps]="['services','access']"
+      (stepRequested)="step.set($event)" (submit)="$event.preventDefault()" novalidate autocomplete="off">
+      <section jsyFormStep="services" stepLabel="Service settings" class="jsy-stack">
+        <h4 class="jsy-shell__title" tabindex="-1">Choose separate ports for each service</h4>
+        <div class="jsy-grid">
+          <jsy-field label="Directory port" controlId="directory-port" hint="Leave blank to use port 4100." [error]="errors().directoryPort ?? null">
+            <input jsyFieldControl #directory class="jsy-text-input" inputmode="numeric" [value]="draft().directoryPort"
+              (input)="edit({directoryPort:directory.value})">
+          </jsy-field>
+          <jsy-field label="Relay port" controlId="relay-port" hint="Leave blank to use port 4101." [error]="errors().relayPort ?? null">
+            <input jsyFieldControl #relay class="jsy-text-input" inputmode="numeric" [value]="draft().relayPort"
+              (input)="edit({relayPort:relay.value})">
+          </jsy-field>
+        </div>
+        <jsy-field label="Replacement passphrase" controlId="replacement" [error]="errors().credential ?? null"
+          hint="Use invented text only. Leave blank to keep the current passphrase. This simulation discards the text.">
+          <input #phrase jsyFieldControl class="jsy-text-input" type="password" autocomplete="new-password" (input)="credential(phrase.value.length)">
+        </jsy-field>
+        @if (draft().credential === "replace") {
+          <div class="jsy-cluster">
+            <span>Replacement selected</span>
+            <button jsyButton type="button" variant="quiet" (click)="phrase.value=''; credential(0)">Keep current passphrase</button>
+          </div>
+        }
+        <div class="jsy-cluster"><button jsyButton variant="primary" type="button" (click)="next(guide,phrase)">Continue</button></div>
+      </section>
+      <section jsyFormStep="access" stepLabel="Client access" class="jsy-stack">
+        <h4 class="jsy-shell__title" tabindex="-1">Choose how clients reach both services</h4>
+        <div class="jsy-grid">
+          <jsy-field controlId="client-label" label="Client label" hint="Leave blank to remove the label." [error]="errors().label ?? null">
+            <input jsyFieldControl #label class="jsy-text-input" [value]="draft().label" (input)="edit({label:label.value})">
+          </jsy-field>
+          <jsy-field controlId="access-mode" label="Reachability" hint="Local clients use the gateway address.">
+            <select jsyFieldControl #mode class="jsy-select" [value]="draft().access" (change)="access(mode.value)">
+              <option value="local">Local network</option>
+              <option value="public">Public endpoint</option>
+            </select>
+          </jsy-field>
+        </div>
+        @if (draft().access==="public") {
+          <jsy-field controlId="public-host" label="Public host" hint="Both services will be listed at this address. Use a reserved .example name." [error]="errors().publicHost ?? null">
+            <input #host jsyFieldControl class="jsy-text-input" [value]="draft().publicHost" (input)="edit({publicHost:host.value})" placeholder="coast.example">
+          </jsy-field>
+        }
+      </section>
+    </form>
+    @if (step()==="access") {
+      <div class="jsy-cluster">
+        <button jsyButton type="button" (click)="guide.requestStep('services')">Back</button>
+        @if (checked().valid && review().changes.length) {
+          <jsy-review idPrefix="profile-change" [labels]="labels" [snapshot]="review()" (confirmRequested)="confirm($event)"/>
+        } @else {
+          <button jsyButton type="button" disabled>Review profile</button>
+          @if (checked().valid) { <small>No changes to review</small> }
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
+import { profileChecks } from "./panel-profile.browser.mjs";
 
 const origin = "http://127.0.0.1:4212";
 const local = process.env.PATH.split(delimiter)
@@ -436,9 +437,10 @@ try {
   await earlierSession();
   await expiredRollback();
   await ownership();
+  await profileChecks({ open, button, click, text, dialog, installed, fits });
   assert.deepEqual(errors, []);
   console.log(
-    "Control panel startup, service verification, boot and access checks, expiry, release recovery, proposals, rollback and installed ownership passed.",
+    "Control panel startup, service verification, boot and access checks, expiry, release recovery, proposals, rollback, shared profile and installed ownership passed.",
   );
 } finally {
   await browser.close();
