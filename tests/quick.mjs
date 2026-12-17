@@ -542,6 +542,22 @@ export async function checkQuick(page, path) {
       await scope.getByText(/Current frequency · Daily/).waitFor();
       break;
     }
+    case "batch": {
+      const scope = local("pause-alerts");
+      await act(scope, "Review pause");
+      await act(scope, "Cancel");
+      await scope.getByText("Both active").waitFor();
+      assert.equal(await scope.locator("jsy-outcomes").count(), 0);
+      await act(scope, "Review pause");
+      await act(scope, "Pause both");
+      await scope.getByText("Both paused").waitFor();
+      assert.equal(await scope.getByText("Paused", { exact: true }).count(), 2);
+      await act(scope, "Review restart");
+      await act(scope, "Resume both");
+      await scope.getByText("Both active").waitFor();
+      assert.equal(await scope.getByText("Active", { exact: true }).count(), 2);
+      break;
+    }
     case "outcomes": {
       const scope = local("accept-copy");
       await scope.locator("summary").click();

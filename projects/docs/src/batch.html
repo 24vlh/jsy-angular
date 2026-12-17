@@ -1,0 +1,60 @@
+<h1 class="jsy-manual__title">Batch changes</h1>
+<p>Review several changes together. Track each result separately so that a missing reply never leads to a second write.</p>
+<guide-imports example="batch">
+  <div class="jsy-manual__examples">
+    <section guideExample example="batch" class="jsy-manual__example--wide"
+      heading="Change a reporting schedule"
+      instructions="Choose Select visible to try all four stations. Apply the schedule, check West Point, then retry East Pier alone. South Inlet stays available for a separate retry.">
+      <station-rollout/>
+    </section>
+    <section guideExample example="batch" entry="pause-alerts.component.ts" class="jsy-manual__example--wide"
+      heading="Pause two delivery channels"
+      instructions="Cancel the first review to leave both channels active. Open it again and confirm. Expand either channel to see what changed.">
+      <pause-alerts/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Use a fixed list when the action always affects the same records. The digest example passes two proposed changes to <code>JsyReview</code>. Only a matching confirmation produces a <code>JsyOutcomes</code> row for each channel.</p>
+    <guide-implementation example="batch" entry="pause-alerts.component.ts"/>
+    <p>Choose <strong>Review pause</strong>, then <strong>Pause both</strong>. Both rows should say Paused. Choose <strong>Review restart</strong> to restore delivery.</p>
+
+    <h2>Full implementation</h2>
+    <p>Use a selection when the operator decides which records to change. The station example adds a filter, a simulated delay and a receipt lookup. All changes stay in this example until you reset it or leave the page.</p>
+    <ol>
+      <li>Save the three files below together in a <code>station-rollout</code> folder beside your parent component.</li>
+      <li>Add <code>import &#123; StationRollout &#125; from "./station-rollout/station-rollout.component";</code> to the parent and include <code>StationRollout</code> in its <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;station-rollout /&gt;&lt;/div&gt;</code> in the parent template and load the styles listed below once.</li>
+    </ol>
+    <guide-implementation example="batch"/>
+
+    <h2>Workflow API</h2>
+    <p>These three components share state through the example’s <code>StationRun</code> service. Provide it on the host so each instance owns its selection and results. Use unique control IDs and review prefixes if several instances share a document.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Component and binding</th><th>What the application does</th></tr></thead>
+      <tbody>
+        <tr><td><a class="jsy-link" href="/record-inspector">JsyScopedSelection</a><br><code>[snapshot]</code></td>
+          <td>Put visible records in <code>items</code>, every selected ID in <code>checkedIds</code> and the inspected station in <code>activeId</code>. Advance <code>revision</code> whenever those facts change.</td></tr>
+        <tr><td><code>(toggleRequested)</code><br><code>(inspectRequested)</code></td>
+          <td>Match the <code>JsyRecordRequest</code> to the visible ID and revision. Inspecting a station leaves the checkboxes alone.</td></tr>
+        <tr><td><code>(selectVisibleRequested)</code><br><code>(clearHiddenRequested)</code></td>
+          <td>Use the IDs in <code>JsySelectionRequest</code> to add visible stations or remove hidden ones. Check the revision first.</td></tr>
+        <tr><td><a class="jsy-link" href="/review">JsyReview</a><br><code>(confirmRequested)</code></td>
+          <td>Compare the emitted number with <code>JsyReviewSnapshot.reviewId</code>. Start one attempt for the reviewed IDs. Leave the draft intact on cancel.</td></tr>
+        <tr><td><a class="jsy-link" href="/outcomes">JsyOutcomes</a><br><code>(inspectRequested)</code></td>
+          <td>Match <code>JsyOutcomeRequest</code> to the original target, attempt, revision, item and stage. Check the stored interval before reporting success.</td></tr>
+        <tr><td><code>[retryReview]</code><br><code>(retryRequested)</code></td>
+          <td>Build a review from the proposed IDs. On confirmation, validate the entire <code>JsyRetryRequest</code> again. Give the retry its own <code>attemptId</code> and keep <code>parentAttemptId</code> pointing to the first attempt.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Which stations will change?</h2>
+    <p>Select all four and search for <strong>Bay</strong>. The review still lists four stations and marks three as hidden. Cancel and choose <strong>Clear hidden</strong> to narrow the change to North Bay. The search alone never changes the selection.</p>
+    <h3>Diagnose a partial result</h3>
+    <p>With all four selected, North Bay confirms immediately. East Pier and South Inlet decline before writing. West Point applies the change but loses the reply. <strong>Check status</strong> reads the receipt for the original request. Sending the change again could run it twice.</p>
+    <p>This example waits for all results before offering retry. Select only East Pier and confirm. Attempt 2 shows its new result, while the first attempt keeps the original evidence. South Inlet is the only remaining retry option.</p>
+    <h3>Connect a real service</h3>
+    <p>Replace the simulated timer and receipt with your application’s operations service. Persist the confirmed IDs, expected versions and attempt identity before sending. Have the server recheck permissions and reject duplicate writes. If a reply is missing or belongs to a different attempt, keep the result unknown and check again.</p>
+    <p>On return, load outstanding attempts by their stored identities. Closing the page or clearing a local timer cannot reverse a remote change.</p>
+  </article>
+</guide-imports>

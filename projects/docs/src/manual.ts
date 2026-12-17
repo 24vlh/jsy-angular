@@ -26,6 +26,7 @@ const examples = {
   "guided-forms": "report-plan",
   menus: "station-commands",
   notifications: "report-results",
+  batch: "station-rollout",
   outcomes: "archive-results",
   quantities: "depth-editor",
   "record-inspector": "archive-desk",

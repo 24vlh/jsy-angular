@@ -7,6 +7,7 @@ import ts from "typescript";
 import { verifyFilms } from "../scripts/css.mjs";
 import { assertPublicFile } from "../scripts/privacy.mjs";
 import { answerEvents, answerFlow, touchAnswers } from "./answer-cards.mjs";
+import { batchFlow, touchBatch } from "./batch.mjs";
 import { bookmarkEvents, bookmarkFlow, touchBookmarks } from "./bookmarks.mjs";
 import { carouselEvents, carouselFlow, touchCarousel } from "./carousel.mjs";
 import { codeEvents, codeFlow, touchCode } from "./code-files.mjs";
@@ -82,6 +83,7 @@ async function consumer(build, options = {}) {
       "reorder",
       "review",
       "outcomes",
+      "batch",
       "metrics",
       "trends",
       "inspection",
@@ -642,6 +644,17 @@ async function ownership() {
   await button(outcomes, "Review retry").waitFor({ state: "hidden" });
   await checkOutcomeEvents(archive);
   await expectOwner(archive.locator("select"), "JsyFieldControl");
+  await visit(page, "batch", "Batch changes");
+  const rollout = page.locator("station-rollout");
+  await expectComponent(rollout.locator("jsy-scoped-selection"), "JsyScopedSelection");
+  await button(rollout, "Select visible").click();
+  await expectComponent(rollout.locator("jsy-review"), "JsyReview");
+  await button(rollout, "Review changes").click();
+  await button(rollout, "Apply schedule").click();
+  await expectComponent(rollout.locator("jsy-outcomes"), "JsyOutcomes");
+  await button(rollout, "Check status West Point").click();
+  await rollout.getByRole("checkbox", { name: "Retry East Pier" }).check();
+  await expectComponent(rollout.locator("jsy-outcomes jsy-review"), "JsyReview");
   await visit(page, "review", "Review and confirmation");
   const schedule = angular(page).locator("report-schedule");
   const review = schedule.locator("jsy-review");
@@ -1215,6 +1228,7 @@ async function manualSources(page, path) {
     cards: ["sync-panel", "SyncPanel", 3],
     review: ["digest-review", "DigestReview", 2],
     outcomes: ["accept-copy", "AcceptCopy", 2],
+    batch: ["pause-alerts", "PauseAlerts", 2],
     metrics: ["port-counters", "PortCounters", 3],
     trends: ["queue-depth", "QueueDepth", 3],
     bookmarks: ["save-article", "SaveArticle", 4],
@@ -1344,6 +1358,7 @@ async function documentation(page) {
     ["reorder", "Reorderable lists"],
     ["review", "Review and confirmation", "plan"],
     ["outcomes", "Outcomes and recovery", "transfers"],
+    ["batch", "Batch changes", "plan"],
     ["metrics", "Measurement status"],
     ["trends", "Trend inspection"],
     ["inspection", "Inspection findings"],
@@ -1558,6 +1573,7 @@ async function narrow() {
     "Reorderable lists",
     "Review and confirmation",
     "Outcomes and recovery",
+    "Batch changes",
     "Measurement status",
     "Trend inspection",
     "Inspection findings",
@@ -1658,6 +1674,10 @@ async function narrow() {
     }
     if (name === "Outcomes and recovery") {
       await touchOutcomes(angular(page));
+    }
+    if (name === "Batch changes") {
+      await touchBatch(page, fits);
+      await fits(page);
     }
     if (name === "Review and confirmation") {
       await touchReview(angular(page));
@@ -2152,6 +2172,32 @@ async function selective() {
     "jsy-outcomes .jsy-dependencies__children",
     "jsy-outcomes button[type=submit]",
   ]);
+  await visit(full, "batch", "Batch changes");
+  const rollout = full.locator("station-rollout");
+  await button(rollout, "Select visible").click();
+  await button(rollout, "Review changes").click();
+  await rollout.locator("dialog:modal").waitFor();
+  await checkImports(full, [
+    "#station-name",
+    ".jsy-collection__item >> nth=0",
+    ".jsy-checkbox >> nth=0",
+    "jsy-review dialog:modal",
+    ".jsy-comparison__row >> nth=0",
+    ".jsy-dependencies__children",
+    "jsy-review button[type=submit]",
+  ]);
+  await visit(full, "batch", "Batch changes");
+  await button(rollout, "Select visible").click();
+  await button(rollout, "Review changes").click();
+  await button(rollout, "Apply schedule").click();
+  await button(rollout, "Check status West Point").waitFor();
+  await checkImports(full, [
+    ".jsy-notice",
+    ".jsy-card__title",
+    ".jsy-outcomes",
+    ".jsy-status--warning",
+    ".jsy-outcomes button",
+  ]);
   await full.close();
 }
 
@@ -2286,6 +2332,11 @@ try {
   console.log("Reading position, read marks, saved places and citation return passed.");
   await outcomes();
   console.log("Per-item outcomes, selective retries and linked attempts passed.");
+  const batch = await consumer("docs");
+  await visit(batch.page, "batch", "Batch changes");
+  await batchFlow(batch.page);
+  await batch.page.close();
+  console.log("Batch selection, review, reconciliation and selective retry passed.");
   await narrow();
   await selective();
   assert.deepEqual(errors, []);

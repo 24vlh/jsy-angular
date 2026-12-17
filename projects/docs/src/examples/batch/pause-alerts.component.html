@@ -1,0 +1,11 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <strong>Daily digest · Email and desktop</strong>
+    <output>{{paused() ? "Both paused" : "Both active"}}</output>
+    <jsy-review idPrefix="digest-channels" [snapshot]="plan()" [labels]="labels()"
+      (confirmRequested)="apply($event)"/>
+  </div>
+  @if (result(); as snapshot) {
+    <jsy-outcomes [snapshot]="snapshot" [labels]="outcomes"/>
+  }
+</div>

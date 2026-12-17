@@ -5,6 +5,8 @@ import { GlossaryEntry } from "./examples/answer-cards/glossary-entry";
 import { MentalRecall } from "./examples/answer-cards/mental-recall";
 import { TidePractice } from "./examples/answer-cards/tide-practice.component";
 import { UnitChoice } from "./examples/answer-cards/unit-choice.component";
+import { PauseAlerts } from "./examples/batch/pause-alerts.component";
+import { StationRollout } from "./examples/batch/station-rollout.component";
 import { CatalogueCheck } from "./examples/bookmarks/catalogue-check";
 import { ImportPlaces } from "./examples/bookmarks/import-places";
 import { SaveArticle } from "./examples/bookmarks/save-article.component";
@@ -320,6 +322,13 @@ export class Review {}
   host: { class: "jsy-manual" },
 })
 export class Outcomes {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, StationRollout, PauseAlerts],
+  templateUrl: "./batch.html",
+  host: { class: "jsy-manual" },
+})
+export class BatchChanges {}
 
 @Component({
   imports: [GuideImports, GuideExample, GuideImplementation, BuildLog, QualityLog, TransferMonitor],

@@ -1,5 +1,6 @@
 import {
   AnswerCards,
+  BatchChanges,
   Bookmarks,
   Buttons,
   Cards,
@@ -275,6 +276,13 @@ export const sections = [
         component: Outcomes,
         api: "JsyOutcomes",
         icon: "M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4",
+      },
+      {
+        path: "batch",
+        label: "Batch changes",
+        component: BatchChanges,
+        api: "JsyScopedSelection · JsyReview · JsyOutcomes",
+        icon: "M3 4h12v5H3zM3 15h8v5H3zM15 16l2 2 5-6M7 9v6",
       },
     ],
   },

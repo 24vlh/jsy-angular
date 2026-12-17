@@ -78,6 +78,20 @@ const dependencies = {
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
   reorder: ["button", "icon", "choice", "card", "reorder"],
   review: ["button", "field", "card", "comparison", "dependencies", "dialog", "notice"],
+  batch: [
+    "button",
+    "field",
+    "choice",
+    "card",
+    "collection",
+    "outcomes",
+    "progress",
+    "status",
+    "dialog",
+    "comparison",
+    "dependencies",
+    "notice",
+  ],
   outcomes: [
     "button",
     "field",
@@ -207,6 +221,25 @@ import {
 } from "@24vlh/jsy-angular/forms";`,
   menus: `import { JsyButton, JsyCommandMenu, type JsyCommand } from "@24vlh/jsy-angular";`,
   notifications: `import { JsyAnnouncements, JsyButton, type JsyAnnouncement } from "@24vlh/jsy-angular";`,
+  batch: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import {
+  type JsyOutcomeItem,
+  type JsyOutcomeLabels,
+  type JsyOutcomeRequest,
+  type JsyOutcomeSnapshot,
+  JsyOutcomes,
+  type JsyRecordRequest,
+  type JsyRetryRequest,
+  type JsyRetryReview,
+  JsyReview,
+  type JsyReviewLabels,
+  type JsyReviewSnapshot,
+  JsyScopedSelection,
+  type JsySelectionCounts,
+  type JsySelectionRequest,
+  type JsySelectionSnapshot,
+} from "@24vlh/jsy-angular/operations";`,
   outcomes: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import {
@@ -280,6 +313,7 @@ export class GuideImports {
     if (this.example() === "queue") return "playlist";
     if (this.example() === "reading") return "document";
     if (this.example() === "review") return "plan";
+    if (this.example() === "batch") return "plan";
     if (this.example() === "outcomes") return "transfers";
     return this.example() === "display" ? "colour" : this.example();
   });

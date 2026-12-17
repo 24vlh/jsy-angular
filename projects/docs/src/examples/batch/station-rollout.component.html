@@ -1,0 +1,62 @@
+<div class="jsy-stack">
+  @if (!run.history().length) {
+    <div class="jsy-cluster">
+      <jsy-field label="Find a station" controlId="station-name">
+        <input #search jsyFieldControl class="jsy-text-input" type="search" placeholder="Station name"
+          [value]="run.query()" (input)="run.filter(search.value)">
+      </jsy-field>
+      <div>
+        <strong>New interval · 15 min</strong>
+        <div><small>Choose a name to inspect the station.</small></div>
+      </div>
+    </div>
+    <jsy-scoped-selection #scope listLabel="Coastal stations" inspectorId="station-detail"
+      [returnTarget]="search" [snapshot]="run.selection()" [summary]="count"
+      selectVisibleLabel="Select visible" clearHiddenLabel="Clear hidden" emptyLabel="No matching stations."
+      (toggleRequested)="run.record('toggle', $event)" (inspectRequested)="run.record('inspect', $event)"
+      (selectVisibleRequested)="run.change('select', $event)" (clearHiddenRequested)="run.change('clear', $event)">
+      <div jsySelectionActions>
+        @if (scope.counts().checked) {
+          <jsy-review idPrefix="schedule-change" [labels]="labels" [snapshot]="run.review()"
+            (confirmRequested)="run.apply($event)"/>
+        } @else {
+          <button jsyButton type="button" variant="primary" disabled>Review changes</button>
+        }
+      </div>
+      @if (run.inspected(); as station) {
+        <div jsyInspector>
+          <div class="jsy-notice">
+            <div class="jsy-notice__content jsy-cluster">
+              <div aria-live="polite">
+                <strong>{{station.label}} · {{station.note}}</strong>
+                <p class="jsy-notice__message">Every {{station.interval}} min now · {{60 / station.interval}} to 4 reports per hour</p>
+                @if (run.inspectionHidden()) { <small>Hidden by filter</small> }
+              </div>
+              <button jsyButton type="button" variant="quiet" (click)="scope.focusRecord()">Return to list</button>
+            </div>
+          </div>
+        </div>
+      }
+    </jsy-scoped-selection>
+  } @else {
+    <div>
+      <h3 #results tabindex="-1" class="jsy-card__title">Schedule results · 15 min</h3>
+      <div role="status" aria-atomic="true">{{run.summary()}}</div>
+    </div>
+    @if (run.unknown()) {
+      <div class="jsy-notice jsy-notice--warning">
+        <p class="jsy-notice__message">Check the missing reply before retrying. The station may already have the new schedule.</p>
+      </div>
+    }
+    @for (attempt of run.history(); track attempt.attemptId) {
+      <div class="jsy-stack">
+        <strong>Attempt {{attempt.attemptId}}
+          @if (attempt.parentAttemptId) { · Retry of attempt {{attempt.parentAttemptId}} }
+        </strong>
+        <jsy-outcomes [snapshot]="attempt" [labels]="outcomes" [retryReview]="retry"
+          (inspectRequested)="run.reconcile($event)" (retryRequested)="run.retry($event)"/>
+      </div>
+    }
+    <div><button jsyButton type="button" (click)="run.reset()">Reset simulation</button></div>
+  }
+</div>
