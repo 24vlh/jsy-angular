@@ -2,6 +2,10 @@
 
 The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. The `forms` entry provides field feedback, searchable selection, quantity, date/time, guided forms and a file chooser. The `operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews, per-item outcomes, live logs, measurement status, trend inspection, inspection findings, developer interfaces and code files. The `content` entry provides reading progress, section navigation, sharing previews, answer cards and saved items. The `media` entry provides card carousels, image viewers, captioned video and programme queues. The guide installs one Angular archive and one CSS archive.
 
+## An independent consumer
+
+The [disk recovery pilot](projects/disk-pilot/README.md) installs its own copies of the packed libraries. It uses the public operations entry for selection, review and results. Its application code owns identity checks, the simulated connector, browser storage, request history and retry eligibility. Nothing in the guide, Angular library or CSS reads the pilot's records. An interrupted attempt can be recovered because the app stores its requests and simulated replies together before rendering the waiting state.
+
 ## How an interaction crosses the boundary
 
 Consider a panel that compares two records. The application reports a mismatch and supplies the available actions. A user selects **Review**. A dialog opens, places focus on the review content and presents the supplied details.

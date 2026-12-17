@@ -2,6 +2,10 @@
 
 JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews, per-item outcomes, live logs, measurement status, trend inspection, inspection findings, developer interfaces and code files. Use `@24vlh/jsy-angular/content` for reading progress, bookmarks, section navigation, sharing previews, answer cards and saved items. Use `@24vlh/jsy-angular/media` for card carousels, image viewers, captioned video and programme queues. Both packages are private build previews in public source repositories. No registry installation or publication is required.
 
+## Try disk recovery
+
+The [disk recovery pilot](projects/disk-pilot/README.md) runs independently of the guides. It uses simulated devices and stores attempts in the current browser profile. With the tools and CSS prepared as below, run `pnpm pilot` and open [Disk recovery](http://127.0.0.1:4211/). Close the window while replies are pending and reopen it to check the original requests.
+
 ## Try the guide
 
 Use the Node.js version in `.node-version`, Git and the pnpm version in `package.json`. From this repository run
@@ -133,9 +137,9 @@ pnpm exec playwright install --only-shell chromium
 pnpm check
 ```
 
-Set `CHROMIUM_PATH` to an existing Chromium executable to use that instead. The full check covers public files, formatting, styling boundaries, unit tests, Angular compilation, packed files and installed browser journeys. It builds the guide, a test entry for checking installed component and directive instances and a button-only consumer. The [verification workflow](.github/workflows/verify.yml) runs the same checks with read-only repository access.
+Set `CHROMIUM_PATH` to an existing Chromium executable to use that instead. The full check covers public files, formatting, styling boundaries, unit tests, Angular compilation, packed files and installed browser journeys. It builds the guide, the standalone disk pilot, their test entries for checking installed component and directive instances and a button-only consumer. The [verification workflow](.github/workflows/verify.yml) runs the same checks with read-only repository access.
 
-- `pnpm build` compiles the library. `pnpm run verify:package` packs it and checks the guide's frozen dependency lock, peer resolution and installed bytes.
-- After changing the library, review the source, run `pnpm adopt` to update the guide lock and restart `pnpm dev`. Commit the reviewed lock with the change. A change to guide content alone requires no adoption.
+- `pnpm build` compiles the library. `pnpm run verify:package` packs it and checks the frozen dependency locks, peer resolution and installed bytes for both the guide and the disk pilot.
+- After changing the library, review the source, run `pnpm adopt` to update both consumer locks and restart any running previews. Commit the reviewed locks with the change. Changes to consumer code alone require no adoption.
 - `pnpm run build:docs` builds the prepared app in `dist/docs/browser`. Serve its routes from the site root with an index fallback. Only the guide needs the additional layout stylesheet.
 - `pnpm privacy` checks tracked and new non-ignored files. Review staged content and commit metadata before pushing. No verification command publishes a package or deploys the guide.

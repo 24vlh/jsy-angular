@@ -1,0 +1,14 @@
+{
+  "name": "jsy-disk-pilot",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@24vlh/jsy-angular": "file:../../dist/jsy-angular.tgz",
+    "@24vlh/jsy-css": "file:../../.cache/jsy-css.tgz",
+    "@angular/core": "22.3.3",
+    "@angular/common": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  }
+}

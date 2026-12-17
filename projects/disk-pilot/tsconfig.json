@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "declaration": false,
+    "outDir": "../../out-tsc/disk-pilot"
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "full"
+  },
+  "include": ["src/main.ts"]
+}

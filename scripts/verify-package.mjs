@@ -126,9 +126,7 @@ export async function inspectArchive(archive) {
   }
 }
 
-async function verifyConsumer() {
-  console.log("CSS peer SHA-256", await verifyCss());
-  const cwd = resolve("projects/docs");
+async function verifyConsumer(cwd, adopt) {
   // Refresh only on explicit adoption. CI installs the reviewed pair offline.
   const flags = [
     "--ignore-scripts",
@@ -136,25 +134,38 @@ async function verifyConsumer() {
     "--config.auto-install-peers=false",
   ];
   const lock = join(cwd, "pnpm-lock.yaml");
-  const previous = process.argv.includes("--adopt") ? await readFile(lock) : null;
+
+  // The tools installation cached the tarballs. Check registry policy metadata
+  // for the consumer lock without unlinking packages used by a running preview.
+  if (adopt) await rm(lock);
+  await run(
+    "pnpm",
+    ["install", ...flags, "--lockfile-only", adopt ? "--no-frozen-lockfile" : "--frozen-lockfile"],
+    { cwd },
+  );
+  await run("pnpm", ["install", ...flags, "--offline", "--frozen-lockfile"], { cwd });
+  await checkInstallation(cwd);
+}
+
+async function verifyConsumers() {
+  console.log("CSS peer SHA-256", await verifyCss());
+  const adopt = process.argv.includes("--adopt");
+  const backups = new Map();
   try {
-    // The tools installation cached the tarballs. Check registry policy metadata
-    // for the consumer lock without unlinking packages used by a running preview.
-    if (previous) await rm(lock);
-    await run(
-      "pnpm",
-      [
-        "install",
-        ...flags,
-        "--lockfile-only",
-        previous ? "--no-frozen-lockfile" : "--frozen-lockfile",
-      ],
-      { cwd },
-    );
-    await run("pnpm", ["install", ...flags, "--offline", "--frozen-lockfile"], { cwd });
-    await checkInstallation(cwd);
+    const projects = process.argv.includes("--pilot")
+      ? ["disk-pilot"]
+      : process.argv.includes("--docs")
+        ? ["docs"]
+        : ["docs", "disk-pilot"];
+    for (const project of projects) {
+      const cwd = resolve("projects", project);
+      const lock = join(cwd, "pnpm-lock.yaml");
+      if (adopt) backups.set(lock, await readFile(lock));
+      console.log("Verifying consumer", project);
+      await verifyConsumer(cwd, adopt);
+    }
   } catch (error) {
-    if (previous) await writeFile(lock, previous);
+    for (const [lock, bytes] of backups) await writeFile(lock, bytes);
     throw error;
   }
 }
@@ -163,14 +174,9 @@ async function checkInstallation(cwd) {
   const consumer = createRequire(join(cwd, "package.json"));
   const entriesToCheck = Object.keys(entryPoints).map((entry) => packageName + entry.slice(1));
   const css = "@24vlh/jsy-css/foundation.css";
-  for (const id of [
-    ...entriesToCheck,
-    css,
-    "@angular/core",
-    "@angular/common",
-    "@angular/platform-browser",
-    "@angular/router",
-  ]) {
+  const angular = ["core", "common", "platform-browser"];
+  if (cwd === resolve("projects/docs")) angular.push("router");
+  for (const id of [...entriesToCheck, css, ...angular.map((name) => `@angular/${name}`)]) {
     assert.ok(
       consumer.resolve(id).startsWith(join(cwd, "node_modules/")),
       `Missing isolated install of ${id}`,
@@ -195,7 +201,7 @@ async function checkInstallation(cwd) {
       );
     }
   }
-  for (const name of ["core", "common", "platform-browser", "router"]) {
+  for (const name of angular) {
     console.log("Installed", name, consumer(`@angular/${name}/package.json`).version);
   }
 }
@@ -205,7 +211,7 @@ if (import.meta.main) {
   await run("pnpm", ["--dir", "dist/jsy-angular", "pack", "--ignore-scripts", "--out", filename]);
   const archive = await readFile(filename);
   await inspectArchive(archive);
-  await verifyConsumer();
+  await verifyConsumers();
   console.log(
     "Verified",
     packageName,

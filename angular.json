@@ -108,6 +108,51 @@
           }
         }
       }
+    },
+    "disk-pilot": {
+      "projectType": "application",
+      "root": "projects/disk-pilot",
+      "sourceRoot": "projects/disk-pilot/src",
+      "prefix": "pilot",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "projects/disk-pilot/tsconfig.json",
+            "browser": "projects/disk-pilot/src/main.ts",
+            "index": "projects/disk-pilot/src/index.html",
+            "outputPath": "dist/disk-pilot",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": ["projects/disk-pilot/src/styles.css"]
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "outputPath": "dist/disk-pilot-dev"
+            },
+            "audit": {
+              "optimization": false,
+              "browser": "projects/disk-pilot/src/audit.ts",
+              "tsConfig": "projects/disk-pilot/tsconfig.audit.json",
+              "outputPath": "dist/disk-pilot-audit"
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "disk-pilot:build:development",
+            "prebundle": false
+          }
+        }
+      }
     }
   }
 }
