@@ -111,6 +111,41 @@ export async function videoFlow(page) {
   await released(preview);
 }
 
+export async function playbackGroup(page) {
+  const studio = page.locator("tide-studio");
+  const gate = page.locator("preview-gate");
+  const video = studio.locator("video");
+  const preview = gate.locator("video");
+  // Use two instances of the same recording with independent playheads.
+  await studio.locator("select").selectOption("quay");
+  await button(studio, "Seek to 0:04").press("Enter");
+  await at(page, 4);
+  await button(studio, "Play from here").press("Enter");
+  await page.waitForFunction(() => document.querySelector("tide-studio video").currentTime > 4);
+  await button(gate, "Load preview").press("Enter");
+  await at(page, 4, "preview-gate");
+  await button(gate, "Seek to 0:08").press("Enter");
+  await at(page, 8, "preview-gate");
+  assert.ok(await video.evaluate((v) => !v.paused));
+  await preview.press("Space");
+  await page.waitForFunction(() => document.querySelector("preview-gate video").currentTime > 8);
+  await studio.getByText("Paused", { exact: true }).waitFor();
+  assert.ok(await preview.evaluate((v) => v.matches(":focus") && !v.paused));
+  const held = await video.evaluate((v) => v.currentTime);
+  assert.ok(held > 4);
+  await at(page, held);
+  await button(studio, "Play from here").press("Enter");
+  await page.waitForFunction(
+    (time) => document.querySelector("tide-studio video").currentTime > time,
+    held,
+  );
+  await gate.getByText("Paused", { exact: true }).waitFor();
+  assert.ok(await preview.evaluate((v) => v.paused && v.currentTime > 8));
+  await page.locator("basin-lesson video").press("Space");
+  await page.waitForFunction(() => document.querySelector("basin-lesson video").currentTime > 0);
+  assert.ok(await video.evaluate((v, time) => v.paused && v.currentTime > time, held));
+}
+
 export async function touchVideo(page) {
   const group = page.locator("tide-studio");
   await button(group, "Seek to 0:07").tap();

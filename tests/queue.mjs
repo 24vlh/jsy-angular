@@ -35,6 +35,35 @@ function theatre(page) {
   };
 }
 
+export async function theatrePlayback(page) {
+  const { poster, dialog, video, link } = theatre(page);
+  const inline = page.locator("study-pair video");
+  let held = 0;
+  for (const opener of [poster, link]) {
+    await inline.press("Space");
+    await page.waitForFunction(
+      (time) => document.querySelector("study-pair video").currentTime > time + 0.1,
+      held,
+    );
+    await opener.press("Enter");
+    await paused(page, 7);
+    assert.ok(await inline.evaluate((v) => v.paused));
+    const time = await inline.evaluate((v) => v.currentTime);
+    assert.ok(time > held);
+    held = time;
+    await video.press("Space");
+    await page.waitForFunction(() => document.querySelector("tidal-cinema video").currentTime > 7);
+    const film = await video.elementHandle();
+    if (opener === poster) await page.keyboard.press("Escape");
+    else await button(dialog, "Close").press("Enter");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await opener.evaluate((el) => el.matches(":focus")));
+    assert.ok(await film.evaluate((v) => !v.isConnected && v.paused && !v.hasAttribute("src")));
+    await film.dispose();
+    assert.ok(await inline.evaluate((v, time) => v.paused && v.currentTime === time, held));
+  }
+}
+
 export async function queueFlow(page) {
   const { group, dialog, queue, video, poster, link } = theatre(page);
   const root = page.url().split("#")[0];

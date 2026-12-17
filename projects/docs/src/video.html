@@ -1,7 +1,7 @@
 <h1 class="jsy-manual__title">Video player</h1>
 <p>Watch a captioned film, jump to a moment in the transcript or continue reading when playback stops.</p>
 <guide-imports example="video">
-  <div class="jsy-manual__examples">
+  <div class="jsy-manual__examples" appPlaybackGroup>
     <section guideExample class="jsy-manual__example--wide" example="video" heading="Recover a recording"
       instructions="Choose 0:07 in the transcript. Interrupt the stream, then retry. The player returns to the crest and waits for Play. Switch to South quay to compare a different recording from the beginning.">
       <tide-studio/>
@@ -56,6 +56,10 @@
     </table>
     <h3>Control playback from the host</h3>
     <p>Add <code>#player</code> to the component. Call <code>player.play()</code> from a user action or <code>player.seek(7)</code> to cue a time. When an action removes its own button, call <code>player.focus()</code> to move focus to the recovery button, video or poster after rendering. Read <code>player.seconds()</code> for the last observed position or <code>null</code> before the first frame. <code>player.playbackState()</code> returns <code>idle</code>, <code>loading</code>, <code>ready</code>, <code>playing</code>, <code>paused</code>, <code>ended</code>, <code>failed</code> or <code>blocked</code>.</p>
+    <h3>Play one film at a time</h3>
+    <p>Start one example, then press Play in another. The first pauses at its current time. Loading a preview or seeking while paused leaves the first film playing.</p>
+    <p>To use this behaviour in your application, save <a class="jsy-link" href="examples/video/playback-group.ts" download>playback-group.ts</a> beside your component. Import <code>PlaybackGroup</code> from <code>./playback-group</code>, add it to the component’s <code>imports</code> and wrap the players in <code>&lt;div appPlaybackGroup&gt;</code>.</p>
+    <p>The directive captures native <code>play</code> events inside that wrapper. Each group works independently. Omit the directive where people need to play two recordings together.</p>
     <h3>Keyboard and recovery</h3>
     <p>Tab to a timestamp and press Enter. Focus moves to the video. If playback is blocked, use Play to try again. A stream failure leaves the transcript readable and disables its time buttons until Retry. A caption failure leaves both the video and the time buttons available.</p>
     <h3>Serve a seekable film</h3>

@@ -1,7 +1,7 @@
 <h1 class="jsy-manual__title">Programme queue</h1>
 <p>Choose a film, jump to a chapter or load more episodes without interrupting playback.</p>
 <guide-imports example="queue">
-  <div class="jsy-manual__examples">
+  <div class="jsy-manual__examples" appPlaybackGroup>
     <section guideExample class="jsy-manual__example--wide" example="queue" heading="Open a film at a chapter"
       instructions="Choose the poster to open the theatre at 0:07. Play the film and load an earlier one. The first request for a later film deliberately fails. Retry, choose a new film and use Find current. Close returns to the link you used.">
       <tidal-cinema/>
@@ -63,6 +63,8 @@
     <p>Use a template reference such as <code>#queue</code> to call <code>queue.findCurrent()</code> or <code>queue.cancel()</code>. Read <code>queue.current()</code> for the current entry, <code>queue.chapterIndex()</code> for its zero-based chapter index or <code>-1</code>, and <code>queue.pending()</code> for the active request. The entry and request are <code>null</code> when absent.</p>
     <p>Enter or a plain click sends a selection request. Modified clicks keep normal browser behaviour. Find current focuses the active chapter, falling back to the episode. It leaves the playhead alone.</p>
     <p>The poster and the midday link share one destination. Focusing the activated link before opening <code>JsyDialog</code> preserves the exact return point. The host accepts <code>closeRequested</code> from Escape or Close and removes the player and queue together. An incoming link uses the poster as its return point.</p>
+    <p>Opening the theatre pauses the inline film, even if you only read the chapters. After closing, press Play to continue from the same position.</p>
+    <p>To combine these examples, save <a class="jsy-link" href="examples/video/playback-group.ts" download>playback-group.ts</a> beside the parent component. Import <code>PlaybackGroup</code> from <code>./playback-group</code> and add it to <code>imports</code>. Wrap both examples in <code>&lt;div appPlaybackGroup&gt;</code>. The directive watches for <code>dialog.jsy-theatre</code> opening inside that group. The queue itself never starts or pauses a recording.</p>
     <p>For a new film pass the source and requested time together. For another chapter of the same film call <code>player.seek(seconds)</code>, even on repeated requests. Keep autoplay, URL routing and access decisions in the application. Serve the videos with byte-range support.</p>
   </article>
 </guide-imports>
