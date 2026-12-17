@@ -4,6 +4,7 @@ import { Component, computed, input, type OnInit, signal } from "@angular/core";
 import { ExampleFiles } from "./imports";
 
 const examples = {
+  bookmarks: "sound-journal",
   "answer-cards": "tide-practice",
   sharing: "film-links",
   code: "badge-source",

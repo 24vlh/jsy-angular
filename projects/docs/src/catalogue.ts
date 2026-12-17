@@ -1,5 +1,6 @@
 import {
   AnswerCards,
+  Bookmarks,
   Buttons,
   Cards,
   CodeFiles,
@@ -303,6 +304,13 @@ export const sections = [
         component: AnswerCards,
         api: "JsyQuestion · JsyAnswerRequest · JsyRecall",
         icon: "M3 5h18v14H3zM6 12l2 2 4-5M15 10h3m-3 4h3",
+      },
+      {
+        path: "bookmarks",
+        label: "Saved items and resume",
+        component: Bookmarks,
+        api: "JsySave · JsyBookmarks · compareBookmarks · applyBookmarkChange",
+        icon: "M6 3h12v18l-6-4-6 4zM9 10l2 2 4-5",
       },
     ],
   },

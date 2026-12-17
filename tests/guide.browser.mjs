@@ -5,6 +5,7 @@ import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
 import { answerEvents, answerFlow, touchAnswers } from "./answer-cards.mjs";
+import { bookmarkEvents, bookmarkFlow, touchBookmarks } from "./bookmarks.mjs";
 import { codeEvents, codeFlow, touchCode } from "./code-files.mjs";
 import { developerEvents, developerFlow, touchDeveloper } from "./developer.mjs";
 import { checkFileEvents, checkFiles } from "./files.mjs";
@@ -84,6 +85,7 @@ async function consumer(build, options = {}) {
       "reading",
       "sharing",
       "answer-cards",
+      "bookmarks",
       "start",
     ].includes(path)
       ? "index.html"
@@ -460,6 +462,31 @@ async function ownership() {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await codeEvents(page);
+  await visit(page, "bookmarks", "Saved items and resume");
+  const journalExample = page.locator("sound-journal");
+  await expectComponent(journalExample.locator("article"), "JsyReading");
+  await expectField(journalExample.locator("jsy-field"));
+  for (const selector of ["sound-journal", "save-article", "catalogue-check", "import-places"]) {
+    await expectComponent(page.locator(selector).locator("jsy-bookmarks"), "JsyBookmarks");
+  }
+  for (const name of ["Save passage", "Save moment", "Save article"]) {
+    const toggle = button(page, name);
+    await expectOwner(toggle, "JsyButton");
+    await expectOwner(toggle, "JsySave");
+  }
+  await expectComponent(page.locator("catalogue-check jsy-field"), "JsyField");
+  await expectOwner(page.locator("catalogue-check select"), "JsyFieldControl");
+  await expectComponent(page.locator("import-places jsy-review"), "JsyReview");
+  await bookmarkEvents(page);
+  const copiedList = journalExample.locator("jsy-bookmarks");
+  await copiedList.evaluate((el) => el.replaceWith(el.cloneNode(true)));
+  await assert.rejects(
+    expectComponent(copiedList, "JsyBookmarks"),
+    /Missing installed JsyBookmarks/,
+  );
+  const copiedToggle = button(page.locator("save-article"), "Save article");
+  await copiedToggle.evaluate((el) => el.replaceWith(el.cloneNode(true)));
+  await assert.rejects(expectOwner(copiedToggle, "JsySave"), /Missing installed JsySave/);
   await visit(page, "answer-cards", "Answer cards");
   for (const selector of ["tide-practice", "unit-choice", "chart-notes"]) {
     const questions = page.locator(`${selector} jsy-question`);
@@ -1120,6 +1147,7 @@ async function manualSources(page, path) {
     outcomes: ["accept-copy", "AcceptCopy", 2],
     metrics: ["port-counters", "PortCounters", 3],
     trends: ["queue-depth", "QueueDepth", 3],
+    bookmarks: ["save-article", "SaveArticle", 4],
     "answer-cards": ["unit-choice", "UnitChoice", 5],
     sharing: ["article-link", "ArticleLink", 3],
     code: ["sample-pair", "SamplePair", 3],
@@ -1245,6 +1273,7 @@ async function documentation(page) {
     ["reading", "Reading progress"],
     ["sharing", "Sharing preview"],
     ["answer-cards", "Answer cards"],
+    ["bookmarks", "Saved items and resume"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1259,7 +1288,7 @@ async function documentation(page) {
     await manualSources(page, path);
     assert.equal(
       await page.getByRole("link", { name: /Local CSS reference/ }).getAttribute("href"),
-      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path === "outcomes" ? "transfers" : path === "reading" ? "document" : path}.html`,
+      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path === "outcomes" ? "transfers" : path === "reading" ? "document" : path === "bookmarks" ? "reading-journey" : path}.html`,
     );
     await fits(page);
   }
@@ -1454,6 +1483,7 @@ async function narrow() {
     "Reading progress",
     "Sharing preview",
     "Answer cards",
+    "Saved items and resume",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1474,6 +1504,10 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Saved items and resume") {
+      await touchBookmarks(page);
+      await fits(page);
+    }
     if (name === "Answer cards") {
       await touchAnswers(page);
       await fits(page);
@@ -1597,7 +1631,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-bookmarks|jsySave|clearHistoryRequested|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1844,6 +1878,22 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "bookmarks", "Saved items and resume");
+  await full.mouse.move(0, 0);
+  await button(angular(full), "Save passage").press("Space");
+  await angular(full).locator("jsy-bookmarks a").waitFor();
+  await checkImports(full, [
+    ".jsy-contents",
+    ".jsy-document__layout",
+    ".jsy-prose p >> nth=0",
+    ".jsy-media",
+    "button[aria-pressed=true]",
+    ".jsy-checkbox",
+    "#bells-time",
+    "jsy-bookmarks .jsy-collection__row",
+    "jsy-bookmarks a",
+    "jsy-bookmarks .jsy-icon",
+  ]);
   await visit(full, "answer-cards", "Answer cards");
   // Removing the guide shell changes the available width. Keep the chart grid at its
   // measured width so the container-relative prompt is compared at the same size.
@@ -2008,6 +2058,11 @@ try {
   await codeFlow(sources.page);
   await sources.page.close();
   console.log("File selection, wrapping, exact copy, denial and late clipboard replies passed.");
+  const bookmarks = await consumer("docs");
+  await visit(bookmarks.page, "bookmarks", "Saved items and resume");
+  await bookmarkFlow(bookmarks.page);
+  await bookmarks.page.close();
+  console.log("Saved items, playback, history, catalogue changes and import review passed.");
   const answers = await consumer("docs");
   await visit(answers.page, "answer-cards", "Answer cards");
   await answerFlow(answers.page);

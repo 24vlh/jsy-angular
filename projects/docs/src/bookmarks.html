@@ -1,0 +1,75 @@
+<h1 class="jsy-manual__title">Saved items and resume</h1>
+<p>Keep the places a reader chose to save, even when they clear playback history. These examples keep data in memory for this visit.</p>
+<guide-imports example="bookmarks">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="bookmarks" heading="Save a passage and a moment"
+      instructions="Save the passage. Go to 00:04 and save the moment. Turn on playback history, play a few seconds and pause. Clear history, then open both saved places. The recording waits for Play.">
+      <sound-journal/>
+    </section>
+    <section guideExample example="bookmarks" entry="save-article.component.ts" heading="Keep an article"
+      instructions="Choose Save article twice to add and remove it. Save again and follow the link back to its heading.">
+      <save-article/>
+    </section>
+    <section guideExample example="bookmarks" entry="catalogue-check.ts" heading="Handle a revised recording"
+      instructions="Remove Arrival, change Catalogue to Recording revised and return the delayed removal result. The old reply cannot remove the revised entry. Choose Available to open its transcript again.">
+      <catalogue-check/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="bookmarks" entry="import-places.ts" heading="Preview a notebook import"
+      instructions="The field guide contains the same crossing twice and a newer chart. Preview twice, cancelling each time. Add the new bookmark and preview again. The original chart stays in the notebook.">
+      <import-places/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Keep an article</strong>. Give the article a stable ID and a link to its heading. Bind the same collection to the save button and the list. Both send changes through one handler.</p>
+    <guide-implementation example="bookmarks" entry="save-article.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Save a passage and a moment</strong>. The component reads the media clock. The service keeps deliberate saves and the last observed playback position in separate signals. The template places the saved list beside the contents of the journal.</p>
+    <ol>
+      <li>Save the three files together in a <code>sound-journal</code> folder beside your parent component.</li>
+      <li>Import <code>SoundJournal</code> from <code>./sound-journal/sound-journal.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Place <code>&lt;div class="jsy"&gt;&lt;sound-journal /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+      <li>The sample generates 12 seconds of audio and captions in the browser. For your own recording, replace both sources, the duration, the transcript and the cue IDs. Change the version when the edit changes.</li>
+    </ol>
+    <guide-implementation example="bookmarks"/>
+    <h2>JsySave API</h2>
+    <p>Import <code>JsySave</code> from <code>&#64;24vlh/jsy-angular/content</code> and <code>JsyButton</code> from the root package. Apply both to a native <code>&lt;button type="button" jsyButton [jsySave]="item"&gt;</code>. Keep its name stable. The directive sets <code>aria-pressed</code> from the accepted collection.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsySave]</code></td><td>Required <code>JsyBookmark | null</code>. Use <code>null</code> until a destination is known. A missing or unavailable item and a different destination with the same ID block the toggle. Explain a conflict before offering a replacement.</td></tr>
+        <tr><td><code>[collection]</code></td><td>Required <code>JsyBookmarkCollection</code>. Replace the object and its items when a change is accepted. A pending request alone never changes the pressed state.</td></tr>
+        <tr><td><code>(saveRequested)</code></td><td>Emits <code>JsySaveRequest</code> with <code>profileId</code>, <code>revision</code>, <code>item</code> and the desired <code>saved</code> boolean. Set the button’s <code>[busy]</code> while awaiting a write.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyBookmarks API</h2>
+    <p>Import <code>JsyBookmarks</code> from the content entry. Use <code>&lt;jsy-bookmarks&gt;</code> for a list of links, in-app actions or both.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[collection]</code></td><td>Required <code>JsyBookmarkCollection</code>. Supply <code>profileId</code>, a non-negative integer <code>revision</code> and an ordered array of <code>items</code> with unique IDs.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyBookmarkLabels</code>. Provide <code>heading</code>, <code>empty</code> and <code>remove</code>. Each Remove button includes the item’s name for assistive technology.</td></tr>
+        <tr><td><code>[removing]</code></td><td>Optional <code>string | null</code>. Set the pending item ID to block repeated removal while waiting for the host. Return to <code>null</code> on success or failure.</td></tr>
+        <tr><td><code>[history]</code></td><td>Optional <code>JsyPlaybackHistory</code>. Supply <code>enabled</code>, a separate array of <code>items</code> and labels for <code>remember</code>, <code>heading</code>, <code>empty</code> and <code>clear</code>. Omit the input to hide all history controls.</td></tr>
+        <tr><td><code>(saveRequested)</code></td><td>Removal sends the same <code>JsySaveRequest</code> as the toggle with <code>saved</code> set to false. An unavailable bookmark can still be removed.</td></tr>
+        <tr><td><code>(resumeRequested)</code></td><td>Emits <code>JsyResumeRequest</code> for an action without a link. Check its profile, revision, item version and <code>source</code> (<code>"saved"</code> or <code>"history"</code>) before opening it. Links keep normal browser behaviour.</td></tr>
+        <tr><td><code>(historyRequested)</code></td><td>Emits <code>JsyHistoryRequest</code> with the profile, revision and requested <code>enabled</code> value. Return the accepted setting through <code>history</code>. Turning off recording leaves prior entries available.</td></tr>
+        <tr><td><code>(clearHistoryRequested)</code></td><td>Emits <code>JsyBookmarkScope</code> with <code>profileId</code> and <code>revision</code>. Clear the history store alone. Recording can continue if enabled.</td></tr>
+      </tbody>
+    </table>
+    <h2>Choose the right destination</h2>
+    <p>Every <code>JsyBookmark</code> needs a non-empty string <code>id</code>, <code>version</code> and <code>label</code>. A passage needs its own ID, even when several bookmarks lead to the same article. Give each saved cue a distinct ID so saving a later second preserves the first.</p>
+    <ul>
+      <li>For a link supply a trusted <code>href</code>. Use a stable fragment for a passage. Keep the destination focusable and clear of sticky headers.</li>
+      <li>For an in-app action omit <code>href</code>. A recording may include <code>seconds</code>, a finite non-negative number. Zero is a valid start. Wait for the player to report a usable position after seeking. Only observed playback with permission should update history.</li>
+      <li>Supply an <code>unavailable</code> reason when the catalogue is offline, a passage was removed or a recording changed. Keep the original marker until the reader decides what to do.</li>
+    </ul>
+    <h3>Accept a change once</h3>
+    <p><code>applyBookmarkChange(collection, request)</code> returns a new collection with the next revision or <code>null</code> for an obsolete or conflicting change. Keep revisions increasing across reloads of a profile and catalogue changes. Recheck permissions and versions when committing a remote write. Storage and authorisation belong to your application.</p>
+    <h3>Preview before merging</h3>
+    <p><code>compareBookmarks(collection, incoming)</code> returns a <code>JsyBookmarkComparison</code>. Identical destinations share an ID, version, link and second. Repeated copies count once. Review <code>additions</code>, <code>existing</code> entries and <code>conflicts</code> before writing. Each conflict contains the optional <code>current</code> bookmark and distinct <code>incoming</code> alternatives.</p>
+    <p>The notebook example uses <code>JsyReview</code> from <code>&#64;24vlh/jsy-angular/operations</code>. Only new entries are added after confirmation. A competing edition remains a separate decision. Cancelling leaves the collection untouched.</p>
+    <h3>Keyboard and focus</h3>
+    <p>Press Space on a save button without losing your reading position. After removal, focus follows the next entry, the previous entry or the empty list’s heading. A delayed result leaves focus alone if you have moved on.</p>
+  </article>
+</guide-imports>

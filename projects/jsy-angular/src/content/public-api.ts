@@ -1,3 +1,19 @@
+export {
+  applyBookmarkChange,
+  compareBookmarks,
+  type JsyBookmark,
+  type JsyBookmarkCollection,
+  type JsyBookmarkComparison,
+  type JsyBookmarkScope,
+  type JsyResumeRequest,
+  type JsySaveRequest,
+} from "./bookmark-state";
+export {
+  type JsyBookmarkLabels,
+  JsyBookmarks,
+  type JsyHistoryRequest,
+  type JsyPlaybackHistory,
+} from "./bookmarks";
 export { JsyQuestion, type JsyQuestionLabels } from "./question";
 export type {
   JsyAnswerMark,
@@ -14,6 +30,7 @@ export {
   type JsyReadRequest,
 } from "./reading";
 export { JsyRecall, type JsyRecallCard, type JsyRecallLabels } from "./recall";
+export { JsySave } from "./save";
 export type {
   JsyLinkCopyRequest,
   JsyShareDestination,

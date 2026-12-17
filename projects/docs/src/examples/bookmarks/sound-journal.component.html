@@ -1,0 +1,56 @@
+<audio #audio preload="auto" [src]="track"
+    (loadeddata)="observe(audio)" (seeking)="observed.set(null)" (seeked)="observe(audio)"
+    (timeupdate)="observe(audio,true)" (playing)="playing.set(true)" (pause)="observe(audio,true); playing.set(false)"
+    (error)="failed.set(true); observed.set(null)">
+  <track kind="captions" srclang="en" label="Bell notes" [src]="captions" default>
+</audio>
+<article jsyReading="harbour" #reader="jsyReading" [labels]="reading">
+  <div jsyReadingTools class="jsy-stack">
+    <jsy-bookmarks [collection]="book.collection()" [labels]="labels" [history]="book.history()"
+      (saveRequested)="book.save($event)" (resumeRequested)="resume(audio,$event)"
+      (historyRequested)="book.remember($event)" (clearHistoryRequested)="book.clear($event)"/>
+    <small role="status">{{book.message()}}</small>
+  </div>
+  <ng-template jsyReadingSection="bells-at-dawn" heading="Bells at dawn">
+    <figure class="jsy-figure">
+      <svg class="jsy-media" width="100%" viewBox="0 0 640 158" aria-hidden="true">
+        <defs>
+          <linearGradient id="dawn" x2="0" y2="1">
+            <stop stop-color="#6c71a0"/><stop offset="1" stop-color="#ffbc86"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#dawn)" d="M0 0H640V110H0z"/>
+        <circle cx="428" cy="72" r="36" fill="#ffedb7"/>
+        <path fill="#755779" d="M0 58l134 18 42-9 47 7 30-7 52 21 41-3 72 16 82-23 27 2 113-44v80H0z"/>
+        <path fill="#304e74" d="M0 98H640v60H0z"/>
+        <path stroke="#ffa57c" stroke-width="3" d="M390 103h86m-61 7h39m-51 9h52m-30 9h24m-40 8h34m-25 9h18"/>
+        <path stroke="#8195b0" stroke-width="2" d="M253 109h45m-72 26h56m260-15h54m-275 24h52m153 7h23"/>
+        <path fill="#162940" d="M0 82h130v-43l30-23 30 23v50h37l61 20H0zm140-37v28h40V45Z" fill-rule="evenodd"/>
+        <path fill="#f3a347" d="M147 67q6-5 6-14a7 7 0 0 1 14 0q0 9 6 14z"/>
+        <circle fill="#f3a347" cx="160" cy="69" r="3"/>
+        <path stroke="#162940" stroke-width="4" fill="none" d="M497 99h48l-8 7h-31zm24-34v34"/>
+        <path fill="#fbddaf" d="M518 69l-17 26h17z"/>
+      </svg>
+    </figure>
+    <p>The harbour is still. One low note travels across the water. By the time the ferry reaches the bell tower, two higher notes have answered it.</p>
+    <p><button type="button" jsyButton [jsySave]="{id:'dawn', version:'v1', label:'Bells at dawn', href:reader.href('bells-at-dawn')}"
+      [collection]="book.collection()" (saveRequested)="book.save($event)">Save passage</button></p>
+  </ng-template>
+  <ng-template jsyReadingSection="listen-bells" heading="Three notes">
+    <p>Low at 00:00, middle at 00:04 and high at 00:08. Each note fades before the next.</p>
+    @if (failed()) {
+      <p role="alert">Audio unavailable. The note sequence is described above.</p>
+    } @else {
+      <jsy-field controlId="bells-time" [label]="cue()?.label ?? 'Choose a position'">
+        <input #slider jsyFieldControl class="jsy-range" type="range" min="0" max="11" step="1"
+          [value]="observed() ?? 0" (input)="seek(audio,slider.valueAsNumber)">
+      </jsy-field>
+      <div class="jsy-cluster">
+        <button type="button" #playButton jsyButton variant="primary" (click)="play(audio)">{{playing() ? 'Pause' : 'Play'}}</button>
+        <button type="button" jsyButton variant="quiet" (click)="seek(audio,4)">Go to 00:04</button>
+        <button type="button" jsyButton [jsySave]="cue()" [collection]="book.collection()" [disabled]="!cue()"
+          (saveRequested)="book.save($event)">Save moment</button>
+      </div>
+    }
+  </ng-template>
+</article>

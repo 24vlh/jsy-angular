@@ -5,6 +5,10 @@ import { GlossaryEntry } from "./examples/answer-cards/glossary-entry";
 import { MentalRecall } from "./examples/answer-cards/mental-recall";
 import { TidePractice } from "./examples/answer-cards/tide-practice.component";
 import { UnitChoice } from "./examples/answer-cards/unit-choice.component";
+import { CatalogueCheck } from "./examples/bookmarks/catalogue-check";
+import { ImportPlaces } from "./examples/bookmarks/import-places";
+import { SaveArticle } from "./examples/bookmarks/save-article.component";
+import { SoundJournal } from "./examples/bookmarks/sound-journal.component";
 import { ArchiveDrafts } from "./examples/buttons/batch";
 import { PinPanel } from "./examples/buttons/pin";
 import { PrintCopies } from "./examples/buttons/print-copies.component";
@@ -433,3 +437,18 @@ export class Sharing {}
   host: { class: "jsy-manual" },
 })
 export class AnswerCards {}
+
+@Component({
+  imports: [
+    GuideImports,
+    GuideExample,
+    GuideImplementation,
+    SoundJournal,
+    SaveArticle,
+    CatalogueCheck,
+    ImportPlaces,
+  ],
+  templateUrl: "./bookmarks.html",
+  host: { class: "jsy-manual" },
+})
+export class Bookmarks {}

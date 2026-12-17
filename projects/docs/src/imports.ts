@@ -52,6 +52,21 @@ const dependencies = {
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
+  bookmarks: [
+    "icon",
+    "button",
+    "link",
+    "choice",
+    "collection",
+    "contents",
+    "prose",
+    "field",
+    "figure",
+    "comparison",
+    "dependencies",
+    "dialog",
+    "notice",
+  ],
   "answer-cards": ["button", "choice", "answer-card"],
   sharing: ["field", "segmented", "button", "icon", "actions", "figure"],
   code: ["icon", "button", "choice", "tabs", "code"],
@@ -116,6 +131,13 @@ import {
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
+  bookmarks: `import { JsyButton } from "@24vlh/jsy-angular";
+import {
+  applyBookmarkChange, type JsyBookmark, type JsyBookmarkCollection, JsyBookmarks,
+  type JsyBookmarkScope, type JsyHistoryRequest, JsyReading, type JsyReadingLabels,
+  JsyReadingSection, type JsyResumeRequest, JsySave, type JsySaveRequest,
+} from "@24vlh/jsy-angular/content";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
   "answer-cards": `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyQuestion, type JsyAnswerRequest, type JsyQuestionItem } from "@24vlh/jsy-angular/content";`,
   sharing: `import { JsySharing } from "@24vlh/jsy-angular/content";
@@ -223,7 +245,7 @@ export class GuideImports {
           "foundation.css",
           ...dependencies[this.example()].map((name) => `components/${name}.css`),
           ...(this.example() === "answer-cards" ? ["patterns/question.css"] : []),
-          ...(this.example() === "reading" ? ["patterns/document.css"] : []),
+          ...(["bookmarks", "reading"].includes(this.example()) ? ["patterns/document.css"] : []),
           ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),
           ...(["workspace", "inspection"].includes(this.example())
             ? ["patterns/workspace.css"]
@@ -231,6 +253,7 @@ export class GuideImports {
         ],
   );
   readonly reference = computed(() => {
+    if (this.example() === "bookmarks") return "reading-journey";
     if (this.example() === "reading") return "document";
     if (this.example() === "review") return "plan";
     if (this.example() === "outcomes") return "transfers";

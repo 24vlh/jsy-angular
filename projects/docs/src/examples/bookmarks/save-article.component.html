@@ -1,0 +1,9 @@
+<div class="jsy-stack">
+  <h3 id="lanterns" tabindex="-1">The lantern maker</h3>
+  <p>Every lamp in the harbour came from one workshop. Each had a different pattern of holes, so the crews could recognise their boats in the dark.</p>
+  <div class="jsy-cluster">
+    <button type="button" jsyButton [jsySave]="article" [collection]="list()"
+      (saveRequested)="save($event)">Save article</button>
+  </div>
+  <jsy-bookmarks [collection]="list()" [labels]="labels" (saveRequested)="save($event)"/>
+</div>

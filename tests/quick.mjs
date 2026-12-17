@@ -7,6 +7,25 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "bookmarks": {
+      const article = local("save-article");
+      const save = article.getByRole("button", { name: "Save article" });
+      const link = article.getByRole("link", { name: "The lantern maker" });
+      await save.press("Space");
+      await link.waitFor();
+      assert.equal(await save.getAttribute("aria-pressed"), "true");
+      assert.equal(new URL(await link.evaluate((el) => el.href)).hash, "#lanterns");
+      await save.press("Space");
+      await link.waitFor({ state: "detached" });
+      assert.equal(await save.getAttribute("aria-pressed"), "false");
+      await save.press("Enter");
+      await link.press("Enter");
+      await article.locator("#lanterns:focus").waitFor();
+      await act(article, "Remove · The lantern maker");
+      await article.getByText("Your list is empty.").waitFor();
+      await article.locator("strong:focus").waitFor();
+      break;
+    }
     case "answer-cards": {
       const unit = local("unit-choice");
       const answers = unit.getByRole("radio");

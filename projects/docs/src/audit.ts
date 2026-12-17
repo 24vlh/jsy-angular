@@ -9,7 +9,14 @@ import {
   JsySurface,
   JsyTabs,
 } from "@24vlh/jsy-angular";
-import { JsyQuestion, JsyReading, JsyRecall, JsySharing } from "@24vlh/jsy-angular/content";
+import {
+  JsyBookmarks,
+  JsyQuestion,
+  JsyReading,
+  JsyRecall,
+  JsySave,
+  JsySharing,
+} from "@24vlh/jsy-angular/content";
 import {
   JsyDateTime,
   JsyField,
@@ -42,6 +49,7 @@ Object.assign(window, {
   installedComponents: {
     JsyReading,
     JsySharing,
+    JsyBookmarks,
     JsyQuestion,
     JsyRecall,
     JsyReorder,
@@ -69,6 +77,7 @@ Object.assign(window, {
     JsyTabs,
   },
   installedDirectives: {
+    JsySave,
     JsyFormStep,
     JsyButton,
     JsyDialog,
