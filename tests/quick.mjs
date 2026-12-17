@@ -36,6 +36,7 @@ export async function checkQuick(page, path) {
       await act(scope, "Save draft");
       await scope.getByText("Revision 2", { exact: true }).waitFor();
       await act(scope, "Dismiss save Draft saved");
+      await scope.getByText("Revision 2", { exact: true }).waitFor({ state: "detached" });
       assert.ok(
         await scope
           .getByRole("button", { name: "Save draft" })
@@ -86,12 +87,14 @@ export async function checkQuick(page, path) {
       assert.ok(await target.getByRole("combobox").isDisabled());
       await act(target, "Unlock");
       await act(target, "Clear folder");
+      await target.getByRole("button", { name: "Clear folder", disabled: true }).waitFor();
       assert.equal(await target.getByRole("combobox").inputValue(), "");
       break;
     }
     case "quantities": {
       const scope = local("seat-count");
       await act(scope, "Add seat");
+      await scope.getByText("Total £24").waitFor();
       const input = scope.locator("input");
       assert.equal(await input.inputValue(), "2");
       await input.fill("5");
@@ -195,6 +198,7 @@ export async function checkQuick(page, path) {
       const scope = local("digest-review");
       await act(scope, "Review frequency");
       await act(scope, "Cancel");
+      await scope.locator("dialog").waitFor({ state: "hidden" });
       await scope.getByText(/Current frequency · Weekly/).waitFor();
       await act(scope, "Review frequency");
       await act(scope, "Apply");

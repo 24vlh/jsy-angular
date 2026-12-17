@@ -755,8 +755,10 @@ async function manualInteractions(page, path) {
     const copies = page.locator("print-copies");
     const add = button(copies, "Add copy");
     for (let i = 1; i < 5; i++) await add.click();
+    await copies.getByText("5 of 5").waitFor();
     assert.ok(await add.isDisabled());
     await button(copies, "Reset").click();
+    await copies.getByText("1 of 5").waitFor();
     assert.ok(await button(copies, "Reset").isDisabled());
     const drafts = page.locator("archive-drafts");
     await drafts.getByRole("checkbox").first().check();
@@ -774,6 +776,7 @@ async function manualInteractions(page, path) {
     await button(filter, "Filter devices").click();
     await filter.getByRole("checkbox").check();
     await page.keyboard.press("Escape");
+    await filter.locator("dialog").waitFor({ state: "hidden" });
     await filter.getByText("3 of 3 devices").waitFor();
     await button(filter, "Filter devices").click();
     assert.equal(await filter.getByRole("checkbox").isChecked(), false);
@@ -786,14 +789,19 @@ async function manualInteractions(page, path) {
     await button(page, "Done").click();
     await page.locator("sync-details dialog").waitFor({ state: "hidden" });
     assert.ok(await focused(info));
-    await button(page, "Clear queue").click();
+    const clear = button(page, "Clear queue");
+    await clear.click();
     assert.ok(await focused(button(page, "Keep uploads")));
     await button(page, "Clear uploads").click();
     const undo = button(page, "Undo");
     await undo.waitFor();
     assert.ok(await focused(undo));
-    await undo.click();
-    assert.ok(await button(page, "Clear queue").isEnabled());
+    assert.ok(await clear.isDisabled());
+    await undo.press("Enter");
+    await page.locator("clear-queue").getByText("3 pending uploads").waitFor();
+    await undo.waitFor({ state: "hidden" });
+    assert.ok(await clear.isEnabled());
+    assert.ok(await focused(clear));
   } else if (path === "reorder") {
     const exports = page.locator("export-queue");
     const schedule = page.locator("show-schedule");
@@ -817,11 +825,14 @@ async function manualInteractions(page, path) {
     await button(page, "Reorder stops").click();
     await button(page, "Move Old pier up").click();
     await button(page, "Save route").click();
+    await button(page, "Reorder stops").waitFor();
     assert.equal(await page.locator("trip-stops li").first().textContent(), "Old pier");
     await button(page, "Edit playlist").click();
+    await button(page, "Save playlist").waitFor();
     assert.equal(await page.locator("film-playlist li:first-child button").count(), 0);
     await button(page, "Move Night crossing up").click();
     await button(page, "Save playlist").click();
+    await button(page, "Edit playlist").waitFor();
     const tracks = page.locator("film-playlist li");
     assert.match(await tracks.first().textContent(), /Opening titles/);
     assert.match(await tracks.nth(1).textContent(), /Night crossing/);

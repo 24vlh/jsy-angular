@@ -1,18 +1,18 @@
 import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
-import { Component, signal } from "@angular/core";
+import { afterNextRender, Component, Injector, inject, signal } from "@angular/core";
 
 @Component({
   selector: "clear-queue",
   imports: [JsyButton, JsyDialog],
   template: `
     <div class="jsy-cluster">
-      <button jsyButton type="button" variant="negative"
+      <button #clear jsyButton type="button" variant="negative"
         aria-haspopup="dialog" [disabled]="empty()" (click)="open.set(true)">
         Clear queue
       </button>
       <span role="status">{{empty() ? "Queue cleared" : "3 pending uploads"}}</span>
       <button #restore jsyButton type="button" [hidden]="!empty()"
-        (click)="empty.set(false)">Undo</button>
+        (click)="undo(clear)">Undo</button>
     </div>
     <dialog jsyDialog #confirm="jsyDialog" [opened]="open()"
       titleId="queue-title" [initialFocus]="keep" [returnTarget]="restore"
@@ -33,4 +33,11 @@ import { Component, signal } from "@angular/core";
 export class ClearQueue {
   readonly empty = signal(false);
   readonly open = signal(false);
+  private readonly injector = inject(Injector);
+
+  undo(opener: HTMLButtonElement) {
+    this.empty.set(false);
+    // Wait until Clear queue is enabled again before moving focus off Undo.
+    afterNextRender(() => opener.focus(), { injector: this.injector });
+  }
 }
