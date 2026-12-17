@@ -4,6 +4,7 @@ import { Component, computed, input, type OnInit, signal } from "@angular/core";
 import { ExampleFiles } from "./imports";
 
 const examples = {
+  video: "tide-studio",
   images: "harbour-prints",
   carousel: "film-programme",
   bookmarks: "sound-journal",
@@ -47,6 +48,12 @@ const examples = {
 export class GuideImplementation extends ExampleFiles implements OnInit {
   readonly entry = input<string>();
   readonly inDialog = input(false);
+  readonly films = computed(() => {
+    if (this.example() !== "video") return [];
+    if (this.entry() === "basin-lesson.component.ts") return ["north-basin"];
+    if (this.entry() === "preview-gate.ts") return ["south-quay"];
+    return ["outer-pier", "south-quay"];
+  });
   readonly sources = computed(() => {
     const roles =
       this.entry() && this.files().length === 2

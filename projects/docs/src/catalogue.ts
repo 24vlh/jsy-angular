@@ -30,6 +30,7 @@ import {
   Surfaces,
   Tabs,
   Trends,
+  Video,
   Workspace,
 } from "./pages";
 
@@ -333,6 +334,13 @@ export const sections = [
         component: Images,
         api: "JsyImageViewer · JsyImageFigure · JsyImageItem",
         icon: "M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15 8a1 1 0 1 0 2 0 1 1 0 1 0-2 0",
+      },
+      {
+        path: "video",
+        label: "Video player",
+        component: Video,
+        api: "JsyPlayer · JsyVideoSource · JsyVideoCue · JsyPlaybackFailure",
+        icon: "M3 5h18v14H3zM10 9l5 3-5 3z",
       },
     ],
   },

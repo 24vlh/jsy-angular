@@ -8,6 +8,36 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "video": {
+      const lesson = local("basin-lesson");
+      const video = lesson.locator("video");
+      for (const second of [3, 9]) {
+        await lesson.getByRole("button", { name: `Seek to 0:0${second}` }).press("Enter");
+        await lesson.locator("video:focus").waitFor();
+        await page.waitForFunction((time) => {
+          const v = document.querySelector("basin-lesson video");
+          return (
+            v.paused &&
+            !v.seeking &&
+            v.currentTime === time &&
+            v.textTracks[0].activeCues?.length === 1 &&
+            v.textTracks[0].activeCues[0].startTime === time
+          );
+        }, second);
+        const line = lesson.locator('li:has([aria-current="time"]) span');
+        assert.equal(
+          await line.innerText(),
+          await video.evaluate((v) => v.textTracks[0].activeCues[0].text),
+        );
+      }
+      await video.press("Space");
+      await page.waitForFunction(
+        () => document.querySelector("basin-lesson video").currentTime > 9,
+      );
+      await video.press("Space");
+      await lesson.getByText("Paused", { exact: true }).waitFor();
+      break;
+    }
     case "images": {
       const map = local("route-map");
       const viewer = map.getByRole("dialog", { name: "Transfer map" });

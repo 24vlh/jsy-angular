@@ -52,6 +52,7 @@ const dependencies = {
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
+  video: ["icon", "button", "field", "card", "figure", "video", "notice", "disclosure"],
   images: ["icon", "button", "dialog", "figure"],
   carousel: ["icon", "button", "card", "link"],
   bookmarks: [
@@ -133,6 +134,9 @@ import {
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
+  video: `import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import { JsyPlayer, type JsyPlayerLabels, type JsyPlaybackFailure, type JsyVideoSource } from "@24vlh/jsy-angular/media";`,
   images: `import {
   JsyImageFigure, type JsyImageLabels, JsyImageViewer,
   type JsyImageIcon, type JsyImageIndicator, type JsyImageItem,

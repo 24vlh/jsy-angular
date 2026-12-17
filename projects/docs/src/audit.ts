@@ -32,6 +32,7 @@ import {
   JsyCarouselItem,
   JsyImageFigure,
   JsyImageViewer,
+  JsyPlayer,
 } from "@24vlh/jsy-angular/media";
 import {
   JsyCodeBlock,
@@ -56,6 +57,7 @@ Object.assign(window, {
     JsyCarousel,
     JsyImageFigure,
     JsyImageViewer,
+    JsyPlayer,
     JsyReading,
     JsySharing,
     JsyBookmarks,

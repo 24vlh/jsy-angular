@@ -95,6 +95,9 @@ import { TicketTabs } from "./examples/tabs/ticket-tabs.component";
 import { ColdStore } from "./examples/trends/cold-store";
 import { GatewayHistory } from "./examples/trends/gateway-history.component";
 import { QueueDepth } from "./examples/trends/queue-depth.component";
+import { BasinLesson } from "./examples/video/basin-lesson.component";
+import { PreviewGate } from "./examples/video/preview-gate";
+import { TideStudio } from "./examples/video/tide-studio.component";
 import { LogWorkspace } from "./examples/workspace/log-workspace.component";
 import { NoteWorkspace } from "./examples/workspace/note-workspace.component";
 import { GuideImports } from "./imports";
@@ -479,3 +482,10 @@ export class Carousel {}
   host: { class: "jsy-manual" },
 })
 export class Images {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, BasinLesson, PreviewGate, TideStudio],
+  templateUrl: "./video.html",
+  host: { class: "jsy-manual" },
+})
+export class Video {}

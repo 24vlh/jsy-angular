@@ -47,6 +47,11 @@
             "styles": ["projects/docs/src/guide.css"],
             "assets": [
               {
+                "glob": "*.{png,webm}",
+                "input": ".cache/guide/films",
+                "output": "films"
+              },
+              {
                 "glob": "guide.css",
                 "input": ".cache/guide",
                 "output": "css"

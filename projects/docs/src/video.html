@@ -1,0 +1,65 @@
+<h1 class="jsy-manual__title">Video player</h1>
+<p>Watch a captioned film, jump to a moment in the transcript or continue reading when playback stops.</p>
+<guide-imports example="video">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="video" heading="Recover a recording"
+      instructions="Choose 0:07 in the transcript. Interrupt the stream, then retry. The player returns to the crest and waits for Play. Switch to South quay to compare a different recording from the beginning.">
+      <tide-studio/>
+    </section>
+    <section guideExample example="video" entry="basin-lesson.component.ts" heading="Read and seek"
+      instructions="Choose 0:03 or 0:09 to compare the crests. Press Space on the focused player to play or pause. Use the native caption menu to show or hide English captions.">
+      <basin-lesson/>
+    </section>
+    <section guideExample example="video" entry="preview-gate.ts" heading="Load a preview on demand"
+      instructions="Choose the poster to load a preview at 0:04. The caption file is deliberately unreadable. Play the clip or follow the transcript. Close the preview to release the video.">
+      <preview-gate/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Read and seek</strong>. Give the player one recording and a unique title ID. Each cue supplies a start time in seconds and the words to display. The player uses them for the transcript and generates a WebVTT caption track.</p>
+    <guide-implementation example="video" entry="basin-lesson.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Recover a recording</strong>. The service supplies the selected recording and restores its URL after a simulated outage. The player owns the media clock. The component reads <code>player.seconds()</code> to display the last confirmed position.</p>
+    <ol>
+      <li>Save the three source files together in a <code>tide-studio</code> folder beside your parent component.</li>
+      <li>Import <code>TideStudio</code> from <code>./tide-studio/tide-studio.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Add <code>&lt;div class="jsy"&gt;&lt;tide-studio /&gt;&lt;/div&gt;</code> to the parent template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the selective imports below.</li>
+      <li>Keep the ID and revision when refreshing a stream URL. Change the revision when the edit or timing changes. Remove the interruption button and invalid URL when connecting a real source.</li>
+    </ol>
+    <guide-implementation example="video"/>
+    <h2>JsyPlayer API</h2>
+    <p>Import <code>JsyPlayer</code> from <code>&#64;24vlh/jsy-angular/media</code> and place <code>&lt;jsy-player&gt;</code> inside a <code>.jsy</code> container. The native video keeps its play, pause, volume, caption and full-screen controls where supported.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Input</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[source]</code></td><td>Required <code>JsyVideoSource | null</code>. Set to <code>null</code> to close the player and release its media. A new ID or revision starts a separate timeline.</td></tr>
+        <tr><td><code>titleId</code></td><td>Required string. A unique DOM ID for the visible title that names the player.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyPlayerLabels</code>. Supply the translated control names, playback states, failure messages and a <code>seek(time)</code> function. The quick example shows each member.</td></tr>
+        <tr><td><code>[startAllowed]</code></td><td>Boolean, default <code>true</code>. When false, only the poster, description and transcript are available. Activating the poster sends <code>playRequested</code>. Set the input to true to load a paused video.</td></tr>
+        <tr><td><code>[requestedTime]</code></td><td>Seconds or <code>null</code> by default. Cue a moment on entry or when this number changes. The player waits for metadata and limits the target to the actual duration. A seek alone never starts a paused film.</td></tr>
+      </tbody>
+    </table>
+    <h3>Describe a recording</h3>
+    <p>Use a stable string <code>id</code> and <code>revision</code> in each <code>JsyVideoSource</code>. Supply <code>src</code>, <code>title</code>, numeric <code>width</code> and <code>height</code> in pixels and a finite <code>duration</code> in seconds. The poster URL and description are optional.</p>
+    <p>Set <code>captions.language</code> to a language tag and <code>captions.label</code> to the name shown in the player menu. For a prepared WebVTT file, also set <code>captions.src</code>. Keep <code>cues</code> available for reading in either case. Each <code>JsyVideoCue</code> needs <code>seconds</code> and plain <code>text</code>. List them in increasing time order, before the end of the video. Use millisecond precision and include meaningful sounds. If your site restricts data URLs for media, supply a permitted WebVTT URL instead.</p>
+    <h3>Listen for changes</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Output</th><th>When it fires</th></tr></thead>
+      <tbody>
+        <tr><td><code>(playRequested)</code></td><td>The source ID on a poster request or a native play event. A request can still be denied or interrupted.</td></tr>
+        <tr><td><code>(seekRequested)</code></td><td>The requested seconds from a transcript button or <code>seek(seconds)</code>. Wait for the observed position before recording progress.</td></tr>
+        <tr><td><code>(timeObserved)</code></td><td><code>JsyPlaybackTime</code> with <code>id</code>, <code>revision</code> and <code>seconds</code> from the active video. The player skips pending seeks and repeated values.</td></tr>
+        <tr><td><code>(playbackFailed)</code></td><td><code>JsyPlaybackFailure</code> includes the ID, revision, last confirmed seconds or <code>null</code> and a stage of <code>load</code>, <code>playback</code>, <code>start</code> or <code>captions</code>.</td></tr>
+        <tr><td><code>(retryRequested)</code></td><td>The failed source ID. Retry loads the current URL again. Supply a replacement URL for that edition if needed.</td></tr>
+      </tbody>
+    </table>
+    <h3>Control playback from the host</h3>
+    <p>Add <code>#player</code> to the component. Call <code>player.play()</code> from a user action or <code>player.seek(7)</code> to cue a time. When an action removes its own button, call <code>player.focus()</code> to move focus to the recovery button, video or poster after rendering. Read <code>player.seconds()</code> for the last observed position or <code>null</code> before the first frame. <code>player.playbackState()</code> returns <code>idle</code>, <code>loading</code>, <code>ready</code>, <code>playing</code>, <code>paused</code>, <code>ended</code>, <code>failed</code> or <code>blocked</code>.</p>
+    <h3>Keyboard and recovery</h3>
+    <p>Tab to a timestamp and press Enter. Focus moves to the video. If playback is blocked, use Play to try again. A stream failure leaves the transcript readable and disables its time buttons until Retry. A caption failure leaves both the video and the time buttons available.</p>
+    <h3>Serve a seekable film</h3>
+    <p>Serve the example files as <code>video/webm</code> and support HTTP byte ranges. If a timestamp takes you back to zero, inspect the film request in the browser’s Network panel. For a request with <code>Range: bytes=0-</code>, check for <code>206 Partial Content</code> and a <code>Content-Range</code> header. A server that always returns the whole file can leave the video playable but unable to seek.</p>
+    <p>Use the poster option to defer media loading. The application decides which sources a person may access and whether to retain viewing history. Enforce access at the media service. Browser playback permission is a separate decision.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,27 @@
+<div class="jsy-grid">
+  <jsy-player #player titleId="studio-title" [source]="studio.source()" [labels]="labels"
+    (playbackFailed)="studio.failure($event)" (retryRequested)="studio.reconnect($event)"/>
+  <div class="jsy-stack">
+    <jsy-field controlId="recording" label="Recording">
+      <select #recording jsyFieldControl class="jsy-select" [value]="studio.selection().id"
+        (change)="studio.choose(recording.value)">
+        <option value="pier">Outer pier · 14 seconds</option>
+        <option value="quay">South quay · 16 seconds</option>
+      </select>
+    </jsy-field>
+    <div class="jsy-card">
+      <div class="jsy-card__body">
+        <h3 class="jsy-card__title">Playback recovery</h3>
+        <span class="jsy-card__meta">Last confirmed position</span>
+        <strong>{{player.seconds()?.toFixed(1) ?? '—'}} s</strong>
+        <p>{{studio.report() || "Choose a time in the transcript. Interrupt the stream, then retry to inspect the same frame."}}</p>
+        <div class="jsy-card__actions">
+          <button jsyButton type="button" (click)="player.play()" variant="primary"
+            [disabled]="player.playbackState() === 'failed' || player.playbackState() === 'playing'">Play from here</button>
+          <button jsyButton type="button" (click)="studio.interrupted.set(true); player.focus()"
+            [disabled]="studio.interrupted()">Interrupt stream</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

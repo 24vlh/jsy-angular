@@ -15,6 +15,17 @@
       <li>In the parent template, add <code>&lt;div class="jsy"&gt;{{owner.tag}}&lt;/div&gt;</code>.</li>
     </ol>
   }
+  @if (films().length) {
+    <p>Download the film and poster for each recording into <code>public/films/</code> in your Angular app. Keep the filenames. The example includes the transcript and caption timing.</p>
+    <ul>
+      @for (film of films(); track film) {
+        <li class="jsy-cluster">
+          <a class="jsy-link" href="films/{{film}}.webm" download>{{film}}.webm</a>
+          <a class="jsy-link" href="films/{{film}}.png" download>{{film}}.png</a>
+        </li>
+      }
+    </ul>
+  }
   <jsy-code-files [label]="entry() ? 'Quick implementation files' : 'Implementation files'"
     [idPrefix]="prefix()" [files]="sources()" [labels]="labels" (copyRequested)="copy($event)"/>
 }

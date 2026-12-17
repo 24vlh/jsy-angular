@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { chromium } from "playwright";
+import { verifyFilms } from "../scripts/css.mjs";
 import { assertPublicFile } from "../scripts/privacy.mjs";
 import { answerEvents, answerFlow, touchAnswers } from "./answer-cards.mjs";
 import { bookmarkEvents, bookmarkFlow, touchBookmarks } from "./bookmarks.mjs";
@@ -27,6 +28,7 @@ import { checkReview, checkReviewEvents, touchReview } from "./review.mjs";
 import { checkSelection, checkSelectionEvents } from "./selection.mjs";
 import { sharingEvents, sharingFlow, touchSharing } from "./sharing.mjs";
 import { touchTrend, trendEvents, trendFlow } from "./trends.mjs";
+import { serveFilm, touchVideo, videoEvents, videoFlow } from "./video.mjs";
 import { checkWorkspace, checkWorkspaceEvents } from "./workspace.mjs";
 
 const origin = "http://127.0.0.1:4200";
@@ -90,6 +92,7 @@ async function consumer(build, options = {}) {
       "bookmarks",
       "carousel",
       "images",
+      "video",
       "start",
     ].includes(path)
       ? "index.html"
@@ -99,6 +102,7 @@ async function consumer(build, options = {}) {
       return route.abort();
     }
     requests.add(file);
+    if (file.endsWith(".webm")) return serveFilm(route, join(base, file));
     return route.fulfill({ path: join(base, file) });
   });
   return { page, requests };
@@ -466,6 +470,18 @@ async function ownership() {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await codeEvents(page);
+  await visit(page, "video", "Video player");
+  for (const tag of ["tide-studio", "basin-lesson", "preview-gate"])
+    await expectComponent(page.locator(tag).locator("jsy-player"), "JsyPlayer");
+  const studio = page.locator("tide-studio");
+  await expectComponent(studio.locator("jsy-field"), "JsyField");
+  await expectOwner(studio.locator("select"), "JsyFieldControl");
+  await expectOwner(button(studio, "Play from here"), "JsyButton");
+  await expectOwner(button(studio, "Interrupt stream"), "JsyButton");
+  await videoEvents(page, expectOwner);
+  const copiedPlayer = page.locator("basin-lesson jsy-player");
+  await copiedPlayer.evaluate((el) => el.replaceWith(el.cloneNode(true)));
+  await assert.rejects(expectComponent(copiedPlayer, "JsyPlayer"), /Missing installed JsyPlayer/);
   await visit(page, "images", "Image viewer");
   for (const tag of ["harbour-prints", "route-map", "proof-copy"]) {
     const group = page.locator(tag);
@@ -1187,6 +1203,7 @@ async function manualSources(page, path) {
     bookmarks: ["save-article", "SaveArticle", 4],
     carousel: ["sky-stories", "SkyStories", 3],
     images: ["route-map", "RouteMap", 3],
+    video: ["basin-lesson", "BasinLesson", 3],
     "answer-cards": ["unit-choice", "UnitChoice", 5],
     sharing: ["article-link", "ArticleLink", 3],
     code: ["sample-pair", "SamplePair", 3],
@@ -1315,6 +1332,7 @@ async function documentation(page) {
     ["bookmarks", "Saved items and resume"],
     ["carousel", "Card carousel"],
     ["images", "Image viewer"],
+    ["video", "Video player"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1527,6 +1545,7 @@ async function narrow() {
     "Saved items and resume",
     "Card carousel",
     "Image viewer",
+    "Video player",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1547,6 +1566,18 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Video player") {
+      const heading = angular(page).locator(".jsy-manual__heading");
+      assert.ok(
+        await heading.evaluate((el) => {
+          const title = el.querySelector("h2").getBoundingClientRect();
+          return el.querySelector("button").getBoundingClientRect().top >= title.bottom;
+        }),
+        "Give the example title its own line at twice the text size",
+      );
+      await touchVideo(page);
+      await fits(page);
+    }
     if (name === "Image viewer") {
       await touchImages(page);
       await fits(page);
@@ -1682,7 +1713,7 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-image-viewer|jsyImageFigure|jsy-carousel|jsyCarouselItem|moreRequested|jsy-bookmarks|jsySave|clearHistoryRequested|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-player|timeObserved|playbackFailed|jsy-image-viewer|jsyImageFigure|jsy-carousel|jsyCarouselItem|moreRequested|jsy-bookmarks|jsySave|clearHistoryRequested|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
@@ -1929,6 +1960,20 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "video", "Video player");
+  await full.mouse.move(0, 0);
+  await checkImports(full, [
+    ".jsy-video",
+    ".jsy-media",
+    "video",
+    ".jsy-video__heading",
+    ".jsy-video__time >> nth=0",
+    ".jsy-video__transcript",
+    "summary",
+    "select",
+    ".jsy-card",
+    ".jsy-card__actions button:first-child",
+  ]);
   await visit(full, "images", "Image viewer");
   await full.mouse.move(0, 0);
   await angular(full).locator(".jsy-gallery a").first().press("Enter");
@@ -2137,6 +2182,12 @@ try {
   await codeFlow(sources.page);
   await sources.page.close();
   console.log("File selection, wrapping, exact copy, denial and late clipboard replies passed.");
+  await verifyFilms("dist/docs/browser/films");
+  const videoGuide = await consumer("docs");
+  await visit(videoGuide.page, "video", "Video player");
+  await videoFlow(videoGuide.page);
+  await videoGuide.page.close();
+  console.log("Video playback, timed cues, source changes and retry passed.");
   const images = await consumer("docs");
   await visit(images.page, "images", "Image viewer");
   await imagesFlow(images.page);
