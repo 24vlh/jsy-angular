@@ -11,6 +11,15 @@ export class PlaybackGroup {
     let current: WeakRef<HTMLVideoElement> | undefined;
     const belongs = (element: Element) => element.closest("[appPlaybackGroup]") === group;
 
+    // A paused player can get another play request before the next play event arrives.
+    group.addEventListener(
+      "pause",
+      ({ target }) => {
+        if (current?.deref() === target) current = undefined;
+      },
+      capture,
+    );
+
     // Native play events do not bubble. A poster request or a seek may never start playback.
     group.addEventListener(
       "play",

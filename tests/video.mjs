@@ -144,6 +144,16 @@ export async function playbackGroup(page) {
   await page.locator("basin-lesson video").press("Space");
   await page.waitForFunction(() => document.querySelector("basin-lesson video").currentTime > 0);
   assert.ok(await video.evaluate((v, time) => v.paused && v.currentTime > time, held));
+
+  // Both starts are queued before either play event fires. The last request wins.
+  await page.locator("basin-lesson video").press("Space");
+  await page.evaluate(async () => {
+    const first = document.querySelector("tide-studio video");
+    const last = document.querySelector("basin-lesson video");
+    await Promise.allSettled([first.play(), last.play()]);
+  });
+  assert.ok(await video.evaluate((v) => v.paused));
+  assert.ok(await page.locator("basin-lesson video").evaluate((v) => !v.paused));
 }
 
 export async function touchVideo(page) {
