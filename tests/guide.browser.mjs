@@ -1321,7 +1321,7 @@ async function documentation(page) {
     ["dialogs", "Dialogs"],
     ["buttons", "Buttons"],
     ["fields", "Labelled fields"],
-    ["display", "Display settings"],
+    ["display", "Display settings", "colour"],
     ["tabs", "Tabs"],
     ["notifications", "Result announcements"],
     ["menus", "Command menus"],
@@ -1335,24 +1335,24 @@ async function documentation(page) {
     ["records", "Sortable results"],
     ["cards", "Application panels"],
     ["reorder", "Reorderable lists"],
-    ["review", "Review and confirmation"],
-    ["outcomes", "Outcomes and recovery"],
+    ["review", "Review and confirmation", "plan"],
+    ["outcomes", "Outcomes and recovery", "transfers"],
     ["metrics", "Measurement status"],
     ["trends", "Trend inspection"],
     ["inspection", "Inspection findings"],
     ["live-logs", "Live activity"],
     ["developer", "Developer interfaces"],
     ["code", "Code files"],
-    ["reading", "Reading progress"],
+    ["reading", "Reading progress", "document"],
     ["sharing", "Sharing preview"],
     ["answer-cards", "Answer cards"],
-    ["bookmarks", "Saved items and resume"],
+    ["bookmarks", "Saved items and resume", "reading-journey"],
     ["carousel", "Card carousel"],
     ["images", "Image viewer"],
     ["video", "Video player"],
-    ["queue", "Programme queue"],
+    ["queue", "Programme queue", "playlist"],
   ];
-  for (const [path, title] of fixtures) {
+  for (const [path, title, css = path] of fixtures) {
     await visit(page, path, title);
     if (path === "files") {
       const scope = angular(page);
@@ -1365,7 +1365,7 @@ async function documentation(page) {
     await manualSources(page, path);
     assert.equal(
       await page.getByRole("link", { name: /Local CSS reference/ }).getAttribute("href"),
-      `http://127.0.0.1:4201/${path === "display" ? "colour" : path === "review" ? "plan" : path === "outcomes" ? "transfers" : path === "reading" ? "document" : path === "bookmarks" ? "reading-journey" : path}.html`,
+      `http://127.0.0.1:4201/${css}.html`,
     );
     await fits(page);
   }
