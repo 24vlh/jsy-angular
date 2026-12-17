@@ -38,6 +38,7 @@ export async function developerFlow(page) {
   await button(kit, "Continue to details").click();
   const field = kit.getByRole("textbox", { name: "Kit name" });
   await field.fill("   ");
+  await kit.getByText("Enter a kit name.", { exact: true }).waitFor();
   assert.ok(await button(kit, "Review plan").isDisabled());
   await field.fill("Local test kit");
   await kit.getByLabel("Extra disks").selectOption("2");
@@ -68,15 +69,19 @@ export async function developerFlow(page) {
   await button(kit, "Continue to details").click();
   const source = kit.getByLabel("Sample plan");
   await button(kit, "Import example").click();
+  await kit.getByText(/Imported Harbour/).waitFor();
   await source.selectOption({ label: "Estuary" });
+  await kit.locator("pre code").filter({ hasText: "Estuary" }).waitFor();
   await button(kit, "Import example").click();
   await kit.getByText(/Conflicting disk fields/).waitFor();
   assert.ok(await button(kit, "Review plan").isDisabled());
   await link(kit, "Plan format").click();
   await current("Plan reader");
   await button(kit, "Back to setup").click();
+  await current("Import a sample plan");
   assert.equal(await source.inputValue(), "2");
   await button(kit, "Use last valid plan").click();
+  await kit.getByText(/Imported Harbour/).waitFor();
   assert.equal(await source.inputValue(), "0");
   await button(kit, "Review plan").click();
   await button(kit, "Record review").click();
@@ -88,6 +93,7 @@ export async function developerFlow(page) {
 
   await link(tabs, "Files").click();
   await kit.getByRole("searchbox").fill(".csv");
+  await kit.getByRole("rowheader", { name: "config/sampling.ini" }).waitFor({ state: "detached" });
   assert.equal(await kit.getByRole("rowheader").count(), 1);
   assert.equal(await tree.getByRole("link").count(), 2);
   await link(kit.locator("table"), "config/stations.csv").click();
@@ -101,12 +107,15 @@ export async function developerFlow(page) {
   await link(kit, "Compare intervals").click();
   await current("Changes on main");
   await link(tabs, "Tools").click();
+  await current("Tool index");
   assert.equal(await button(kit, "Back to setup").count(), 0);
   const search = kit.getByRole("searchbox");
   await search.fill("unknown");
   await button(kit, "Clear filter").click();
   await search.fill("storage");
   const results = kit.getByRole("navigation", { name: "Tool results" });
+  await results.getByRole("link", { name: /Disk list/ }).waitFor();
+  await results.getByRole("link", { name: /Plan reader/ }).waitFor({ state: "detached" });
   assert.equal(await results.getByRole("link").count(), 1);
   await results.getByRole("link").click();
   await current("Choose the number of disks");

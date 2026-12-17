@@ -10,6 +10,7 @@ export async function checkQuick(page, path) {
       const sample = local("command-sample");
       const source = sample.locator("pre");
       await act(sample, "Wrap lines");
+      await sample.getByRole("button", { name: "Wrap lines", pressed: false }).waitFor();
       assert.equal(await source.getAttribute("tabindex"), "0");
       await act(sample, "Copy");
       await sample.getByText("Command copied.").waitFor();
@@ -18,6 +19,7 @@ export async function checkQuick(page, path) {
         await source.textContent(),
       );
       await act(sample, "Wrap lines");
+      await sample.getByRole("button", { name: "Wrap lines", pressed: true }).waitFor();
       assert.equal(await source.getAttribute("tabindex"), null);
       const notes = local("edition-notes");
       await notes.getByRole("link", { name: "Version 1" }).click();
