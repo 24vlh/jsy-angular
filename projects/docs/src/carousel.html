@@ -1,0 +1,55 @@
+<h1 class="jsy-manual__title">Card carousel</h1>
+<p>Browse a row of destinations by swipe, keyboard or button. Follow any link directly.</p>
+<guide-imports example="carousel">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="carousel" heading="Explore a film programme"
+      instructions="Choose a title to read its festival note. Move to the end and choose More films. The same button now takes you forward. At the start, Earlier adds the opening film.">
+      <film-programme/>
+    </section>
+    <section guideExample example="carousel" entry="sky-stories.component.ts" heading="Browse a reading list"
+      instructions="Focus the list and press End, then Home. Tab to a story to open its Wikipedia article.">
+      <sky-stories/>
+    </section>
+    <section guideExample example="carousel" entry="studio-prints.ts" heading="Feature a download"
+      instructions="The collection opens with Lagoon in view. Browse the colourways and download a wallpaper directly from its card.">
+      <studio-prints/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Browse a reading list</strong>. Give the section a heading and the list a unique <code>trackId</code>. Use the same stable key for Angular’s <code>track</code> and <code>jsyCarouselItem</code>. Each template supplies the content of one list item, including the link.</p>
+    <guide-implementation example="carousel" entry="sky-stories.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Explore a film programme</strong>. The component reads the film ID from the URL. The service keeps the titles in programme order and expands the loaded set at either end. Its timer simulates a page request.</p>
+    <ol>
+      <li>Save the three files together in a <code>film-programme</code> folder beside your parent component.</li>
+      <li>Import <code>FilmProgramme</code> from <code>./film-programme/film-programme.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Put <code>&lt;div class="jsy"&gt;&lt;film-programme /&gt;&lt;/div&gt;</code> in its template. Load <code>&#64;24vlh/jsy-css/all.css</code> once or use the imports below.</li>
+      <li>Replace the sample films and timer with your catalogue and page request. Keep the existing IDs and links while waiting. Clear the pending state on failure so readers can retry.</li>
+    </ol>
+    <guide-implementation example="carousel"/>
+    <h2>JsyCarousel API</h2>
+    <p>Import <code>JsyCarousel</code> and <code>JsyCarouselItem</code> from <code>&#64;24vlh/jsy-angular/media</code>. The component on <code>section[jsyCarousel]</code> supplies the list, list items, range and controls. Your application supplies the destinations.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>trackId</code></td><td>Required string. A unique DOM ID for the list. Both buttons reference it through <code>aria-controls</code>.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Required <code>JsyCarouselLabels</code>. Set <code>list</code>, <code>previous</code> and <code>next</code> to accessible names. Supply <code>position(range)</code> to format the visible count in your language.</td></tr>
+        <tr><td><code>jsyCarouselHeading</code></td><td>Place this attribute on the heading inside the section. Reference its ID with <code>aria-labelledby</code> on the section.</td></tr>
+        <tr><td><code>[jsyCarouselItem]</code></td><td>Required string on each direct <code>ng-template</code>. Empty and duplicate IDs are invalid. Use a persistent item key so adding a card leaves existing links intact.</td></tr>
+        <tr><td><code>[activeId]</code></td><td>String or <code>null</code> by default. A new ID brings that card into view when available. A focused card takes priority. Set <code>aria-current</code> on the actual link when it represents the current destination.</td></tr>
+        <tr><td><code>[before]</code> and <code>[after]</code></td><td>Each accepts a button label or <code>null</code> (default). At the corresponding edge a label lets the user ask for another batch. Clear it when the source runs out.</td></tr>
+        <tr><td><code>[loading]</code></td><td>Boolean, default <code>false</code>. Marks the list busy and blocks further load requests. Readers can still reach loaded cards.</td></tr>
+        <tr><td><code>(moreRequested)</code></td><td><code>JsyCarouselEdge</code>, either <code>'before'</code> or <code>'after'</code>. Only an explicit button action requests data.</td></tr>
+        <tr><td><code>(rangeChanged)</code></td><td><code>JsyCarouselRange</code> after layout and whenever the numbers change. <code>first</code> and <code>last</code> are inclusive, starting at 1. <code>total</code> counts loaded cards. Clearing the list sets all three to zero.</td></tr>
+      </tbody>
+    </table>
+    <h3>Which cards count as visible?</h3>
+    <p>During a swipe the range includes a partly visible card. The component ignores up to two pixels of rounding at either edge. A resize or text-size change can change the range without changing the current destination. Use the range for a position indicator and a link activation for a visit.</p>
+    <h3>Keyboard and touch</h3>
+    <p>With focus on the list, Left and Right move in the direction of the arrow. Home and End reach the first and last loaded cards, including in right-to-left layouts. Tab reaches each link. A swipe scrolls the list without opening a destination or requesting data.</p>
+    <p>At an edge the corresponding button stays focusable. Without another batch it is marked unavailable. When every card fits and there are no more batches, the controls disappear. For a side-by-side comparison, use a grid so all choices remain visible.</p>
+    <h3>Choosing the number of cards</h3>
+    <p>JSY CSS fits one to four cards to the available width. To limit a wide feature to two cards, set <code>--jsy-carousel-limit: 2</code> on that section in your application stylesheet. Keep link text descriptive so each card makes sense on its own.</p>
+  </article>
+</guide-imports>

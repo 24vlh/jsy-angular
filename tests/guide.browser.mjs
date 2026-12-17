@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 import { assertPublicFile } from "../scripts/privacy.mjs";
 import { answerEvents, answerFlow, touchAnswers } from "./answer-cards.mjs";
 import { bookmarkEvents, bookmarkFlow, touchBookmarks } from "./bookmarks.mjs";
+import { carouselEvents, carouselFlow, touchCarousel } from "./carousel.mjs";
 import { codeEvents, codeFlow, touchCode } from "./code-files.mjs";
 import { developerEvents, developerFlow, touchDeveloper } from "./developer.mjs";
 import { checkFileEvents, checkFiles } from "./files.mjs";
@@ -86,6 +87,7 @@ async function consumer(build, options = {}) {
       "sharing",
       "answer-cards",
       "bookmarks",
+      "carousel",
       "start",
     ].includes(path)
       ? "index.html"
@@ -462,6 +464,21 @@ async function ownership() {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await codeEvents(page);
+  await visit(page, "carousel", "Card carousel");
+  for (const tag of ["film-programme", "sky-stories", "studio-prints"]) {
+    const row = page.locator(`${tag} .jsy-carousel`);
+    await expectComponent(row, "JsyCarousel");
+    assert.equal(await row.locator("button").count(), 2);
+    for (const control of await row.locator("button").all())
+      await expectOwner(control, "JsyButton");
+  }
+  await carouselEvents(page);
+  const copiedCarousel = page.locator("sky-stories .jsy-carousel");
+  await copiedCarousel.evaluate((el) => el.replaceWith(el.cloneNode(true)));
+  await assert.rejects(
+    expectComponent(copiedCarousel, "JsyCarousel"),
+    /Missing installed JsyCarousel/,
+  );
   await visit(page, "bookmarks", "Saved items and resume");
   const journalExample = page.locator("sound-journal");
   await expectComponent(journalExample.locator("article"), "JsyReading");
@@ -1148,6 +1165,7 @@ async function manualSources(page, path) {
     metrics: ["port-counters", "PortCounters", 3],
     trends: ["queue-depth", "QueueDepth", 3],
     bookmarks: ["save-article", "SaveArticle", 4],
+    carousel: ["sky-stories", "SkyStories", 3],
     "answer-cards": ["unit-choice", "UnitChoice", 5],
     sharing: ["article-link", "ArticleLink", 3],
     code: ["sample-pair", "SamplePair", 3],
@@ -1274,6 +1292,7 @@ async function documentation(page) {
     ["sharing", "Sharing preview"],
     ["answer-cards", "Answer cards"],
     ["bookmarks", "Saved items and resume"],
+    ["carousel", "Card carousel"],
   ];
   for (const [path, title] of fixtures) {
     await visit(page, path, title);
@@ -1484,6 +1503,7 @@ async function narrow() {
     "Sharing preview",
     "Answer cards",
     "Saved items and resume",
+    "Card carousel",
     "Getting started",
   ]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -1504,6 +1524,10 @@ async function narrow() {
       await button(angular(page), "Close").tap();
     }
     await fits(page);
+    if (name === "Card carousel") {
+      await touchCarousel(page);
+      await fits(page);
+    }
     if (name === "Saved items and resume") {
       await touchBookmarks(page);
       await fits(page);
@@ -1631,14 +1655,14 @@ async function selective() {
   assert.match(code, /jsyButton/);
   assert.doesNotMatch(
     code,
-    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-bookmarks|jsySave|clearHistoryRequested|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
+    /jsyDialog|closeRequested|showModal|jsySurface|jsyDisplayControls|jsyFieldControl|jsy-field|jsy-announcements|jsy-tabs|jsy-command-menu|jsy-search-select|jsy-quantity|jsy-date-time|jsy-file-chooser|jsy-scoped-selection|jsy-workspace|jsyReading|jsy-document__markers|jsy-developer|jsy-code-block|jsy-code-files|jsy-carousel|jsyCarouselItem|moreRequested|jsy-bookmarks|jsySave|clearHistoryRequested|jsy-question|jsy-recall|answerRequested|jsy-sharing|shareRequested|jsy-inspection|previewRequested|jsy-trend|rangeRequested|jsy-metric|findingRequested|jsy-live-log|jsy-outcomes|acknowledgeRequested|jsy-review|confirmRequested|jsy-reorder|moveRequested|orderProposed|jsy-result-window|jsySort|sortRequested|pageRequested|retryRequested|collapseRequested|sizeChanged|selectVisibleRequested|inspectRequested|filesProposed|jsyGuidedForm|jsyFormStep|reviewRequested|partsChanged|queryChanged|commandRequested|selectionRequested|dismissRequested|guide-app/,
   );
   const stats = JSON.parse(await readFile("dist/button/browser-stats.json", "utf8"));
   const inputs = Object.keys(stats.outputs["main.js"].inputs).join("\n");
   assert.match(inputs, /node_modules\/@24vlh\/jsy-angular\//);
   assert.doesNotMatch(
     inputs,
-    /node_modules\/@angular\/(?:forms|router)\/|jsy-angular-(?:content|forms|operations)|projects\/jsy-angular\/src/,
+    /node_modules\/@angular\/(?:forms|router)\/|jsy-angular-(?:content|forms|media|operations)|projects\/jsy-angular\/src/,
   );
   await page.close();
 
@@ -1878,6 +1902,18 @@ async function selective() {
     "tr[aria-current] button",
     "tr[aria-current] td:first-of-type",
   ]);
+  await visit(full, "carousel", "Card carousel");
+  await full.mouse.move(0, 0);
+  await checkImports(full, [
+    ".jsy-carousel",
+    ".jsy-carousel__header",
+    ".jsy-carousel__controls button:first-of-type",
+    ".jsy-carousel__arrow >> nth=0",
+    ".jsy-carousel__track",
+    "li:first-child .jsy-card",
+    "li:first-child .jsy-card__media svg",
+    "li:first-child a",
+  ]);
   await visit(full, "bookmarks", "Saved items and resume");
   await full.mouse.move(0, 0);
   await button(angular(full), "Save passage").press("Space");
@@ -2058,6 +2094,11 @@ try {
   await codeFlow(sources.page);
   await sources.page.close();
   console.log("File selection, wrapping, exact copy, denial and late clipboard replies passed.");
+  const carousel = await consumer("docs");
+  await visit(carousel.page, "carousel", "Card carousel");
+  await carouselFlow(carousel.page);
+  await carousel.page.close();
+  console.log("Carousel navigation, loading, focus, resize and destinations passed.");
   const bookmarks = await consumer("docs");
   await visit(bookmarks.page, "bookmarks", "Saved items and resume");
   await bookmarkFlow(bookmarks.page);

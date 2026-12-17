@@ -3,6 +3,7 @@ import {
   Bookmarks,
   Buttons,
   Cards,
+  Carousel,
   CodeFiles,
   DateTime,
   DeveloperInterfaces,
@@ -311,6 +312,19 @@ export const sections = [
         component: Bookmarks,
         api: "JsySave · JsyBookmarks · compareBookmarks · applyBookmarkChange",
         icon: "M6 3h12v18l-6-4-6 4zM9 10l2 2 4-5",
+      },
+    ],
+  },
+  {
+    label: "Media",
+    id: "topic-media",
+    pages: [
+      {
+        path: "carousel",
+        label: "Card carousel",
+        component: Carousel,
+        api: "JsyCarousel · JsyCarouselItem · JsyCarouselRange",
+        icon: "M6 4h12v16H6zM2 7v10M22 7v10",
       },
     ],
   },

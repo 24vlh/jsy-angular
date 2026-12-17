@@ -36,7 +36,7 @@ importers:
 packages:
 
   '@24vlh/jsy-angular@file:../../dist/jsy-angular.tgz':
-    resolution: {integrity: sha512-Iz9SDpFoCzfVZHfHhK7EZmPxrHqKgc+4nTPPPia2C4fDLfG7ogqwDQJd+zKM9PpAz+qqO2mGS6tP+/LuPVe3VQ==, tarball: file:../../dist/jsy-angular.tgz}
+    resolution: {integrity: sha512-n8OhnYcOW9WSbHhkV1T2Ro4J1fHGlLp3tszMpgY95GveVA2k8p0G3LJIA3OFInlk36grSS/kejAFQLWqNcvuTQ==, tarball: file:../../dist/jsy-angular.tgz}
     version: 0.0.0
     peerDependencies:
       '@24vlh/jsy-css': 0.0.0

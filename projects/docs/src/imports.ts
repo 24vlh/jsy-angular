@@ -52,6 +52,7 @@ const dependencies = {
   metrics: ["button", "choice", "data", "status", "field", "notice", "toast", "dialog"],
   reading: ["button", "choice", "link", "progress", "contents", "prose", "figure"],
   developer: [],
+  carousel: ["icon", "button", "card", "link"],
   bookmarks: [
     "icon",
     "button",
@@ -131,6 +132,10 @@ import {
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
+  carousel: `import {
+  JsyCarousel, JsyCarouselItem, type JsyCarouselLabels, type JsyCarouselRange,
+  type JsyCarouselEdge,
+} from "@24vlh/jsy-angular/media";`,
   bookmarks: `import { JsyButton } from "@24vlh/jsy-angular";
 import {
   applyBookmarkChange, type JsyBookmark, type JsyBookmarkCollection, JsyBookmarks,
@@ -244,6 +249,7 @@ export class GuideImports {
       : [
           "foundation.css",
           ...dependencies[this.example()].map((name) => `components/${name}.css`),
+          ...(this.example() === "carousel" ? ["patterns/carousel.css"] : []),
           ...(this.example() === "answer-cards" ? ["patterns/question.css"] : []),
           ...(["bookmarks", "reading"].includes(this.example()) ? ["patterns/document.css"] : []),
           ...(this.example() === "reorder" ? ["patterns/launcher.css"] : []),

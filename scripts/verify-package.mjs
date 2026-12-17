@@ -15,6 +15,7 @@ const entryPoints = {
   ".": "24vlh-jsy-angular",
   "./content": "24vlh-jsy-angular-content",
   "./forms": "24vlh-jsy-angular-forms",
+  "./media": "24vlh-jsy-angular-media",
   "./operations": "24vlh-jsy-angular-operations",
 };
 const expected = [
@@ -58,7 +59,7 @@ export async function inspectArchive(archive) {
   const missing = new Set(expected.map((name) => `package/${name}`));
   // Match each generated module and its map to every entry that uses it.
   const consumers = {
-    button: [".", "./content", "./forms", "./operations"],
+    button: [".", "./content", "./forms", "./media", "./operations"],
     field: ["./content", "./forms", "./operations"],
     // The tabs chunk also exports the shared dialog directive.
     tabs: [".", "./operations"],

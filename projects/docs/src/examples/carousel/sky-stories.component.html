@@ -1,0 +1,16 @@
+<section jsyCarousel aria-labelledby="sky-title" trackId="sky-links" [labels]="labels">
+  <h3 jsyCarouselHeading id="sky-title">Look up tonight</h3>
+  @for (story of stories; track story.id) {
+    <ng-template [jsyCarouselItem]="story.id">
+      <div class="jsy-card jsy-card--soft">
+        <div class="jsy-card__body">
+          <strong class="jsy-card__title">{{story.title}}</strong>
+          <p>{{story.clue}}</p>
+          <a class="jsy-link" href="https://en.wikipedia.org/wiki/{{story.id}}">
+            {{story.subject}} on Wikipedia
+          </a>
+        </div>
+      </div>
+    </ng-template>
+  }
+</section>

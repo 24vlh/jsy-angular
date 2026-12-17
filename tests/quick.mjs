@@ -8,6 +8,28 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "carousel": {
+      const stories = local("sky-stories");
+      const track = stories.locator("ul");
+      await track.press("End");
+      await stories.locator('button[aria-label="Next article"][aria-disabled="true"]').waitFor();
+      await track.press("Home");
+      await stories
+        .locator('button[aria-label="Previous article"][aria-disabled="true"]')
+        .waitFor();
+      await page.keyboard.press("Tab");
+      const story = stories.locator("a:focus");
+      await story.waitFor();
+      assert.equal(await story.getAttribute("href"), "https://en.wikipedia.org/wiki/Aurora");
+      assert.equal(
+        await story.evaluate((el) => {
+          const key = new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true });
+          return el.dispatchEvent(key);
+        }),
+        true,
+      );
+      break;
+    }
     case "bookmarks": {
       const article = local("save-article");
       const save = article.getByRole("button", { name: "Save article" });

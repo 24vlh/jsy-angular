@@ -1,0 +1,56 @@
+<div class="jsy-stack">
+  <section jsyCarousel aria-labelledby="shorts" trackId="festival-films"
+    [labels]="labels" [activeId]="programme.current().id"
+    [before]="programme.earlier() ? 'Earlier' : null"
+    [after]="programme.later() ? 'More films' : null"
+    [loading]="programme.pending() !== null" (moreRequested)="programme.load($event)">
+    <h3 jsyCarouselHeading id="shorts">Mountain shorts</h3>
+    @for (film of programme.films(); track film.id) {
+      <ng-template [jsyCarouselItem]="film.id">
+        <article class="jsy-card">
+          <div class="jsy-card__media">
+            <svg viewBox="0 0 320 152" aria-hidden="true">
+              <path [attr.fill]="film.sky" d="M0 0H320V152H0Z"/>
+              <circle [attr.fill]="film.sun" [attr.cx]="film.x" cy="57" r="36"/>
+              <path [attr.stroke]="film.sun" stroke-width="2" d="M29 32h39m-9 5h31m143 8h55m-39-5h18"/>
+              <g [attr.transform]="film.x < 160 ? 'translate(320 0) scale(-1 1)' : null">
+                <path [attr.fill]="film.hill" d="M0 73 47 59 72 69 117 25 185 88 209 80 255 93 320 55V152H0Z"/>
+                <path [attr.fill]="film.sun" d="M89 53 117 25 153 59 121 43 114 54 109 45Z"/>
+                <path [attr.fill]="film.shade" d="M0 81 102 97 141 85 212 112 320 85V152H0Z"/>
+                @switch (film.id) {
+                  @case ("signal") {
+                    <path [attr.stroke]="film.shade" stroke-width="3" fill="none" d="M127 92 141 31 155 92M134 63h14m-18 17h22"/>
+                    <circle cx="141" cy="30" r="4" fill="#ed5448"/>
+                  }
+                  @case ("orbit") {
+                    <ellipse [attr.stroke]="film.sun" cx="177" cy="57" rx="59" ry="12" transform="rotate(-22 177 57)" fill="none"/>
+                    <circle fill="white" cx="251" cy="24" r="4"/>
+                  }
+                  @case ("summit") {
+                    <path [attr.stroke]="film.shade" stroke-width="2" d="M117 25V8"/>
+                    <path fill="#c03929" d="M118 8l20 4-20 4Z"/>
+                  }
+                  @default {
+                    <path [attr.fill]="film.shade" d="M29 98 48 53 67 98M56 107 75 71 94 107M266 103 285 61 304 103"/>
+                  }
+                }
+              </g>
+              <path [attr.fill]="film.hill" d="M0 118H320V152H0Z"/>
+              <path [attr.stroke]="film.sun" stroke-width="2" d="M34 128h55m-22 8h41m121 6h44m-58-11h29m-36-6h60"/>
+            </svg>
+          </div>
+          <div class="jsy-card__body">
+            <span class="jsy-card__meta">{{film.genre}} · {{film.length}}</span>
+            <a class="jsy-link jsy-card__title" href="{{page}}#film-{{film.id}}"
+              [attr.aria-current]="programme.current().id === film.id ? 'location' : null">{{film.title}}</a>
+          </div>
+        </article>
+      </ng-template>
+    }
+  </section>
+  <div role="status">
+    @if (programme.pending()) { Loading films… }
+    <strong [id]="'film-' + programme.current().id" tabindex="-1">{{programme.current().title}}</strong>
+    <p>{{programme.current().note}}</p>
+  </div>
+</div>

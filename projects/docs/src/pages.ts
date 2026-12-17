@@ -16,6 +16,9 @@ import { ReadingList } from "./examples/buttons/reading-list.component";
 import { ReportPanel } from "./examples/cards/report-panel.component";
 import { StoragePanel } from "./examples/cards/storage-panel";
 import { SyncPanel } from "./examples/cards/sync-panel.component";
+import { FilmProgramme } from "./examples/carousel/film-programme.component";
+import { SkyStories } from "./examples/carousel/sky-stories.component";
+import { StudioPrints } from "./examples/carousel/studio-prints";
 import { BadgeSource } from "./examples/code/badge-source.component";
 import { ManualCopy } from "./examples/code/manual-copy";
 import { SamplePair } from "./examples/code/sample-pair.component";
@@ -452,3 +455,17 @@ export class AnswerCards {}
   host: { class: "jsy-manual" },
 })
 export class Bookmarks {}
+
+@Component({
+  imports: [
+    GuideImports,
+    GuideExample,
+    GuideImplementation,
+    FilmProgramme,
+    SkyStories,
+    StudioPrints,
+  ],
+  templateUrl: "./carousel.html",
+  host: { class: "jsy-manual" },
+})
+export class Carousel {}
