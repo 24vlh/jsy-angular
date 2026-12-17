@@ -1,3 +1,5 @@
+export { JsyLiveLog, type JsyLogLabels, type JsyLogSelection } from "./live-log";
+export type { JsyLogEntry, JsyLogReview, JsyLogSnapshot } from "./log-state";
 export type { JsyMoveRequest, JsyOrderProposal, JsyOrderSnapshot } from "./order";
 export {
   type JsyOutcomeItem,

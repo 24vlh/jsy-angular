@@ -18,6 +18,7 @@ import {
   Fields,
   Files,
   GuidedForms,
+  LiveActivity,
   Menus,
   Notifications,
   Outcomes,
@@ -148,6 +149,12 @@ const pages = [
     label: "Outcomes and recovery",
     component: Outcomes,
     icon: "M3 6l2 2 4-5M13 6h8M3 15l2 2 4-5M13 15h8M13 20h5",
+  },
+  {
+    path: "live-logs",
+    label: "Live activity",
+    component: LiveActivity,
+    icon: "M3 5h18M3 19h18M2 12h5l3-4 4 8 3-4h5",
   },
 ];
 const routes: Routes = [

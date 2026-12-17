@@ -6,6 +6,25 @@ export async function checkQuick(page, path) {
   const local = (tag) => page.locator(tag);
   const act = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
   switch (path) {
+    case "live-logs": {
+      const build = local("build-log");
+      await act(build, "Pause");
+      await act(build, "Build next file");
+      await act(build, "Build next file");
+      await build.getByText("Paused · 2 new").waitFor();
+      assert.equal(await build.locator(".jsy-log__entry").count(), 2);
+      await act(build, "Resume");
+      await build.getByText("Built page 3").waitFor();
+      const audio = local("quality-log");
+      await audio.getByRole("checkbox").check();
+      await audio.getByText("Level restored").waitFor({ state: "detached" });
+      assert.deepEqual(await audio.locator(".jsy-log__entry span").allTextContents(), [
+        "Left channel clipped",
+      ]);
+      await audio.getByRole("checkbox").uncheck();
+      await audio.getByText("Level restored").waitFor();
+      break;
+    }
     case "fields": {
       const field = local("folder-name");
       await act(field, "Create folder");

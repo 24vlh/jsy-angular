@@ -1,0 +1,75 @@
+<h1 class="jsy-manual__title">Live activity</h1>
+<p>Follow a stream of messages, pause to investigate a line, then review exactly what you want to copy.</p>
+<guide-imports example="live-logs">
+  <div class="jsy-manual__examples">
+    <section guideExample example="live-logs" entry="build-log.component.ts"
+      heading="Follow a build"
+      instructions="Pause, build two more files and check the new count. Resume brings the latest file into view.">
+      <build-log/>
+    </section>
+    <section guideExample example="live-logs" entry="quality-log.ts"
+      heading="Isolate a recording warning"
+      instructions="Select Warnings only. The first two checks share a timestamp. Clear the filter to see both in their original order.">
+      <quality-log/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="live-logs"
+      heading="Investigate a transfer"
+      instructions="Select two lines, then hide one with a source filter. Review selected includes both. Add two batches to see what expires while you read.">
+      <transfer-monitor/>
+    </section>
+  </div>
+
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Follow a build</strong>. Each click appends a numbered entry. The example keeps the latest six. Pass a new snapshot when a file finishes so the component can hold the earlier one during a pause.</p>
+    <guide-implementation example="live-logs" entry="build-log.component.ts"/>
+    <p><strong>Check the result.</strong> Choose Pause and build twice. The output ends at Built page 1 and the count reads 2 new. Choose Resume. Built page 3 is now the last line.</p>
+
+    <h2>Full implementation</h2>
+    <p><strong>Investigate a transfer.</strong> The service simulates a machine sending batches of three events. The component filters messages and opens a review dialog. The template connects the feed, controls and read-only copy field.</p>
+    <ol>
+      <li>Save all three files in a <code>transfer-monitor</code> folder beside your parent component. Keep the filenames shown.</li>
+      <li>Import <code>TransferMonitor</code> from <code>./transfer-monitor/transfer-monitor.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;transfer-monitor /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="live-logs"/>
+
+    <h2>JsyLiveLog API</h2>
+    <p>Selector <code>jsy-live-log</code>. Import the component and its types from <code>&#64;24vlh/jsy-angular/operations</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyLogSnapshot</code> · Required. Supply an immutable window of the newest accepted messages, oldest first.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>JsyLogLabels</code> · Required. Name the scrollable <code>region</code>. Provide <code>pause</code>, <code>resume</code>, <code>following</code>, <code>empty</code> and the two count functions below.</td></tr>
+        <tr><td><code>[matches]</code></td><td><code>(entry: JsyLogEntry) =&gt; boolean</code> · Optional. All lines pass by default. Return true to keep a line visible. A filter also works on the paused view.</td></tr>
+        <tr><td><code>[selection]</code></td><td><code>JsyLogSelection</code> · Optional. Supply <code>select(entry)</code> for each checkbox, <code>review(count, hidden)</code> for the review button, and text for <code>clear</code> and <code>resumeAndClear</code>. Omit for read-only logs.</td></tr>
+        <tr><td><code>(reviewRequested)</code></td><td><code>JsyLogReview</code> · Emits the held <code>streamId</code> and selected <code>entries</code> in sequence order, including hidden selections. The host decides whether to open a review and allow copying.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Supply a consistent snapshot</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Property</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td><code>streamId</code></td><td>Non-empty string. Use a new value when the source changes, access changes or numbering restarts. This releases the held view and clears selection.</td></tr>
+        <tr><td><code>total</code></td><td>Non-decreasing safe integer. Count accepted lines since the stream began, including those already removed. Exclude duplicates.</td></tr>
+        <tr><td><code>entries</code></td><td><code>readonly JsyLogEntry[]</code>. Keep the newest lines. Each has a unique, increasing, non-negative safe integer <code>sequence</code> and three strings for <code>time</code>, <code>source</code> and <code>message</code>. Sequences may skip numbers.</td></tr>
+      </tbody>
+    </table>
+    <p>The host orders and deduplicates incoming data. A timestamp is display text. Never use it to identify an entry. Replacing an array or row in place can also change the copy a reader is investigating.</p>
+
+    <h2>Follow, pause and reconnect</h2>
+    <p><strong>Pause view</strong> holds the current window and scroll position. Scrolling up, selecting text or focusing a line checkbox also pauses. The named log accepts keyboard scrolling. <strong>Disconnect</strong> stops the example timer. It leaves the visible lines and selection alone.</p>
+    <p><code>paused(newEntries)</code> receives the increase in the unfiltered total since pause. <code>expired(expiredEntries)</code> receives the cumulative number removed from the live feed. A held line stays readable even when the feed drops it. Resume releases the held window and its selections. A new machine starts with fresh filters and a new stream ID.</p>
+
+    <h3>Check the copy before sharing</h3>
+    <ol>
+      <li>On a fresh transfer, check lines 8 and 9. Choose Copy in Source. The review button counts two selected lines and one hidden line.</li>
+      <li>Open the review. The read-only field contains lines 8 and 9 in that order. Changing the live feed cannot add lines to this text.</li>
+      <li>Choose Copy lines or select the text manually. Escape returns to the review button. Clear selection keeps the paused window.</li>
+    </ol>
+    <h3>Recover from an expired review</h3>
+    <p>Start the feed and review a line. Each batch adds three lines. After four more batches the original twelve have left the feed. The dialog keeps the reviewed text visible and disables Copy lines. Choose Back to log, then Resume and clear selection. Select a current line and open a fresh review.</p>
+    <p>The demo uses synthetic data. In an application, clear held data when access changes, check the stream again before copying and remove sensitive fields before displaying the review.</p>
+  </article>
+</guide-imports>

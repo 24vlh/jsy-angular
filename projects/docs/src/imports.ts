@@ -48,6 +48,7 @@ export abstract class ExampleFiles {
 }
 
 const dependencies = {
+  "live-logs": ["button", "choice", "field", "log", "status", "dialog"],
   cards: ["icon", "button", "field", "choice", "card", "data", "dialog", "table", "trend"],
   reorder: ["button", "icon", "choice", "card", "reorder"],
   review: ["button", "field", "comparison", "dependencies", "dialog", "notice", "disclosure"],
@@ -82,6 +83,16 @@ const dependencies = {
 };
 
 const declarations = {
+  "live-logs": `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import {
+  JsyLiveLog,
+  type JsyLogEntry,
+  type JsyLogLabels,
+  type JsyLogReview,
+  type JsyLogSelection,
+  type JsyLogSnapshot,
+} from "@24vlh/jsy-angular/operations";`,
   buttons: `import { JsyButton } from "@24vlh/jsy-angular";`,
   cards: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,

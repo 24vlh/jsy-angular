@@ -1,0 +1,67 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <button jsyButton type="button" variant="primary"
+      (click)="feed.connected() ? feed.stop() : feed.start()">
+      {{ feed.connected() ? "Disconnect" : "Start feed" }}
+    </button>
+    <button jsyButton type="button" (click)="feed.addBatch()">Add batch</button>
+    <span class="jsy-status" [class.jsy-status--positive]="feed.connected()">
+      {{ feed.connected() ? "Receiving every 3 seconds" : "Feed off" }}
+    </span>
+    <small>Simulation · {{ feed.snapshot().total }} received · last 12 retained</small>
+  </div>
+
+  <div class="jsy-grid">
+    <jsy-field label="Machine" controlId="transfer-machine">
+      <select #machine jsyFieldControl class="jsy-select" [value]="feed.machine()"
+        (change)="changeMachine(machine.value)">
+        <option>Studio</option>
+        <option>Mobile</option>
+      </select>
+    </jsy-field>
+    <jsy-field label="Source" controlId="transfer-source">
+      <select #kind jsyFieldControl class="jsy-select" [value]="source()" (change)="source.set(kind.value)">
+        <option value="">All sources</option>
+        <option>Read</option>
+        <option>Copy</option>
+        <option>Test</option>
+      </select>
+    </jsy-field>
+    <jsy-field label="Find text" controlId="transfer-query">
+      <input #search jsyFieldControl class="jsy-text-input" type="search" placeholder="Try cover"
+        [value]="query()" (input)="query.set(search.value)">
+    </jsy-field>
+  </div>
+
+  <div class="jsy-cluster">
+    <button jsyButton type="button" variant="quiet" (click)="clearFilters()">Clear filters</button>
+    <small>Scroll up, select text or check a line to pause. The feed can keep running.</small>
+  </div>
+  <jsy-live-log [snapshot]="feed.snapshot()" [labels]="labels" [matches]="matches()"
+    [selection]="selection" (reviewRequested)="inspect($event)" />
+</div>
+
+<dialog jsyDialog #panel="jsyDialog" [opened]="!!review()" titleId="transfer-heading"
+  [initialFocus]="back" (closeRequested)="closeReview()" class="jsy-dialog--scroll">
+  <header class="jsy-dialog__header">
+    <h2 class="jsy-dialog__title" id="transfer-heading">Review selected lines</h2>
+  </header>
+  <div class="jsy-dialog__body jsy-stack">
+    <jsy-field controlId="transfer-text" [label]="feed.machine() + ' · Text to copy'">
+      <textarea #field jsyFieldControl class="jsy-textarea" readonly rows="6" [value]="text()"></textarea>
+    </jsy-field>
+    @if (expired()) {
+      <p class="jsy-status jsy-status--warning" role="alert">
+        Review expired. A selected line is no longer current. Go back, resume and select current lines.
+      </p>
+    } @else {
+      <span role="status">{{result()}}</span>
+    }
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button #back jsyButton type="button" (click)="panel.requestClose()">Back to log</button>
+    <button jsyButton type="button" variant="primary" [busy]="copying()" [disabled]="expired()" (click)="copy(field)">
+      {{copying() ? "Copying…" : "Copy lines"}}
+    </button>
+  </footer>
+</dialog>

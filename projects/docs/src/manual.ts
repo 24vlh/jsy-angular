@@ -20,6 +20,7 @@ function highlight(line: string) {
 }
 
 const examples = {
+  "live-logs": "transfer-monitor",
   cards: "report-panel",
   "date-time": "visit-editor",
   display: "reading-preview",

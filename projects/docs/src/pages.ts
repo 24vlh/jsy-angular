@@ -27,6 +27,9 @@ import { ReportAttachments } from "./examples/files/report-attachments.component
 import { CheckName } from "./examples/guided-forms/check-name";
 import { PrintPlan } from "./examples/guided-forms/print-plan.component";
 import { ReportPlan } from "./examples/guided-forms/report-plan.component";
+import { BuildLog } from "./examples/live-logs/build-log.component";
+import { QualityLog } from "./examples/live-logs/quality-log";
+import { TransferMonitor } from "./examples/live-logs/transfer-monitor.component";
 import { ExportMenu } from "./examples/menus/export-menu.component";
 import { SortMenu } from "./examples/menus/sort-menu";
 import { StationCommands } from "./examples/menus/station-commands.component";
@@ -274,3 +277,10 @@ export class Review {}
   host: { class: "jsy-manual" },
 })
 export class Outcomes {}
+
+@Component({
+  imports: [GuideImports, GuideExample, GuideImplementation, BuildLog, QualityLog, TransferMonitor],
+  templateUrl: "./live-logs.html",
+  host: { class: "jsy-manual" },
+})
+export class LiveActivity {}
