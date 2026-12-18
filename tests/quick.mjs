@@ -58,10 +58,10 @@ export async function checkQuick(page, path) {
           );
         }, second);
         const line = lesson.locator('li:has([aria-current="time"]) span');
-        assert.equal(
-          await line.innerText(),
-          await video.evaluate((v) => v.textTracks[0].activeCues[0].text),
-        );
+        const caption = await video.evaluate((v) => v.textTracks[0].activeCues[0].text);
+        // Chromium can advance the active cue before Angular renders the seeked event.
+        await line.filter({ hasText: caption }).waitFor();
+        assert.equal(await line.innerText(), caption);
       }
       await video.press("Space");
       await page.waitForFunction(
