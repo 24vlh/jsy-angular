@@ -6,13 +6,13 @@ JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://
 
 Use an Angular application with `@angular/core` and `@angular/common` in the range `^22.3.3`. The tested version is 22.3.3. Download these two archives and their accompanying `.sha256` files to your application root.
 
-- [JSY CSS 1.0.0-rc.2](https://github.com/24vlh/jsy-css/releases/tag/v1.0.0-rc.2) provides `jsy-css-1.0.0-rc.2.tgz`.
-- [JSY Angular 1.0.0-rc.2](https://github.com/24vlh/jsy-angular/releases/tag/v1.0.0-rc.2) provides `jsy-angular-1.0.0-rc.2.tgz` and requires this exact CSS version.
+- [JSY CSS 1.0.0-rc.3](https://github.com/24vlh/jsy-css/releases/tag/v1.0.0-rc.3) provides `jsy-css-1.0.0-rc.3.tgz`.
+- [JSY Angular 1.0.0-rc.3](https://github.com/24vlh/jsy-angular/releases/tag/v1.0.0-rc.3) provides `jsy-angular-1.0.0-rc.3.tgz` and requires this exact CSS version.
 
 Compare each archive’s SHA-256 digest with its checksum. Install both packages in one command and keep both files available to your builds. Registry publishing remains disabled.
 
 ```sh
-pnpm add ./jsy-css-1.0.0-rc.2.tgz ./jsy-angular-1.0.0-rc.2.tgz
+pnpm add ./jsy-css-1.0.0-rc.3.tgz ./jsy-angular-1.0.0-rc.3.tgz
 ```
 
 Import the stylesheet once in the application’s global CSS.
@@ -49,7 +49,7 @@ export class Counter {
 
 ## Use icons from a single set
 
-Import `JsyIcon` from the root entry and choose a set from JSY CSS. The drawing is inline, so the control also works offline. This button emits an event for the parent to handle. Import `BackupButton` in the parent and place `<backup-button (requested)="startBackup()" />` inside a `.jsy` container where `startBackup()` is your own handler.
+Import `JsyIcon` from the root entry and choose a group from JSY CSS. The drawing is inline, so the control also works offline. This button emits an event for the parent to handle. Import `BackupButton` in the parent and place `<backup-button (requested)="startBackup()" />` inside a `.jsy` container where `startBackup()` is your own handler.
 
 ```ts
 import { Component, output } from "@angular/core";
@@ -61,7 +61,7 @@ import desktop from "@24vlh/jsy-css/icons/desktop.json";
   imports: [JsyButton, JsyIcon],
   template: `
     <button jsyButton type="button" (click)="requested.emit()">
-      <svg [jsyIcon]="icons.backup"></svg> Back up
+      <svg [jsyIcon]="icons.backup" context="desktop"></svg> Back up
     </button>
   `,
 })
@@ -71,7 +71,9 @@ export class BackupButton {
 }
 ```
 
-Use a bundler with JSON imports. Enable `resolveJsonModule` in your TypeScript configuration if needed. Replace `desktop.json` with `core.json`, `website.json`, `saas.json` or `social.json` and choose a key from that set. The [CSS catalogue](http://127.0.0.1:4201/icons.html) lists keys. With selective CSS, load foundation, icon and button styles. The [Buttons guide](http://127.0.0.1:4200/buttons) includes a working example and the size and accessibility rules.
+The group supplies the drawing. The optional `context` input sets its visual class independently. Use `saas` (default), `desktop`, `workstation`, `website` or `social`. For example, keep `icons.backup` and change only `context` to `saas` for a lighter treatment. The `size` input accepts `compact`, `standard` (default) or `large`. Keep the action name on the button. The SVG is decorative.
+
+Use a bundler with JSON imports. Enable `resolveJsonModule` in your TypeScript configuration if needed. Replace `desktop.json` with `core.json`, `website.json`, `saas.json` or `social.json` and choose a key from that group. The [CSS catalogue](http://127.0.0.1:4201/icons.html) lists keys. With selective CSS, load foundation, icon and button styles. The [Buttons guide](http://127.0.0.1:4200/buttons) includes a working example and the size and accessibility rules.
 
 ## Try disk recovery
 

@@ -1124,8 +1124,17 @@ async function manualInteractions(page, path) {
       const svg = button(drafts, label).locator("svg.jsy-icon");
       assert.equal(await svg.getAttribute("viewBox"), "0 0 24 24");
       assert.equal(await svg.getAttribute("aria-hidden"), "true");
-      assert.equal(await svg.locator("path").getAttribute("d"), icons[key].d);
-      assert.ok(await svg.locator("path").evaluate((node) => node.getBBox().width > 0));
+      assert.ok(await svg.evaluate((node) => node.classList.contains("jsy-icon--saas")));
+      assert.equal(await svg.locator("path:first-child").getAttribute("d"), icons[key].d);
+      assert.equal(
+        await svg.locator("path.jsy-icon__surface").getAttribute("d"),
+        icons[key].surface,
+      );
+      assert.ok(
+        await svg
+          .locator("path")
+          .evaluateAll((nodes) => nodes.every((node) => node.getBBox().width > 0)),
+      );
     }
     await drafts.getByRole("checkbox").first().check();
     await button(drafts, "Archive selected (1)").click();
@@ -1133,6 +1142,41 @@ async function manualInteractions(page, path) {
     assert.equal(await drafts.getByRole("checkbox").count(), 2);
     await button(drafts, "Restore all").click();
     await drafts.getByText("0 of 3 archived").waitFor();
+    const shortcuts = page.locator("icon-controls");
+    const backup = button(shortcuts, "Back up").locator("svg");
+    const visualClass = shortcuts.getByLabel("Visual class");
+    const group = shortcuts.getByLabel("Icon group");
+    for (const [context, opacity] of [
+      ["desktop", "0.36"],
+      ["saas", "0.1"],
+      ["website", "0.19"],
+      ["social", "0.55"],
+      ["workstation", "0"],
+    ]) {
+      await visualClass.selectOption(context);
+      assert.equal(await backup.locator("path:first-child").getAttribute("d"), icons.backup.d);
+      assert.equal(
+        await backup
+          .locator(".jsy-icon__surface")
+          .evaluate((node) => getComputedStyle(node).opacity),
+        opacity,
+      );
+      assert.equal(await shortcuts.locator(`svg.jsy-icon--${context}`).count(), 5);
+    }
+    await group.selectOption({ label: "SaaS" });
+    await button(shortcuts, "Billing").click();
+    await shortcuts.getByText("3 pinned").waitFor();
+    assert.equal(await shortcuts.locator("svg.jsy-icon--workstation.jsy-icon--large").count(), 3);
+    await visualClass.selectOption("desktop");
+    assert.equal(
+      await button(shortcuts, "Unpin Restore")
+        .locator("svg.jsy-icon--desktop path:first-child")
+        .getAttribute("d"),
+      icons.restore.d,
+    );
+    await button(shortcuts, "Unpin Billing").click();
+    await shortcuts.getByText("2 pinned").waitFor();
+    await group.selectOption({ label: "Desktop" });
     const pin = button(page, "Pin panel");
     await pin.press("Space");
     await page.getByText("Pinned to dashboard", { exact: true }).waitFor();
@@ -1256,7 +1300,7 @@ async function manualSources(page, path) {
     reading: ["print-guide", "PrintGuide", 3],
     developer: ["command-sample", "CommandSample", 3],
     "live-logs": ["build-log", "BuildLog", 3],
-    buttons: ["print-copies", "PrintCopies", 4],
+    buttons: ["print-copies", "PrintCopies", 5],
     dialogs: ["sync-details", "SyncDetails", 4],
     reorder: ["export-queue", "ExportQueue", 5],
   }[path];

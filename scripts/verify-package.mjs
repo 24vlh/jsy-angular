@@ -30,7 +30,7 @@ const expected = [
 function checkManifest(pkg) {
   assert.equal(pkg.name, packageName);
   assert.equal(pkg.private, true, "Keep registry publishing disabled for GitHub archives");
-  assert.equal(pkg.version, "1.0.0-rc.2");
+  assert.equal(pkg.version, "1.0.0-rc.3");
   assert.ok(
     !pkg.scripts &&
       !pkg.devDependencies &&
@@ -42,7 +42,7 @@ function checkManifest(pkg) {
   assert.deepEqual(pkg.peerDependencies, {
     "@angular/common": "^22.3.3",
     "@angular/core": "^22.3.3",
-    "@24vlh/jsy-css": "1.0.0-rc.2",
+    "@24vlh/jsy-css": "1.0.0-rc.3",
   });
   assert.deepEqual(pkg.exports, {
     ...Object.fromEntries(

@@ -12,6 +12,7 @@ import { ImportPlaces } from "./examples/bookmarks/import-places";
 import { SaveArticle } from "./examples/bookmarks/save-article.component";
 import { SoundJournal } from "./examples/bookmarks/sound-journal.component";
 import { ArchiveDrafts } from "./examples/buttons/batch";
+import { IconControls } from "./examples/buttons/icon-controls";
 import { PinPanel } from "./examples/buttons/pin";
 import { PrintCopies } from "./examples/buttons/print-copies.component";
 import { ReadingList } from "./examples/buttons/reading-list.component";
@@ -129,6 +130,7 @@ export class Dialogs {}
     GuideImports,
     ReadingList,
     ArchiveDrafts,
+    IconControls,
     GuideExample,
     GuideImplementation,
     PrintCopies,

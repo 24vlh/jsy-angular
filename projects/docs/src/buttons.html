@@ -22,6 +22,11 @@
       instructions="Make the list read-only during a save. The button stays disabled after the update until you allow edits.">
       <reading-list/>
     </section>
+    <section guideExample example="buttons" entry="icon-controls.ts" class="jsy-manual__example--wide"
+      heading="Build a shortcut toolbar"
+      instructions="Switch to the SaaS group and pin Billing beside Back up and Restore. Change the visual class to restyle all three. Select a pinned shortcut to remove it.">
+      <icon-controls/>
+    </section>
   </div>
   <article class="jsy-manual__body">
     <h2>Quick implementation</h2>
@@ -52,17 +57,18 @@
       </tbody>
     </table>
     <h2>JsyIcon API</h2>
-    <p>Open <strong>Code</strong> on <strong>Archive selected drafts</strong> for a standalone example. Import <code>JsyIcon</code> alongside <code>JsyButton</code> and add both to the component’s <code>imports</code>. With selective styles, include <code>components/icon.css</code> after the foundation.</p>
+    <p>Open <strong>Code</strong> on <strong>Build a shortcut toolbar</strong> for the standalone component. The group supplies the actions. The visual class sets the line and shading of each icon, including shortcuts from other groups. Import <code>JsyIcon</code> alongside <code>JsyButton</code> and add both to the component’s <code>imports</code>. With selective styles, include <code>components/icon.css</code> after the foundation.</p>
     <pre><code>import desktop from "@24vlh/jsy-css/icons/desktop.json";</code></pre>
-    <p>Declare <code>readonly icons = desktop;</code> in the component. Put <code>&lt;svg [jsyIcon]="icons.restore"&gt;&lt;/svg&gt;</code> beside the label in the button. The path is part of the application bundle and needs no network request.</p>
+    <p>Declare <code>readonly icons = desktop;</code> in the component. Put <code>&lt;svg [jsyIcon]="icons.restore" context="desktop"&gt;&lt;/svg&gt;</code> beside the label in the button. The path is part of the application bundle and needs no network request.</p>
     <table class="jsy-manual__table">
       <thead><tr><th>Binding on <code>svg[jsyIcon]</code></th><th>Type and behaviour</th></tr></thead>
       <tbody>
-        <tr><td><code>[jsyIcon]</code></td><td>Required <code>JsyIconData</code>. Pass one entry with a path string <code>d</code> and a boolean <code>solid</code>. A new entry updates both the drawing and its paint.</td></tr>
+        <tr><td><code>[jsyIcon]</code></td><td>Required <code>JsyIconData</code>. Pass one entry from a group. <code>d</code> draws the symbol, <code>surface</code> draws its shaded area and <code>solid</code> selects a fill or a stroke. Both paths update when the entry changes.</td></tr>
+        <tr><td><code>context</code></td><td><code>JsyIconContext</code>. Choose <code>saas</code> (default) for light lines, <code>desktop</code> for shaded tools, <code>workstation</code> for bevelled outlines, <code>website</code> for rounded strokes or <code>social</code> for heavier marks. Bind <code>[context]="context()"</code> to a <code>signal&lt;JsyIconContext&gt;</code> to switch at runtime.</td></tr>
         <tr><td><code>size</code></td><td><code>JsyIconSize</code>. Use <code>compact</code> for a small mark, <code>standard</code> (default) beside a label, or <code>large</code> for a launcher.</td></tr>
       </tbody>
     </table>
-    <p>Choose <code>core.json</code>, <code>desktop.json</code>, <code>website.json</code>, <code>saas.json</code> or <code>social.json</code> in your import. In the CSS Icons catalogue, filter by set and select a drawing to see its key. Enable <code>resolveJsonModule</code> in TypeScript if the compiler cannot resolve JSON imports.</p>
+    <p>Choose <code>core.json</code>, <code>desktop.json</code>, <code>website.json</code>, <code>saas.json</code> or <code>social.json</code> in your import. In the CSS Icons catalogue, select a visual class and filter by group. Open a drawing for its key, sizes and usage. Import only the groups your interface needs. Enable <code>resolveJsonModule</code> in TypeScript if the compiler cannot resolve JSON imports.</p>
     <p>The SVG is decorative and hidden from assistive technology. Keep the action name on its button. Bind <code>(click)</code> on the button so keyboard users and people clicking the label get the same result.</p>
     <h2>Save once and recover</h2>
     <p>The service is provided by the reading list component. Its data lasts until that component is destroyed. To share saved articles between pages, provide the service at a common parent and use a stable article ID for each card.</p>
