@@ -1,6 +1,51 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews, per-item outcomes, live logs, measurement status, trend inspection, inspection findings, developer interfaces and code files. Use `@24vlh/jsy-angular/content` for reading progress, bookmarks, section navigation, sharing previews, answer cards and saved items. Use `@24vlh/jsy-angular/media` for card carousels, image viewers, captioned video and programme queues. Both packages are private build previews in public source repositories. No registry installation or publication is required.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews, per-item outcomes, live logs, measurement status, trend inspection, inspection findings, developer interfaces and code files. Use `@24vlh/jsy-angular/content` for reading progress, bookmarks, section navigation, sharing previews, answer cards and saved items. Use `@24vlh/jsy-angular/media` for card carousels, image viewers, captioned video and programme queues.
+
+## Install the release candidate
+
+Use an Angular application with `@angular/core` and `@angular/common` in the range `^22.3.3`. The tested version is 22.3.3. Download these two archives and their accompanying `.sha256` files to your application root.
+
+- [JSY CSS 1.0.0-rc.1](https://github.com/24vlh/jsy-css/releases/tag/v1.0.0-rc.1) provides `jsy-css-1.0.0-rc.1.tgz`.
+- [JSY Angular 1.0.0-rc.1](https://github.com/24vlh/jsy-angular/releases/tag/v1.0.0-rc.1) provides `jsy-angular-1.0.0-rc.1.tgz` and requires this exact CSS version.
+
+Compare each archive’s SHA-256 digest with its checksum. Install both packages in one command and keep both files available to your builds. Registry publishing remains disabled.
+
+```sh
+pnpm add ./jsy-css-1.0.0-rc.1.tgz ./jsy-angular-1.0.0-rc.1.tgz
+```
+
+Import the stylesheet once in the application’s global CSS.
+
+```css
+@import "@24vlh/jsy-css/all.css";
+```
+
+Use a standalone component to check styling and input handling. Import `Counter` in a parent component and place `<app-counter />` in its template. The button stops accepting clicks after five additions.
+
+```ts
+import { Component, signal } from "@angular/core";
+import { JsyButton } from "@24vlh/jsy-angular";
+
+@Component({
+  selector: "app-counter",
+  imports: [JsyButton],
+  template: `
+    <div class="jsy">
+      <button jsyButton type="button" variant="primary"
+        [disabled]="count() >= 5" (click)="add()">Add one</button>
+      <output>{{ count() }} of 5</output>
+    </div>
+  `,
+})
+export class Counter {
+  readonly count = signal(0);
+
+  add() {
+    this.count.update((value) => value + 1);
+  }
+}
+```
 
 ## Try disk recovery
 

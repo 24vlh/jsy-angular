@@ -117,7 +117,7 @@ Use the CSS guide for standalone HTML examples and visual comparisons under matc
 
 Build and pack the library. Install that archive and an exact CSS version in a clean consumer with its own lockfile. Before a CSS release exists, use a separately built CSS archive pinned to a specific build and checksum. Fail the check if the archive is unavailable or its checksum differs. Keep both builds independent of sibling directories and source aliases.
 
-The preview tests Angular core, common, platform-browser and router at 22.3.3, the minimum and current locked combination. Test additional supported combinations before widening the tested range. Record exact versions in the test results. Compile a button-only application and inspect delivered code, styles and network requests. Then run the full guide against the installed packages. Check the package contents, declarations and source maps for unintended material.
+The verification suite tests Angular core, common, platform-browser and router at 22.3.3, the minimum and current locked combination. Test additional supported combinations before widening the tested range. Record exact versions in the test results. Compile a button-only application and inspect delivered code, styles and network requests. Then run the full guide against the installed packages. Check the package contents, declarations and source maps for unintended material.
 
 Version Angular independently. Use a patch for compatible fixes, a minor release for additions and a major release for breaking contracts or removal of supported peers. Test any new CSS requirement before changing its peer range. A CSS-only fix does not require an Angular release.
 
