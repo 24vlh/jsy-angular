@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 const button = (root, name) => root.getByRole("button", { name, exact: true });
 const bar = (root) => root.getByRole("separator", { name: "List width" });
@@ -41,8 +42,15 @@ export async function checkWorkspace(page, root) {
   const pier = detail.getByRole("heading", { name: "Pier survey · P08" });
   const hide = button(root, "Hide list");
   const show = button(root, "Show list");
-  const sidebar = "M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4ZM9 4V20";
-  assert.equal(await hide.locator('svg[aria-hidden="true"] path').getAttribute("d"), sidebar);
+  const { sidebar } = JSON.parse(
+    await readFile("projects/docs/node_modules/@24vlh/jsy-css/icons/core.json", "utf8"),
+  );
+  async function checkSidebar(control) {
+    const svg = control.locator('svg.jsy-icon--workstation[aria-hidden="true"]');
+    assert.equal(await svg.locator("path:first-child").getAttribute("d"), sidebar.d);
+    assert.equal(await svg.locator("path.jsy-icon__surface").getAttribute("d"), sidebar.surface);
+  }
+  await checkSidebar(hide);
   const back = button(root, "Back to list");
   const desktop = page.viewportSize();
   const phone = { width: 390, height: 844 };
@@ -90,7 +98,7 @@ export async function checkWorkspace(page, root) {
   await expectSize(root, 46);
   await hide.click();
   await show.waitFor();
-  assert.equal(await show.locator('svg[aria-hidden="true"] path').getAttribute("d"), sidebar);
+  await checkSidebar(show);
   assert.equal(await show.getAttribute("aria-expanded"), "false");
   assert.ok(await list.isHidden());
   assert.ok(await divider.isHidden());

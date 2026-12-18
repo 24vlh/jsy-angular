@@ -25,7 +25,9 @@ export async function imagesFlow(page) {
       ["pointer", "1"],
     ],
   );
-  assert.ok(await links.first().locator("svg").isHidden());
+  assert.equal(await links.first().locator("svg:visible").count(), 0);
+  assert.ok(await links.nth(1).locator("[data-arrows]").isVisible());
+  assert.ok(await links.nth(1).locator("[data-magnifier]").isHidden());
   assert.ok(await links.last().locator("[data-magnifier]").isVisible());
   assert.ok(await links.last().locator("[data-arrows]").isHidden());
   for (const index of [1, 2]) {
@@ -195,7 +197,8 @@ export async function touchImages(page) {
     await links.evaluateAll((all) =>
       all.map(
         (el) =>
-          getComputedStyle(el).opacity === "1" && !!el.querySelector("svg").getClientRects().length,
+          getComputedStyle(el).opacity === "1" &&
+          [...el.querySelectorAll("svg")].filter((svg) => svg.getClientRects().length).length === 1,
       ),
     ),
     [true, true, true],
