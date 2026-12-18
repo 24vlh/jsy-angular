@@ -44,7 +44,7 @@ packages:
       '@angular/core': ^22.3.3
 
   '@24vlh/jsy-css@file:../../.cache/jsy-css.tgz':
-    resolution: {integrity: sha512-CYLsO1+o25pq+jvTRYed9UGHo3jijSqKvjjsrVj0xMKw+rXdepqByY7+zRdCn7fVggGcoBKl9jB5PCImE/MEEw==, tarball: file:../../.cache/jsy-css.tgz}
+    resolution: {integrity: sha512-Itn6A2X9QzuRzWlrBmgPPW6/GItZyHWZWGI0rtXVnS8bR7Qkk9l1fpBwm0qrje3V+ICk50NQxupo4rZvZJXKnA==, tarball: file:../../.cache/jsy-css.tgz}
     version: 1.0.0-rc.2
 
   '@angular/common@22.3.3':
