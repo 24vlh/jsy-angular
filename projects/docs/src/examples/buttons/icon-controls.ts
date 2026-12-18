@@ -74,6 +74,8 @@ export class IconControls {
         { label: "Back up", icon: desktop.backup },
         { label: "Restore", icon: desktop.restore },
         { label: "Clone", icon: desktop.clone },
+        { label: "Start", icon: desktop.start },
+        { label: "Stop", icon: desktop.stop },
       ],
     },
     {

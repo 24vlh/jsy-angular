@@ -6,13 +6,13 @@ JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://
 
 Use an Angular application with `@angular/core` and `@angular/common` in the range `^22.3.3`. The tested version is 22.3.3. Download these two archives and their accompanying `.sha256` files to your application root.
 
-- [JSY CSS 1.0.0-rc.3](https://github.com/24vlh/jsy-css/releases/tag/v1.0.0-rc.3) provides `jsy-css-1.0.0-rc.3.tgz`.
-- [JSY Angular 1.0.0-rc.3](https://github.com/24vlh/jsy-angular/releases/tag/v1.0.0-rc.3) provides `jsy-angular-1.0.0-rc.3.tgz` and requires this exact CSS version.
+- [JSY CSS 1.0.0-rc.4](https://github.com/24vlh/jsy-css/releases/tag/v1.0.0-rc.4) provides `jsy-css-1.0.0-rc.4.tgz`.
+- [JSY Angular 1.0.0-rc.4](https://github.com/24vlh/jsy-angular/releases/tag/v1.0.0-rc.4) provides `jsy-angular-1.0.0-rc.4.tgz` and requires this exact CSS version.
 
 Compare each archive’s SHA-256 digest with its checksum. Install both packages in one command and keep both files available to your builds. Registry publishing remains disabled.
 
 ```sh
-pnpm add ./jsy-css-1.0.0-rc.3.tgz ./jsy-angular-1.0.0-rc.3.tgz
+pnpm add ./jsy-css-1.0.0-rc.4.tgz ./jsy-angular-1.0.0-rc.4.tgz
 ```
 
 Import the stylesheet once in the application’s global CSS.

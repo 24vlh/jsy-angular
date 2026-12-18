@@ -59,7 +59,7 @@
     <h2>JsyIcon API</h2>
     <p>Open <strong>Code</strong> on <strong>Build a shortcut toolbar</strong> for the standalone component. The group supplies the actions. The visual class sets the line and shading of each icon, including shortcuts from other groups. Import <code>JsyIcon</code> alongside <code>JsyButton</code> and add both to the component’s <code>imports</code>. With selective styles, include <code>components/icon.css</code> after the foundation.</p>
     <pre><code>import desktop from "@24vlh/jsy-css/icons/desktop.json";</code></pre>
-    <p>Declare <code>readonly icons = desktop;</code> in the component. Put <code>&lt;svg [jsyIcon]="icons.restore" context="desktop"&gt;&lt;/svg&gt;</code> beside the label in the button. The path is part of the application bundle and needs no network request.</p>
+    <p>Declare <code>readonly icons = desktop;</code> in the component. Put <code>&lt;svg [jsyIcon]="icons.restore" context="desktop"&gt;&lt;/svg&gt;</code> beside the label in the button. Use <code>icons.start</code> and <code>icons.stop</code> for session commands. Pass the whole entry so <code>JsyIcon</code> can apply <code>jsy-icon--solid</code> to filled shapes. Switching back to <code>icons.restore</code> restores the outline automatically. The application bundles these drawings and needs no network request.</p>
     <table class="jsy-manual__table">
       <thead><tr><th>Binding on <code>svg[jsyIcon]</code></th><th>Type and behaviour</th></tr></thead>
       <tbody>

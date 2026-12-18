@@ -1191,7 +1191,15 @@ async function manualInteractions(page, path) {
           .evaluate((node) => getComputedStyle(node).opacity),
         opacity,
       );
-      assert.equal(await shortcuts.locator(`svg.jsy-icon--${context}`).count(), 5);
+      assert.equal(await shortcuts.locator(`svg.jsy-icon--${context}`).count(), 7);
+      for (const [label, entry] of [
+        ["Start", icons.start],
+        ["Stop", icons.stop],
+      ]) {
+        const path = button(shortcuts, label).locator("svg.jsy-icon--solid path:first-child");
+        assert.equal(await path.getAttribute("d"), entry.d);
+        assert.notEqual(await path.evaluate((node) => getComputedStyle(node).fill), "none");
+      }
     }
     await group.selectOption({ label: "SaaS" });
     await button(shortcuts, "Billing").click();
