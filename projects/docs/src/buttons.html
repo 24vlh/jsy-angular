@@ -51,6 +51,19 @@
         <tr><td><code>[attr.aria-pressed]</code></td><td>Native toggle state. Bind a boolean and keep the label constant. Omit for a one-time command.</td></tr>
       </tbody>
     </table>
+    <h2>JsyIcon API</h2>
+    <p>Open <strong>Code</strong> on <strong>Archive selected drafts</strong> for a standalone example. Import <code>JsyIcon</code> alongside <code>JsyButton</code> and add both to the component’s <code>imports</code>. With selective styles, include <code>components/icon.css</code> after the foundation.</p>
+    <pre><code>import desktop from "@24vlh/jsy-css/icons/desktop.json";</code></pre>
+    <p>Declare <code>readonly icons = desktop;</code> in the component. Put <code>&lt;svg [jsyIcon]="icons.restore"&gt;&lt;/svg&gt;</code> beside the label in the button. The path is part of the application bundle and needs no network request.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding on <code>svg[jsyIcon]</code></th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyIcon]</code></td><td>Required <code>JsyIconData</code>. Pass one entry with a path string <code>d</code> and a boolean <code>solid</code>. A new entry updates both the drawing and its paint.</td></tr>
+        <tr><td><code>size</code></td><td><code>JsyIconSize</code>. Use <code>compact</code> for a small mark, <code>standard</code> (default) beside a label, or <code>large</code> for a launcher.</td></tr>
+      </tbody>
+    </table>
+    <p>Choose <code>core.json</code>, <code>desktop.json</code>, <code>website.json</code>, <code>saas.json</code> or <code>social.json</code> in your import. In the CSS Icons catalogue, filter by set and select a drawing to see its key. Enable <code>resolveJsonModule</code> in TypeScript if the compiler cannot resolve JSON imports.</p>
+    <p>The SVG is decorative and hidden from assistive technology. Keep the action name on its button. Bind <code>(click)</code> on the button so keyboard users and people clicking the label get the same result.</p>
     <h2>Save once and recover</h2>
     <p>The service is provided by the reading list component. Its data lasts until that component is destroyed. To share saved articles between pages, provide the service at a common parent and use a stable article ID for each card.</p>
     <p>The reading list keeps <code>busy</code>, <code>locked</code> and <code>saved</code> separate. A simulated delay lets you see what happens if a permission changes during the save. Each panel keeps its own state until you leave the page.</p>

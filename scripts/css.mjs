@@ -5,8 +5,8 @@ import { mkdir, mkdtemp, readdir, readFile, rename, rm } from "node:fs/promises"
 import { resolve } from "node:path";
 
 export const cssArchive = resolve(".cache/jsy-css.tgz");
-const commit = "61f55daa7beba1d2ee411f879f91808f6e976fc0";
-const expected = "c302f410fdfb5c934099f1c17d9094f92c106d188c96ac655916dd80ca055138";
+const commit = "270546616ead577a03ebc14d0561cfbc7b7b7a76";
+const expected = "99e1f54c229519901b7e4650a26ec1afd251cce8f6d60b96bf898ddd8b244c9c";
 const guideStyle = resolve(".cache/guide/guide.css");
 const guideDigest = "6a1c268212d70f2577db29b2ec6d3366477f4f3fd8e2bf0b582239b85bb49664";
 

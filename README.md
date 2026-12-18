@@ -1,18 +1,18 @@
 # JSY Angular
 
-JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews, per-item outcomes, live logs, measurement status, trend inspection, inspection findings, developer interfaces and code files. Use `@24vlh/jsy-angular/content` for reading progress, bookmarks, section navigation, sharing previews, answer cards and saved items. Use `@24vlh/jsy-angular/media` for card carousels, image viewers, captioned video and programme queues.
+JSY Angular adds typed behaviour to native controls styled by [JSY CSS](https://github.com/24vlh/jsy-css). The root entry provides buttons, icons, dialogs, display controls, result announcements, tabs and command menus. Import field feedback, searchable selection, quantity, date/time, guided forms and the file chooser from `@24vlh/jsy-angular/forms` in the same package. The `@24vlh/jsy-angular/operations` entry provides scoped selection, record inspection, a resizable workspace, sortable results, reorderable lists, change reviews, per-item outcomes, live logs, measurement status, trend inspection, inspection findings, developer interfaces and code files. Use `@24vlh/jsy-angular/content` for reading progress, bookmarks, section navigation, sharing previews, answer cards and saved items. Use `@24vlh/jsy-angular/media` for card carousels, image viewers, captioned video and programme queues.
 
 ## Install the release candidate
 
 Use an Angular application with `@angular/core` and `@angular/common` in the range `^22.3.3`. The tested version is 22.3.3. Download these two archives and their accompanying `.sha256` files to your application root.
 
-- [JSY CSS 1.0.0-rc.1](https://github.com/24vlh/jsy-css/releases/tag/v1.0.0-rc.1) provides `jsy-css-1.0.0-rc.1.tgz`.
-- [JSY Angular 1.0.0-rc.1](https://github.com/24vlh/jsy-angular/releases/tag/v1.0.0-rc.1) provides `jsy-angular-1.0.0-rc.1.tgz` and requires this exact CSS version.
+- [JSY CSS 1.0.0-rc.2](https://github.com/24vlh/jsy-css/releases/tag/v1.0.0-rc.2) provides `jsy-css-1.0.0-rc.2.tgz`.
+- [JSY Angular 1.0.0-rc.2](https://github.com/24vlh/jsy-angular/releases/tag/v1.0.0-rc.2) provides `jsy-angular-1.0.0-rc.2.tgz` and requires this exact CSS version.
 
 Compare each archive’s SHA-256 digest with its checksum. Install both packages in one command and keep both files available to your builds. Registry publishing remains disabled.
 
 ```sh
-pnpm add ./jsy-css-1.0.0-rc.1.tgz ./jsy-angular-1.0.0-rc.1.tgz
+pnpm add ./jsy-css-1.0.0-rc.2.tgz ./jsy-angular-1.0.0-rc.2.tgz
 ```
 
 Import the stylesheet once in the application’s global CSS.
@@ -46,6 +46,32 @@ export class Counter {
   }
 }
 ```
+
+## Use icons from a single set
+
+Import `JsyIcon` from the root entry and choose a set from JSY CSS. The drawing is inline, so the control also works offline. This button emits an event for the parent to handle. Import `BackupButton` in the parent and place `<backup-button (requested)="startBackup()" />` inside a `.jsy` container where `startBackup()` is your own handler.
+
+```ts
+import { Component, output } from "@angular/core";
+import { JsyButton, JsyIcon } from "@24vlh/jsy-angular";
+import desktop from "@24vlh/jsy-css/icons/desktop.json";
+
+@Component({
+  selector: "backup-button",
+  imports: [JsyButton, JsyIcon],
+  template: `
+    <button jsyButton type="button" (click)="requested.emit()">
+      <svg [jsyIcon]="icons.backup"></svg> Back up
+    </button>
+  `,
+})
+export class BackupButton {
+  readonly icons = desktop;
+  readonly requested = output<void>();
+}
+```
+
+Use a bundler with JSON imports. Enable `resolveJsonModule` in your TypeScript configuration if needed. Replace `desktop.json` with `core.json`, `website.json`, `saas.json` or `social.json` and choose a key from that set. The [CSS catalogue](http://127.0.0.1:4201/icons.html) lists keys. With selective CSS, load foundation, icon and button styles. The [Buttons guide](http://127.0.0.1:4200/buttons) includes a working example and the size and accessibility rules.
 
 ## Try disk recovery
 

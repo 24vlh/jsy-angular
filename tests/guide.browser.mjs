@@ -1114,6 +1114,19 @@ async function manualInteractions(page, path) {
     await copies.getByText("1 of 5").waitFor();
     assert.ok(await button(copies, "Reset").isDisabled());
     const drafts = page.locator("archive-drafts");
+    const icons = JSON.parse(
+      await readFile("projects/docs/node_modules/@24vlh/jsy-css/icons/desktop.json", "utf8"),
+    );
+    for (const [label, key] of [
+      ["Archive selected (0)", "archive"],
+      ["Restore all", "restore"],
+    ]) {
+      const svg = button(drafts, label).locator("svg.jsy-icon");
+      assert.equal(await svg.getAttribute("viewBox"), "0 0 24 24");
+      assert.equal(await svg.getAttribute("aria-hidden"), "true");
+      assert.equal(await svg.locator("path").getAttribute("d"), icons[key].d);
+      assert.ok(await svg.locator("path").evaluate((node) => node.getBBox().width > 0));
+    }
     await drafts.getByRole("checkbox").first().check();
     await button(drafts, "Archive selected (1)").click();
     await drafts.getByText("1 of 3 archived").waitFor();

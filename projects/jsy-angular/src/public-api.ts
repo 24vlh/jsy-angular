@@ -8,4 +8,5 @@ export {
   type JsyDisplaySettings,
   JsySurface,
 } from "./display";
+export { JsyIcon, type JsyIconData, type JsyIconSize } from "./icon";
 export { type JsyTab, JsyTabs } from "./tabs";
