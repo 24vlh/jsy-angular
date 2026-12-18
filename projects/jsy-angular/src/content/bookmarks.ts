@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import {
   afterNextRender,
   Component,
@@ -9,6 +10,7 @@ import {
   output,
 } from "@angular/core";
 import { JsyButton } from "../button";
+import { JsyIcon, type JsyIconData } from "../icon";
 import {
   bookmarkIndex,
   bookmarkScope,
@@ -48,7 +50,7 @@ interface Group {
 
 @Component({
   selector: "jsy-bookmarks",
-  imports: [JsyButton],
+  imports: [JsyIcon, JsyButton],
   host: { class: "jsy-stack" },
   template: `
     @for (group of groups(); track group.source) {
@@ -82,9 +84,7 @@ interface Group {
                     [attr.aria-label]="removeLabel" [title]="removeLabel"
                     [attr.aria-disabled]="removing() !== null ? true : null"
                     [busy]="removing() === item.id" (click)="remove(item)">
-                    <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M3 6H21M6 6L7 21H17L18 6M9 6V3H15V6M10 10V17M14 10V17"/>
-                    </svg>
+                    <svg [jsyIcon]="deleteIcon" context="website"></svg>
                   </button>
                 }
               </li>
@@ -106,6 +106,7 @@ interface Group {
   `,
 })
 export class JsyBookmarks {
+  protected readonly deleteIcon: JsyIconData = core.delete;
   readonly collection = input.required<JsyBookmarkCollection>();
   readonly labels = input.required<JsyBookmarkLabels>();
   readonly removing = input<string | null>(null);

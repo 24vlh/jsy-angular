@@ -1,14 +1,16 @@
-import { JsyDialog } from "@24vlh/jsy-angular";
+import { JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { Component, computed, output, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { pages, sections } from "./catalogue";
 
 @Component({
   selector: "guide-search",
-  imports: [JsyDialog, RouterLink],
+  imports: [JsyIcon, JsyDialog, RouterLink],
   templateUrl: "./search.html",
 })
 export class GuideSearch {
+  readonly icons = core;
   readonly dismiss = output<void>();
   readonly sections = sections;
   readonly query = signal("");

@@ -9,7 +9,7 @@
   <header class="jsy-shell__header">
     <div class="jsy-cluster">
       <h1 class="jsy-shell__title">
-        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H20Q22 3 22 5V8Q22 10 20 10H4Q2 10 2 8V5Q2 3 4 3 M4 14H20Q22 14 22 16V19Q22 21 20 21H4Q2 21 2 19V16Q2 14 4 14 M18 6V7M18 17V18"/></svg>
+        <svg aria-hidden="true" [jsyIcon]="icons.server" context="workstation"></svg>
         Control panel
       </h1>
       <span class="jsy-badge">Simulation</span>
@@ -21,18 +21,18 @@
           <button #remoteButton jsyButton type="button" (click)="openRemote()">Remote access</button>
         }
         <button jsyButton type="button" (click)="refresh('normal',false)">
-          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+          <svg aria-hidden="true" [jsyIcon]="icons.retry" context="workstation"></svg>
           {{recovering() ? "Check recovery" : "Refresh report"}}
         </button>
       }
       @if (!profileOpen()) {
         <button #accountButton jsyButton type="button" (click)="accountOpen.set(true)">
-          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg>
+          <svg aria-hidden="true" [jsyIcon]="social.profile" context="workstation"></svg>
           Account · Operator
         </button>
       }
       <button #controls jsyButton type="button" aria-haspopup="dialog" (click)="selectedScenario.set('normal'); settings.set(true)">
-        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/></svg>
+        <svg aria-hidden="true" [jsyIcon]="icons.adjustments" context="workstation"></svg>
         Simulation controls
       </button>
     </div>
@@ -132,7 +132,7 @@
           <section aria-label="Relay service" class="jsy-card jsy-card--panel">
             <header class="jsy-card__header">
               <h3 class="jsy-card__title">
-                <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13H6L10 3L15 21L18 13H23"/></svg>
+                <svg aria-hidden="true" [jsyIcon]="icons.activity" context="workstation"></svg>
                 Relay service
               </h3>
               @let installed = r.running === r.available;
@@ -187,7 +187,7 @@
           <section aria-label="Maintenance" class="jsy-card jsy-card--panel">
             <header class="jsy-card__header">
               <h3 class="jsy-card__title">
-                <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4A6 6 0 0 1 21 3L17 7V10H20L23 7A6.5 6.5 0 0 1 15 15L8 22Q5 24 3 21Q2 19 4 17L11 10A6 6 0 0 1 14 4Z"/></svg>
+                <svg aria-hidden="true" [jsyIcon]="icons.maintenance" context="workstation"></svg>
                 Maintenance
               </h3>
               <span class="jsy-badge jsy-status" [class.jsy-status--positive]="ready" [class.jsy-badge--positive]="ready"

@@ -2,19 +2,19 @@
   <header class="jsy-shell__header">
     <div class="jsy-cluster">
       <h1 class="jsy-shell__title">
-        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15l3-10h12l3 10v4H3zM3 14h18M6 17h1m3 0h1"/></svg>
+        <svg aria-hidden="true" [jsyIcon]="icons.disk" context="desktop"></svg>
         Disk recovery
       </h1>
       <span class="jsy-badge">Simulation</span>
     </div>
     <div class="jsy-cluster">
       <button jsyButton type="button" variant="quiet" [disabled]="!session.ready() || session.failed() || !state().run" (click)="showHistory(!history())">
-        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>
+        <svg aria-hidden="true" [jsyIcon]="icons.recovery" context="desktop"></svg>
         {{history() ? "Disks" : "History (" + state().attempts.length + ")"}}
       </button>
       <button #controls jsyButton type="button" variant="quiet" aria-haspopup="dialog"
         [disabled]="!session.ready() || session.failed()" (click)="settings.set(true)">
-        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/></svg>
+        <svg aria-hidden="true" [jsyIcon]="icons.adjustments" context="desktop"></svg>
         Simulation controls
       </button>
     </div>
@@ -91,7 +91,7 @@
             <aside #details class="jsy-setup__summary" id="details" tabindex="-1" aria-labelledby="details-title" aria-live="polite">
               <h2 id="details-title" class="jsy-card__title">Disk details</h2>
               <div class="jsy-cluster">
-                <svg class="jsy-icon jsy-icon--large" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15l3-10h12l3 10v4H3zM3 14h18M6 17h1m3 0h1"/></svg>
+                <svg aria-hidden="true" [jsyIcon]="icons.disk" context="desktop" size="large"></svg>
                 <div>
                   <strong>{{ active.name }}</strong>
                   <div><span class="jsy-status" [class.jsy-status--positive]="status==='Ready' || status==='Connected'">{{ status }}</span></div>

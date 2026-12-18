@@ -1,5 +1,6 @@
-import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyButton, JsyIcon } from "@24vlh/jsy-angular";
 import { JsyWorkspace } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import {
   afterNextRender,
   Component,
@@ -13,11 +14,12 @@ import { LogWorkspaceService } from "./log-workspace.service";
 
 @Component({
   selector: "log-workspace",
-  imports: [JsyButton, JsyWorkspace],
+  imports: [JsyIcon, JsyButton, JsyWorkspace],
   providers: [LogWorkspaceService],
   templateUrl: "./log-workspace.component.html",
 })
 export class LogWorkspace {
+  readonly icons = core;
   private readonly store = inject(LogWorkspaceService);
   readonly listId = signal("coast-logs");
   readonly records = this.store.records;

@@ -1,5 +1,6 @@
-import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyButton, JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
 import { type JsyCodeCopyRequest, JsyCodeFiles } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { Component, computed, input, type OnInit, signal } from "@angular/core";
 import { ExampleFiles } from "./imports";
 
@@ -127,11 +128,12 @@ export class GuideImplementation extends ExampleFiles implements OnInit {
 
 @Component({
   selector: "section[guideExample]",
-  imports: [JsyButton, JsyDialog, GuideImplementation],
+  imports: [JsyIcon, JsyButton, JsyDialog, GuideImplementation],
   templateUrl: "./manual.html",
   host: { class: "jsy-manual__example", "[attr.aria-label]": "heading()" },
 })
 export class GuideExample {
+  readonly icons = core;
   readonly example = input.required<keyof typeof examples>();
   readonly entry = input<string>();
   readonly heading = input.required<string>();

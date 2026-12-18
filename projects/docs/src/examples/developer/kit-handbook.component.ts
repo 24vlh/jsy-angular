@@ -1,6 +1,7 @@
-import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyButton, JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyCodeBlock, JsyDeveloper } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import {
   afterRenderEffect,
   Component,
@@ -14,11 +15,12 @@ import { KitHandbookService, type Page } from "./kit-handbook.service";
 
 @Component({
   selector: "kit-handbook",
-  imports: [JsyButton, JsyDialog, JsyField, JsyFieldControl, JsyDeveloper, JsyCodeBlock],
+  imports: [JsyIcon, JsyButton, JsyDialog, JsyField, JsyFieldControl, JsyDeveloper, JsyCodeBlock],
   providers: [KitHandbookService],
   templateUrl: "./kit-handbook.component.html",
 })
 export class KitHandbook {
+  readonly icons = core;
   readonly kit = inject(KitHandbookService);
   readonly help = signal(false);
   readonly labels = computed(() => ({

@@ -1,4 +1,4 @@
-import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyButton, JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
 import {
   JsyPlayer,
   type JsyPlayerLabels,
@@ -6,6 +6,7 @@ import {
   type JsyProgrammeSelection,
   type JsyQueueLabels,
 } from "@24vlh/jsy-angular/media";
+import core from "@24vlh/jsy-css/icons/core.json";
 import {
   afterNextRender,
   Component,
@@ -19,12 +20,13 @@ import { TidalCinemaService } from "./tidal-cinema.service";
 
 @Component({
   selector: "tidal-cinema",
-  imports: [JsyButton, JsyDialog, JsyPlayer, JsyProgrammeQueue],
+  imports: [JsyIcon, JsyButton, JsyDialog, JsyPlayer, JsyProgrammeQueue],
   providers: [TidalCinemaService],
   templateUrl: "./tidal-cinema.component.html",
   host: { "(window:hashchange)": "followLink()" },
 })
 export class TidalCinema {
+  readonly icons = core;
   readonly studio = inject(TidalCinemaService);
   readonly opened = signal(false);
   private readonly page = inject(DOCUMENT);

@@ -3,7 +3,7 @@
     <header class="jsy-card__header">
       <h3 class="jsy-card__title">{{ saved().title }}</h3>
       <div class="jsy-card__actions">
-        <button jsyButton variant="quiet" type="button" aria-haspopup="dialog" (click)="editing.set(true)"><svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16L17 3Q18 2 19 3L21 5Q22 6 21 7L8 20L3 21Z M15 5L19 9"/></svg> Edit</button>
+        <button jsyButton variant="quiet" type="button" aria-haspopup="dialog" (click)="editing.set(true)"><svg aria-hidden="true" [jsyIcon]="icons.edit" context="saas"></svg> Edit</button>
       </div>
     </header>
     <div class="jsy-card__body">
@@ -12,7 +12,7 @@
         <div><dt>Notes</dt><dd data-notes>{{ saved().notes }}</dd></div>
         <div><dt>Report ID</dt><dd>
           <span class="jsy-facts__value" #identifier>readings-harbour-morning-0600-0800</span>
-          <button jsyButton type="button" (click)="copy(identifier.textContent || '', 'Report ID')"><svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9H21V21H9Z M15 5V3H3V15H5"/></svg> Copy</button>
+          <button jsyButton type="button" (click)="copy(identifier.textContent || '', 'Report ID')"><svg aria-hidden="true" [jsyIcon]="icons.copy" context="saas"></svg> Copy</button>
         </dd></div>
       </dl>
       <small role="status">{{ message() }}</small>

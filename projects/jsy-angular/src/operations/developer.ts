@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import {
   afterRenderEffect,
   Component,
@@ -10,6 +11,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { JsyButton } from "../button";
+import { JsyIcon, type JsyIconData } from "../icon";
 import { developerIndex, type JsyDeveloperView } from "./developer-navigation";
 
 export interface JsyDeveloperLabels {
@@ -21,7 +23,7 @@ export interface JsyDeveloperLabels {
 /** The host supplies the accepted page and owns URLs, history and article content. */
 @Component({
   selector: "jsy-developer",
-  imports: [JsyButton],
+  imports: [JsyIcon, JsyButton],
   template: `
     <div class="jsy-project jsy-developer" [class.jsy-developer--page]="fullPage()">
       <ng-content select="[jsyDeveloperHeader]"/>
@@ -30,7 +32,7 @@ export interface JsyDeveloperLabels {
           <a [href]="view.href" [attr.aria-current]="view.id === selected()?.id ? 'page' : null"
             (click)="navigate($event, view.id)">
             @if (view.icon) {
-              <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="view.icon"/></svg>
+              <svg [jsyIcon]="view.icon" context="workstation"></svg>
             }
             {{ view.label }}
             @if (view.badge) { <span class="jsy-badge jsy-badge--subtle">{{ view.badge }}</span> }
@@ -43,9 +45,7 @@ export interface JsyDeveloperLabels {
             <button type="button" #toggle jsyButton class="jsy-project__toggle"
               [attr.aria-expanded]="expanded()" [attr.aria-controls]="navigationId()"
               (click)="toggleRail()">
-              <svg aria-hidden="true" class="jsy-icon" viewBox="0 0 24 24">
-                <path d="M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4ZM9 4V20"/>
-              </svg>
+              <svg [jsyIcon]="sidebarIcon" context="workstation"></svg>
               {{ labels().browse }}
             </button>
             <div class="jsy-stack" #rail [id]="navigationId()" (keydown.escape)="closeRail($event)"
@@ -60,7 +60,7 @@ export interface JsyDeveloperLabels {
                         <a [href]="link.href" [attr.aria-current]="link.id === activeId() ? group.current ?? 'page' : null"
                           (click)="navigate($event, link.id)">
                           @if (link.icon) {
-                            <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="link.icon"/></svg>
+                            <svg [jsyIcon]="link.icon" context="workstation"></svg>
                           }
                           {{ link.label }}
                         </a>
@@ -80,6 +80,7 @@ export interface JsyDeveloperLabels {
   `,
 })
 export class JsyDeveloper<Id extends string = string> {
+  protected readonly sidebarIcon: JsyIconData = core.sidebar;
   readonly views = input.required<readonly JsyDeveloperView<Id>[]>();
   readonly activeId = input.required<Id>();
   readonly navigationId = input.required<string>();

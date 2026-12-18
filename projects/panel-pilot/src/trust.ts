@@ -1,6 +1,7 @@
-import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyButton, JsyIcon } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyMetric, type JsyMetricSnapshot } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import {
   afterNextRender,
   Component,
@@ -27,10 +28,11 @@ import {
 
 @Component({
   selector: "panel-trust",
-  imports: [JsyButton, JsyField, JsyFieldControl, JsyMetric],
+  imports: [JsyIcon, JsyButton, JsyField, JsyFieldControl, JsyMetric],
   templateUrl: "./trust.html",
 })
 export class RemoteAccess {
+  readonly icons = core;
   readonly gateway = input.required<Report>();
   readonly now = input.required<number>();
   readonly state = model.required<Trust>();

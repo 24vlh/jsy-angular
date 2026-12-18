@@ -49,7 +49,7 @@
     </table>
 
     <h3>Describe a destination</h3>
-    <p>A <code>JsyDeveloperLink&lt;Id&gt;</code> has an <code>id</code>, a visible <code>label</code> and a real <code>href</code>. An optional <code>icon</code> is an SVG path in a 24-unit view box. Supply the actual URL a reader should get when opening the link in another tab.</p>
+    <p>A <code>JsyDeveloperLink&lt;Id&gt;</code> has an <code>id</code>, a visible <code>label</code> and a real <code>href</code>. For an optional <code>icon</code>, pass a <code>JsyIconData</code> entry such as <code>core.folder</code> from <code>@24vlh/jsy-css/icons/core.json</code>. Navigation uses the Workstation class. Supply the actual URL a reader should get when opening the link in another tab.</p>
     <p>A <code>JsyDeveloperView</code> adds optional <code>badge</code> text and <code>groups</code>. Each <code>JsyDeveloperGroup</code> needs a stable <code>id</code> within its view, a <code>label</code> and a <code>links</code> array. Set <code>current</code> to <code>step</code> for ordered instructions. The default is <code>page</code>.</p>
     <p>Keep destination IDs unique across the handbook. A view can repeat its own landing link in one group with a different label and the same URL. Supply new arrays when the structure changes.</p>
     <h3>Place the header and tools</h3>

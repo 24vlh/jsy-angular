@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import {
   Component,
   computed,
@@ -10,6 +11,7 @@ import {
 } from "@angular/core";
 import { JsyButton } from "../button";
 import { JsyField, JsyFieldControl } from "../forms/field";
+import { JsyIcon, type JsyIconData } from "../icon";
 import {
   type JsyLinkCopyRequest,
   type JsyShareDestination,
@@ -37,7 +39,7 @@ type Pending = { readonly kind: "copying" | "sharing" };
 
 @Component({
   selector: "jsy-sharing",
-  imports: [JsyButton, JsyField, JsyFieldControl],
+  imports: [JsyIcon, JsyButton, JsyField, JsyFieldControl],
   host: { class: "jsy-stack", "(focusout)": "restoreFocus($event)" },
   template: `
     @if (destinations().length > 1 || (destinations().length && !destination())) {
@@ -61,18 +63,14 @@ type Pending = { readonly kind: "copying" | "sharing" };
         @if (destination()?.canShare) {
           <button type="button" jsyButton variant="primary" [attr.aria-disabled]="busy() || null"
             (click)="share(address)">
-            <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9"/>
-            </svg>
+            <svg [jsyIcon]="shareIcon" context="social"></svg>
             {{labels().share}}
           </button>
         }
         @if (destination()?.canCopy !== false) {
           <button #copyButton type="button" jsyButton [variant]="destination()?.canShare ? 'default' : 'primary'"
             [attr.aria-disabled]="busy() || null" (click)="copy(address, copyButton)">
-            <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M8 8h13v13H8zM16 8V3H3v13h5"/>
-            </svg>
+            <svg [jsyIcon]="copyIcon" context="social"></svg>
             {{labels().copy}}
           </button>
         }
@@ -84,6 +82,8 @@ type Pending = { readonly kind: "copying" | "sharing" };
   `,
 })
 export class JsySharing {
+  protected readonly copyIcon: JsyIconData = core.copy;
+  protected readonly shareIcon: JsyIconData = core.share;
   readonly resourceId = input.required<string>();
   readonly controlId = input.required<string>();
   readonly destinations = input.required<readonly JsyShareDestination[]>();

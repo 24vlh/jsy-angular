@@ -5,7 +5,7 @@
       [split]="true" variant="primary" [commands]="store.commands()"
       (openChanged)="store.opened($event)" (commandRequested)="store.apply($event)">
       <button jsyButton variant="primary" type="button" (click)="store.apply('all')">Select all</button>
-      <svg triggerIcon class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      <svg aria-hidden="true" triggerIcon [jsyIcon]="icons.chevronDown" context="workstation"></svg>
     </jsy-command-menu>
     <output>{{ store.selected().size }} of {{ store.stations.length }} selected</output>
   </div>

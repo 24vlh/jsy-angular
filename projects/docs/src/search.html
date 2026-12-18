@@ -2,11 +2,11 @@
   [initialFocus]="field" (closeRequested)="dismiss.emit()" (keydown)="navigate($event, field, results)">
   <div class="search-bar">
     <span class="jsy-sr-only" id="search-title">Search guide</span>
-    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <svg aria-hidden="true" [jsyIcon]="icons.search" context="saas"></svg>
     <input #field type="search" autocomplete="off" spellcheck="false" aria-label="Search guide"
       placeholder="Find a page or Angular API" (input)="query.set(field.value); results.scrollTop=0">
     <button type="button" aria-label="Close search" (click)="dismiss.emit()">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      <svg aria-hidden="true" [jsyIcon]="icons.close" context="saas"></svg>
     </button>
   </div>
   <div class="search-options">

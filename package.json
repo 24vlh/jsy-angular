@@ -11,7 +11,7 @@
     "lint": "biome check .",
     "privacy": "node scripts/privacy.mjs",
     "boundaries": "node scripts/boundaries.mjs",
-    "typecheck": "ngc -p tsconfig.json --noEmit",
+    "typecheck": "ngc -p projects/jsy-angular/tsconfig.json --noEmit",
     "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "build": "ng build jsy-angular",
     "verify:package": "node scripts/verify-package.mjs",

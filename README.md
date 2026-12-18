@@ -47,7 +47,7 @@ export class Counter {
 }
 ```
 
-## Use icons from a single set
+## Choose an icon group and visual class
 
 Import `JsyIcon` from the root entry and choose a group from JSY CSS. The drawing is inline, so the control also works offline. This button emits an event for the parent to handle. Import `BackupButton` in the parent and place `<backup-button (requested)="startBackup()" />` inside a `.jsy` container where `startBackup()` is your own handler.
 
@@ -195,6 +195,8 @@ Import `JsyTrend` from the operations entry. Load foundation, button, field, tab
 
 Import `JsyMetric` from the operations entry. Load foundation, data, status and button styles. The [gateway](projects/docs/src/examples/metrics/gateway-monitor.component.html) adds the field, notice, toast and dialog styles for its controls. The [service](projects/docs/src/examples/metrics/gateway-monitor.service.ts) handles the simulated clock, per-source reports, failed requests and replies arriving out of order. See [port counters](projects/docs/src/examples/metrics/port-counters.component.ts) for passive measurements.
 
+For a navigation icon, assign the complete group entry to `JsyDeveloperLink.icon`, for example `icon: core.terminal` after importing `core` from `@24vlh/jsy-css/icons/core.json`. The Workstation class draws both paths. Omit `icon` for text-only links.
+
 Import `JsyDeveloper` and `JsyCodeBlock` from the operations entry. Load `@24vlh/jsy-css/developer.css` on its own or use the existing `all.css`. The [handbook](projects/docs/src/examples/developer/kit-handbook.component.html) supplies the header and content. Its [service](projects/docs/src/examples/developer/kit-handbook.service.ts) accepts destination IDs and owns the draft. The [command example](projects/docs/src/examples/developer/command-sample.component.ts) handles a copy request and reports clipboard failure.
 
 Import `JsyCodeFiles` from the operations entry. Load foundation, icon, button, tabs and code styles. The [JSON and TypeScript pair](projects/docs/src/examples/code/sample-pair.component.ts) writes the original text to the clipboard. The [badge example](projects/docs/src/examples/code/badge-source.component.html) adds the choice style and a [service](projects/docs/src/examples/code/badge-source.service.ts) to change versions and delay replies.
@@ -207,7 +209,7 @@ The [report editor template](projects/docs/src/examples/dialogs/report-editor.co
 
 ## Verify and develop
 
-After installing tools and preparing the CSS archive, run
+Run `pnpm css` after installing the tools. It verifies the pinned archive and prepares its Core icon data for type checking. The built controls import icons from the CSS peer in the consuming application. Then run
 
 ```sh
 pnpm exec playwright install --only-shell chromium

@@ -1,9 +1,11 @@
-/** A stable application ID and its native destination. Icons are paths in a 24-unit view box. */
+import type { JsyIconData } from "../icon";
+
+/** A stable application ID, its destination and an optional icon from a CSS group. */
 export interface JsyDeveloperLink<Id extends string = string> {
   readonly id: Id;
   readonly label: string;
   readonly href: string;
-  readonly icon?: string;
+  readonly icon?: JsyIconData;
 }
 
 export interface JsyDeveloperGroup<Id extends string = string> {

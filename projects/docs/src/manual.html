@@ -2,9 +2,7 @@
   <h2>{{heading()}}</h2>
   <button jsyButton variant="quiet" type="button" aria-haspopup="dialog"
     [attr.aria-label]="'Code for ' + heading()" (click)="opened.set(true)">
-    <svg aria-hidden="true" class="jsy-icon" viewBox="0 0 24 24">
-      <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/>
-    </svg>
+    <svg aria-hidden="true" [jsyIcon]="icons.code" context="workstation"></svg>
     Code
   </button>
 </div>

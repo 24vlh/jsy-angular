@@ -1,10 +1,11 @@
-import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyButton, JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import {
   JsyReview,
   type JsyReviewLabels,
   type JsyReviewSnapshot,
 } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import {
   afterNextRender,
   Component,
@@ -51,10 +52,11 @@ function labels(name: string): JsyReviewLabels {
 
 @Component({
   selector: "panel-account",
-  imports: [JsyButton, JsyDialog, JsyField, JsyFieldControl, JsyReview],
+  imports: [JsyIcon, JsyButton, JsyDialog, JsyField, JsyFieldControl, JsyReview],
   templateUrl: "./account.html",
 })
 export class Account {
+  readonly icons = core;
   readonly now = input.required<number>();
   readonly servicesAvailable = input.required<boolean>();
   readonly signOut = output<void>();

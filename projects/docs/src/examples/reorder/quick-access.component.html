@@ -11,7 +11,7 @@
       @for (id of order().orderedIds; track id) {
         <li>
           <a class="jsy-launcher__link" href="/{{id}}">
-            <span class="jsy-launcher__symbol"><svg class="jsy-icon jsy-icon--large" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="tool(id).icon"/></svg></span>
+            <span class="jsy-launcher__symbol"><svg aria-hidden="true" [jsyIcon]="icons[tool(id).icon]" context="desktop" size="large"></svg></span>
             <span><strong>{{tool(id).label}}</strong><small>{{tool(id).detail}}</small></span>
           </a>
         </li>

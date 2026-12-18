@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import {
   afterRenderEffect,
   Component,
@@ -15,6 +16,7 @@ import {
 } from "@angular/core";
 import { JsyButton } from "../button";
 import { type JsyCloseReason, JsyDialog } from "../dialog";
+import { JsyIcon, type JsyIconData } from "../icon";
 import {
   imageIndex,
   imageOffset,
@@ -45,7 +47,7 @@ interface Gesture {
 
 @Component({
   selector: "jsy-image-viewer",
-  imports: [JsyButton, JsyDialog],
+  imports: [JsyIcon, JsyButton, JsyDialog],
   template: `
     <ng-content/>
     @let words = labels();
@@ -58,11 +60,11 @@ interface Gesture {
         @if (items().length > 1) {
           <button jsyButton class="jsy-button--icon" type="button" [attr.aria-label]="words.previous"
             [attr.aria-disabled]="index() <= 0" (click)="show(index() - 1)">
-            <svg class="jsy-icon jsy-viewer__arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+            <svg class="jsy-viewer__arrow" [jsyIcon]="arrowLeftIcon" context="website"></svg>
           </button>
           <button jsyButton class="jsy-button--icon" type="button" [attr.aria-label]="words.next"
             [attr.aria-disabled]="index() >= items().length - 1" (click)="show(index() + 1)">
-            <svg class="jsy-icon jsy-viewer__arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+            <svg class="jsy-viewer__arrow" [jsyIcon]="arrowRightIcon" context="website"></svg>
           </button>
         }
         <output class="jsy-viewer__position" aria-atomic="true" dir="auto">
@@ -71,15 +73,12 @@ interface Gesture {
         @if (zoomAllowed()) {
           <button jsyButton class="jsy-button--icon" type="button" [attr.aria-label]="zoomName()"
             [title]="zoomName()" [attr.aria-disabled]="state() !== 'ready'" (click)="zoom()">
-            <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24">
-              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/>
-              @if (!detail()) { <path d="M10 7v6"/> }
-            </svg>
+            <svg [jsyIcon]="detail() ? zoomOutIcon : zoomInIcon" context="website"></svg>
           </button>
         }
         <button #dismiss jsyButton class="jsy-button--icon" type="button" [attr.aria-label]="words.close"
           [title]="words.close" (click)="modal.requestClose()">
-          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
+          <svg [jsyIcon]="closeIcon" context="website"></svg>
         </button>
       </div>
       <figure class="jsy-figure jsy-dialog__body">
@@ -112,6 +111,11 @@ interface Gesture {
   `,
 })
 export class JsyImageViewer {
+  protected readonly arrowLeftIcon: JsyIconData = core.arrowLeft;
+  protected readonly arrowRightIcon: JsyIconData = core.arrowRight;
+  protected readonly closeIcon: JsyIconData = core.close;
+  protected readonly zoomInIcon: JsyIconData = core.zoomIn;
+  protected readonly zoomOutIcon: JsyIconData = core.zoomOut;
   readonly items = input.required<readonly JsyImageItem[]>();
   readonly labels = input.required<JsyImageLabels>();
   readonly titleId = input.required<string>();

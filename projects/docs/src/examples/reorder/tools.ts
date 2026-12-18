@@ -10,27 +10,27 @@ const tools = [
     id: "workspace",
     label: "Workspace",
     detail: "Inspect a reading",
-    icon: "M3 4h18v16H3zM11 4v16M7 10l-2 2 2 2m9-4 2 2-2 2",
+    icon: "sidebar",
   },
   {
     id: "records",
     label: "Readings",
     detail: "Sort and filter stations",
-    icon: "M3 4h18v16H3zM3 9h18M3 14h9M10 9v11M16 12v5m-2-2 2 2 2-2",
+    icon: "grid",
   },
   {
     id: "files",
     label: "Files",
     detail: "Choose attachments",
-    icon: "M2 7V5a1 1 0 0 1 1-1h6l2 2h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7ZM2 9h20M12 17v-5m-2 2 2-2 2 2",
+    icon: "folderUpload",
   },
   {
     id: "start",
     label: "Guide",
     detail: "Get started",
-    icon: "M4 3h12l4 4v14H4zM15 3v6h5M8 13h8M8 17h5",
+    icon: "file",
   },
-];
+] as const;
 
 export function tool(id: string) {
   const match = tools.find((item) => item.id === id);

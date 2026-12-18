@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import {
   afterNextRender,
   afterRenderEffect,
@@ -15,6 +16,7 @@ import {
   type WritableSignal,
 } from "@angular/core";
 import { JsyButton } from "../button";
+import { JsyIcon, type JsyIconData } from "../icon";
 import {
   captionUrl,
   clock,
@@ -39,7 +41,7 @@ interface Load extends Edition {
 
 @Component({
   selector: "jsy-player",
-  imports: [JsyButton],
+  imports: [JsyIcon, JsyButton],
   template: `
     @let words = labels();
     @let state = playbackState();
@@ -68,7 +70,7 @@ interface Load extends Edition {
           <button #poster type="button" class="jsy-poster" [attr.aria-label]="words.enable" (click)="playRequested.emit(film.id); focus()">
             @if (film.poster) { <img [src]="film.poster" alt=""/> }
             <span class="jsy-poster__play">
-              <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg>
+              <svg [jsyIcon]="playIcon" context="website"></svg>
             </span>
             <span class="jsy-poster__duration" dir="ltr">{{clock(film.duration)}}</span>
           </button>
@@ -112,6 +114,7 @@ interface Load extends Edition {
   `,
 })
 export class JsyPlayer {
+  protected readonly playIcon: JsyIconData = core.play;
   readonly source = input.required<JsyVideoSource | null>();
   readonly labels = input.required<JsyPlayerLabels>();
   readonly titleId = input.required<string>();

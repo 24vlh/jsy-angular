@@ -2,12 +2,12 @@
   navigationId="kit-index" (navigationRequested)="kit.go($event)">
   <header jsyDeveloperHeader class="jsy-project__header">
     <div class="jsy-cluster">
-      <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/></svg>
+      <svg aria-hidden="true" [jsyIcon]="icons.code" context="workstation"></svg>
       <span>Tide lab</span><span aria-hidden="true">/</span><strong>gauge-kit</strong>
       <span class="jsy-badge jsy-badge--outlined">v2.0</span>
     </div>
     <button jsyButton variant="quiet" type="button" aria-haspopup="dialog" (click)="help.set(true)">
-      <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01"/></svg>
+      <svg aria-hidden="true" [jsyIcon]="icons.help" context="workstation"></svg>
       Help
     </button>
   </header>
@@ -37,14 +37,14 @@
       <p>Record water levels at Basin and Pier. Set up a new kit or check how an existing kit takes readings.</p>
       <nav class="jsy-developer__tasks" aria-label="Gauge kit tasks">
         <a href="{{kit.href('setup')}}" (click)="kit.go('setup', $event)">
-          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 6a5 5 0 0 0-5 7L2 19l3 3 6-6a5 5 0 0 0 7-5l-3 3-4-4z"/></svg>
+          <svg aria-hidden="true" [jsyIcon]="icons.maintenance" context="workstation"></svg>
           <span><strong>Set up a kit</strong><small>Import a plan or enter the details in four steps.</small></span>
-          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          <svg aria-hidden="true" [jsyIcon]="icons.arrowRight" context="workstation"></svg>
         </a>
         <a href="{{kit.href('files')}}" (click)="kit.go('files', $event)">
-          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 11h18"/></svg>
+          <svg aria-hidden="true" [jsyIcon]="icons.folder" context="workstation"></svg>
           <span><strong>Explore the project files</strong><small>Inspect station names, units and the recording interval.</small></span>
-          <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          <svg aria-hidden="true" [jsyIcon]="icons.arrowRight" context="workstation"></svg>
         </a>
       </nav>
       <h4 class="jsy-developer__subtitle">Check the sensor inputs</h4>

@@ -4,7 +4,7 @@
     browseLabel="Browse stations" clearLabel="Clear choice" loadingLabel="Finding stations…"
     [selected]="store.selected()" [results]="store.results()" (queryChanged)="store.find($event)"
     (selectionRequested)="store.accept($event)" (cleared)="store.selected.set(null)">
-    <svg browseIcon class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    <svg aria-hidden="true" browseIcon [jsyIcon]="icons.chevronDown" context="saas"></svg>
     <button jsyButton type="button" (click)="picker.close(); store.selected.set(store.stations[0])">Restore station</button>
   </jsy-search-select>
   <input type="hidden" name="station" [value]="store.selected()?.id ?? ''">

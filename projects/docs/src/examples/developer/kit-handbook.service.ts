@@ -1,4 +1,6 @@
+import type { JsyIconData } from "@24vlh/jsy-angular";
 import type { JsyDeveloperLink, JsyDeveloperView } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { Location } from "@angular/common";
 import { computed, DestroyRef, Injectable, inject, signal } from "@angular/core";
 
@@ -131,29 +133,25 @@ export class KitHandbookService {
   });
   readonly views = computed<readonly JsyDeveloperView<Page>[]>(() => [
     {
-      ...this.link("overview", "Handbook", "M8 6h12M8 12h12M8 18h12M3 6h1M3 12h1M3 18h1"),
+      ...this.link("overview", "Handbook", core.contents),
       groups: [
         {
           id: "chapters",
           label: "Getting started",
           links: [
-            this.link("overview", "Overview", "M9 5H5v17h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4"),
-            this.link("intervals", "Sampling intervals", "M1 13H6L10 3L15 21L18 13H23"),
-            this.link(
-              "troubleshooting",
-              "Troubleshooting",
-              "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01",
-            ),
+            this.link("overview", "Overview", core.report),
+            this.link("intervals", "Sampling intervals", core.activity),
+            this.link("troubleshooting", "Troubleshooting", core.help),
           ],
         },
       ],
     },
     {
-      ...this.link("setup", "Setup", "M13 6a5 5 0 0 0-5 7L2 19l3 3 6-6a5 5 0 0 0 7-5l-3 3-4-4z"),
+      ...this.link("setup", "Setup", core.maintenance),
       groups: [{ id: "steps", label: "Kit setup", current: "step", links: this.steps() }],
     },
     {
-      ...this.link("files", "Files", "M3 5h7l2 3h9v12H3zM3 11h18"),
+      ...this.link("files", "Files", core.folder),
       groups: [
         {
           id: "config",
@@ -166,11 +164,11 @@ export class KitHandbookService {
       ],
     },
     {
-      ...this.link("changes", "Changes", "M8 3h8l4 4v12H8zM15 3v5h5M4 6v16h12M11 12h6m-6 4h4"),
+      ...this.link("changes", "Changes", core.revision),
       badge: "2",
     },
     {
-      ...this.link("tools", "Tools", "M2 4h20v16H2zM6 9l3 3-3 3m6 0h5"),
+      ...this.link("tools", "Tools", core.terminal),
       groups: [
         {
           id: "reference",
@@ -219,7 +217,7 @@ export class KitHandbookService {
     return `${this.location.path() || "/"}#kit-${id}`;
   }
 
-  private link(id: Page, label: string, icon?: string): JsyDeveloperLink<Page> {
+  private link(id: Page, label: string, icon?: JsyIconData): JsyDeveloperLink<Page> {
     return { id, label, href: this.href(id), icon };
   }
 

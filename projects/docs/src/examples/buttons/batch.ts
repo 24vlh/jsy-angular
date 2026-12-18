@@ -19,7 +19,7 @@ import { Component, signal } from "@angular/core";
         }
       }
       <div class="jsy-cluster">
-        <button jsyButton type="button" variant="negative"
+        <button jsyButton type="button" variant="primary"
           [disabled]="!selected().length" (click)="archive()">
           <svg [jsyIcon]="icons.archive"></svg>
           Archive selected ({{selected().length}})

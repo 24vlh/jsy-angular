@@ -1,20 +1,22 @@
-import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyButton, JsyIcon } from "@24vlh/jsy-angular";
 import {
   type JsyOrderProposal,
   JsyReorder,
   type JsyReorderLabels,
 } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { Component, inject, signal } from "@angular/core";
 import { QuickAccessService } from "./quick-access.service";
 import { labels, tool } from "./tools";
 
 @Component({
   selector: "quick-access",
-  imports: [JsyButton, JsyReorder],
+  imports: [JsyIcon, JsyButton, JsyReorder],
   providers: [QuickAccessService],
   templateUrl: "./quick-access.component.html",
 })
 export class QuickAccess {
+  readonly icons = core;
   readonly tool = tool;
   readonly labels: JsyReorderLabels = labels;
   private readonly access = inject(QuickAccessService);

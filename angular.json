@@ -15,7 +15,7 @@
         "build": {
           "builder": "@angular/build:library",
           "options": {
-            "tsConfig": "tsconfig.json",
+            "tsConfig": "projects/jsy-angular/tsconfig.json",
             "outputPath": "dist/jsy-angular",
             "compilationMode": "partial",
             "progress": false

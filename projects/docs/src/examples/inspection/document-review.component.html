@@ -9,9 +9,7 @@
   <jsy-inspection idPrefix="signature-review" [labels]="labels" [snapshot]="desk.snapshot()"
     (recheckRequested)="desk.check($event)" (cancelRequested)="desk.cancel($event)"
     (findingRequested)="desk.closePreview()" (previewRequested)="desk.preview($event)">
-    <svg jsyInspectionIcon class="jsy-icon jsy-icon--large" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 10V2h10l4 4v4M15 2v5h4M5 21h14M3 18v-6h2a1.5 1.5 0 0 1 0 3H3m6 3v-6h1a3 3 0 0 1 0 6H9m7 0v-6h5m-5 3h4"/>
-    </svg>
+    <svg aria-hidden="true" jsyInspectionIcon [jsyIcon]="icons.pdf" context="workstation" size="large"></svg>
   </jsy-inspection>
   @if (desk.held()) {
     <div><button jsyButton type="button" (click)="desk.release(); notice.focus()">Release held reply</button></div>

@@ -1,4 +1,5 @@
-import { JsySurface } from "@24vlh/jsy-angular";
+import { JsyIcon, JsySurface } from "@24vlh/jsy-angular";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { ViewportScroller } from "@angular/common";
 import {
   afterNextRender,
@@ -36,7 +37,7 @@ const routes: Routes = [
 
 @Component({
   selector: "guide-app",
-  imports: [RouterLink, RouterOutlet, Display, GuideSearch, JsySurface],
+  imports: [JsyIcon, RouterLink, RouterOutlet, Display, GuideSearch, JsySurface],
   templateUrl: "./app.html",
   host: {
     "(document:keydown)": "shortcut($event)",
@@ -45,6 +46,7 @@ const routes: Routes = [
   },
 })
 class Guide {
+  readonly icons = core;
   readonly display = new Preferences();
   readonly sections = sections;
   readonly panel = signal<"display" | "navigation" | null>(null);

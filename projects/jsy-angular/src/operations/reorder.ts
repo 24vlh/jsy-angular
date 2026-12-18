@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import {
   afterRenderEffect,
   Component,
@@ -14,6 +15,7 @@ import {
   viewChildren,
 } from "@angular/core";
 import { JsyButton } from "../button";
+import { JsyIcon, type JsyIconData } from "../icon";
 import {
   type JsyMoveRequest,
   type JsyOrderProposal,
@@ -45,7 +47,7 @@ interface Drag {
 /** Reordering edits a local draft. Only the host can replace the accepted order. */
 @Component({
   selector: "jsy-reorder",
-  imports: [JsyButton],
+  imports: [JsyIcon, JsyButton],
   host: { class: "jsy-stack", "(keydown.escape)": "escape($event)", "(focusout)": "leave($event)" },
   template: `
     @if (mode() === "view") {
@@ -68,18 +70,18 @@ interface Drag {
                     (pointermove)="preview($event)"
                     (pointerup)="finish($event)" (pointercancel)="stop($event)"
                     (lostpointercapture)="stop($event)">
-                    <svg class="jsy-icon" viewBox="0 0 24 24"><path d="M9 6h.25m5.75 0h.25M9 12h.25m5.75 0h.25M9 18h.25m5.75 0h.25" stroke-width="3"/></svg>
+                    <svg [jsyIcon]="dragHandleIcon" context="saas"></svg>
                   </span>
                 }
                 <button jsyButton type="button" class="jsy-button--icon" data-move="up"
                   [attr.aria-label]="labels().move(id, 'up')" [disabled]="moves.up === undefined"
                   (focus)="remember(id, i, 'up')" (click)="step(id, 'up')">
-                  <svg class="jsy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+                  <svg [jsyIcon]="arrowUpIcon" context="saas"></svg>
                 </button>
                 <button jsyButton type="button" class="jsy-button--icon" data-move="down"
                   [attr.aria-label]="labels().move(id, 'down')" [disabled]="moves.down === undefined"
                   (focus)="remember(id, i, 'down')" (click)="step(id, 'down')">
-                  <svg class="jsy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+                  <svg [jsyIcon]="arrowDownIcon" context="saas"></svg>
                 </button>
               </div>
             } @else {
@@ -98,6 +100,9 @@ interface Drag {
   `,
 })
 export class JsyReorder {
+  protected readonly arrowDownIcon: JsyIconData = core.arrowDown;
+  protected readonly arrowUpIcon: JsyIconData = core.arrowUp;
+  protected readonly dragHandleIcon: JsyIconData = core.dragHandle;
   readonly snapshot = input.required<JsyOrderSnapshot>();
   readonly mode = input.required<"view" | "arrange">();
   readonly labels = input.required<JsyReorderLabels>();

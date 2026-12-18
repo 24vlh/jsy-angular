@@ -3,7 +3,7 @@
     aria-label="Watch the midday crest at 0:07" (click)="launch($event)">
     <img src="films/outer-pier.png" alt=""/>
     <span class="jsy-poster__play">
-      <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg>
+      <svg aria-hidden="true" [jsyIcon]="icons.play" context="website"></svg>
     </span>
     <span class="jsy-poster__duration" dir="ltr">0:14</span>
   </a>

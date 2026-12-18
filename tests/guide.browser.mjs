@@ -131,12 +131,41 @@ async function fits(page) {
   );
 }
 
+const drawings = new Map();
+for (const group of ["core", "desktop", "saas", "website", "social"]) {
+  const icons = JSON.parse(
+    await readFile(`projects/docs/node_modules/@24vlh/jsy-css/icons/${group}.json`, "utf8"),
+  );
+  for (const { d, surface } of Object.values(icons)) drawings.set(d, surface);
+}
+
+async function checkGuideIcons(page) {
+  // Charts, illustrations and the guide logo are not control icons.
+  const rendered = await page
+    .locator('svg[viewBox="0 0 24 24"]:not(.brand svg)')
+    .evaluateAll((nodes) =>
+      nodes.map((svg) => [
+        svg.querySelector("path:first-child")?.getAttribute("d"),
+        svg.querySelector("path.jsy-icon__surface")?.getAttribute("d"),
+        [...svg.classList].filter((name) =>
+          /^jsy-icon--(desktop|saas|website|workstation|social)$/.test(name),
+        ).length,
+      ]),
+    );
+  for (const [d, surface, contexts] of rendered) {
+    assert.ok(drawings.has(d), `Unrecognised icon in ${page.url()}: ${d}`);
+    assert.equal(surface, drawings.get(d), page.url());
+    assert.equal(contexts, 1, page.url());
+  }
+}
+
 async function visit(page, path, title) {
   await page.goto(`${origin}/${path}`);
   await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
   assert.equal(await page.title(), `${title} · JSY Angular`);
   assert.equal(page.url(), `${origin}/${path || "start"}`);
   await fits(page);
+  await checkGuideIcons(page);
 }
 
 async function styles(locator) {
@@ -1114,6 +1143,7 @@ async function manualInteractions(page, path) {
     await copies.getByText("1 of 5").waitFor();
     assert.ok(await button(copies, "Reset").isDisabled());
     const drafts = page.locator("archive-drafts");
+    assert.equal(await drafts.locator(".jsy-button--negative").count(), 0);
     const icons = JSON.parse(
       await readFile("projects/docs/node_modules/@24vlh/jsy-css/icons/desktop.json", "utf8"),
     );

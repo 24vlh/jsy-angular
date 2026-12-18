@@ -7,7 +7,7 @@
     <div class="jsy-cluster">
       <button jsyButton type="button" (click)="leave.emit()">Overview</button>
       <button jsyButton type="button" (click)="refresh.emit()">
-        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+        <svg aria-hidden="true" [jsyIcon]="icons.retry" context="workstation"></svg>
         Refresh gateway
       </button>
     </div>

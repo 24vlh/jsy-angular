@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterRenderEffect,
@@ -15,6 +16,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { JsyButton } from "../button";
+import { JsyIcon, type JsyIconData } from "../icon";
 import { carouselIds, carouselWindow, type JsyCarouselEdge, type JsyCarouselRange } from "./range";
 
 export interface JsyCarouselLabels {
@@ -33,7 +35,7 @@ export class JsyCarouselItem {
 /** A list of independent destinations. The application supplies every card and its stable key. */
 @Component({
   selector: "section[jsyCarousel]",
-  imports: [JsyButton, NgTemplateOutlet],
+  imports: [JsyIcon, JsyButton, NgTemplateOutlet],
   host: { class: "jsy-carousel" },
   template: `
     <header class="jsy-carousel__header">
@@ -43,18 +45,14 @@ export class JsyCarouselItem {
         <button jsyButton type="button" [class.jsy-button--icon]="!loadBefore()"
           [attr.aria-label]="loadBefore() || labels().previous" [attr.aria-controls]="trackId()"
           [attr.aria-disabled]="!canMove('before')" (click)="move('before')">
-          <svg aria-hidden="true" class="jsy-icon jsy-carousel__arrow" viewBox="0 0 24 24">
-            <path d="M20 12H4m7-7-7 7 7 7"/>
-          </svg>
+          <svg class="jsy-carousel__arrow" [jsyIcon]="arrowLeftIcon" context="website"></svg>
           {{loadBefore()}}
         </button>
         <button jsyButton type="button" [class.jsy-button--icon]="!loadAfter()"
           [attr.aria-label]="loadAfter() || labels().next" [attr.aria-controls]="trackId()"
           [attr.aria-disabled]="!canMove('after')" (click)="move('after')">
           {{loadAfter()}}
-          <svg aria-hidden="true" class="jsy-icon jsy-carousel__arrow" viewBox="0 0 24 24">
-            <path d="M4 12h16m-7-7 7 7-7 7"/>
-          </svg>
+          <svg class="jsy-carousel__arrow" [jsyIcon]="arrowRightIcon" context="website"></svg>
         </button>
       </div>
     </header>
@@ -67,6 +65,8 @@ export class JsyCarouselItem {
   `,
 })
 export class JsyCarousel {
+  protected readonly arrowLeftIcon: JsyIconData = core.arrowLeft;
+  protected readonly arrowRightIcon: JsyIconData = core.arrowRight;
   readonly labels = input.required<JsyCarouselLabels>();
   readonly trackId = input.required<string>();
   readonly activeId = input<string | null>(null);

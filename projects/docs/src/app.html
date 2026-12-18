@@ -10,17 +10,17 @@
     <aside #sidebar class="sidebar" id="navigation" aria-label="Guide catalogue" [class.shown]="panel()==='navigation'">
       <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
       <a class="guide-all" routerLink="/start" fragment="catalogue" (click)="panel.set(null)">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All pages
+        <svg aria-hidden="true" [jsyIcon]="icons.launcher" context="saas"></svg>All pages
       </a>
       <nav aria-label="Angular documentation">
         @for (section of sections; track section.id) {
           <details>
-            <summary>{{section.label}}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <summary>{{section.label}}<svg aria-hidden="true" [jsyIcon]="icons.chevronDown" context="saas"></svg></summary>
             @for (page of section.pages; track page.path) {
               <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
               <a [routerLink]="'/'+page.path" [attr.aria-current]="page.path===route.current.path ? 'page' : null"
                 (click)="panel.set(null)">
-                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="page.icon"/></svg>{{page.label}}
+                <svg aria-hidden="true" [jsyIcon]="page.icon" context="saas"></svg>{{page.label}}
               </a>
             }
           </details>
@@ -40,14 +40,14 @@
             <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
             <a [routerLink]="'/'+previous.path" title="Previous · {{previous.label}}">
               <span class="jsy-sr-only">Previous · {{previous.label}}</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              <svg aria-hidden="true" [jsyIcon]="icons.arrowLeft" context="saas"></svg>
             </a>
           }
           @if (route.next; as next) {
             <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
             <a [routerLink]="'/'+next.path" title="Next · {{next.label}}">
               <span class="jsy-sr-only">Next · {{next.label}}</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+              <svg aria-hidden="true" [jsyIcon]="icons.arrowRight" context="saas"></svg>
             </a>
           }
         </div>

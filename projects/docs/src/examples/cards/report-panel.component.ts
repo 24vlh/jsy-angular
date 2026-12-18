@@ -1,15 +1,17 @@
-import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyButton, JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { Component, inject, signal } from "@angular/core";
 import { ReportPanelService } from "./report-panel.service";
 
 @Component({
   selector: "report-panel",
-  imports: [JsyButton, JsyDialog, JsyField, JsyFieldControl],
+  imports: [JsyIcon, JsyButton, JsyDialog, JsyField, JsyFieldControl],
   providers: [ReportPanelService],
   templateUrl: "./report-panel.component.html",
 })
 export class ReportPanel {
+  readonly icons = core;
   private readonly store = inject(ReportPanelService);
   readonly saved = this.store.saved;
   readonly editing = signal(false);

@@ -1,3 +1,4 @@
+import core from "@24vlh/jsy-css/icons/core.json" with { type: "json" };
 import {
   Component,
   computed,
@@ -8,6 +9,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { JsyButton } from "../button";
+import { JsyIcon, type JsyIconData } from "../icon";
 import { highlight } from "./code-state";
 
 export interface JsyCodeLabels {
@@ -19,7 +21,7 @@ export interface JsyCodeLabels {
 /** Render text literally. The host chooses how to handle a copy request. */
 @Component({
   selector: "jsy-code-block",
-  imports: [JsyButton],
+  imports: [JsyIcon, JsyButton],
   template: `
     <figure class="jsy-code">
       <figcaption class="jsy-code__header">
@@ -30,9 +32,7 @@ export interface JsyCodeLabels {
           </button>
           <button #copyButton type="button" jsyButton (click)="copyRequested.emit(source())"
             [attr.aria-label]="labels().copyName?.(caption()) ?? null" [disabled]="!copyAllowed() || !source()">
-            <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M8 8h13v13H8zM16 8V3H3v13h5"/>
-            </svg>
+            <svg [jsyIcon]="copyIcon" context="workstation"></svg>
             {{ labels().copy }}
           </button>
           <output>{{ message() }}</output>
@@ -48,6 +48,7 @@ export interface JsyCodeLabels {
   `,
 })
 export class JsyCodeBlock {
+  protected readonly copyIcon: JsyIconData = core.copy;
   readonly source = input.required<string>();
   readonly caption = input.required<string>();
   readonly labels = input.required<JsyCodeLabels>();

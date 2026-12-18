@@ -1,10 +1,12 @@
-import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyButton, JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
 import {
   JsyLiveLog,
   type JsyLogSnapshot,
   JsyMetric,
   JsyReview,
 } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
+import social from "@24vlh/jsy-css/icons/social.json";
 import {
   afterNextRender,
   Component,
@@ -71,6 +73,7 @@ const key = "gateway-simulation-v1";
   selector: "panel-workspace",
   providers: [SessionList],
   imports: [
+    JsyIcon,
     Account,
     ClientProfile,
     RemoteAccess,
@@ -83,6 +86,8 @@ const key = "gateway-simulation-v1";
   templateUrl: "./app.html",
 })
 export class PanelApp {
+  readonly icons = core;
+  readonly social = social;
   protected readonly sessionList = inject(SessionList);
   readonly signedOut = output<void>();
   protected readonly accountOpen = signal(false);

@@ -123,7 +123,8 @@ const dependencies = {
 };
 
 const declarations = {
-  inspection: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+  inspection: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl, JsyFileChooser } from "@24vlh/jsy-angular/forms";
 import {
   JsyInspection,
@@ -149,7 +150,8 @@ import {
   reading: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyReading, type JsyReadingLabels, JsyReadingSection } from "@24vlh/jsy-angular/content";
 import type { JsyPlaceRequest, JsyReadRequest } from "@24vlh/jsy-angular/content";`,
-  queue: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+  queue: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import {
  JsyPlayer, JsyProgrammeQueue, type JsyPlayerLabels, type JsyProgrammeEntry,
  type JsyProgrammeSelection, type JsyQueueLabels, type JsyQueueRequest, type JsyVideoSource
@@ -180,7 +182,8 @@ import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
   code: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyCodeFiles } from "@24vlh/jsy-angular/operations";
 import type { JsyCodeCopyRequest, JsyCodeFile } from "@24vlh/jsy-angular/operations";`,
-  developer: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+  developer: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, type JsyIconData, JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyCodeBlock, JsyDeveloper } from "@24vlh/jsy-angular/operations";
 import type { JsyDeveloperLink, JsyDeveloperView } from "@24vlh/jsy-angular/operations";`,
@@ -195,7 +198,8 @@ import {
   type JsyLogSnapshot,
 } from "@24vlh/jsy-angular/operations";`,
   buttons: `import { JsyButton } from "@24vlh/jsy-angular";`,
-  cards: `import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+  cards: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton, JsyDialog } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
   "date-time": `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyDateTime, type JsyDateTimeParts } from "@24vlh/jsy-angular/forms";`,
@@ -209,7 +213,8 @@ import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
 } from "@24vlh/jsy-angular";`,
   fields: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";`,
-  files: `import { JsyButton } from "@24vlh/jsy-angular";
+  files: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton } from "@24vlh/jsy-angular";
 import { JsyFileChooser } from "@24vlh/jsy-angular/forms";`,
   "guided-forms": `import { JsyButton } from "@24vlh/jsy-angular";
 import {
@@ -219,7 +224,8 @@ import {
   JsyGuidedForm,
   type JsyReviewRequest,
 } from "@24vlh/jsy-angular/forms";`,
-  menus: `import { JsyButton, JsyCommandMenu, type JsyCommand } from "@24vlh/jsy-angular";`,
+  menus: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton, JsyCommandMenu, type JsyCommand } from "@24vlh/jsy-angular";`,
   notifications: `import { JsyAnnouncements, JsyButton, type JsyAnnouncement } from "@24vlh/jsy-angular";`,
   batch: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
@@ -262,7 +268,8 @@ import {
   records: `import { JsyButton } from "@24vlh/jsy-angular";
 import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyResultWindow, JsySort } from "@24vlh/jsy-angular/operations";`,
-  reorder: `import { JsyButton } from "@24vlh/jsy-angular";
+  reorder: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton } from "@24vlh/jsy-angular";
 import {
   type JsyOrderProposal,
   JsyReorder,
@@ -271,7 +278,8 @@ import {
 } from "@24vlh/jsy-angular/operations";`,
   review: `import { JsyField, JsyFieldControl } from "@24vlh/jsy-angular/forms";
 import { JsyReview } from "@24vlh/jsy-angular/operations";`,
-  "searchable-selection": `import { JsyButton } from "@24vlh/jsy-angular";
+  "searchable-selection": `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton } from "@24vlh/jsy-angular";
 import {
   JsySearchSelect,
   type JsySearchChoice,
@@ -280,7 +288,8 @@ import {
   type JsySearchResults,
 } from "@24vlh/jsy-angular/forms";`,
   tabs: `import { JsyButton, JsyTabs, type JsyTab } from "@24vlh/jsy-angular";`,
-  workspace: `import { JsyButton } from "@24vlh/jsy-angular";
+  workspace: `import core from "@24vlh/jsy-css/icons/core.json";
+import { JsyIcon, JsyButton } from "@24vlh/jsy-angular";
 import { JsyWorkspace } from "@24vlh/jsy-angular/operations";`,
 } satisfies Record<Example, string>;
 

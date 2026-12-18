@@ -1,16 +1,15 @@
-import { JsyButton } from "@24vlh/jsy-angular";
+import { JsyButton, JsyIcon } from "@24vlh/jsy-angular";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { Component, signal } from "@angular/core";
 
 @Component({
   selector: "pin-panel",
-  imports: [JsyButton],
+  imports: [JsyIcon, JsyButton],
   template: `
     <div class="jsy-cluster">
       <button jsyButton type="button" variant="ink"
         [attr.aria-pressed]="pinned()" (click)="toggle()">
-        <svg class="jsy-icon" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M7 3h10l-2 2v5l4 4v1H5v-1l4-4V5ZM12 15v6"/>
-        </svg>
+        <svg [jsyIcon]="icons.pin" context="saas"></svg>
         Pin panel
       </button>
       <output>{{ pinned() ? "Pinned to dashboard" : "Unpinned" }}</output>
@@ -18,6 +17,7 @@ import { Component, signal } from "@angular/core";
   `,
 })
 export class PinPanel {
+  readonly icons = core;
   readonly pinned = signal(false);
 
   toggle() {

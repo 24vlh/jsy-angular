@@ -5,10 +5,10 @@ import { mkdir, mkdtemp, readdir, readFile, rename, rm } from "node:fs/promises"
 import { resolve } from "node:path";
 
 export const cssArchive = resolve(".cache/jsy-css.tgz");
-const commit = "27b44e9dd79ca2e9dc411528aefd464d94cc0942";
-const expected = "8177a24681876a91a4c926e99afd3d4acc1d5d09a846c2719fb41e3442cf8045";
+const commit = "a83c860fb98c035bd839048054790f3edd0a0bab";
+const expected = "14c011910a726751057572d0ae620d81a0d759da02315d952c050cb6a2a7cb57";
 const guideStyle = resolve(".cache/guide/guide.css");
-const guideDigest = "6a1c268212d70f2577db29b2ec6d3366477f4f3fd8e2bf0b582239b85bb49664";
+const guideDigest = "3491426f646d2b2653c8bdcdc7ba528543b68d3ff3a21b0500451caede77cc0a";
 
 const films = resolve(".cache/guide/films");
 const filmDigests = {
@@ -70,6 +70,8 @@ if (import.meta.main) {
     console.log("Verified @24vlh/jsy-css SHA-256", await verifyCss(file, guide, media));
     for (const name of Object.keys(filmDigests))
       await rename(resolve(media, name), resolve(films, name));
+    // Type-check the library against the same group consumers import from the CSS peer.
+    await rename(resolve(cwd, "dist/jsy-css/icons/core.json"), resolve(".cache/core.json"));
     await rename(guide, guideStyle);
     await rename(file, cssArchive);
   } finally {

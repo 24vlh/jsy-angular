@@ -1,4 +1,4 @@
-import { JsyButton, JsyDialog } from "@24vlh/jsy-angular";
+import { JsyButton, JsyDialog, JsyIcon } from "@24vlh/jsy-angular";
 import {
   type JsyOutcomeRequest,
   JsyOutcomes,
@@ -11,6 +11,7 @@ import {
   type JsySelectionRequest,
   type JsySelectionSnapshot,
 } from "@24vlh/jsy-angular/operations";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { DatePipe } from "@angular/common";
 import {
   afterRenderEffect,
@@ -39,11 +40,12 @@ const defaults = (): string[] => disks.slice(0, 3).map((d) => d.device);
 
 @Component({
   selector: "pilot-app",
-  imports: [JsyButton, JsyDialog, JsyScopedSelection, JsyReview, JsyOutcomes, DatePipe],
+  imports: [JsyIcon, JsyButton, JsyDialog, JsyScopedSelection, JsyReview, JsyOutcomes, DatePipe],
   providers: [PilotSession],
   templateUrl: "./app.html",
 })
 export class PilotApp {
+  readonly icons = core;
   readonly session = inject(PilotSession);
   readonly state = this.session.state;
   readonly history = signal(false);

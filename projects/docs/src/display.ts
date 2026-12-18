@@ -2,7 +2,9 @@ import {
   JSY_DISPLAY_OPTIONS,
   JsyDisplayControls,
   type JsyDisplaySettings,
+  JsyIcon,
 } from "@24vlh/jsy-angular";
+import core from "@24vlh/jsy-css/icons/core.json";
 import { TitleCasePipe } from "@angular/common";
 import { Component, input, model, output, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
@@ -48,10 +50,11 @@ export class Preferences {
 
 @Component({
   selector: "nav[guide-display]",
-  imports: [JsyDisplayControls, RouterLink, TitleCasePipe],
+  imports: [JsyIcon, JsyDisplayControls, RouterLink, TitleCasePipe],
   templateUrl: "./display.html",
 })
 export class Display {
+  readonly icons = core;
   readonly panel = model<"display" | "navigation" | null>(null);
   readonly search = output<void>();
   readonly preferences = input.required<Preferences>();
