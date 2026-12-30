@@ -17,6 +17,7 @@ import {
 } from "@angular/core";
 import { counted } from "../amounts";
 import { JsyButton } from "../button";
+import { injectDrawNow } from "../draw-now";
 import { JsyMarked } from "../find/marked";
 import { injectZone } from "../format-options";
 import { injectLabels, type JsyLogLabels } from "../labels";
@@ -266,6 +267,7 @@ export class JsyLiveLog {
   private readonly zone = injectZone();
   private readonly focused = signal<number | null>(null);
   private readonly withShift = injectShiftPress();
+  private readonly drawNow = injectDrawNow();
   protected readonly stop = computed(() => {
     const rows = this.rows();
     const focused = this.focused();
@@ -394,6 +396,8 @@ export class JsyLiveLog {
   }
 
   protected press(event: KeyboardEvent) {
+    // The way back leads to this line, also when the page is not drawn yet.
+    if (event.key === "Tab") return this.drawNow();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target as HTMLElement;
     if (target === this.viewport().nativeElement) {

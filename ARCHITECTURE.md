@@ -88,7 +88,7 @@ A stored display setting is unknown to a server. `jsyPreferencesScript()` return
 
 `pnpm check` runs everything. During work, run the part that your change can affect. Take the cheapest place that can prove a behaviour: a rule needs no control, a control needs no browser to render, and only focus, pointer and layout need Chromium.
 
-On GitHub, **Verify** does the same for every change, divided among several computers. **Complete test** adds Firefox and WebKit. Somebody starts it by hand before each version. One computer builds the package, all the others test exactly these files, and the last job says whether every check ran in exactly one part.
+On GitHub, **Verify** does the same for every change, divided among several computers. **Complete test** adds Firefox and WebKit. Somebody starts it by hand before each version. One computer builds the package, all the others test exactly these files, and one job says whether every check ran in exactly one part. Another one makes a new Angular application on that day and follows the README there word for word, because the packages around this library change without us.
 
 The lock files of the four applications here name the package with its digest, so the same source builds the same package everywhere, and a changed one is refused. After a change in the library run `pnpm adopt`. It writes the new package into these files.
 

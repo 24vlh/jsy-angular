@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { cutOff, inWindow, is } from "../../runner.mjs";
+import { browserName, cutOff, inWindow, is } from "../../runner.mjs";
+import { tooMuch, work } from "../../work.mjs";
 
 const phone = { width: 390, height: 844 };
 // The test tool needs many seconds to look for a role among thousands of tiles, so these are places.
@@ -47,17 +48,22 @@ const answer = async (page, key) => {
   await page.keyboard.press(key);
   return page.evaluate(() => window.answered);
 };
+const KEYS = ["Shift+ArrowRight", "ArrowRight", "End", "Home", "Space", "Control+a"];
+const begin = async (page) => {
+  await is(() => grid(page).locator("> li").count(), 2000);
+  await link(page, 1).focus();
+};
 
-export const speed = {
-  async "a grid of two thousand answers a key at once"({ page, open }) {
+/** Real times, by hand on a quiet computer: PARTS_TIMES=1. Another program would decide about them. */
+const times = {
+  async "the time that a grid of two thousand needs for an answer"({ page, open }) {
     await open("/many");
-    await is(() => grid(page).locator("> li").count(), 2000);
-    await link(page, 1).focus();
-    // The computer also does other things, so the quickest of three rounds counts. Each round begins
-    // without a choice, so the first key also brings the bar.
+    await begin(page);
+    // The quickest of three rounds counts. Each one begins without a choice, so the first key also
+    // brings the bar.
     const best = {};
     for (let round = 0; round < 3; round += 1) {
-      for (const key of ["Shift+ArrowRight", "ArrowRight", "End", "Home", "Space", "Control+a"])
+      for (const key of KEYS)
         best[key] = Math.min(best[key] ?? Number.POSITIVE_INFINITY, await answer(page, key));
       await is(() => said(page), "2000 chosen, open none");
       await every(page).click();
@@ -68,6 +74,53 @@ export const speed = {
     for (const [key, took] of Object.entries(best))
       assert.ok(took <= 200, `${key} took ${took} ms`);
   },
+};
+
+export const speed = {
+  async "a grid of two thousand answers a key at once"({ page, open }) {
+    await open("/many");
+    await begin(page);
+    const press = (key) => work(page, () => page.keyboard.press(key));
+    const limits = {
+      // Less than one for each picture. A key concerns those that change.
+      move: { changed: 200, read: 200, styled: 1500 },
+      // A whole screen of others comes into view, about 2,300 elements. One more for each picture is too much.
+      far: { changed: 200, read: 200, styled: 3500 },
+      // Each picture looks once whether it belongs to the choice, and nearly all stay as they are.
+      tick: { changed: 200, read: 2500, styled: 1500 },
+      // Every picture changes, and each one a few times at most.
+      all: { changed: 6000, read: 6000, styled: 9500 },
+    };
+    const kinds = {
+      "Shift+ArrowRight": "tick",
+      End: "far",
+      Home: "far",
+      Space: "tick",
+      "Control+a": "all",
+    };
+    // The first choice brings the bar, so it is made before.
+    await press("Space");
+    for (const key of KEYS) {
+      const done = await press(key);
+      console.log(`   ${key} with 2,000 pictures:`, JSON.stringify(done));
+      assert.deepEqual(tooMuch(done, limits[kinds[key] ?? "move"]), [], key);
+    }
+    await is(() => said(page), "2000 chosen, open none");
+    // Two slow versions. The numbers above prove nothing unless these are noticed.
+    await every(page).click();
+    await link(page, 1).focus();
+    await page.locator("#slow").evaluate((it) => it.click());
+    const again = await press("Space");
+    const { read, styled } = limits.tick;
+    assert.ok(tooMuch(again, { read }).length, `Not noticed: ${JSON.stringify(again)}`);
+    if (browserName !== "chromium") return;
+    await page.addStyleTag({
+      content: "ul:has(> li input:checked) > li:nth-last-child(n) * { outline-color: red }",
+    });
+    const slow = await press("Space");
+    assert.ok(tooMuch(slow, { styled }).length, `Not noticed: ${JSON.stringify(slow)}`);
+  },
+  ...(process.env.PARTS_TIMES ? times : {}),
 };
 
 export const checks = {

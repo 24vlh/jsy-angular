@@ -70,6 +70,13 @@ test("plain text has no colours, and an address is no comment", () => {
     "keyword: </p",
     "keyword: >",
   ]);
+  // A browser ends a comment with either of these.
+  for (const end of ["-->", "--!>"])
+    assert.deepEqual(looks(`<!-- <b> ${end}<i>`, "html"), [
+      `comment: <!-- <b> ${end}`,
+      "keyword: <i",
+      "keyword: >",
+    ]);
   assert.deepEqual(looks('{ "on": true }', "json"), ['literal: "on"', "keyword: true"]);
 });
 

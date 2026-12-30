@@ -8,6 +8,7 @@ import {
 } from "@24vlh/jsy-angular/media";
 import { afterNextRender, Component, computed, inject, signal } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
+import { read } from "./read";
 
 const drawn = (hue: number) =>
   `data:image/svg+xml,${encodeURIComponent(
@@ -15,7 +16,9 @@ const drawn = (hue: number) =>
   )}`;
 const LOST = 5;
 const ALL: readonly JsyGridPicture[] = Array.from({ length: 2000 }, (_, index) => ({
-  id: `p${index + 1}`,
+  get id() {
+    return read(`p${index + 1}`);
+  },
   title: `Boat ${index + 1}`,
   src: drawn((index * 7) % 360),
   thumbnail: index + 1 === LOST ? "/lost.png" : undefined,
@@ -39,6 +42,7 @@ const ALL: readonly JsyGridPicture[] = Array.from({ length: 2000 }, (_, index) =
       <button type="button" id="small" (click)="size.set('small')">Small</button>
       <button type="button" id="large" (click)="size.set('large')">Large</button>
       <button type="button" id="refuse" (click)="refused.set(true)">Refuse</button>
+      <button type="button" id="slow" (click)="slow.set(true)">New pictures with each choice</button>
     </p>
     <p id="said">{{ said() }}</p>
     <button type="button" id="before">Before</button>
@@ -67,9 +71,11 @@ export class Many {
   readonly chosen = signal(JsySelection.none);
   readonly place = signal<string | null>(null);
   readonly open = signal<string | null>(null);
-  readonly boats = computed(() =>
-    this.arrived() ? this.all().filter(({ title }) => title.includes(this.search())) : [],
-  );
+  readonly slow = signal(false);
+  readonly boats = computed(() => {
+    if (this.slow()) this.chosen();
+    return this.arrived() ? this.all().filter(({ title }) => title.includes(this.search())) : [];
+  });
   readonly said = computed(
     () => `${this.chosen().count(this.all().length)} chosen, open ${this.open() ?? "none"}`,
   );

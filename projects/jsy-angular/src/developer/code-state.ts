@@ -39,7 +39,7 @@ export function fileLanguage({ name, language }: Pick<JsyCodeFile, "name" | "lan
 // Each pattern has the groups comment, literal and keyword, in this order.
 const PATTERNS: Readonly<Record<Exclude<JsyCodeLanguage, "text">, RegExp>> = {
   ts: /(\/\*.*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b(?:as|async|await|break|case|catch|class|const|default|else|export|extends|false|finally|for|from|function|if|implements|import|in|interface|let|new|null|of|private|protected|public|readonly|return|static|switch|this|throw|true|try|type|typeof|undefined|void|while)\b)/gs,
-  html: /(<!--.*?-->)|((?<==)(?:"[^"]*"|'[^']*'))|(<\/?[a-zA-Z][\w-]*|\/?>|@(?:if|else|for|empty|switch|case|default|let|defer|placeholder|loading|error)\b)/gs,
+  html: /(<!--.*?--!?>)|((?<==)(?:"[^"]*"|'[^']*'))|(<\/?[a-zA-Z][\w-]*|\/?>|@(?:if|else|for|empty|switch|case|default|let|defer|placeholder|loading|error)\b)/gs,
   css: /(\/\*.*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(@[\w-]+)/gs,
   json: /(\/\*.*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(\b(?:true|false|null)\b)/gs,
   shell:

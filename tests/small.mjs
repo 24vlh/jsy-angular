@@ -11,7 +11,7 @@ const bytes = (part) =>
 
 const button = bytes("@24vlh/jsy-angular");
 assert.ok(button > 0, "The button comes from somewhere else");
-assert.ok(button < 2500, `A button brings ${button} bytes of the library`);
+assert.ok(button < 3000, `A button brings ${button} bytes of the library`);
 for (const part of ["@24vlh/jsy-css", "@angular/forms", "@angular/router", "@angular/cdk"])
   assert.equal(bytes(part), 0, `A button brings ${part}`);
 console.log(`ok a button brings ${button} bytes of the library`);

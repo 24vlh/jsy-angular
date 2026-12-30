@@ -108,7 +108,7 @@ export function provideJsyPreferences(options: JsyPreferenceOptions = {}): Envir
  * before the first picture, so a dark page never flashes white.
  */
 export function jsyPreferencesScript(key = KEY) {
-  const options = JSON.stringify(JSY_DISPLAY_OPTIONS);
+  const options = safeJson(JSY_DISPLAY_OPTIONS);
   const name = safeJson(key);
   return `(()=>{try{const s=JSON.parse(localStorage.getItem(${name}))||{},o=${options};for(const n in o)if(o[n].includes(s[n])&&s[n]!=="system"||n==="appearance"&&s[n]==="system")document.body.setAttribute("data-jsy-"+n,s[n])}catch{}})()`;
 }

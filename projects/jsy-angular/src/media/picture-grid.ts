@@ -1,4 +1,3 @@
-import { playIcon } from "@24vlh/jsy-css/icons/core.js";
 import { DOCUMENT } from "@angular/common";
 import {
   afterNextRender,
@@ -18,7 +17,6 @@ import {
 } from "@angular/core";
 import { counted } from "../amounts";
 import { injectDrawNow } from "../draw-now";
-import { JsyIcon, type JsyIconData } from "../icon";
 import { uniqueId } from "../ids";
 import { keepFocus } from "../keep-focus";
 import { injectLabels, type JsyPictureGridLabels } from "../labels";
@@ -32,8 +30,7 @@ import {
   type JsyGridSize,
   tileAfter,
 } from "./grid-state";
-import { JsyPicture } from "./picture";
-import { clock } from "./playback";
+import { PictureTile, type PictureTiles } from "./picture-tile";
 
 /**
  * Many pictures and films. The whole grid is one stop for the Tab key and the arrow keys move in it.
@@ -41,40 +38,22 @@ import { clock } from "./playback";
  */
 @Component({
   selector: "jsy-picture-grid",
-  imports: [JsyIcon, JsyPicture],
+  imports: [PictureTile],
   host: { class: "jsy-stack jsy-stack--tight" },
   template: `
-    @if (ids().length && (selection() || keys())) {
+    @if (ids().length && (choosable() || keys())) {
       <div class="jsy-cluster">
-        @if (selection(); as chosen) {
-          <label class="jsy-choice"><input #every type="checkbox" class="jsy-checkbox" [checked]="chosen.shown(ids()) === 'all'"
-            [indeterminate]="chosen.shown(ids()) === 'some'" (click)="tickEvery(every)"><span>{{ words().every(ids().length) }}</span></label>
+        @if (choosable()) {
+          <label class="jsy-choice"><input #every type="checkbox" class="jsy-checkbox" [checked]="chosen() === 'all'"
+            [indeterminate]="chosen() === 'some'" (click)="tickEvery(every)"><span>{{ words().every(ids().length) }}</span></label>
         }
-        @if (keys()) { <p class="jsy-text-muted" [id]="id">{{ selection() ? words().keys : words().keysToOpen }}</p> }
+        @if (keys()) { <p class="jsy-text-muted" [id]="id">{{ choosable() ? words().keys : words().keysToOpen }}</p> }
       </div>
     }
     <ul #list class="jsy-tiles" [attr.aria-label]="label()" [attr.aria-describedby]="keys() && ids().length ? id : null"
       [attr.data-jsy-tile-size]="size() === 'standard' ? null : size()" (keydown)="press($event)">
       @for (picture of shown(); track picture.id; let index = $index) {
-        <li class="jsy-tile" (focusin)="place.set(picture.id)">
-          <a class="jsy-tile__open" [href]="picture.href ?? picture.src" [attr.tabindex]="index === at() ? null : -1"
-            [attr.aria-current]="picture.id === current() ? 'true' : null" (click)="open($event, picture)">
-            <span class="jsy-tile__frame">
-              <jsy-picture crop [src]="picture.thumbnail ?? picture.src" [alt]="picture.alt"/>
-              @if (picture.seconds !== undefined) {
-                <span class="jsy-tile__length"><svg [jsyIcon]="playIcon"></svg><time [attr.datetime]="'PT' + picture.seconds + 'S'">{{ clock(picture.seconds) }}</time></span>
-              }
-            </span>
-            <span class="jsy-tile__name">{{ picture.title }}</span>
-            @if (picture.detail) { <span class="jsy-tile__detail">{{ picture.detail }}</span> }
-            @if (selection()?.has(picture.id)) { <span class="jsy-sr-only">{{ words().chosen }}</span> }
-          </a>
-          @if (selection(); as chosen) {
-            <label class="jsy-tile__select" (mousedown)="hold($event)" (click)="reach($event, picture.id, box)"><input #box type="checkbox"
-              class="jsy-checkbox" tabindex="-1" [attr.aria-label]="words().select(picture.title)" [checked]="chosen.has(picture.id)"
-              (click)="tick(picture.id, withShift($event), box)"></label>
-          }
-        </li>
+        <li [jsyPictureTile]="picture" [index]="index" [tiles]="tiles" (focusin)="place.set(picture.id)"></li>
       }
     </ul>
   `,
@@ -109,8 +88,6 @@ export class JsyPictureGrid {
     },
     this.labels,
   );
-  protected readonly playIcon: JsyIconData = playIcon;
-  protected readonly clock = clock;
   protected readonly id = uniqueId("grid-keys");
   /** The keys help only where there is a keyboard. */
   protected readonly keys = signal<boolean | null>(null);
@@ -119,7 +96,7 @@ export class JsyPictureGrid {
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly drawNow = injectDrawNow();
-  protected readonly withShift = injectShiftPress();
+  private readonly withShift = injectShiftPress();
   private anchor: string | null = null;
   /** When the picture where the person was goes, its neighbour takes the place. */
   protected readonly at = linkedSignal<{ ids: readonly string[]; place: string | null }, number>({
@@ -129,6 +106,21 @@ export class JsyPictureGrid {
       return at >= 0 ? at : Math.max(0, Math.min(previous?.value ?? 0, ids.length - 1));
     },
   });
+
+  // These two change seldom, so most choices leave the page of the grid with all its pictures alone.
+  protected readonly choosable = computed(() => this.selection() !== null);
+  protected readonly chosen = computed(() => this.selection()?.shown(this.ids()) ?? "none");
+  protected readonly tiles: PictureTiles = {
+    at: this.at,
+    current: this.current,
+    selection: this.selection,
+    words: this.words,
+    open: (event, picture) => {
+      if (plainPress(event)) this.openRequested.emit({ picture, event });
+      this.follow(event);
+    },
+    tick: (id, event, box) => this.tick(id, this.withShift(event), box),
+  };
 
   constructor() {
     const { defaultView } = this.document;
@@ -169,25 +161,8 @@ export class JsyPictureGrid {
     } else this.move(event);
   }
 
-  protected open(event: MouseEvent, picture: JsyGridPicture) {
-    if (plainPress(event)) this.openRequested.emit({ picture, event });
-    this.follow(event);
-  }
-
-  // A press with Shift would mark the words between two pictures.
-  protected hold(event: MouseEvent) {
-    if (event.shiftKey) event.preventDefault();
-  }
-
-  // Firefox passes a press on a label to its box only without Shift.
-  protected reach(event: MouseEvent, id: string, box: HTMLInputElement) {
-    if (!event.shiftKey || event.target === box) return;
-    event.preventDefault();
-    this.tick(id, true, box);
-  }
-
   /** With Shift everything between the last picture and this one, by pointer and by key. */
-  protected tick(id: string, range: boolean, box?: HTMLInputElement) {
+  private tick(id: string, range: boolean, box?: HTMLInputElement) {
     this.drawNow();
     const selection = this.selection();
     if (!selection) return;

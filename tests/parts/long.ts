@@ -10,6 +10,7 @@ import {
 } from "@24vlh/jsy-angular/data";
 import { JsyMarked } from "@24vlh/jsy-angular/find";
 import { Component, computed, signal, viewChild } from "@angular/core";
+import { read } from "./read";
 
 interface Reading {
   readonly id: string;
@@ -61,6 +62,7 @@ const ALL = Array.from({ length: 50_000 }, (_, index) => reading(index + 1));
       <button type="button" id="every" (click)="rows.set(all)">All of them</button>
       <button type="button" id="return" (click)="table().show('r31000')">Return to 31,000</button>
       <button type="button" id="again" (click)="again()">Another table</button>
+      <button type="button" id="slow" (click)="slow.set(true)">New rows with each choice</button>
     </p>
     <output id="chosen">{{ chosen().count(rows().length) }}</output>
     @if (here()) {
@@ -98,10 +100,12 @@ export class Long {
   readonly order = signal<JsySortState | null>(null);
   readonly query = signal("");
   readonly chosen = signal(JsySelection.none);
-  readonly idOf = ({ id }: Reading) => id;
-  readonly textOf = ({ station, level, note }: Reading) => `${station} ${level} ${note}`;
-  readonly isClosed = ({ id }: Reading) => id === "r3";
+  readonly idOf = ({ id }: Reading) => read(id);
+  readonly textOf = ({ station, level, note }: Reading) => read(`${station} ${level} ${note}`);
+  readonly isClosed = ({ id }: Reading) => read(id === "r3");
+  readonly slow = signal(false);
   readonly sorted = computed(() => {
+    if (this.slow() && this.chosen()) return [...this.rows()];
     const sort = this.order();
     if (!sort) return this.rows();
     const way = sort.direction === "ascending" ? 1 : -1;

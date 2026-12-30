@@ -467,8 +467,7 @@ export const checks = {
     await tool(page, "card", "Bold").focus();
     await page.keyboard.press("ArrowLeft");
     await is(() => at(page), "Picture");
-    // Whoever comes back finds the tool that they left. The Tab key knows it after the next drawing.
-    await is(() => tool(page, "card", "Picture").getAttribute("tabindex"), "0");
+    // Whoever comes back finds the tool that they left.
     await page.keyboard.press("Tab");
     await is(() => at(page), "Card");
     await page.keyboard.press("Shift+Tab");

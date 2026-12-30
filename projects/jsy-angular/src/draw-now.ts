@@ -6,5 +6,15 @@ import { ApplicationRef, inject } from "@angular/core";
  */
 export function injectDrawNow(): () => void {
   const application = inject(ApplicationRef);
-  return () => application.tick();
+  return () => {
+    try {
+      application.tick();
+    } catch (error) {
+      // An application can call a method of ours while the page is being drawn. Then this is under way.
+      if ((error as { code?: number }).code !== DRAWING) throw error;
+    }
+  };
 }
+
+/** NG0101, a second drawing inside the first one. */
+const DRAWING = 101;

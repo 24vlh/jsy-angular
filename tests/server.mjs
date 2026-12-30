@@ -583,7 +583,8 @@ const checks = {
       /--jsy-spot-x: ?21; ?--jsy-spot-y: ?33;?"[^>]*data-jsy-tone="positive"|data-jsy-tone="positive"[^>]*--jsy-spot-x: ?21; ?--jsy-spot-y: ?33;?"/,
     );
     assert.match(html, /--jsy-spot-width: ?7; ?--jsy-spot-height: ?8/);
-    const shown = html.replaceAll(/<!--.*?-->/g, "");
+    // Angular leaves comments between the pieces.
+    const shown = html.split(/<!--.*?-->/s).join("");
     assert.match(shown, /<span class="jsy-whole">--station<\/span>/);
     // A line ends before the port and never inside it.
     assert.match(shown, /<span class="jsy-whole">http:\/\/<wbr>192.*?<wbr>:21114<\/span>/);
@@ -1075,7 +1076,7 @@ const checks = {
   },
   async "the start script in the guide is the one of the library"() {
     const page = await readFile("projects/docs/src/examples/preferences/body-start.html", "utf8");
-    const [, script] = /<script>(.*?)<\/script>/s.exec(page);
+    const [, script] = /<script>(.*?)<\/script>/is.exec(page);
     assert.equal(script, root.jsyPreferencesScript());
   },
   async "times and numbers follow the language, its plurals and the zone of the application"() {

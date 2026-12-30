@@ -13,12 +13,13 @@
   <h2>Install</h2>
   <p>Download JSY CSS, JSY Angular and the list of their checksums from the releases on GitHub. Put the three files into the folder of your application. The first command says whether the packages are complete and unchanged.</p>
   <pre class="jsy-code jsy-code__source"><code>sha256sum --check SHA256SUMS.txt
-pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.2.build.214.tgz ./jsy-angular-1.0.0-rc.1.build.141.tgz</code></pre>
+pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.3.build.217.tgz ./jsy-angular-1.0.0-rc.2.build.147.tgz</code></pre>
   <p>Each build of JSY Angular works with one build of JSY CSS, so update both together. When the two do not fit, pnpm names <code>&#64;24vlh/jsy-css</code> among the peer dependencies with issues, and <code>pnpm peers check</code> says which version does. In a new Angular application it can also name <code>&#64;emnapi/core</code> and <code>&#64;emnapi/runtime</code>. They belong to the build tools of Angular and change nothing here. Leave out <code>--strict-peer-dependencies</code> there, because it then refuses every package.</p>
   <h2>Load the styles</h2>
   <p>Add this to the global stylesheet of your application. The second line brings the typeface IBM Plex Sans and is not required.</p>
   <pre class="jsy-code jsy-code__source"><code>&#64;import "&#64;24vlh/jsy-css";
 &#64;import "&#64;24vlh/jsy-css/fonts.css";</code></pre>
+  <p>The build of a new Angular application then warns that it is larger than 500 kB. That limit counts every file before it is compressed. The whole stylesheet has 440 kB there and travels as about 50 kB. When you accept that, raise <code>maximumWarning</code> under <code>budgets</code> in <code>angular.json</code>.</p>
   <p>Put the class <code>jsy</code> on the <code>body</code> in <code>index.html</code>. The colour is your choice.</p>
   <pre class="jsy-code jsy-code__source"><code>&lt;body class="jsy" data-jsy-theme="teal"&gt;
   &lt;app-root&gt;&lt;/app-root&gt;

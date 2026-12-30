@@ -184,6 +184,7 @@ export class Find {
     <jsy-load-more [list]="list" [shown]="entries().length" [total]="12" [state]="state()" [automatic]="automatic()"
       (requested)="more()"/>
     <button type="button" id="automatic" (click)="automatic.set(true)">Load near the end</button>
+    <button type="button" id="unfilter" (click)="entries.set([1, 2, 3, 4, 5, 6])">Clear the filter</button>
     <button type="button" id="tell" (click)="notify.show({ id: 'late', title: 'A station is late', duration: 'none' })">Tell</button>
     <button type="button" id="quiet" (click)="notify.remove('late')">Take it back</button>
     <footer><a href="/far" id="footer">Footer</a></footer>

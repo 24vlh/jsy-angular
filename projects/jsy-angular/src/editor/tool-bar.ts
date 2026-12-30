@@ -11,6 +11,7 @@ import {
   viewChildren,
 } from "@angular/core";
 import { JsyButton } from "../button";
+import { injectDrawNow } from "../draw-now";
 import { isApple, shortcutAria, shortcutKeys } from "../find/shortcut-state";
 import { JsyIcon } from "../icon";
 import type { JsyEditorLabels } from "../labels";
@@ -105,6 +106,7 @@ export class EditorBar {
     ).filter((group) => group.length);
   });
   protected readonly count = computed(() => this.groups().flat().length);
+  private readonly drawNow = injectDrawNow();
   private readonly stop = signal(0);
   /** The button that the Tab key finds. */
   protected readonly at = computed(() => Math.min(this.stop(), this.count() + 1));
@@ -118,6 +120,8 @@ export class EditorBar {
   }
 
   protected walk(event: KeyboardEvent) {
+    // The way back leads to this tool, also when the page is not drawn yet.
+    if (event.key === "Tab") return this.drawNow();
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const buttons = this.buttons();
     const at = buttons.indexOf(event.target as HTMLButtonElement);
