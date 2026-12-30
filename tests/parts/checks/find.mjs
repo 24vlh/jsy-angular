@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { is, isNot } from "../../runner.mjs";
+import { drawn, is, isNot } from "../../runner.mjs";
 
 const until = (page, check, argument) => page.waitForFunction(check, argument);
 const text = (page, selector) => page.locator(selector).textContent();
@@ -329,6 +329,23 @@ export const checks = {
       await reads(page, ".jsy-more__count", `${shown} of 12`);
     }
     await is(async () => more.count(), 0);
+  },
+  async "only entries that someone asked for are announced"({ page, open }) {
+    await open("/rows");
+    const said = () => page.locator("jsy-load-more output").textContent();
+    const marked = () => page.locator("#log .jsy-more-entry").count();
+    await page.locator("#unfilter").click();
+    await reads(page, ".jsy-more__count", "6 of 12");
+    await drawn(page);
+    assert.deepEqual([await said(), await marked()], ["", 0]);
+    await page.getByRole("button", { name: "Show more" }).click();
+    await is(said, "3 more entries");
+    await reads(page, ".jsy-more__count", "9 of 12");
+    // Whoever goes back to a filter and clears it again has asked for nothing.
+    await page.locator("#unfilter").click();
+    await reads(page, ".jsy-more__count", "6 of 12");
+    await drawn(page);
+    await is(marked, 0);
   },
   async "entries that did not arrive can be asked for again"({ page, open }) {
     await open("/rows");

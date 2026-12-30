@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.0-rc.2
+
+In work. It stands on JSY CSS 1.0.0-rc.3, build 217. No name, input or event of a control changed since rc.1, so replace both packages together and nothing else.
+
+**What is better**
+
+- Choosing among thousands of pictures answers at once. With 2,000 pictures one tick in Firefox shows after about 0.06 seconds and not after 0.6. For one choice the library looked at every picture nine times. Now it looks once, and a key that only moves looks at one picture. The new JSY CSS removed its own part of the wait.
+- In Safari 17 and 18.0 messages appear, and in Safari 17 the picture before a film fills its frame.
+- Keys that come faster than the page is drawn do what they would do on a quick computer. Enter right after the last letter sends a form, a press right after it reaches a button that has just become usable, a step of a guided form keeps the letter that came last, and Shift + Tab returns to the tool, the day or the line where somebody was.
+- A long list of choices stays where it is when more rows arrive above and below at the same moment.
+- `JsyLoadMore` says how many entries came only after somebody asked for more, and no longer when a filter is cleared.
+- After "Stop" in the queue of films the focus returns to a button that can be used at once.
+- A log keeps showing the newest line, and a paused one keeps its place, when it scrolls in the moment in which the window changes its width.
+- A row of a long table stays in its place to the pixel when all others come back.
+- The disk sample says when it refuses a connection, because the facts changed while somebody confirmed.
+- The README works in a new Angular application, and a check follows it there word for word. It also explains the warning about 500 kB.
+
+**What it costs**
+
+- A page with one button loads 2.9 KB of the library. In rc.1 it was 2.3 KB. The difference is what looks after Enter and an early press.
+
 ## 1.0.0-rc.1
 
 30 December 2026. The first release candidate.

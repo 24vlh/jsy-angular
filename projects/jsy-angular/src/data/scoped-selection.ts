@@ -204,6 +204,8 @@ export class JsyScopedSelection {
   }
 
   protected navigate(event: KeyboardEvent) {
+    // The way back leads to this record, also when the page is not drawn yet.
+    if (event.key === "Tab") return this.drawNow();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const marks = this.marks().map((ref) => ref.nativeElement);
     const buttons = this.buttons().map((ref) => ref.nativeElement);

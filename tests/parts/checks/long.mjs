@@ -1,6 +1,7 @@
 // A table with fifty thousand rows on /long. Only some of them are in the page, and nobody notices.
 import assert from "node:assert/strict";
 import { browserName, cutOff, is, LeftOut } from "../../runner.mjs";
+import { tooMuch, work } from "../../work.mjs";
 
 const ALL = 50_000;
 const box = (page) => page.getByRole("region", { name: "Readings", exact: true });
@@ -80,6 +81,43 @@ const begin = async ({ page, open }) => {
   await is(first(page), 1);
 };
 
+const ACTIONS = {
+  tick: "jsy-long-table tbody input",
+  all: "jsy-long-table thead input",
+  sort: "jsy-long-table thead th:nth-child(3) button",
+  jump: "#return",
+};
+
+/** Real times, by hand on a quiet computer: PARTS_TIMES=1. Another program would decide about them. */
+const times = {
+  async "the time that a table of fifty thousand rows needs for an answer"(tools) {
+    const { page } = tools;
+    await begin(tools);
+    /** From a press until the page has drawn its answer. */
+    const answer = (selector) =>
+      page.evaluate(
+        (name) =>
+          new Promise((done) => {
+            const from = performance.now();
+            document.querySelector(name).click();
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                setTimeout(() => done(Math.round(performance.now() - from))),
+              ),
+            );
+          }),
+        selector,
+      );
+    const best = {};
+    for (let round = 0; round < 3; round += 1)
+      for (const [name, selector] of Object.entries(ACTIONS))
+        best[name] = Math.min(best[name] ?? Number.POSITIVE_INFINITY, await answer(selector));
+    console.log("   answers in ms with 50,000 rows:", JSON.stringify(best));
+    for (const [name, took] of Object.entries(best))
+      assert.ok(took <= 200, `${name} took ${took} ms`);
+  },
+};
+
 export const speed = {
   // The browser does nothing else meanwhile, so no other check runs beside this one.
   async "fifty thousand rows go on paper and leave the page again"(tools) {
@@ -101,34 +139,34 @@ export const speed = {
   async "a table of fifty thousand rows answers at once"(tools) {
     const { page } = tools;
     await begin(tools);
-    /** From a press until the page has drawn its answer. */
-    const answer = (selector) =>
-      page.evaluate(
-        (name) =>
-          new Promise((done) => {
-            const from = performance.now();
-            document.querySelector(name).click();
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() =>
-                setTimeout(() => done(Math.round(performance.now() - from))),
-              ),
-            );
-          }),
-        selector,
-      );
-    const best = {};
-    for (let round = 0; round < 3; round += 1)
-      for (const [name, selector] of Object.entries({
-        tick: "jsy-long-table tbody input",
-        all: "jsy-long-table thead input",
-        sort: "jsy-long-table thead th:nth-child(3) button",
-        jump: "#return",
-      }))
-        best[name] = Math.min(best[name] ?? Number.POSITIVE_INFINITY, await answer(selector));
-    console.log("   answers in ms with 50,000 rows:", JSON.stringify(best));
-    for (const [name, took] of Object.entries(best))
-      assert.ok(took <= 200, `${name} took ${took} ms`);
+    const press = (selector) =>
+      work(page, () => page.evaluate((name) => document.querySelector(name).click(), selector));
+    // About 64 rows are drawn. A choice concerns these, another order or place brings 64 others.
+    // Each row is read a few times when the order changes, and otherwise only the drawn ones.
+    const limits = {
+      tick: { changed: 20, read: 1000, styled: 200 },
+      all: { changed: 20, read: 200_000, styled: 2500 },
+      sort: { changed: 2500, read: 200_000, styled: 2500 },
+      jump: { changed: 2500, read: 1000, styled: 2500 },
+    };
+    for (const [name, selector] of Object.entries(ACTIONS)) {
+      const done = await press(selector);
+      console.log(`   ${name} with 50,000 rows:`, JSON.stringify(done));
+      assert.deepEqual(tooMuch(done, limits[name]), [], name);
+    }
+    // Two slow versions. The numbers above prove nothing unless these are noticed.
+    const { read, styled } = limits.tick;
+    await press("#slow");
+    const again = await press(ACTIONS.tick);
+    assert.ok(tooMuch(again, { read }).length, `Not noticed: ${JSON.stringify(again)}`);
+    if (browserName !== "chromium") return;
+    await page.addStyleTag({
+      content: "tbody:has(input:checked) > tr:nth-last-child(n) * { outline-color: red }",
+    });
+    const slow = await press(ACTIONS.tick);
+    assert.ok(tooMuch(slow, { styled }).length, `Not noticed: ${JSON.stringify(slow)}`);
   },
+  ...(process.env.PARTS_TIMES ? times : {}),
 };
 
 export const checks = {
@@ -302,19 +340,25 @@ export const checks = {
 
   async "a row of a short table stays in its place when all others come back"(tools) {
     const { page } = tools;
-    await begin(tools);
-    await press(page, "some");
-    await is(() => line(page), "Rows 1 to 2 of 2");
-    await fits(page);
     const place = () => row(page, 5000).evaluate((it) => it.getBoundingClientRect().top);
-    const before = await place();
-    await press(page, "every");
-    await is(async () => (await line(page)).endsWith(" of 50,000"), true);
-    await row(page, 5000).waitFor();
-    await still(page);
-    await whole(page);
-    // Its place counts, not which row begins the table: a line of the row above it may be in view.
-    assert.ok(Math.abs((await place()) - before) < 2, `${await place()} and not ${before}`);
+    // Where a row stands beside whole pixels depends on the width. In a narrow window more was lost.
+    for (const size of [page.viewportSize(), { width: 900, height: 700 }]) {
+      await page.setViewportSize(size);
+      await begin(tools);
+      await press(page, "some");
+      await is(() => line(page), "Rows 1 to 2 of 2");
+      await fits(page);
+      const before = await place();
+      await press(page, "every");
+      await is(async () => (await line(page)).endsWith(" of 50,000"), true);
+      await row(page, 5000).waitFor();
+      await still(page);
+      await whole(page);
+      // Its place counts, not which row begins the table: a line of the row above it may be in view.
+      // A browser moves a list by whole pixels, so a part of one is left.
+      const now = await place();
+      assert.ok(Math.abs(now - before) < 1, `${size.width} wide: ${now} and not ${before}`);
+    }
   },
 
   async "a heading sorts all rows and shows the first ones"(tools) {

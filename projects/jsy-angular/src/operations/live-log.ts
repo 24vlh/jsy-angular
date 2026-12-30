@@ -17,6 +17,7 @@ import {
 } from "@angular/core";
 import { counted } from "../amounts";
 import { JsyButton } from "../button";
+import { injectDrawNow } from "../draw-now";
 import { JsyMarked } from "../find/marked";
 import { injectZone } from "../format-options";
 import { injectLabels, type JsyLogLabels } from "../labels";
@@ -266,6 +267,7 @@ export class JsyLiveLog {
   private readonly zone = injectZone();
   private readonly focused = signal<number | null>(null);
   private readonly withShift = injectShiftPress();
+  private readonly drawNow = injectDrawNow();
   protected readonly stop = computed(() => {
     const rows = this.rows();
     const focused = this.focused();
@@ -276,6 +278,8 @@ export class JsyLiveLog {
   /** Paused by reading and not by the button, so the end of the log starts it again. */
   private reading = false;
   private measured = false;
+  /** The width for which the lines were measured. */
+  private width = 0;
   private seenTop = 0;
   private marked: number | null = null;
   /** The last lines are about to be drawn. They can be higher than the space that stood for them. */
@@ -351,6 +355,8 @@ export class JsyLiveLog {
 
   private scrolled() {
     const box = this.viewport().nativeElement;
+    // Lines of another height can move the log, and a browser tells that before the new width.
+    if (box.clientWidth !== this.width) this.measure();
     const down = box.scrollTop > this.seenTop;
     this.seenTop = box.scrollTop;
     const end = box.scrollHeight - box.clientHeight - box.scrollTop <= 1;
@@ -390,10 +396,13 @@ export class JsyLiveLog {
     // A log in a closed tab has no size yet.
     if (!this.window.resize()) return;
     this.measured = true;
+    this.width = this.viewport().nativeElement.clientWidth;
     if (!this.held()) this.follow();
   }
 
   protected press(event: KeyboardEvent) {
+    // The way back leads to this line, also when the page is not drawn yet.
+    if (event.key === "Tab") return this.drawNow();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target as HTMLElement;
     if (target === this.viewport().nativeElement) {

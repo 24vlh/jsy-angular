@@ -1,4 +1,5 @@
 import { computed, linkedSignal, signal, untracked } from "@angular/core";
+import { holdOwnRows } from "./hold-rows";
 import { newestRows, readRows, SPARE_ROWS } from "./row-range";
 
 /** The part of the window in which rows can be read. */
@@ -89,9 +90,7 @@ export class RowWindow {
 
   /** Learns how many rows fit, and gives their usual height. A list in a closed tab has none. */
   private measure() {
-    // The browser would hold a row in its place as well, and Safari ends every movement with that.
-    const content = this.list.content();
-    if (content) content.style.overflowAnchor = "none";
+    holdOwnRows(this.list.content());
     const rows = this.boxes();
     const { top, bottom } = this.list.view();
     const height = rows.length ? (rows[rows.length - 1].bottom - rows[0].top) / rows.length : 0;
@@ -159,7 +158,12 @@ export class RowWindow {
     if (!row) return;
     const view = this.list.view();
     if ("offset" in anchor) {
-      this.move(this.away(row, anchor));
+      const by = this.away(row, anchor);
+      this.move(by);
+      // The wish stays, not where the browser put the row. Two changes in a row would add up otherwise.
+      const { index, hidden } = anchor;
+      const offset = row.top - by - view.top;
+      this.place = { first: index, last: index, offset, hidden, view };
       return;
     }
     if ("come" in anchor) {

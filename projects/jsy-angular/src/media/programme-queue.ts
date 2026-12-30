@@ -291,7 +291,7 @@ export class JsyProgrammeQueue {
         const cancelling = this.stop()?.nativeElement.matches(":focus");
         if (outcome === "failed") {
           this.rejected.set(request);
-          if (cancelling) trigger.focus();
+          if (cancelling) this.leadBack(trigger);
         } else if (trigger.matches(":focus") || cancelling) {
           afterNextRender(
             () => {
@@ -316,9 +316,15 @@ export class JsyProgrammeQueue {
 
   cancel() {
     untracked(() => {
-      this.trigger?.focus();
+      const { trigger } = this;
       this.abort();
+      if (trigger) this.leadBack(trigger);
     });
+  }
+
+  /** The button can be used again once the page is drawn. Before that a screen reader says that it cannot. */
+  private leadBack(trigger: HTMLButtonElement) {
+    afterNextRender(() => trigger.focus(), { injector: this.injector });
   }
 
   private abort() {

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { playsAfter, stoppedAt, toggle } from "../films.mjs";
 import { is } from "../runner.mjs";
 
@@ -71,12 +72,18 @@ export const checks = {
     });
     const plays = () => video.evaluate((film) => film.isConnected && !film.paused);
     const earlier = button(cinema, "Show earlier films");
+    // A screen reader says at the focus whether a button can be used.
+    await earlier.evaluate((node) => {
+      const note = () => {
+        node.dataset.met = node.matches(":disabled, [aria-disabled=true]") ? "held" : "ready";
+      };
+      node.addEventListener("focus", note);
+    });
     await earlier.press("Enter");
     await button(cinema, "Stop").press("Enter");
     await is(() => focused(earlier), true);
     await is(() => films(cinema).count(), 1);
-    // The button gets the focus at once and can be used again with the next picture.
-    await is(() => earlier.isEnabled(), true);
+    assert.equal(await earlier.getAttribute("data-met"), "ready");
     await earlier.press("Enter");
     await is(() => films(cinema).count(), 2);
     await is(() => focused(films(cinema).first()), true);

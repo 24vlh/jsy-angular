@@ -145,6 +145,40 @@ async function slowDisk(page, wait) {
     });
   }, wait);
 }
+/** A change stays on its way to the disk until the result of this is called. */
+async function holdDisk(page) {
+  await page.evaluate(() => {
+    const { prototype } = IDBTransaction;
+    const own = Object.getOwnPropertyDescriptor(prototype, "oncomplete");
+    const free = Promise.withResolvers();
+    window.letDiskGoOn = () => {
+      Object.defineProperty(prototype, "oncomplete", own);
+      free.resolve();
+    };
+    Object.defineProperty(prototype, "oncomplete", {
+      ...own,
+      set(act) {
+        const late = (event) => void free.promise.then(() => act.call(this, event));
+        own.set.call(this, this.mode === "readwrite" ? late : act);
+      },
+    });
+  });
+  return () => page.evaluate(() => window.letDiskGoOn());
+}
+/** Somebody confirms while another change is still being saved. It is about facts that are old then. */
+async function confirmsTooEarly(page, review, confirm) {
+  const before = await requests(page);
+  const goOn = await holdDisk(page);
+  await controls(page, (d) => box(d, "Return an unrelated receipt").check());
+  await button(page, review).click();
+  await button(page, confirm).click();
+  await dialog(page).waitFor({ state: "hidden" });
+  await goOn();
+  await text(page, "Nothing was connected");
+  assert.deepEqual(await requests(page), before);
+  await button(page, "Close Nothing was connected").click();
+  await controls(page, (d) => box(d, "Return an unrelated receipt").uncheck());
+}
 async function requests(page) {
   const session = await stored(page);
   return session.attempts.flatMap((a) => a.rows.map((r) => r.request));
@@ -318,6 +352,9 @@ try {
   assert.doesNotMatch(await dialog(page).innerText(), /Atlas|Cinder|Delta/);
   await button(dialog(page), "Cancel").click();
   assert.deepEqual(await requests(page), saved);
+  await confirmsTooEarly(page, "Review retry", "Retry connection");
+  // A retry that somebody asked for takes the choice with it, so they choose again.
+  await box(page, "Select for retry Beacon").check();
   await controls(page, (d) => box(d, "Interrupt after the next commit").check());
   await button(page, "Review retry").click();
   await button(page, "Retry connection").click();
@@ -382,6 +419,7 @@ try {
     await button(d, "Remove duplicate").tap();
   });
   await text(page, "4 available");
+  await confirmsTooEarly(page, "Review connection", "Connect read-only");
 
   // Prohibit a second submission even if live notifications are unavailable.
   await context.addInitScript(() => {

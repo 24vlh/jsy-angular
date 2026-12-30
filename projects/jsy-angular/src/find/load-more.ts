@@ -103,6 +103,8 @@ export class JsyLoadMore {
   /** How often the list has loaded by itself since the last press. */
   private readonly loads = signal(0);
   private pressed = false;
+  /** Whether more was asked for, by a press or at the end. A list also grows when a filter goes. */
+  private asked: "no" | "yes" | "answered" = "no";
   private known: number | null = null;
 
   constructor() {
@@ -129,6 +131,7 @@ export class JsyLoadMore {
           if (!entries.at(-1)?.isIntersecting) return;
           observer.disconnect();
           this.loads.update((loads) => loads + 1);
+          this.asked = "yes";
           this.requested.emit();
         },
         { rootMargin: "0px 0px 200px" },
@@ -156,8 +159,11 @@ export class JsyLoadMore {
     };
     if (added > 0) {
       const entries = all().slice(before ?? 0, shown);
-      for (const entry of entries) entry.classList.add("jsy-more-entry");
-      this.spoken.set(this.words().added(added));
+      if (this.asked !== "no") {
+        for (const entry of entries) entry.classList.add("jsy-more-entry");
+        this.spoken.set(this.words().added(added));
+        this.asked = "answered";
+      }
       // A reader who moved on while the entries were on their way keeps their place.
       if (this.pressed ? held || activeElement === body : held && !waiting) {
         if (entries[0]) this.arrive(entries[0] as HTMLElement);
@@ -165,6 +171,9 @@ export class JsyLoadMore {
       }
     } else if (held && !waiting) rest();
     if (state === "ready") this.pressed = false;
+    // Entries can arrive in parts, and also after the state says that it is ready again.
+    const over = state === "ready" ? this.asked === "answered" : state === "failed";
+    if (over || !waiting) this.asked = "no";
     this.visible.set(waiting);
   }
 
@@ -186,6 +195,7 @@ export class JsyLoadMore {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     this.pressed = true;
+    this.asked = "yes";
     this.loads.set(0);
     this.requested.emit();
   }

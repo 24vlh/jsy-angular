@@ -18,6 +18,7 @@ import {
   untracked,
   viewChildren,
 } from "@angular/core";
+import { injectDrawNow } from "./draw-now";
 import { JsyIcon, type JsyIconData } from "./icon";
 import { uniqueId } from "./ids";
 import { SafariFocus } from "./safari-focus";
@@ -138,6 +139,7 @@ export class JsyTabs {
     source: this.selected,
     computation: (id, previous) => new Set([...(previous?.value ?? []), ...(id ? [id] : [])]),
   });
+  private readonly drawNow = injectDrawNow();
   private focusIndex = 0;
   private selectedIndex = 0;
   private missing: string | null = null;
@@ -225,6 +227,8 @@ export class JsyTabs {
   }
 
   protected navigate(event: KeyboardEvent, id: string) {
+    // The way back leads to this tab, also when the page is not drawn yet.
+    if (event.key === "Tab") return this.drawNow();
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const tabs = this.enabled();
     const index = tabs.findIndex((tab) => tab.id === id);

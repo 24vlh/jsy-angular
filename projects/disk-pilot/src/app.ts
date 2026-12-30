@@ -5,6 +5,7 @@ import {
   JsyDialog,
   JsyDialogTitle,
   JsyIcon,
+  JsyNotify,
   JsySelection,
   JsyState,
   JsyTime,
@@ -93,6 +94,7 @@ export class PilotApp {
   readonly reviewLabels = reviewLabels;
   readonly outcomeLabels = outcomeLabels;
   private readonly confirm = inject(JsyConfirm);
+  private readonly notify = inject(JsyNotify);
   private readonly injector = inject(Injector);
   private readonly destination = viewChild<ElementRef<HTMLElement>>("destination");
   readonly checked = signal(defaults());
@@ -199,13 +201,16 @@ export class PilotApp {
     this.arrive();
   }
 
-  connect(id: number) {
+  /** An approval waits for a change that is still being saved. Then it has to fit what is there. */
+  async connect(id: number) {
+    await this.session.idle();
     const plan = this.plan();
-    if (id === plan.reviewId && plan.allowed && !plan.blockers?.length)
-      void this.submit(this.selected());
+    if (id !== plan.reviewId || !plan.allowed || plan.blockers?.length) return this.refuse();
+    await this.submit(this.selected());
   }
 
-  retry(request: JsyRetryRequest) {
+  async retry(request: JsyRetryRequest) {
+    await this.session.idle();
     const state = this.state();
     const source = state.attempts.find((a) => a.id === request.attemptId);
     if (
@@ -218,8 +223,17 @@ export class PilotApp {
         source.rows.some((row) => row.request.device === id && canRetry(state, source, row)),
       )
     )
-      return;
-    void this.submit(request.ids.map(disk), source.id);
+      return this.refuse();
+    await this.submit(request.ids.map(disk), source.id);
+  }
+
+  private refuse() {
+    this.notify.show({
+      id: "refused",
+      title: "Nothing was connected",
+      message: "The facts changed while you confirmed. Look at them and review again.",
+      tone: "warning",
+    });
   }
 
   private async submit(disks: Disk[], parent?: string) {
