@@ -26,7 +26,7 @@
   | Firefox 162                     | 799 of 808 | 1      | 8        |
   | WebKit 27, the engine of Safari | 798 of 808 | 1      | 9        |
 
-- Two checks failed, and what a person notices stands below. Choosing among 2,000 pictures is too slow in Firefox and WebKit. The length of a film touches its play sign in Chromium, on a phone with large and wide letters.
+- Two checks failed, and what a person notices stands below. Choosing among 2,000 pictures is too slow in Firefox and WebKit. On a slow computer it is in Chromium too, which then passed 806. The length of a film touches its play sign in Chromium, on a phone with large and wide letters.
 - Left out are touches of a finger or a pen that the test tool cannot make in that browser. All of them passed in Chromium.
 - An earlier build also ran in Chromium 123, Firefox 125 and WebKit 17.4. What differs in such old browsers stands below.
 - Four clean applications installed the package and were built with it. A server rendered every control.

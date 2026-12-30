@@ -70,6 +70,12 @@ async function listedStyles(page) {
     for (const [index, stage] of stages.entries())
       Object.assign(stage.style, { width: `${sizes[index][0]}px`, padding: sizes[index][1] });
   });
+  // After a change WebKit gives a size that depends on the width of its frame only once the page is drawn.
+  const drawn = () =>
+    page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+  await drawn();
   const before = await measure();
   await page.evaluate(async (list) => {
     const all = document.querySelector('[href="/css/all.css"]');
@@ -87,6 +93,7 @@ async function listedStyles(page) {
     }
     all.remove();
   }, files);
+  await drawn();
   const after = await measure();
   const other = Object.keys(before).filter(
     (key) => after[key] !== "gone" && before[key] !== after[key],
