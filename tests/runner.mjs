@@ -80,6 +80,12 @@ export const launch = () => engine.launch(settings);
 export const launchWith = (profile, options) =>
   engine.launchPersistentContext(profile, { ...settings, ...options });
 
+/** Checks the name of a saved file. WebKit for Ubuntu 26.04 writes an underscore for each space. */
+export function called(file, name) {
+  const given = file.suggestedFilename();
+  const right = browserName === "webkit" && !given.includes(" ") ? name.replaceAll(" ", "_") : name;
+  assert.equal(given, right);
+}
 /** The size and the touch of a phone. Firefox knows no mobile pages. */
 export const phone = { hasTouch: true, ...(browserName === "firefox" ? {} : { isMobile: true }) };
 /** What a page may do with the clipboard. Each browser knows other names for it. */

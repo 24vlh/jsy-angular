@@ -1,7 +1,7 @@
 // Searching a log that goes on and saving its lines, on /log.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { cutOff, inWindow, is } from "../../runner.mjs";
+import { called, cutOff, inWindow, is } from "../../runner.mjs";
 
 const log = (page) => page.locator("jsy-live-log").first();
 const field = (page) => page.getByRole("textbox", { name: "Search the log" });
@@ -28,10 +28,10 @@ const total = async (page) => {
   const words = (await find(page).locator("span").last().textContent()).replaceAll(",", "");
   return Number(/of (\d+)|^(\d+) match/.exec(words)?.slice(1).find(Boolean) ?? Number.NaN);
 };
-/** Presses a button that saves, and gives the name and the text of the file. */
+/** Presses a button that saves, and gives the file and its text. */
 const saved = async (page, press) => {
   const [file] = await Promise.all([page.waitForEvent("download"), press()]);
-  return { name: file.suggestedFilename(), text: await readFile(await file.path(), "utf8") };
+  return { file, text: await readFile(await file.path(), "utf8") };
 };
 const rows = (text) => text.split("\n").filter((line) => line && !/^[#\t]/.test(line));
 
@@ -142,8 +142,8 @@ export const checks = {
 
   async "the file of a log has every line that is kept, with its zone"({ page, open }) {
     await open("/log");
-    const { name, text } = await saved(page, () => button(page, "Save all lines").click());
-    assert.equal(name, "Harbour gateway_2027-03-28_02-59-50_2027-03-28_04-01-30.txt");
+    const { file, text } = await saved(page, () => button(page, "Save all lines").click());
+    called(file, "Harbour gateway_2027-03-28_02-59-50_2027-03-28_04-01-30.txt");
     const lines = rows(text);
     assert.equal(lines.length, 1000);
     assert.equal(lines[0], "2027-03-28T02:59:50.100+02:00\tCheck\tBlock 1 is written");
@@ -195,10 +195,10 @@ export const checks = {
   async "a log with times of the application is saved as it is"({ page, open }) {
     await open("/log");
     const steps = page.locator("jsy-live-log").last();
-    const { name, text } = await saved(page, () =>
+    const { file, text } = await saved(page, () =>
       steps.getByRole("button", { name: "Save all lines" }).click(),
     );
-    assert.equal(name, "Steps.txt");
+    called(file, "Steps.txt");
     assert.equal(
       text,
       "# Steps\n# Step 1 to Step 2\n# 2 lines\nStep 1\tSetup\tReady\nStep 2\tSetup\tDone\n",

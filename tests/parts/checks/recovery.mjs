@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { clipboard, copying, copyRights, is, keptBy } from "../../runner.mjs";
+import { called, clipboard, copying, copyRights, is, keptBy } from "../../runner.mjs";
 
 const button = (scope, name) => scope.getByRole("button", { name, exact: true });
 const said = (page) => () => page.locator("jsy-recovery-codes output").textContent();
@@ -55,7 +55,7 @@ export const checks = {
       page.waitForEvent("download"),
       button(page, "Save as a file").click(),
     ]);
-    assert.equal(file.suggestedFilename(), "Harbour desk recovery codes.txt");
+    called(file, "Harbour desk recovery codes.txt");
     assert.equal(
       await readFile(await file.path(), "utf8"),
       "Harbour desk\n\nfirst-anchor\nsecond-anchor\n",
