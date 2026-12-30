@@ -24,8 +24,12 @@ import {
 import { PanelApp } from "./app";
 
 const key = "access-simulation-v1";
+/** Four digits. A number outside is drawn again, so that each code is as likely as the others. */
 function practiceCode() {
-  return String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000));
+  for (;;) {
+    const code = crypto.getRandomValues(new Uint16Array(1))[0] & 0x3fff;
+    if (code >= 1000 && code <= 9999) return String(code);
+  }
 }
 
 @Component({

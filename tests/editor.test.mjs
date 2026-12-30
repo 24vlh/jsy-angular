@@ -22,7 +22,7 @@ import {
 function read(marked) {
   if (marked.includes("|")) {
     const at = marked.indexOf("|");
-    return [marked.replace("|", ""), at, at];
+    return [marked.slice(0, at) + marked.slice(at + 1), at, at];
   }
   const start = marked.indexOf("‹");
   const end = marked.indexOf("›") - 1;
