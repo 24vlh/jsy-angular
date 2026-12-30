@@ -1,0 +1,69 @@
+<h1 class="jsy-manual__title">Notifications</h1>
+<p>What happened while someone was away, by day, with a bell that counts what is unread.</p>
+<guide-imports example="inbox">
+  <div class="jsy-manual__examples">
+    <section guideExample example="inbox" entry="desk-bell.ts"
+      heading="A bell with a number"
+      instructions="Open the bell and mark everything as read. Undo brings the number back.">
+      <desk-bell/>
+    </section>
+    <section guideExample example="inbox" class="jsy-manual__example--wide"
+      heading="A page with every notification"
+      instructions="Show the unread ones, accept the invitation and let a new one arrive.">
+      <watch-inbox/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Pass the newest entries and store what people read. The bell is in the social icons of JSY CSS.</p>
+    <guide-implementation example="inbox" entry="desk-bell.ts"/>
+    <h2>One entry</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code>, <code>title</code>, <code>time</code></td><td>Required. An entry without a valid time is left out.</td></tr>
+        <tr><td><code>unread</code></td><td><code>boolean</code></td></tr>
+        <tr><td><code>detail</code></td><td>One quiet line, such as the first words of a reply.</td></tr>
+        <tr><td><code>href</code></td><td>The thing that the entry speaks of. Opening it marks the entry as read.</td></tr>
+        <tr><td><code>person</code> or <code>icon</code></td><td>Who or what is behind it.</td></tr>
+        <tr><td><code>action</code></td><td>The one thing to do, with a <code>label</code>. Without its own <code>href</code> it emits <code>actionRequested</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>Full implementation</h2>
+    <p>The bell and the page share one list. The service stands for your server and keeps for each person what was read.</p>
+    <guide-implementation example="inbox"/>
+    <h2>JsyInbox API</h2>
+    <p>Selector <code>section[jsyInbox]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyInbox]</code></td><td>The entries. Null until they are loaded. An empty list says that there is nothing yet.</td></tr>
+        <tr><td><code>filter</code></td><td><code>boolean</code>, false. The choice between all and unread entries.</td></tr>
+        <tr><td><code>[(show)]</code></td><td><code>"all" | "unread"</code></td></tr>
+        <tr><td><code>[allHref]</code></td><td>The page with everything, for a short list.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>, 2. The days are one level below.</td></tr>
+        <tr><td><code>(readChange)</code></td><td><code>&#123; ids, read, all &#125;</code>. Store it and pass the new list. <code>all</code> also means entries that are not loaded.</td></tr>
+        <tr><td><code>(actionRequested)</code></td><td>The entry whose action was pressed.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other usual words.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyBell API</h2>
+    <p>Selector <code>jsy-bell</code>. It has <code>allHref</code>, <code>headingLevel</code>, <code>labels</code>, <code>readChange</code> and <code>actionRequested</code> like the list, and:</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[icon]</code></td><td>Required. The drawing of a bell.</td></tr>
+        <tr><td><code>[entries]</code></td><td>Required. The newest ones, five to ten.</td></tr>
+        <tr><td><code>[unread]</code></td><td><code>number</code>. All unread entries, if the server has more than it sent.</td></tr>
+        <tr><td><code>(openChange)</code></td><td><code>boolean</code>. A good moment to load the newest entries.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The name of the bell says how many are unread. Escape closes the panel and focus returns to the bell.</li>
+      <li>A new entry is announced once with its title. The entries that were there when the page opened are not.</li>
+      <li>An entry that was read stays in the unread list until the reader changes the list. Nothing jumps away under the pointer.</li>
+      <li>The day depends on the zone of the reader. A server writes the date, and Today appears in the browser.</li>
+    </ul>
+  </article>
+</guide-imports>

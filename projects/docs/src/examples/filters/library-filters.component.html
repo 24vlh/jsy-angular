@@ -1,0 +1,24 @@
+<div class="jsy-stack">
+  <jsy-filter-bar label="Filter the library" [groups]="shown().groups" [total]="shown().items.length"
+    [labels]="labels" [value]="filters()" (valueChange)="filter($event)">
+    <label class="jsy-filter-bar__sort">Order
+      <select #field class="jsy-select jsy-select--fit" (change)="sort(field.value)">
+        <option value="" [selected]="!order()">Newest first</option>
+        <option value="title" [selected]="order() === 'title'">Title A to Z</option>
+      </select>
+    </label>
+  </jsy-filter-bar>
+  <ol class="jsy-results" aria-label="Entries">
+    @for (entry of shown().items; track entry.title) {
+      <li>
+        <article class="jsy-result">
+          <h3 class="jsy-result__title">{{ entry.title }}</h3>
+          <p class="jsy-result__meta">
+            <span class="jsy-badge jsy-badge--subtle">{{ entry.kindLabel }}</span>
+            <span>{{ entry.stationLabel }}</span><span>{{ entry.year }}</span>
+          </p>
+        </article>
+      </li>
+    }
+  </ol>
+</div>

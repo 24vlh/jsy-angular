@@ -1,0 +1,84 @@
+<h1 class="jsy-manual__title">States of data</h1>
+<p>One place for loading, for nothing to show, for a failure and for everything else that can happen to data.</p>
+<guide-imports example="data-states">
+  <div class="jsy-manual__examples">
+    <section guideExample example="data-states" entry="wind-readings.ts"
+      heading="Load a list"
+      instructions="Load this page again to see the wait. A fast answer shows no skeleton at all.">
+      <wind-readings/>
+    </section>
+    <section guideExample example="data-states" entry="every-state.ts"
+      heading="See every state"
+      instructions="Go through the states. The words are the usual ones.">
+      <every-state/>
+    </section>
+    <section guideExample example="data-states" class="jsy-manual__example--wide"
+      heading="Search on a server that can fail"
+      instructions="Look for pier, then for lake. Let the server fail and press Refresh. The reports stay in place.">
+      <report-search/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p><code>resourceState()</code> turns a <code>resource()</code>, an <code>rxResource()</code> or an <code>httpResource()</code> into one state. Put the content into an <code>ng-template</code>. It appears with the first data.</p>
+    <guide-implementation example="data-states" entry="wind-readings.ts"/>
+    <h2>Which state appears when</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>State</th><th>When</th><th>What people see</th></tr></thead>
+      <tbody>
+        <tr><td><code>loading</code></td><td>The first load</td><td>A skeleton, if the answer takes longer than 200 ms</td></tr>
+        <tr><td><code>refreshing</code></td><td>Another load, with content from before</td><td>The content and a moving line</td></tr>
+        <tr><td><code>ready</code></td><td>The answer has something</td><td>The content</td></tr>
+        <tr><td><code>stale</code></td><td>Another load failed</td><td>The content from before, a notice and Try again</td></tr>
+        <tr><td><code>empty</code></td><td>The answer has nothing</td><td>“Nothing here yet”</td></tr>
+        <tr><td><code>no-match</code></td><td>The answer has nothing and <code>filtered</code> is true</td><td>“No match”</td></tr>
+        <tr><td><code>failed</code></td><td>The first load failed</td><td>What failed and Try again</td></tr>
+        <tr><td><code>offline</code></td><td>The first load failed without a connection</td><td>The reason. It loads by itself when the connection is back</td></tr>
+        <tr><td><code>no-access</code></td><td>The server answered 401 or 403</td><td>That this is not open to them</td></tr>
+      </tbody>
+    </table>
+    <p>Give <code>messages</code> for your place. A good message says what is missing and what to do next. A resource that still waits for its <code>params</code> counts as empty.</p>
+    <h2>A list and a record</h2>
+    <p>While a new search runs, <code>value()</code> still has the last answer. That is good for a list, but its rows belong to the earlier search. In <strong>Search on a server that can fail</strong>, each answer carries its query and the heading names it.</p>
+    <p>A page about one record must not show the record before it. Pass <code>subject</code> with the ID. When the ID changes, the last value goes at once.</p>
+    <pre class="jsy-code jsy-code__source"><code>readonly report = resourceState(this.request, &#123; subject: this.id &#125;);</code></pre>
+    <h2>Full implementation</h2>
+    <p>The service stands for your server. The component decides which words belong to a state. The template offers <strong>Show every report</strong> only when a search finds nothing.</p>
+    <guide-implementation example="data-states"/>
+    <h2>resourceState API</h2>
+    <p>Call it where <code>inject()</code> works, such as a field of the class. It returns the signals <code>state</code> and <code>value</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>empty</code></td><td><code>(value) =&gt; boolean</code>. By default a missing value and a list without entries are empty.</td></tr>
+        <tr><td><code>filtered</code></td><td><code>() =&gt; boolean</code>. True while a search or a filter is set.</td></tr>
+        <tr><td><code>subject</code></td><td><code>() =&gt; unknown</code>. What the value is about. The last value goes when this changes.</td></tr>
+        <tr><td><code>refused</code></td><td><code>(error) =&gt; boolean</code>. By default the status 401 or 403 of the error.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyState API</h2>
+    <p>Selector <code>jsy-state</code>. You can also set the state yourself, without a resource.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[state]</code></td><td><code>JsyDataState</code>. Required.</td></tr>
+        <tr><td><code>skeleton</code></td><td><code>"rows" | "table" | "card" | "article"</code>, rows. The shape of what is coming.</td></tr>
+        <tr><td><code>[count]</code></td><td><code>number</code>, 3. Lines of the skeleton.</td></tr>
+        <tr><td><code>height</code></td><td><code>string</code>, such as 13rem. The usual height, so that the page does not jump.</td></tr>
+        <tr><td><code>[delay]</code></td><td><code>number</code>, 200. Milliseconds before the skeleton.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>, 3. The level of the title in a message.</td></tr>
+        <tr><td><code>[messages]</code></td><td>An object with <code>title</code>, <code>message</code>, <code>action</code> and <code>icon</code> for each state. An <code>action</code> of null shows no button.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other usual words.</td></tr>
+        <tr><td><code>(actionRequested)</code></td><td><code>JsyDataState</code>. The button was pressed. Load again.</td></tr>
+        <tr><td><code>ng-template</code></td><td>Required. The content.</td></tr>
+        <tr><td><code>[jsyStateActions]</code></td><td>More buttons or links beside the message.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A screen reader says each change in a few words, such as “Loaded” or “No match”. The first content of a page is not announced, because it is read in its place.</li>
+      <li>After Try again, focus stays in this area, although the button is gone.</li>
+      <li>On a server, the skeleton is in the page at once.</li>
+    </ul>
+  </article>
+</guide-imports>

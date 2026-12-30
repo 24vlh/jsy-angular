@@ -1,0 +1,26 @@
+<div class="jsy-stack">
+  <form class="jsy-cluster jsy-cluster--bottom" aria-label="Display" [jsyDisplayControls]="preferences.settings"
+    (changeRequested)="preferences.change($event)" (resetRequested)="preferences.reset()">
+    <jsy-field label="Appearance">
+      <select jsyFieldControl class="jsy-select" name="appearance">
+        @for (value of choices.appearance; track value) { <option [value]="value">{{ value | titlecase }}</option> }
+      </select>
+    </jsy-field>
+    <jsy-field label="Colour">
+      <select jsyFieldControl class="jsy-select" name="theme">
+        @for (value of colours; track value) { <option [value]="value">{{ value | titlecase }}</option> }
+      </select>
+    </jsy-field>
+    <jsy-field label="Text size">
+      <select jsyFieldControl class="jsy-select" name="scale">
+        @for (value of choices.scale; track value) { <option [value]="value">{{ value }}%</option> }
+      </select>
+    </jsy-field>
+    <button jsyButton type="reset" variant="quiet">Reset</button>
+  </form>
+  <article class="jsy-box jsy-stack">
+    <h3>High water at 06:40</h3>
+    <p>North basin reaches 3.8 m above chart datum. The wind stays below 6 m/s until noon.</p>
+    <div><button jsyButton type="button" variant="primary" (click)="preferences.change({ appearance: 'contrast' })">Read with high contrast</button></div>
+  </article>
+</div>

@@ -1,0 +1,29 @@
+@if (run.results(); as results) {
+  <div class="jsy-stack">
+    <h3 #heading tabindex="-1">{{ run.summary() }}</h3>
+    <jsy-outcomes label="Stations" [snapshot]="results" [retryReview]="retry"
+      (inspectRequested)="run.check($event)" (retryRequested)="run.send($event.ids)"/>
+    <div><button jsyButton type="button" (click)="run.reset()">Change other stations</button></div>
+  </div>
+} @else {
+  <div class="jsy-stack">
+    <jsy-field label="Find a station">
+      <input #search jsyFieldControl class="jsy-text-input" type="search" [value]="run.query()"
+        (input)="run.query.set(search.value)">
+    </jsy-field>
+    <jsy-scoped-selection label="Stations" [items]="run.items()" [(selection)]="run.selection"
+      [(activeId)]="run.activeId" [returnTarget]="search">
+      <div jsySelectionActions>
+        @if (run.selection().empty) {
+          <button jsyButton type="button" variant="primary" disabled>Report every 15 minutes</button>
+        } @else {
+          <jsy-review [snapshot]="run.plan()" [labels]="{ open: 'Report every 15 minutes' }"
+            (confirmRequested)="run.send(run.chosen())"/>
+        }
+      </div>
+      @if (run.active(); as station) {
+        <p jsyInspector>{{ station.label }} measures {{ station.measures }} and reports every {{ station.interval }} minutes.</p>
+      }
+    </jsy-scoped-selection>
+  </div>
+}

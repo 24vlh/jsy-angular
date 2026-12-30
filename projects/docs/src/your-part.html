@@ -1,0 +1,75 @@
+<h1 class="jsy-manual__title">What your application does itself</h1>
+<p>JSY shows things and reacts to people. These decisions stay with you, because no library can know them.</p>
+<article class="jsy-manual__body">
+  <h2>Rights</h2>
+  <p>A hidden menu, a button that waits and a route that is closed are signs for people. They protect nothing. Anybody can send a request without your page.</p>
+  <ul>
+    <li>Check on your server, for each request, who is asking and whether they may do this to this record.</li>
+    <li>Answer 401 or 403 when they may not. A 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/data-states">list</a> then shows that it is not open to them.</li>
+    <li>Ask the server for the current rights before you show an action. Rights change while a page is open.</li>
+  </ul>
+  <h2>Checks on the server</h2>
+  <p>The rules of a form help someone to fill it in. Repeat every rule on your server, because a request can come from anywhere.</p>
+  <ul>
+    <li>Check the type, the size and the content of a 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/files">file</a> again. A name can lie.</li>
+    <li>A typed word in a 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/confirm">question</a> prevents a mistake. It is no proof of who is there.</li>
+    <li>Give a payment, an order or a message its own number. When a request comes twice, your server recognises it.</li>
+  </ul>
+  <h2>Your data</h2>
+  <p>The controls show what you give them and report what a person wants. They load nothing, sort nothing on a server and store no record.</p>
+  <ul>
+    <li>Load, sort and count on the server when a list is long. A 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/records">table</a> reports the page and the order.</li>
+    <li>Give each record a revision, so that two people do not overwrite each other. 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/form-session">Saving a form</a> shows both versions.</li>
+    <li>Say which text belongs to a failure. Your server knows why it refused. The control does not.</li>
+  </ul>
+  <h2>Private values</h2>
+  <p>The library sends nothing to anybody and sets no cookie. What it keeps on the device goes through <code>JSY_STORE</code>:</p>
+  <table class="jsy-manual__table">
+    <thead><tr><th>What</th><th>Name</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>Display settings</td><td><code>jsy-display</code>, or your <code>key</code></td><td>After someone chose something with 
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-link" routerLink="/preferences">the settings</a></td></tr>
+      <tr><td>Unsaved values of a form</td><td>The name in <code>keepAs</code></td><td>Only if you set <code>keepAs</code></td></tr>
+      <tr><td>Recent searches</td><td>The name in <code>recent</code></td><td>Only if you set <code>recent</code> on 
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-link" routerLink="/search-and-commands">the search</a>. People can clear the list</td></tr>
+      <tr><td>A comment that is not sent yet</td><td>Begins with the name in <code>keepAs</code></td><td>Only if you set <code>keepAs</code> on 
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-link" routerLink="/comments">the comments</a></td></tr>
+      <tr><td>The answer about permission</td><td><code>jsy-consent</code>, or your <code>key</code></td><td>After someone answered 
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-link" routerLink="/consent">the question</a></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Leave <code>keepAs</code> out for health, money, passwords and everything about other people.</li>
+    <li>Remove your entries when someone signs out. Other people may use the same device.</li>
+    <li>Keep the key of a session in a cookie that scripts cannot read. It has no place in the store.</li>
+    <li>A picture from another website tells that website who is reading. Serve pictures of people yourself.</li>
+  </ul>
+  <h2>Legal texts</h2>
+  <p>No control writes a legal text or knows which one you need. Depending on your country and your service, you may need these:</p>
+  <ul>
+    <li>Who runs the website and how to reach them.</li>
+    <li>Which personal data you use, why and for how long.</li>
+    <li>Consent before you store or load what is not necessary, such as a video from another service.</li>
+    <li>Terms, prices and the right to cancel, before someone orders.</li>
+    <li>A statement about accessibility. The controls are built for keyboards and screen readers. Your texts, colours and pages decide the rest.</li>
+  </ul>
+  <p>Ask someone who knows the law where you work. Put the links in the footer of every page.</p>
+  <h2>Your words</h2>
+  <p>You write the labels, the titles, the messages and the words of an error. Say what happened and what to do next. 
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <a class="jsy-link" routerLink="/words">Words and languages</a> covers the rest.</p>
+</article>

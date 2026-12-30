@@ -1,0 +1,49 @@
+<div class="jsy-stack">
+  <form aria-label="Filter stations" (submit)="$event.preventDefault(); find(term.value)">
+    <jsy-field label="Station name" controlId="station-name">
+      <div ngProjectAs="[jsyFieldControl]" class="jsy-cluster">
+        <span>
+          <input #term jsyFieldControl type="search" class="jsy-text-input" placeholder="Try Pier">
+        </span>
+        <div class="jsy-cluster">
+          <button jsyButton type="submit" variant="primary">Search</button>
+          <button jsyButton type="button" variant="quiet" (click)="term.value = ''; find('')">Clear</button>
+        </div>
+      </div>
+    </jsy-field>
+  </form>
+  <jsy-result-window label="Station readings" [total]="shown().total" [page]="shown().page"
+    [pageSize]="pageSize" [sort]="shown().sort" [state]="state()" cancellable
+    (pageChange)="go($event)" (sortChange)="sort($event)"
+    (retryRequested)="retry()" (cancelRequested)="stop()">
+    <table class="jsy-table">
+      <caption>Morning readings</caption>
+      <thead>
+        <tr>
+          <th jsySort="station">Station</th>
+          <th jsySort="level" class="jsy-table__number">Level (m)</th>
+          <th jsySort="reports" class="jsy-table__number">Reports</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of shown().rows; track row.station) {
+          <tr>
+            <th scope="row">{{ row.station }}</th>
+            <td class="jsy-table__number">{{ row.level.toFixed(1) }}</td>
+            <td class="jsy-table__number">{{ row.reports }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p jsyNoResults [hidden]="shown().total">No station has “{{ shown().term }}” in its name. Try Pier.</p>
+  </jsy-result-window>
+  <div class="jsy-cluster">
+    <jsy-field label="Next reply" hint="Counts for one request.">
+      <select #choice jsyFieldControl class="jsy-select" [value]="reply()" (change)="reply.set(choice.value)">
+        <option value="normal">Normal</option>
+        <option value="slow">Slow, 6 seconds</option>
+        <option value="fail">Failure</option>
+      </select>
+    </jsy-field>
+  </div>
+</div>

@@ -1,0 +1,74 @@
+<h1 class="jsy-manual__title">Guided forms</h1>
+<p>Lead people through several decisions, one step at a time. What they entered stays when they go back.</p>
+<guide-imports example="guided-forms">
+  <div class="jsy-manual__examples">
+    <section guideExample example="guided-forms" entry="print-plan.component.ts"
+      heading="Configure a print job"
+      instructions="Select a paper size, continue and go back. Your choice stays selected.">
+      <print-plan/>
+    </section>
+    <section guideExample example="guided-forms" entry="check-name.ts"
+      heading="Open the next step when it is ready"
+      instructions="Type a name to continue. Without a name the next step stays closed.">
+      <check-name/>
+    </section>
+    <section guideExample example="guided-forms" class="jsy-manual__example--wide"
+      heading="Prepare and review a report plan"
+      instructions="Switch the destination between Team folder and This device. Import a sample plan, check the review and save it.">
+      <report-plan/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Configure a print job</strong>. Put <code>jsyGuidedForm</code> on a form and write one <code>section</code> with <code>jsyFormStep</code> for each step. Bind the open step with <code>[(currentId)]</code>. A button asks for another step with <code>requestStep()</code>.</p>
+    <guide-implementation example="guided-forms" entry="print-plan.component.ts"/>
+    <p><strong>Check the result.</strong> Select A5 and continue. The summary shows A5 and the focus is on its heading. Back returns to the same choice.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Prepare and review a report plan.</strong> The step for the folder is there only when it is needed. The component decides which step may open and sends the plan for a check. The service reads imported plans and holds the saved one.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-plan</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportPlan</code> from <code>./report-plan/report-plan.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-plan /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="guided-forms"/>
+    <h2>JsyGuidedForm API</h2>
+    <p>Selector <code>form[jsyGuidedForm]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[progressLabel]</code></td><td><code>string</code> · Required. Names the list of steps.</td></tr>
+        <tr><td><code>[(currentId)]</code></td><td><code>string</code> · Required. The open step. Use <code>[currentId]</code> with <code>(currentIdChange)</code> to decide about each request.</td></tr>
+        <tr><td><code>[allowedSteps]</code></td><td><code>readonly string[] | null</code> · Default <code>null</code>, which allows every step. An empty list allows none.</td></tr>
+        <tr><td><code>[compactSteps]</code></td><td><code>boolean</code> · Default <code>false</code>. A smaller list of steps.</td></tr>
+        <tr><td><code>[canReview]</code></td><td><code>boolean</code> · Default <code>false</code>. The present step may ask for a check.</td></tr>
+        <tr><td><code>[revision]</code></td><td><code>number</code> · Default <code>0</code>. Raise it with each edit when you use a check. That ends a check of older entries.</td></tr>
+        <tr><td><code>(reviewRequested)</code></td><td><code>JsyReviewRequest</code> · Event. Check the entries, then pass this request to <code>finishReview</code>.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td><code>void</code> · Event. Someone stopped the check.</td></tr>
+        <tr><td><code>requestStep(id)</code></td><td><code>void</code> · Method. Ask for another step.</td></tr>
+        <tr><td><code>requestReview()</code></td><td><code>void</code> · Method. Ask for one check of the present entries.</td></tr>
+        <tr><td><code>finishReview(request)</code></td><td><code>boolean</code> · Method. False when the entries changed in the meantime. Then drop the answer.</td></tr>
+        <tr><td><code>pending()</code></td><td><code>boolean</code> · Signal. True while a check runs.</td></tr>
+        <tr><td><code>cancel()</code></td><td><code>void</code> · Method. Stop the check.</td></tr>
+        <tr><td><code>focusError()</code></td><td><code>void</code> · Method. Move to the first wrong field of the open step.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyFormStep API</h2>
+    <p>Selector <code>section[jsyFormStep]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyFormStep]</code></td><td><code>string</code> · Required. The ID of the step.</td></tr>
+        <tr><td><code>[stepLabel]</code></td><td><code>string</code> · Required. A short name for the list of steps.</td></tr>
+      </tbody>
+    </table>
+    <p>Start each step with a heading. The focus moves there when the step opens. Render only the steps that apply. The list follows them.</p>
+    <h2>Try a change of destination</h2>
+    <p>Enter <strong>Harbour notes</strong>, choose <strong>Chart</strong> and continue. Select <strong>South desk</strong> and review the plan. Choose <strong>Edit details</strong> and change the destination to <strong>This device</strong>. The folder leaves the steps and the review. Saving writes no files and sends nothing.</p>
+    <h3>Correct a rejected name</h3>
+    <p>Try <strong>Tide log</strong>. The check takes two seconds and returns to the name. Try it again and change the name before the answer arrives. The old answer changes nothing.</p>
+    <h3>Import a plan</h3>
+    <p>Open <strong>Import a plan</strong> and import the sample. Then change <code>"version": 1</code> to <code>"version": 2</code> and import again. The message says what is wrong and the plan stays as it was.</p>
+    <h3>Keyboard and screen readers</h3>
+    <p>A screen reader hears the number of steps and which one is open. Hidden steps cannot be reached with Tab. After a failed check the focus is on the field that needs a change.</p>
+  </article>
+</guide-imports>

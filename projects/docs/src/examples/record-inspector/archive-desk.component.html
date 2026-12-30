@@ -1,0 +1,45 @@
+<div class="jsy-stack">
+  <jsy-field controlId="record-search" label="Find records">
+    <input jsyFieldControl #search class="jsy-text-input" type="search" placeholder="Name or ID"
+      (input)="query.set(search.value)">
+  </jsy-field>
+  <jsy-scoped-selection #records label="Records" [items]="shown()" [returnTarget]="search"
+    [(selection)]="selection" [(activeId)]="activeId">
+    <button jsySelectionActions jsyButton type="button" variant="primary" aria-haspopup="dialog"
+      [softDisabled]="selection().empty" (click)="reviewing.set(true)">Review selected</button>
+    <div jsyInspector class="jsy-notice">
+      <div class="jsy-notice__content jsy-cluster">
+        <div aria-live="polite">
+          @if (inspected(); as record) {
+            <strong>{{ record.label }} · {{ record.id }}</strong>
+            <p class="jsy-notice__message">{{ record.reading }}</p>
+          } @else {
+            <strong>Choose a record to read it.</strong>
+          }
+        </div>
+        <button jsyButton type="button" variant="quiet" (click)="records.focusRecord()">Return to the list</button>
+      </div>
+    </div>
+  </jsy-scoped-selection>
+  <div class="jsy-cluster">
+    <button jsyButton type="button" [busy]="refreshing()" (click)="refresh()">Refresh records</button>
+    <small role="status">{{ message() }}</small>
+  </div>
+</div>
+
+<dialog jsyDialog [(opened)]="reviewing" [returnTarget]="search">
+  <header class="jsy-dialog__header"><h3 jsyDialogTitle>Review the selected records</h3></header>
+  <div class="jsy-dialog__body">
+    <ul>
+      @for (record of chosen(); track record.id) {
+        <li>
+          {{ record.label }} · {{ record.id }}
+          @if (!shown().includes(record)) { <small>Not in the list now</small> }
+        </li>
+      }
+    </ul>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" (click)="reviewing.set(false)">Close</button>
+  </footer>
+</dialog>

@@ -1,0 +1,94 @@
+<h1 class="jsy-manual__title">Comments</h1>
+<p>Comments with one level of replies, and a field for words that must not get lost.</p>
+<guide-imports example="comments">
+  <div class="jsy-manual__examples">
+    <section guideExample example="comments" entry="tide-comments.ts"
+      heading="Show comments"
+      instructions="Close and open the reply. Without a function to send, nobody can write.">
+      <tide-comments/>
+    </section>
+    <section guideExample example="comments" entry="visitor-note.ts"
+      heading="Write a few words"
+      instructions="Write more than 80 characters. Nothing is cut off. Ctrl and Enter send.">
+      <visitor-note/>
+    </section>
+    <section guideExample example="comments" class="jsy-manual__example--wide"
+      heading="Discuss an article"
+      instructions="Reply, change your own comment, hide one and report one. Then let a comment get lost and load this page again.">
+      <article-comments/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Pass the comments. The text of people is always shown as text. Tags in it do nothing.</p>
+    <guide-implementation example="comments" entry="tide-comments.ts"/>
+    <p>The field also works alone, for a message, a note or an answer.</p>
+    <guide-implementation example="comments" entry="visitor-note.ts"/>
+    <h2>One comment</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code>, <code>author</code>, <code>time</code>, <code>text</code></td><td>Required. The author is a <code>JsyPersonData</code>.</td></tr>
+        <tr><td><code>own</code></td><td>The reader wrote it. They can edit and delete it. Others can hide and report it.</td></tr>
+        <tr><td><code>state</code></td><td><code>"published" | "waiting" | "removed" | "hidden"</code>. Do not send the text of a removed comment.</td></tr>
+        <tr><td><code>note</code></td><td>Why it was removed.</td></tr>
+        <tr><td><code>role</code>, <code>edited</code>, <code>helpful</code>, <code>foundHelpful</code>, <code>reported</code></td><td>What stands beside it.</td></tr>
+        <tr><td><code>actions</code></td><td>Replaces the usual actions, for example for a moderator.</td></tr>
+        <tr><td><code>replies</code></td><td>One level. A reply to a reply goes into the same list.</td></tr>
+      </tbody>
+    </table>
+    <h2>Full implementation</h2>
+    <p>One function sends comments, replies and edits. Return <code>"waiting"</code> when someone has to approve the words first. Throw an <code>Error</code> with a sentence when they did not arrive. They stay in the field.</p>
+    <guide-implementation example="comments"/>
+    <h2>What your application does</h2>
+    <ul>
+      <li>It checks on the server who may write, change, delete or approve. A missing button protects nothing.</li>
+      <li>It limits how much one person can send, and it checks links and spam.</li>
+      <li><code>keepAs</code> keeps drafts on this device, so that they survive a closed page. Remove them when someone signs out. Leave it out where many people use one device.</li>
+    </ul>
+    <h2>JsyComments API</h2>
+    <p>Selector <code>section[jsyComments]</code>. Project a link to sign in for people who may only read.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyComments]</code></td><td>Required. The comments in your order.</td></tr>
+        <tr><td><code>[send]</code></td><td><code>(draft) =&gt; Promise</code>. The draft has <code>kind</code>, <code>text</code> and the <code>id</code> of the comment that is answered or changed.</td></tr>
+        <tr><td><code>[limit]</code></td><td><code>number</code>. The most characters that your server takes.</td></tr>
+        <tr><td><code>[keepAs]</code></td><td><code>string</code>. The name of the drafts in <code>JSY_STORE</code>.</td></tr>
+        <tr><td><code>[total]</code></td><td><code>number</code>. All comments, when only some are loaded.</td></tr>
+        <tr><td><code>[loadMore]</code></td><td><code>() =&gt; Promise</code>, or null when all are here.</td></tr>
+        <tr><td><code>[href]</code></td><td><code>(id) =&gt; string</code>. The address of one comment. It ends in <code>#comment-</code> and the ID.</td></tr>
+        <tr><td><code>[orders]</code>, <code>[(order)]</code></td><td>A list of <code>id</code> and <code>label</code>, and the chosen ID. You sort.</td></tr>
+        <tr><td><code>[actions]</code></td><td>Only these actions, for every comment.</td></tr>
+        <tr><td><code>[reasons]</code></td><td>What people can choose in a report.</td></tr>
+        <tr><td><code>[headingLevel]</code>, <code>[labels]</code></td><td><code>number</code>, 2, and other usual words.</td></tr>
+        <tr><td><code>(helpfulChange)</code></td><td><code>&#123; id, helpful &#125;</code></td></tr>
+        <tr><td><code>(hiddenChange)</code></td><td><code>&#123; id, hidden &#125;</code></td></tr>
+        <tr><td><code>(deleteRequested)</code></td><td>The ID. Ask first, or offer Undo.</td></tr>
+        <tr><td><code>(reportRequested)</code></td><td><code>&#123; id, reason &#125;</code></td></tr>
+      </tbody>
+    </table>
+    <h2>JsyComposer API</h2>
+    <p>Selector <code>form[jsyComposer]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code></td><td><code>string</code>. Required.</td></tr>
+        <tr><td><code>[send]</code></td><td><code>(text) =&gt; Promise</code>. Required.</td></tr>
+        <tr><td><code>button</code>, <code>placeholder</code></td><td>The words on the button and in the empty field.</td></tr>
+        <tr><td><code>[text]</code></td><td>The words to change.</td></tr>
+        <tr><td><code>[limit]</code>, <code>[keepAs]</code></td><td>As above.</td></tr>
+        <tr><td><code>cancellable</code></td><td><code>boolean</code>, false. A button to give up.</td></tr>
+        <tr><td><code>(sent)</code>, <code>(cancelled)</code></td><td>The words arrived, or someone gave up.</td></tr>
+        <tr><td><code>focus()</code>, <code>unsaved()</code></td><td>Go to the end of the words. Ask whether words would be lost.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Enter starts a new line. Ctrl and Enter, or Command and Enter, send.</li>
+      <li>Escape closes a reply. With <code>keepAs</code> its words wait for the next time. Without it, Escape does nothing while there are words.</li>
+      <li>After a reply, focus is back on Reply. After Hide for me it is on Show it, after older comments on the first of them and after a deletion on the next comment.</li>
+      <li>Each comment is an article with the name of its writer.</li>
+    </ul>
+  </article>
+</guide-imports>

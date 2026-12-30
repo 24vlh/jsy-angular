@@ -1,0 +1,72 @@
+<h1 class="jsy-manual__title">Findings of a check</h1>
+<p>Show the overall result of a check and go through its findings one by one, each with its evidence.</p>
+<guide-imports example="inspection">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="inspection" entry="backup-check.ts"
+      heading="Can this backup be restored?"
+      instructions="Choose Restore and open the evidence.">
+      <backup-check/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="inspection"
+      heading="Check a signed document again"
+      instructions="Choose Editor. Let the certificate arrive and check again. The editor is valid now, but the document still needs attention. Then try a silent server.">
+      <document-review/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the report a conclusion of its own. One good finding does not make a good document.</p>
+    <guide-implementation example="inspection" entry="backup-check.ts"/>
+    <h2>Full implementation</h2>
+    <p>In <strong>Check a signed document again</strong> the last report stays on show while a new check runs. When the check fails, the report stays and the message says why.</p>
+    <guide-implementation example="inspection"/>
+    <h2>A new report</h2>
+    <p>The open finding stays open when a new report has it too. Another document or revision starts at the first finding.</p>
+    <p>A report names its document and revision. When they are not the ones of the snapshot, the control shows no report and says so, because evidence about another revision would mislead.</p>
+    <h2>No report</h2>
+    <p>No report and a clean one must never look alike. Say why there is none with <code>reason</code>, or with the <code>message</code> of the action. Without both the control says that the reason is unknown, and the console names the document once while you develop.</p>
+    <h2>JsyInspection API</h2>
+    <p>Selector <code>jsy-inspection</code>, from <code>&#64;24vlh/jsy-angular/operations</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyInspectionSnapshot</code>. Required.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>, 3. The level of the title in the explanation.</td></tr>
+        <tr><td><code>[keepAs]</code></td><td><code>string | null</code>, <code>null</code>. Keep the width that a person gave the list under this name.</td></tr>
+        <tr><td><code>[exact]</code></td><td><code>boolean</code>, <code>false</code>. Show the width of the list as a number with a slider.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(recheckRequested)</code></td><td>The document, the revision and the ID of the last check.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td><code>JsyInspectionKey</code>. The running check.</td></tr>
+        <tr><td><code>(findingRequested)</code></td><td><code>JsyInspectionSelection</code>. Someone opened a finding.</td></tr>
+        <tr><td><code>(previewRequested)</code></td><td><code>JsyInspectionPreview</code>. The whole report, a finding or its evidence.</td></tr>
+        <tr><td><code>jsyInspectionIcon</code></td><td>A place for a drawing before the title.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyInspectionSnapshot</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>documentId</code>, <code>revision</code>, <code>title</code></td><td>Required. The document as it is now.</td></tr>
+        <tr><td><code>report</code></td><td>Required. The last complete report, or <code>null</code>.</td></tr>
+        <tr><td><code>reason</code></td><td>Why there is no report. It shows only then.</td></tr>
+        <tr><td><code>action</code></td><td><code>kind: "check"</code> offers a new check. <code>kind: "running"</code> shows the progress and a button to cancel. Both have a <code>label</code> and a <code>message</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyInspectionReport</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>documentId</code>, <code>revision</code>, <code>attemptId</code></td><td>Required. What was checked, and the ID of the check.</td></tr>
+        <tr><td><code>conclusion</code></td><td>Required. <code>label</code> and <code>tone</code> for the whole.</td></tr>
+        <tr><td><code>findings</code></td><td>Required. Each has an <code>id</code>, a <code>label</code>, a <code>status</code> and a <code>detail</code>. Add <code>evidence</code> as names with values, and <code>help</code> for an explanation.</td></tr>
+        <tr><td><code>previewLabel</code></td><td>The words on a button for a preview. A finding can have one too, and <code>evidencePreviewLabel</code> for its evidence.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Choosing a finding in the list moves the focus to the finding. Back to the list returns to the same row.</li>
+      <li>Previous and Next keep the focus. A screen reader hears the name, the place and the status of the finding.</li>
+      <li>When a finding goes away under the focus, the focus moves to the finding that replaced it.</li>
+    </ul>
+  </article>
+</guide-imports>

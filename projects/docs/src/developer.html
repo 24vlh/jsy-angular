@@ -1,0 +1,57 @@
+<h1 class="jsy-manual__title">A handbook</h1>
+<p>Build documentation with several views, a tree of pages and one open page.</p>
+<guide-imports example="developer">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="developer" entry="edition-notes.ts"
+      heading="Two views"
+      instructions="Open Version 1 here. Then open it in a new tab.">
+      <edition-notes/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="developer"
+      heading="Pages in a tree"
+      instructions="Search for missing, open the page and go back with the browser. On a phone, open the pages with Browse the handbook.">
+      <kit-handbook/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the views and bind the open one. Every view has a real address, so it opens in a new tab.</p>
+    <guide-implementation example="developer" entry="edition-notes.ts"/>
+    <h2>Full implementation</h2>
+    <p>The service in <strong>Pages in a tree</strong> reads the open page from the address and writes it there. The control only asks. Your application decides which page opens.</p>
+    <guide-implementation example="developer"/>
+    <p>The styles are in <code>all.css</code>. A site that is only a handbook can load the smaller <code>&#64;24vlh/jsy-css/developer.css</code> instead. For source text and commands see 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/code">Code and values to copy</a>.</p>
+    <h2>JsyDeveloper API</h2>
+    <p>Selector <code>jsy-developer</code>, from <code>&#64;24vlh/jsy-angular/developer</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[views]</code></td><td><code>readonly JsyDeveloperView[]</code>. Required. The tabs at the top.</td></tr>
+        <tr><td><code>[(activeId)]</code></td><td><code>string</code>. Required. A view or a page in its tree. The view of a page is marked too.</td></tr>
+        <tr><td><code>[fullPage]</code></td><td><code>boolean</code>. Fills the window, when the handbook is the whole page.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>jsyDeveloperHeader</code></td><td>A place above the views, for the name of the project.</td></tr>
+        <tr><td><code>jsyDeveloperTools</code></td><td>A place above the tree, for a search field.</td></tr>
+        <tr><td>Content</td><td>The open page.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyDeveloperView</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code>, <code>label</code>, <code>href</code></td><td><code>string</code>. Required. An ID is unique in the whole handbook.</td></tr>
+        <tr><td><code>icon</code>, <code>badge</code></td><td>A drawing before the name and a short text behind it.</td></tr>
+        <tr><td><code>groups</code></td><td>The tree of this view. Each group has an <code>id</code>, a <code>label</code> and <code>links</code>. Without groups the page has the whole width.</td></tr>
+        <tr><td><code>current</code></td><td>On a group. Set <code>"step"</code> when its links are steps in an order.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Views and pages are links in two named navigations. The open one is marked as the current page.</li>
+      <li>After an ordinary click, the focus moves to the page that opened. A click with Ctrl, Shift or the middle button belongs to the browser.</li>
+      <li>In a narrow space the tree is behind a button. Escape closes it and returns to the button.</li>
+    </ul>
+  </article>
+</guide-imports>

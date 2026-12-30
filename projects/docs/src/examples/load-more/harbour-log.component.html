@@ -1,0 +1,23 @@
+<div class="jsy-stack">
+  <div #list class="jsy-stack">
+    @for (day of source.days(); track day.name) {
+      <section class="jsy-stack jsy-stack--tight" [attr.aria-label]="day.name">
+        <h3>{{ day.name }}</h3>
+        <ol class="jsy-timeline">
+          @for (event of day.events; track event.time) {
+            <li><time>{{ event.time }}</time><strong>{{ event.title }}</strong></li>
+          }
+        </ol>
+      </section>
+    }
+  </div>
+  <jsy-load-more message="The earlier days did not arrive. The days above are complete."
+    [list]="list" [shown]="source.days().length" [total]="source.total" [state]="source.state()"
+    [automatic]="source.automatic()" [labels]="labels" (requested)="source.load()"/>
+  <div class="jsy-cluster">
+    <label class="jsy-choice"><input #automatic class="jsy-checkbox" type="checkbox"
+      (change)="source.automatic.set(automatic.checked)"><span>Load near the end</span></label>
+    <label class="jsy-choice"><input #offline class="jsy-checkbox" type="checkbox"
+      (change)="source.offline.set(offline.checked)"><span>The server does not answer</span></label>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<div class="jsy-stack">
+  <div class="jsy-spots">
+    <div jsySpots [width]="screen.width" [height]="screen.height">
+      <img alt="The settings of South quay with a name, an interval and the buttons Save and Discard."
+        [src]="screen.src" [width]="screen.width" [height]="screen.height">
+      @if (area(); as place) { <span look="area" [jsySpot]="place"></span> }
+      @for (note of placed(); track note.id) {
+        <button type="button" look="number" [jsySpot]="note.place" [settled]="note.settled"
+          [attr.aria-label]="name(note)" [jsyPopover]="card" [jsyPopoverLabel]="'Note ' + note.id"
+            [jsyPopoverContext]="{ $implicit: note }"
+          (openChange)="read(note.id, $event)">{{ note.id }}</button>
+      }
+      <div class="jsy-spots__whole">
+        @for (note of general(); track note.id) {
+          <button type="button" look="number" [jsySpot]="null" [settled]="note.settled"
+            [attr.aria-label]="name(note)" [jsyPopover]="card" [jsyPopoverLabel]="'Note ' + note.id"
+            [jsyPopoverContext]="{ $implicit: note }">{{ note.id }}</button>
+        }
+      </div>
+    </div>
+  </div>
+  <p role="status">{{ open() }} of {{ notes().length }} notes are open.</p>
+</div>
+<ng-template #card let-note>
+  <p>{{ note.text }}</p>
+  <button jsyButton type="button" (click)="settle(note.id)">{{ note.settled ? "Open again" : "Settled" }}</button>
+</ng-template>

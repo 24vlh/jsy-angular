@@ -1,0 +1,22 @@
+<jsy-panel-layout listLabel="Stations" [focusFallback]="title">
+  <h3 #title tabindex="-1">Stations</h3>
+  <div class="jsy-record-list">
+    <div class="jsy-record-list__layout">
+      <ul class="jsy-record-list__rows">
+        @for (station of stations; track station.name) {
+          <li class="jsy-record">
+            <div class="jsy-record__title">
+              <button type="button" class="jsy-record__open" (click)="name.set(station.name); panel.focusHeading()"
+                [attr.aria-current]="open() === station ? 'true' : null">{{station.name}}</button>
+            </div>
+            <span class="jsy-record__detail">Every {{station.every}}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+  <section jsySidePanel #panel="jsySidePanel" [heading]="open()?.name ?? ''"
+    [opened]="!!open()" [subject]="name()" (closeRequested)="name.set(null)">
+    <p>Water level {{open()?.level}}</p>
+  </section>
+</jsy-panel-layout>

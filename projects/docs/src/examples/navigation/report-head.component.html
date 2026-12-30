@@ -1,0 +1,15 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    @for (item of reports; track item.address) {
+      <button jsyButton type="button" [attr.aria-pressed]="report() === item" (click)="report.set(item)">{{ item.title }}</button>
+    }
+  </div>
+  @if (report()) {
+    <p>The title of this tab is now “{{ title() }}”.</p>
+    <ul>
+      @for (tag of tags(); track tag) { <li><code>{{ tag }}</code></li> }
+    </ul>
+  } @else {
+    <p>Choose a report to see what its page says about itself.</p>
+  }
+</div>

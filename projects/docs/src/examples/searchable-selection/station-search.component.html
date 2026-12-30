@@ -1,0 +1,12 @@
+<div class="jsy-stack">
+  <jsy-search-select controlId="report-station" label="Station" name="station"
+    hint="Type a name or browse the list. Enter selects and Escape cancels."
+    [source]="directory.find" [initial]="station()" [value]="station()?.id ?? null"
+    (chosen)="station.set($event)">
+    <button jsyButton type="button" (click)="station.set(directory.nearest)">Use the nearest station</button>
+  </jsy-search-select>
+  <div>
+    <span>Selected station</span>
+    <h3>{{ station()?.label ?? "None" }}</h3>
+  </div>
+</div>

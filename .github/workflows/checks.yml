@@ -1,0 +1,141 @@
+# Every check that needs a browser, divided among several computers. Verify and Complete test call it. One computer builds,
+# and all the others test exactly these files. The last job says whether every check ran in exactly one part.
+name: Checks
+
+on:
+  workflow_call:
+    inputs:
+      browsers:
+        description: The browsers as a list, such as ["chromium", "webkit"]
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Install the locked tools
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Download and verify JSY CSS
+        run: pnpm css
+      - name: Build the package and install it in four clean applications
+        # The lock files name the package with its digest. Another one than the reviewed one cannot be installed.
+        run: pnpm build && pnpm run verify:package
+      - name: Check the types, the server and the handles for tests
+        run: pnpm run test:types && pnpm run test:server && pnpm run test:harnesses
+      - name: Measure a page with one button
+        run: pnpm run test:small
+      - name: Build the test pages, the guide and both sample applications
+        run: |
+          pnpm exec ng build parts
+          pnpm run build:docs
+          for app in disk-pilot panel-pilot; do
+            pnpm exec ng build "$app"
+            pnpm exec ng build "$app" --configuration audit
+          done
+          sha256sum dist/jsy-angular.tgz | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build
+          path: |
+            dist
+            !dist/button
+          if-no-files-found: error
+          retention-days: 7
+
+  part:
+    name: ${{ matrix.browser }}, ${{ matrix.part.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(inputs.browsers) }}
+        part:
+          - { name: controls 1 of 3, test: parts, share: 0/3 }
+          - { name: controls 2 of 3, test: parts, share: 1/3 }
+          - { name: controls 3 of 3, test: parts, share: 2/3 }
+          - { name: guide 1 of 2, test: guide, share: 0/2 }
+          - { name: guide 2 of 2, test: guide, share: 1/2 }
+          - { name: sample applications, test: samples }
+    env:
+      JSY_BROWSER: ${{ matrix.browser }}
+      TEST: ${{ matrix.part.test }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Install the locked tools
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install the browser
+        run: |
+          # Chromium runs on the bare computer, with the few fonts that it has. The others need libraries of the system.
+          if [ "$JSY_BROWSER" = chromium ]; then pnpm exec playwright install --only-shell chromium
+          else pnpm exec playwright install --with-deps "$JSY_BROWSER"; fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+          path: dist
+      - name: Check the controls or the guide
+        if: ${{ matrix.part.share }}
+        env:
+          PARTS_SHARE: ${{ matrix.part.share }}
+          PARTS_OUT: ${{ runner.temp }}/results
+        run: sha256sum dist/jsy-angular.tgz && node "tests/$TEST.browser.mjs"
+      - name: Check the disk manager from start to end
+        if: ${{ !matrix.part.share }}
+        run: sha256sum dist/jsy-angular.tgz && node tests/disk-pilot.browser.mjs
+      - name: Check the control panel from start to end
+        if: ${{ !matrix.part.share && !cancelled() }}
+        run: node tests/panel-pilot.browser.mjs
+      - name: Keep the list of the checks and a picture of each that failed
+        if: ${{ matrix.part.share && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-${{ matrix.browser }}-${{ matrix.part.test }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: error
+          retention-days: 7
+
+  together:
+    name: every check ran once
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: results-*
+          path: ${{ runner.temp }}/results
+      - name: Put the parts together
+        env:
+          BROWSERS: ${{ inputs.browsers }}
+          RESULTS: ${{ runner.temp }}/results
+        run: node tests/together.mjs "$RESULTS" "$BROWSERS" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

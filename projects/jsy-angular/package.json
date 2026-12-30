@@ -1,0 +1,48 @@
+{
+  "name": "@24vlh/jsy-angular",
+  "version": "1.0.0",
+  "description": "Ready controls for Angular with the look of JSY CSS: dialogs, menus, forms, tables, logs, charts and media.",
+  "license": "MIT",
+  "homepage": "https://github.com/24vlh/jsy-angular#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/24vlh/jsy-angular.git"
+  },
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./calendar": "./src/calendar/public-api.ts",
+    "./charts": "./src/charts/public-api.ts",
+    "./consent": "./src/consent/public-api.ts",
+    "./content": "./src/content/public-api.ts",
+    "./data": "./src/data/public-api.ts",
+    "./described": "./src/described/public-api.ts",
+    "./developer": "./src/developer/public-api.ts",
+    "./editor": "./src/editor/public-api.ts",
+    "./find": "./src/find/public-api.ts",
+    "./frame": "./src/frame/public-api.ts",
+    "./forms": "./src/forms/public-api.ts",
+    "./media": "./src/media/public-api.ts",
+    "./operations": "./src/operations/public-api.ts",
+    "./people": "./src/people/public-api.ts",
+    "./sign-in": "./src/sign-in/public-api.ts",
+    "./site": "./src/site/public-api.ts",
+    "./testing": "./src/testing/public-api.ts"
+  },
+  "peerDependencies": {
+    "@24vlh/jsy-css": "1.0.0-rc.2.build.214",
+    "@angular/cdk": "^22.3.5",
+    "@angular/common": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/router": "^22.3.3"
+  },
+  "peerDependenciesMeta": {
+    "@angular/cdk": {
+      "optional": true
+    },
+    "@angular/router": {
+      "optional": true
+    }
+  }
+}

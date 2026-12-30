@@ -1,0 +1,31 @@
+<div class="jsy-shell jsy-shell--framed">
+  <header class="jsy-shell__header">
+    <strong class="jsy-shell__title">Harbour station</strong>
+    <search class="jsy-shell__search" id="station-search" popover jsyFolded>
+      <jsy-search label="Find a page" [options]="found" (chosen)="open($event.id)"/>
+    </search>
+    <div class="jsy-cluster">
+      <button jsyButton type="button" variant="quiet" class="jsy-button--icon jsy-shell__find"
+        popovertarget="station-search" aria-label="Search"><svg aria-hidden="true" [jsyIcon]="icons.search"></svg></button>
+      <button jsyButton type="button" variant="quiet" class="jsy-button--icon jsy-shell__menu"
+        popovertarget="station-menu" aria-label="Menu"><svg aria-hidden="true" [jsyIcon]="icons.menu"></svg></button>
+    </div>
+  </header>
+  <div class="jsy-shell__body">
+    <div class="jsy-shell__sidebar" id="station-menu" popover jsyFolded>
+      <button jsyButton type="button" variant="quiet" class="jsy-button--icon jsy-shell__close"
+        popovertarget="station-menu" popovertargetaction="hide" aria-label="Close menu"><svg aria-hidden="true" [jsyIcon]="icons.close"></svg></button>
+      <nav class="jsy-navigation" aria-label="Harbour station">
+        @for (entry of pages; track entry.id) {
+          <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+          <a class="jsy-navigation__item" routerLink="." queryParamsHandling="merge" [queryParams]="{ station: entry.id }"
+            [attr.aria-current]="page() === entry ? 'page' : null"><svg aria-hidden="true" [jsyIcon]="entry.icon"></svg>{{entry.title}}</a>
+        }
+      </nav>
+    </div>
+    <section class="jsy-shell__content jsy-stack">
+      <h3>{{page().title}}</h3>
+      <p>{{page().text}}</p>
+    </section>
+  </div>
+</div>

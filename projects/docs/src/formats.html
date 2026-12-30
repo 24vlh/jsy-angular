@@ -1,0 +1,63 @@
+<h1 class="jsy-manual__title">Times and numbers</h1>
+<p>Every size, duration and time reads the same in the whole application, in the zone and the units that you choose once.</p>
+<guide-imports example="formats">
+  <div class="jsy-manual__examples">
+    <section guideExample example="formats" entry="station-health.ts"
+      heading="Say a value as people read it"
+      instructions="Nobody measured the humidity, so the line says unknown and not 0%.">
+      <station-health/>
+    </section>
+    <section guideExample example="formats" [show]="['two-places.component.ts', 'two-places.component.html', 'place.ts']"
+      heading="One zone and one unit for everything inside"
+      instructions="Choose Auckland, then °F. The time and the temperature follow at once.">
+      <two-places/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Say once where your application lives. Without a zone everybody reads times in their own.</p>
+    <pre class="jsy-code jsy-code__source"><code>providers: [provideJsyFormats(&#123; timeZone: "Europe/Helsinki", temperature: "celsius" &#125;)]</code></pre>
+    <p>Then use <code>injectFormats()</code> for numbers and
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/time-connection">JsyTime</a> for times.</p>
+    <guide-implementation example="formats" entry="station-health.ts"/>
+    <h2>One zone for the application</h2>
+    <p>A device or a place has a zone of its own. A backup at 03:15 there is at 03:15 for everybody who asks, wherever they sit. Give this zone to <code>provideJsyFormats()</code>, and <code>JsyTime</code>, <code>JsyInbox</code> and <code>JsyDateTime</code> follow it. An input <code>timeZone</code> on a single control still wins.</p>
+    <p>The zone may come from your server. Pass a function that returns a signal. It runs where <code>inject()</code> works, and every time changes with the signal. The same works in the <code>providers</code> of one component, as in the example.</p>
+    <p>Live events keep their own zone, because they always show the time of the place beside the one of the reader.</p>
+    <h2>A value that nobody knows</h2>
+    <p><code>null</code>, <code>undefined</code> and a number that is none give “unknown”. Send <code>null</code> when a sensor is silent. A zero would be a measurement.</p>
+    <h2>provideJsyFormats API</h2>
+    <p><code>provideJsyFormats(formats)</code> takes this record, or a function that returns a signal with it.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>timeZone</code></td><td><code>string</code>, such as Europe/Helsinki. By default the zone of the reader.</td></tr>
+        <tr><td><code>temperature</code></td><td><code>"celsius" | "fahrenheit"</code>, celsius. How temperatures are read. They always arrive in degrees Celsius.</td></tr>
+      </tbody>
+    </table>
+    <h2>injectFormats API</h2>
+    <p><code>injectFormats()</code> belongs into a field of your class. It returns a <code>JsyFormatter</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>size(bytes)</code></td><td>360 kB or 2.4 GB, in steps of a thousand.</td></tr>
+        <tr><td><code>duration(seconds)</code></td><td>40 seconds, 1 hour 20 minutes or 3 days 4 hours. Beside hours the seconds are left out, and beside days the minutes.</td></tr>
+        <tr><td><code>count(value, words)</code></td><td>1 copy or 3 copies. Give a word for each plural form of your language, at least <code>other</code>. The type is <code>JsyPlural</code>.</td></tr>
+        <tr><td><code>temperature(celsius)</code></td><td>42°C or 108°F, without decimals.</td></tr>
+        <tr><td><code>percent(share)</code></td><td>42% for 0.42.</td></tr>
+        <tr><td><code>number(value, options)</code></td><td>12,450. The options are those of <code>Intl.NumberFormat</code>.</td></tr>
+        <tr><td><code>list(words)</code></td><td>Roof, Mast, and Quay. For words in a sentence.</td></tr>
+        <tr><td><code>moment(time, now)</code></td><td>today at 03:15, for a sentence that is written once. For a page that stays open use <code>JsyTime</code> with <code>show="calendar"</code>, which changes at midnight.</td></tr>
+      </tbody>
+    </table>
+    <p>The language comes from <code>LOCALE_ID</code> of Angular. The word for a missing value is <code>formats.unknown</code> in your
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/words">set of words</a>.</p>
+    <h2>On the page</h2>
+    <ul>
+      <li>A number and its unit stay on one line. The space between them is a no-break space, so compare with <code>\u00a0</code> in your tests.</li>
+      <li>Files, uploads, running work and films write their sizes and durations in the same way.</li>
+    </ul>
+  </article>
+</guide-imports>

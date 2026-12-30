@@ -1,0 +1,65 @@
+<h1 class="jsy-manual__title">Long tables</h1>
+<p>Read thousands of rows in one table without waiting. Number, place, order, choice, search and paper count for all rows, also for those that are not drawn.</p>
+<guide-imports example="long-table">
+  <div class="jsy-manual__examples">
+    <section guideExample example="long-table" class="jsy-manual__example--wide" entry="tide-table.ts"
+      heading="Ten years of high water"
+      instructions="Scroll to the end or press End in the table. Then search for a day, such as 24 Mar 2030.">
+      <tide-table/>
+    </section>
+    <section guideExample example="long-table" class="jsy-manual__example--wide"
+      heading="Twenty thousand crossings"
+      instructions="Search for bicycle and press Enter to go from one to the next. Sort by minutes. Tick a crossing, scroll far away and hold Shift to tick another one. Delete them and undo it.">
+      <crossing-log/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>The table stays yours, with your columns and your cells. Put it into <code>jsy-long-table</code> and write one row with <code>*jsyRows</code>. It takes all rows, and <code>id</code> tells one from another when the order or the values change. With <code>text</code> the table gets its search.</p>
+    <guide-implementation example="long-table" entry="tide-table.ts"/>
+    <h2>When to take which table</h2>
+    <p>Take this one when all rows are in the browser and people scroll and search in them. When your server gives one page after another, take the table of <strong>Sortable results</strong>. Below a few hundred rows a plain <code>jsy-table</code> does the same and is simpler.</p>
+    <h2>How rows are drawn</h2>
+    <p>Only the rows around the visible ones are in the page, and the row with the focus wherever it is. Rows may have different heights. What someone reads stays in its place when rows come or go before it.</p>
+    <p>The columns would change their width with the rows that are drawn. <code>jsy-table--pinned</code> gives them a fixed one. The first one is 12 letters wide and the others share the rest. When they would become too narrow on a phone, set <code>--jsy-table-min</code> on the table, for example <code>44rem</code>, and it scrolls to the side. <code>--jsy-table-height</code> on the table area says how high it is. In a low window the page scrolls instead, and the rows follow.</p>
+    <h2>Order and choice</h2>
+    <p><code>jsySort</code> works as in Sortable results. Your page puts the rows in order and gives them back. Whoever works in a row goes along with it to its new place. Everybody else begins at the top.</p>
+    <p>With <code>[(jsySelection)]</code> on the table the box in the heading stands for all rows. Shift takes every row between two ticks. Rows that <code>closed</code> names cannot be chosen, so disable their boxes too.</p>
+    <h2>Search and paper</h2>
+    <p>The search of the browser finds only what is drawn, so the table has its own. It finds every word of the query in any order, without accents and capitals. Mark the words with <code>[jsyMarked]</code> in the cells that you want.</p>
+    <p>Printing gives all rows. The browser has to lay out each of them, which takes about half a second for every thousand rows, so fifty thousand take half a minute.</p>
+    <h2>Full implementation</h2>
+    <guide-implementation example="long-table"/>
+    <h2>Table API</h2>
+    <p>Selector <code>jsy-long-table</code>. Your table stands between the tags. <code>jsyResultActions</code> puts a button beside the search, and <code>jsyNoResults</code> says what is missing when there are no rows.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code>. Required. The name of the area for a screen reader.</td></tr>
+        <tr><td><code>[(sort)]</code></td><td><code>JsySortState | null</code>. The order that your headings show.</td></tr>
+        <tr><td><code>[(query)]</code></td><td><code>string</code>. The words of the search.</td></tr>
+        <tr><td><code>show(id)</code></td><td>Brings a row into view, for example after a return from its page.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+      </tbody>
+    </table>
+    <h2>Row API</h2>
+    <p><code>*jsyRows="let row of rows; id: idOf"</code> on the row in your <code>tbody</code>. <code>let place = index</code> gives its place among all rows, from 0.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>of</code></td><td><code>readonly Row[]</code>. Required. All rows in their order.</td></tr>
+        <tr><td><code>id</code></td><td><code>(row: Row) =&gt; string</code>. Required. No two rows have the same one.</td></tr>
+        <tr><td><code>text</code></td><td><code>(row: Row) =&gt; string</code>. The words of a row for the search.</td></tr>
+        <tr><td><code>closed</code></td><td><code>(row: Row) =&gt; boolean</code>. The rows that cannot be chosen.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Tab reaches the table area. The arrow keys, Page Up, Page Down, Home and End scroll it to every row.</li>
+      <li>In the boxes Up and Down go from row to row, and Ctrl with Home or End to the first and the last one.</li>
+      <li>A screen reader hears how many rows the table has and which one this is, because each row has its number among all of them.</li>
+      <li>In the search Enter goes to the next match and Shift with Enter to the previous one. The number of matches and the words of the row are said.</li>
+      <li>When the row with the focus is deleted, the table area takes the focus.</li>
+    </ul>
+  </article>
+</guide-imports>

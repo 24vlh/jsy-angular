@@ -1,0 +1,66 @@
+<h1 class="jsy-manual__title">Answer cards</h1>
+<p>Choose an answer, check several choices together or turn a card over to test your memory.</p>
+<guide-imports example="answer-cards">
+  <div class="jsy-manual__examples">
+    <section guideExample example="answer-cards" entry="unit-choice.component.ts" heading="Check one choice"
+      instructions="Choose Seconds and press Check the answer. Start again clears the card.">
+      <unit-choice/>
+    </section>
+    <section guideExample example="answer-cards" entry="mental-recall.ts" heading="Test your recall"
+      instructions="Think of the term, then press Space or tap the card. Turn it back to practise again.">
+      <mental-recall/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="answer-cards" heading="Answer with the choice itself"
+      instructions="Choose A on each chart. The second card turns before it shows the result. Swap the questions and try again. With reduced motion nothing turns.">
+      <tide-practice/>
+    </section>
+    <section guideExample example="answer-cards" entry="glossary-entry.ts" heading="Look up a definition"
+      instructions="Open trough and crest. Both stay open while you read how to measure the height of a wave.">
+      <glossary-entry/>
+    </section>
+    <section guideExample example="answer-cards" entry="chart-notes.ts" heading="Check a set of answers"
+      instructions="Choose Time and Wind speed. Press Check the answer, then Return result. Check again, change a choice and return the old result. The new set stays without marks.">
+      <chart-notes/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Check one choice</strong>. The card sends the chosen ID to <code>check</code>. Return the sentence to announce and a mark for each option.</p>
+    <guide-implementation example="answer-cards" entry="unit-choice.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Answer with the choice itself</strong>. One template draws both charts. The service holds each chart with its answer. Put the values into the option labels, so the question also works without the drawing.</p>
+    <guide-implementation example="answer-cards"/>
+    <h2>JsyQuestion</h2>
+    <p>Import <code>JsyQuestion</code> from <code>&#64;24vlh/jsy-angular/content</code> when your application checks the answer.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[question]</code></td><td>Required <code>JsyQuestionItem</code> with <code>id</code>, <code>prompt</code> and <code>options</code>, each with <code>id</code> and <code>label</code>. Set <code>multiple: true</code> for more than one answer.</td></tr>
+        <tr><td><code>checkOn</code></td><td><code>"button"</code> by default. With <code>"change"</code> the choice is the answer. An arrow key then answers too, so use it only where a wrong try costs nothing.</td></tr>
+        <tr><td><code>revealMode</code></td><td><code>"instant"</code> by default. <code>"flip"</code> turns the card before it shows the result.</td></tr>
+        <tr><td><code>[reducedMotion]</code></td><td>Never turns this card. The setting of the system counts in any case.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyQuestionLabels&gt;</code>.</td></tr>
+        <tr><td><code>name</code></td><td>Optional name of the options in a form.</td></tr>
+        <tr><td><code>jsyQuestionDiagram</code></td><td>Put this attribute on a drawing between the question and its options.</td></tr>
+        <tr><td><code>(answerRequested)</code></td><td><code>JsyAnswerRequest</code> with <code>questionId</code> and <code>values</code>. Call <code>complete(result)</code> once.</td></tr>
+        <tr><td><code>(resetRequested)</code></td><td>The ID of the question after Start again or a reset of the form around it.</td></tr>
+      </tbody>
+    </table>
+    <h3>Return a result</h3>
+    <p>A <code>JsyAnswerResult</code> has a short <code>message</code> and <code>marks</code>. Each mark names an option and is <code>"correct"</code>, <code>"incorrect"</code> or <code>"missed"</code> for a right answer that nobody chose. Call <code>complete(null)</code> when checking fails. The card then asks for another try.</p>
+    <p>A late result never marks another try or another question. The same question from a second request keeps the answer. A new ID, or other options, clears it. Keep the right answer on the server when it has to stay secret.</p>
+    <h2>JsyRecall</h2>
+    <p>Use <code>JsyRecall</code> when readers check themselves.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[card]</code></td><td>Required <code>JsyRecallCard</code> with <code>id</code>, <code>prompt</code>, <code>answer</code> and an optional <code>explanation</code>. A card with another ID starts on its question.</td></tr>
+        <tr><td><code>mode</code></td><td><code>"flip"</code> by default. <code>"disclosure"</code> opens below the question. <code>"compact"</code> does the same in one line.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyRecallLabels&gt;</code>. <code>caption</code> adds a line above the question.</td></tr>
+        <tr><td><code>(revealRequested)</code>, <code>(resetRequested)</code></td><td>The ID of the card that opens or closes.</td></tr>
+      </tbody>
+    </table>
+    <h3>Keyboard and screen reader</h3>
+    <p>The arrow keys move through the options of one group. Tab reaches the buttons. The result is announced and the focus stays where it is. Start again returns to the first option. Enter and Space turn a recall card, and only the visible side is read out.</p>
+  </article>
+</guide-imports>

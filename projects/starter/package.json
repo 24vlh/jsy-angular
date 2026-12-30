@@ -1,0 +1,22 @@
+{
+  "name": "jsy-starter",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@24vlh/jsy-angular": "file:../../dist/jsy-angular.tgz",
+    "@24vlh/jsy-css": "file:../../.cache/jsy-css.tgz",
+    "@angular/common": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/platform-server": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@angular/ssr": "22.3.2",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/cdk": "22.3.5",
+    "@angular/compiler": "22.3.4"
+  }
+}

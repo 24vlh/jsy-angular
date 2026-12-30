@@ -1,0 +1,86 @@
+<h1 class="jsy-manual__title">Forms from a description</h1>
+<p>Describe the fields as data. The form shows those that apply, says what is wrong and gives you only the values that count.</p>
+<guide-imports example="described-forms">
+  <div class="jsy-manual__examples">
+    <section guideExample example="described-forms" entry="readings-way.ts"
+      heading="A field that waits for an answer"
+      instructions="Choose By cable and write b4. Then choose Connect. The channel is not asked and not sent.">
+      <readings-way/>
+    </section>
+    <section guideExample example="described-forms" class="jsy-manual__example--wide"
+      heading="Every kind of field, and one of your own"
+      instructions="Choose Plan the tour at once. The form leads to the first answer that is missing. The days are drawn by this page.">
+      <tour-plan/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p><code>describedForm()</code> takes the list of fields and holds the values. <code>jsy-described-fields</code> draws them. Put it into your own <code>form</code> with <code>novalidate</code>, because the fields say themselves what is missing. When somebody sends, call <code>check()</code> first and then read <code>result()</code>.</p>
+    <guide-implementation example="described-forms" entry="readings-way.ts"/>
+    <p>The names and values come from the description. A name that is not described, an option that is not offered and a wrong name in <code>when</code> do not compile.</p>
+    <h2>When to use it</h2>
+    <p>Use a description when the fields depend on each other, or when a server or a plug-in decides which ones there are. For a form that you know and lay out yourself, <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. --><a class="jsy-link" routerLink="/fields">Labelled fields</a> with Signal Forms give you more freedom.</p>
+    <h2>Kinds of fields</h2>
+    <p>Every field has a <code>kind</code>, a <code>name</code> and a <code>label</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Kind</th><th>Value</th><th>What it can say</th></tr></thead>
+      <tbody>
+        <tr><td><code>text</code></td><td>A text</td><td><code>pattern</code> for the whole text, <code>wrong</code> with your words when it does not fit, <code>maxLength</code>, <code>inputMode</code>, <code>autocomplete</code></td></tr>
+        <tr><td><code>number</code></td><td>A number or <code>null</code></td><td><code>min</code>, <code>max</code>, <code>unit</code> and <code>step</code>. Without a step only whole numbers fit. <code>"any"</code> takes every number.</td></tr>
+        <tr><td><code>box</code></td><td>Yes or no</td><td>It is never missing. Use <code>check</code> when only a yes will do.</td></tr>
+        <tr><td><code>choice</code></td><td>The <code>id</code> of an option or <code>null</code></td><td><code>options</code> that all stay in view, and <code>none</code> with your words while there are none</td></tr>
+        <tr><td><code>search</code></td><td>The <code>id</code> of an option or <code>null</code></td><td><code>options</code> of a long list, <code>labels</code></td></tr>
+        <tr><td><code>file</code></td><td>A list of files</td><td><code>accept</code>, <code>maxSize</code> in bytes, <code>multiple</code>, <code>maxFiles</code>, <code>labels</code></td></tr>
+        <tr><td><code>own</code></td><td>What you say</td><td><code>own</code> with the name of your kind and <code>empty</code> with the value that stands for nothing</td></tr>
+      </tbody>
+    </table>
+    <h2>What every field can say</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>hint</code></td><td>One sentence below the field.</td></tr>
+        <tr><td><code>optional</code></td><td>The field may stay empty. All others have to be filled in.</td></tr>
+        <tr><td><code>when</code></td><td>The field applies while each named field has one of the listed values. A field that depends on one that does not apply does not apply either.</td></tr>
+        <tr><td><code>missing</code></td><td>What the field says while it is empty.</td></tr>
+        <tr><td><code>check(value)</code></td><td>Your own rule. Return the words for a wrong value, or <code>null</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>What somebody entered stays when its field goes, and it is there again when the field comes back. Until then it is not in <code>result()</code>.</p>
+    <h2>A kind of your own</h2>
+    <p>Write a template with <code>*jsyDescribedKind</code> into <code>jsy-described-fields</code>. It names your kind and the form, and from there the value has its type. Give <code>controlId</code> to the control, so that the form can lead to it. Call <code>leave()</code> when somebody leaves it.</p>
+    <guide-implementation example="described-forms"/>
+    <h2>A list that changes</h2>
+    <p>Give <code>describedForm()</code> a function when the fields come from a server or their options come later. It follows the signals that you read in it. An option that is not there yet is no answer, and it counts as soon as it comes.</p>
+    <p>A description from a server is plain data, so <code>check</code> is not part of it. <code>pattern</code> and <code>wrong</code> are. The names are not known while compiling, and the values have the type <code>unknown</code>. Check them on your server as always.</p>
+    <h2>describedForm API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>given()</code></td><td>In the options. The values that are known, such as the present settings. A later answer fills what nobody has touched.</td></tr>
+        <tr><td><code>subject()</code></td><td>In the options. Whose values these are, such as the ID of a record. Another subject starts with its own values and without messages.</td></tr>
+        <tr><td><code>check()</code></td><td>Says whether everything is there. If not, every problem shows and the first of these fields gets the focus.</td></tr>
+        <tr><td><code>result()</code></td><td>The values to send, or <code>null</code> while something is missing or wrong.</td></tr>
+        <tr><td><code>values()</code></td><td>Every value, also of a field that does not apply.</td></tr>
+        <tr><td><code>fields()</code></td><td>The fields that apply now.</td></tr>
+        <tr><td><code>problems()</code></td><td>What is missing or wrong, whether it shows or not. <code>jsy-form-problems</code> takes this list.</td></tr>
+        <tr><td><code>set(name, value)</code></td><td>Changes one value from your own code.</td></tr>
+      </tbody>
+    </table>
+    <p>Call <code>describedForm()</code> in a field of your component or service. It returns a <code>JsyDescribedForm</code>.</p>
+    <h2>JsyDescribedFields API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[form]</code></td><td>Required. The form from <code>describedForm()</code>.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words for a choice without options.</td></tr>
+        <tr><td><code>[fieldLabels]</code></td><td>Other words for what is missing or wrong, the same as for <code>jsy-field</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A problem shows when somebody has left the field, or when they send. A choice whose options all stay in view waits until they send. The problem is read together with the field.</li>
+      <li>The unit and the hint are read after the name of the field.</li>
+      <li>A line that comes or goes waits until a press is over, so the button below does not move away.</li>
+    </ul>
+  </article>
+</guide-imports>

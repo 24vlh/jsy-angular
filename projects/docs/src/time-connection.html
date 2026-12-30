@@ -1,0 +1,81 @@
+<h1 class="jsy-manual__title">Time and connection</h1>
+<p>Say how long ago something happened, and say it when the connection is lost.</p>
+<guide-imports example="time-connection">
+  <div class="jsy-manual__examples">
+    <section guideExample example="time-connection" entry="last-reading.ts"
+      heading="Say how long ago"
+      instructions="Rest the pointer on the time for the full date. The words change with the minutes.">
+      <last-reading/>
+    </section>
+    <section guideExample example="time-connection" entry="high-water.ts"
+      heading="Show a day or a moment"
+      instructions="All four lines show the same moment.">
+      <high-water/>
+    </section>
+    <section guideExample example="time-connection" entry="station-link.component.ts" class="jsy-manual__example--wide"
+      heading="Try again after a failure"
+      instructions="Clear the box and press Ask the station. The pauses grow. Tick the box again and wait for the next attempt.">
+      <station-link/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give a <code>Date</code>, an ISO text or milliseconds. The element stays right while the page is open.</p>
+    <guide-implementation example="time-connection" entry="last-reading.ts"/>
+    <p>Send moments from your server with their zone, such as <code>2026-12-24T18:40:00Z</code>. A text without a zone means something else in every country.</p>
+    <h2>The connection</h2>
+    <p>Put <code>&lt;jsy-connection class="jsy-shell__banner"/&gt;</code> once into your application, as the first part of <code>jsy-shell</code>. It says when the connection is lost and, for five seconds, that it is back. The message stays at the top while the page scrolls, and the page begins below it. While all is well it takes no room.</p>
+    <p>A page without a shell shows it anywhere else. Leave the class out then and put it into a <code>jsy-stack</code>, which keeps the distance.</p>
+    <p>The browser notices only a missing network. A server that is silent looks fine to it. Tell the library with <code>JsyConnection</code>: call <code>report(false)</code> after a request that got no answer and <code>report(true)</code> after one that did. An answer with an error is an answer.</p>
+    <p>Everything listens to the same signal. A 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/form-session">form</a> sends its changes when the connection is back, and a 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/data-states">list</a> that failed loads again.</p>
+    <h2>Try again</h2>
+    <p><code>injectRetry()</code> repeats a task after a failure. The pause starts at two seconds and doubles up to a minute, so a server in trouble gets room. Coming online ends the pause. Call <code>now()</code> for the first attempt. A success reports itself.</p>
+    <p>Repeat only what does no harm twice, such as a question. A payment needs a number of its own, so that your server can recognise the repetition.</p>
+    <h2>JsyTime API</h2>
+    <p>Selector <code>time[jsyTime]</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsyTime</code></td><td><code>Date | string | number</code>. Required. <code>null</code> and a text that is no date say “unknown”.</td></tr>
+        <tr><td><code>show</code></td><td><code>"relative" | "calendar" | "date" | "moment" | "clock"</code>, relative. Words such as 5 minutes ago, words such as yesterday at 03:15, the day, the day with the time, or the time alone.</td></tr>
+        <tr><td><code>timeZone</code></td><td><code>string</code>, such as Europe/Helsinki. By default the zone from
+          <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+          <a class="jsy-link" routerLink="/formats">provideJsyFormats</a>, or the one of the reader.</td></tr>
+      </tbody>
+    </table>
+    <p>The language comes from <code>LOCALE_ID</code> of Angular. A server does not know when the page is read, so it writes the day. It also has its own zone. Set <code>timeZone</code> when a page from a server has to show one certain time.</p>
+    <h2>JsyConnection and jsy-connection API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>online()</code></td><td>On <code>JsyConnection</code>. True while the network and the server answer.</td></tr>
+        <tr><td><code>report(reached)</code></td><td>On <code>JsyConnection</code>. What your last request found out.</td></tr>
+        <tr><td><code>[retry]</code></td><td><code>JsyRetry</code>. Adds a button and a line with the seconds until the next attempt.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words, <code>offline</code>, <code>offlineDetail</code>, <code>online</code>, <code>retry</code>, <code>retryIn</code> and <code>retrying</code>. Change <code>offlineDetail</code> when changes do not wait in your application.</td></tr>
+      </tbody>
+    </table>
+    <h2>injectRetry API</h2>
+    <p><code>injectRetry(task, plan)</code>, where <code>inject()</code> works. The task fails when its promise is rejected. Everything stops when the component goes.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>first</code></td><td><code>number</code>, 2000. In the plan. Milliseconds before the first repetition.</td></tr>
+        <tr><td><code>longest</code></td><td><code>number</code>, 60000. In the plan. The longest pause.</td></tr>
+        <tr><td><code>attempts</code></td><td><code>number</code>. In the plan. All attempts together. Without it there is no end.</td></tr>
+        <tr><td><code>now()</code> and <code>stop()</code></td><td>Try at once. Plan no other attempt.</td></tr>
+        <tr><td><code>running()</code></td><td><code>boolean</code>. An attempt is under way.</td></tr>
+        <tr><td><code>seconds()</code></td><td><code>number | null</code>. The time until the next attempt.</td></tr>
+        <tr><td><code>failures()</code></td><td><code>number</code>. Failures since the last success.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The full date is in the title of the time, and <code>datetime</code> holds it for machines. A time that changes its words is not announced.</li>
+      <li>A screen reader says that the connection is lost and that it is back. It does not count the seconds. It also says so while a dialog is open.</li>
+    </ul>
+  </article>
+</guide-imports>

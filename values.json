@@ -1,0 +1,223 @@
+{
+  "name": "JSY look",
+  "version": "1.0.0",
+  "date": "2026-12-24",
+  "colour": {
+    "light": {
+      "canvas": "#ffffff",
+      "surface": "#edeeeb",
+      "surface-soft": "#f6f7f5",
+      "raised": "#ffffff",
+      "text": "#1d1e1c",
+      "text-muted": "#575856",
+      "border": "#d8dad7",
+      "border-strong": "#7f817e",
+      "info": "#1c5991",
+      "info-soft": "#e7f2fe",
+      "positive": "#006437",
+      "positive-soft": "#e6f5ea",
+      "warning": "#7a5000",
+      "warning-soft": "#faefe1",
+      "negative": "#a5002c",
+      "negative-soft": "#feecec",
+      "on-negative": "#ffffff",
+      "focus": "#1d1e1c",
+      "backdrop": "rgba(20,24,22,.45)",
+      "mark": "#ffe9a6",
+      "on-mark": "#1d1e1c",
+      "data-1": "#2a6fb8",
+      "data-2": "#d0561b",
+      "data-3": "#00897b",
+      "data-4": "#9a7000",
+      "data-5": "#7d55d0",
+      "data-6": "#cc3f78"
+    },
+    "dark": {
+      "canvas": "#1b1c1a",
+      "surface": "#2e2f2d",
+      "surface-soft": "#121311",
+      "raised": "#252624",
+      "text": "#f2f4f1",
+      "text-muted": "#babbb8",
+      "border": "#434442",
+      "border-strong": "#858784",
+      "info": "#94c8ff",
+      "info-soft": "#1c2f44",
+      "positive": "#87d4a3",
+      "positive-soft": "#1a3424",
+      "warning": "#ebbb79",
+      "warning-soft": "#3b2a12",
+      "negative": "#fe707a",
+      "negative-soft": "#422426",
+      "on-negative": "#2a0f0e",
+      "focus": "#f2f4f1",
+      "backdrop": "rgba(0,0,0,.6)",
+      "mark": "#63501a",
+      "on-mark": "#f2f4f1",
+      "data-1": "#4f94e0",
+      "data-2": "#dd6a33",
+      "data-3": "#1a9e8e",
+      "data-4": "#b98614",
+      "data-5": "#a273e0",
+      "data-6": "#da5a8e"
+    },
+    "contrast": {
+      "canvas": "#000000",
+      "surface": "#000000",
+      "raised": "#000000",
+      "text": "#ffffff",
+      "border": "#ffffff",
+      "focus": "#ffffff",
+      "accent": "#ffff00",
+      "on_accent": "#000000",
+      "info": "#65e9ff",
+      "positive": "#89ffd0",
+      "warning": "#ffff00",
+      "negative": "#ffacba",
+      "on-negative": "#000000",
+      "surface-soft": "#000000",
+      "text-muted": "#ffffff",
+      "border-strong": "#ffffff",
+      "disabled": "#a8a8a8",
+      "mark": "#ffff00",
+      "on-mark": "#000000",
+      "data-1": "#6fd3ff",
+      "data-2": "#ffb26b",
+      "data-3": "#63f0c9",
+      "data-4": "#ffe45c",
+      "data-5": "#cdb4ff",
+      "data-6": "#ff9cc8"
+    }
+  },
+  "accent": {
+    "rust": {
+      "light": "#a93e11",
+      "on_light": "#ffffff",
+      "soft_light": "#f6ece7",
+      "dark": "#fea587",
+      "on_dark": "#2a140c",
+      "soft_dark": "#3f322b"
+    },
+    "blue": {
+      "light": "#2163a5",
+      "on_light": "#ffffff",
+      "soft_light": "#e9eff6",
+      "dark": "#8cbffa",
+      "on_dark": "#0c1b2d",
+      "soft_dark": "#2d363e"
+    },
+    "green": {
+      "light": "#156f47",
+      "on_light": "#ffffff",
+      "soft_light": "#e8f1ed",
+      "dark": "#8ac9a4",
+      "on_dark": "#072013",
+      "soft_dark": "#2d3830"
+    },
+    "teal": {
+      "light": "#006b7b",
+      "on_light": "#ffffff",
+      "soft_light": "#e6f0f2",
+      "dark": "#7dc6d5",
+      "on_dark": "#001f25",
+      "soft_dark": "#2b3738"
+    },
+    "indigo": {
+      "light": "#5852bf",
+      "on_light": "#ffffff",
+      "soft_light": "#eeeef9",
+      "dark": "#b1b6fe",
+      "on_dark": "#17182d",
+      "soft_dark": "#33353e"
+    },
+    "violet": {
+      "light": "#8840ae",
+      "on_light": "#ffffff",
+      "soft_light": "#f3ecf7",
+      "dark": "#dda6ff",
+      "on_dark": "#211528",
+      "soft_dark": "#3a323f"
+    },
+    "slate": {
+      "light": "#546272",
+      "on_light": "#ffffff",
+      "soft_light": "#eeeff1",
+      "dark": "#b0bdcb",
+      "on_dark": "#0b1c2c",
+      "soft_dark": "#333636"
+    }
+  },
+  "type": {
+    "family": "IBM Plex Sans",
+    "weights": [400, 600],
+    "steps": {
+      "small": [14, 20],
+      "body": [16, 24],
+      "lead": [18, 26],
+      "heading": [22, 30],
+      "title": [28, 36]
+    },
+    "note": "text size / line height. The web may grow title for reading pages."
+  },
+  "space": [4, 8, 12, 16, 24, 32],
+  "density": {
+    "compact": {
+      "control": 36,
+      "row": 52,
+      "gap": 12,
+      "inset": 16,
+      "inline": 8
+    },
+    "regular": {
+      "control": 44,
+      "row": 64,
+      "gap": 16,
+      "inset": 24,
+      "inline": 12
+    },
+    "default": "compact in apps, regular on reading pages. Touch always gets 44."
+  },
+  "corner": {
+    "small": 4,
+    "control": 6,
+    "panel": 10,
+    "round": 999
+  },
+  "line": {
+    "border": 1,
+    "selected": 3,
+    "focus": 2,
+    "focus_gap": 2
+  },
+  "shadow": {
+    "menu": "0 6px 20px rgba(20,24,22,.16)",
+    "dark_menu": "0 6px 20px rgba(0,0,0,.45)",
+    "rule": "Only a menu and a hint have a shadow, one small one. A panel that covers the list and a dialog have none. A dialog has a border and a dimmed page behind it. No blur, no see-through surfaces."
+  },
+  "state": {
+    "hover": "text colour at 6 %",
+    "pressed": "text colour at 12 %",
+    "selected": "soft accent and a 3 px accent bar at the start",
+    "ticked": "only the tick box is filled, the row keeps its background",
+    "disabled": "muted text, normal border, no fading. High contrast: grey text and a dashed border",
+    "busy": "spinner in place of the icon, words stay",
+    "stop": "one button stops a running task and says so, for example Stop copying. It is in the open side panel, otherwise in the row",
+    "none": "dashed ring in text-muted for never done. The hourglass is only for a step that waits",
+    "invalid": "negative border 2 px and the reason below",
+    "drop": "surface-soft with a 1 px dashed border in border-strong. Pointer or file over it: soft accent and a solid border in the accent"
+  },
+  "motion": {
+    "quick_ms": 120,
+    "panel_ms": 180,
+    "page_ms": 280,
+    "distance": 8,
+    "enter": "cubic-bezier(0, 0, 0.2, 1)",
+    "leave": "cubic-bezier(0.4, 0, 1, 1)",
+    "reduced_ms": 0,
+    "rule": "Only move or fade a finished picture, never lay it out again. None without a graphics card, over remote desktop, or when less movement is set."
+  },
+  "panel": {
+    "width": 400,
+    "narrow_below": 900
+  }
+}

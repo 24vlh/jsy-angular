@@ -1,0 +1,47 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster jsy-cluster--between jsy-cluster--bottom">
+    <jsy-field label="The server">
+      <select #how class="jsy-select jsy-select--fit" jsyFieldControl (change)="line.set($any(how.value))">
+        <option value="good">Works</option>
+        <option value="full">Has a full disk</option>
+        <option value="silent">Does not answer</option>
+      </select>
+    </jsy-field>
+    <jsy-job-list [jobs]="jobs.all()" [stop]="stop"/>
+  </div>
+  <jsy-panel-layout listLabel="Copies of the stations" [focusFallback]="title">
+    <h3 #title tabindex="-1">Copies</h3>
+    <div class="jsy-record-list">
+      <div class="jsy-record-list__layout">
+        <ul class="jsy-record-list__rows">
+          @for (station of stations; track station) {
+            @let job = jobs.find(station);
+            <li class="jsy-record">
+              <div class="jsy-record__title">
+                <button type="button" class="jsy-record__open" [attr.aria-current]="open() === station ? 'true' : null"
+                  (click)="open.set(station); panel.focusHeading()">{{station}}</button>
+              </div>
+              <div class="jsy-record__state" [jsyJobRow]="job">
+                @if (job?.state === "done") { <span class="jsy-status jsy-status--positive">Copied</span> }
+                @else if (job?.state === "failed") { <span class="jsy-status jsy-status--negative">No room on the disk</span> }
+                @else { <span class="jsy-status">Copied yesterday</span> }
+              </div>
+              <div class="jsy-record__actions">
+                @if (jobs.isHeld(station)) { <jsy-job-stop short [job]="job" [stop]="stop"/> }
+                @else {
+                  <button jsyButton type="button" variant="quiet" [attr.aria-label]="(job?.state === 'failed' ? 'Try again: ' : 'Copy ') + station"
+                    (click)="copy(station)">{{job?.state === "failed" ? "Try again" : "Copy"}}</button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+    <section jsySidePanel #panel="jsySidePanel" [heading]="open() ?? ''" [opened]="!!open()" [subject]="open()"
+      (closeRequested)="open.set(null)">
+      @if (job(); as job) { <jsy-job-view [job]="job" [stop]="stop" [retry]="again"/> }
+      @else { <p>The copy of yesterday is complete.</p> }
+    </section>
+  </jsy-panel-layout>
+</div>

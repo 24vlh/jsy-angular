@@ -1,0 +1,68 @@
+<h1 class="jsy-manual__title">Results of a batch</h1>
+<p>Say what happened to each item. Keep a result that nobody knows apart from a failure, because it needs another step.</p>
+<guide-imports example="outcomes">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="outcomes" entry="accept-copy.ts"
+      heading="Accept a result"
+      instructions="Open Cover image for the evidence and accept it.">
+      <accept-copy/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="outcomes"
+      heading="Unknown, failed and tried again"
+      instructions="Tick Visibility log. Check Wind log while the tick stays. Then tick both and copy them again.">
+      <archive-results/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give each item a name, a status and the action that fits now. Raise <code>revision</code> with every report, so a request says what the person saw.</p>
+    <guide-implementation example="outcomes" entry="accept-copy.ts"/>
+    <h2>Full implementation</h2>
+    <p>The service in <strong>Unknown, failed and tried again</strong> moves each report through its steps. Before a retry, a dialog names the reports. You write its contents in <code>retryReview</code>.</p>
+    <guide-implementation example="outcomes"/>
+    <h2>Choose the action</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Action</th><th>When</th></tr></thead>
+      <tbody>
+        <tr><td><code>"inspect"</code></td><td>Nobody knows the result. Look for it before you send anything again. It can be pressed more than once.</td></tr>
+        <tr><td><code>"retry"</code></td><td>It failed and trying again does no harm. The item gets a box, and one button sends all ticked ones.</td></tr>
+        <tr><td><code>"acknowledge"</code></td><td>It worked, and someone has to accept it. It can be pressed once until the next report.</td></tr>
+        <tr><td>None</td><td>It is done, or it is running.</td></tr>
+      </tbody>
+    </table>
+    <p>Ticks stay while other items report. They go away with a new <code>attemptId</code>, or when an item no longer offers the retry.</p>
+    <h2>JsyOutcomes API</h2>
+    <p>Selector <code>jsy-outcomes</code>, from <code>&#64;24vlh/jsy-angular/operations</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyOutcomeSnapshot</code>. Required. <code>target</code>, <code>attemptId</code>, <code>revision</code> and <code>items</code>.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code>. The name of this list for a screen reader.</td></tr>
+        <tr><td><code>[retryReview]</code></td><td><code>JsyRetryReview</code>. Asks before a retry. <code>plan</code> gets the ticked IDs and gives the contents of the dialog.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(inspectRequested)</code></td><td><code>JsyOutcomeRequest</code>. The item with the attempt and the revision on show.</td></tr>
+        <tr><td><code>(acknowledgeRequested)</code></td><td><code>JsyOutcomeRequest</code>.</td></tr>
+        <tr><td><code>(retryRequested)</code></td><td><code>JsyRetryRequest</code>. All ticked <code>ids</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyOutcomeItem</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code>, <code>label</code>, <code>status</code></td><td>Required. The status is one or two words.</td></tr>
+        <tr><td><code>tone</code></td><td><code>JsyStatusTone</code>. The sign and the colour of the status: <code>positive</code>, <code>warning</code>, <code>negative</code>, <code>running</code>, <code>asked</code> for what goes on only after an answer, <code>waiting</code> or <code>none</code>.</td></tr>
+        <tr><td><code>detail</code></td><td>One sentence beside the status.</td></tr>
+        <tr><td><code>evidence</code></td><td>Why you know it. It opens below the name.</td></tr>
+        <tr><td><code>progress</code></td><td><code>label</code>, <code>max</code> and <code>value</code>. Leave out the value while nobody knows it.</td></tr>
+        <tr><td><code>action</code></td><td>One of the three above.</td></tr>
+        <tr><td><code>stageId</code></td><td>A step of your own. It comes back with a request.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Every button and box carries the name of its item, such as Check Wind log.</li>
+      <li>After Accept or a retry, the focus moves to the name of the item, because its button goes away.</li>
+      <li>New results are not announced one by one. Write a sentence of your own above the list, such as “3 of 4 copied”, and make it a status.</li>
+    </ul>
+  </article>
+</guide-imports>

@@ -1,0 +1,18 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <fieldset class="jsy-segmented">
+      <legend class="jsy-sr-only">Place</legend>
+      <label><input type="radio" name="place" [checked]="place.timeZone() === 'Europe/Helsinki'" (change)="place.timeZone.set('Europe/Helsinki')">Helsinki</label>
+      <label><input type="radio" name="place" [checked]="place.timeZone() === 'Pacific/Auckland'" (change)="place.timeZone.set('Pacific/Auckland')">Auckland</label>
+    </fieldset>
+    <fieldset class="jsy-segmented">
+      <legend class="jsy-sr-only">Temperature</legend>
+      <label><input type="radio" name="temperature" [checked]="place.temperature() === 'celsius'" (change)="place.temperature.set('celsius')">°C</label>
+      <label><input type="radio" name="temperature" [checked]="place.temperature() === 'fahrenheit'" (change)="place.temperature.set('fahrenheit')">°F</label>
+    </fieldset>
+  </div>
+  <dl class="jsy-facts">
+    <div><dt>High water</dt><dd><time show="moment" [jsyTime]="highWater"></time></dd></div>
+    <div><dt>Water</dt><dd>{{ formats.temperature(8.4) }}</dd></div>
+  </dl>
+</div>

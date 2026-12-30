@@ -1,0 +1,31 @@
+<div class="jsy-selection">
+  <jsy-result-window label="Reports" [total]="reports.total()" [pageSize]="reports.pageSize"
+    [(page)]="page" [(sort)]="sort">
+    <table class="jsy-table" #table="jsySelection" [(jsySelection)]="chosen">
+      <thead>
+        <tr>
+          <th jsySelectShown></th>
+          <th jsySort="name">Report</th>
+          <th scope="col">State</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (report of rows(); track report.id) {
+          <tr>
+            <td [jsySelectRow]="report.id" [label]="report.name"></td>
+            <th scope="row">{{ report.name }}</th>
+            <td>
+              <span class="jsy-status" [class.jsy-status--positive]="report.checked"
+                [class.jsy-status--waiting]="!report.checked">{{ report.checked ? "Checked" : "To check" }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </jsy-result-window>
+  <section jsySelectionBar label="Selected reports" [shown]="table.ids()" [matches]="reports.total()"
+    [(selection)]="chosen">
+    <button jsyButton type="button" (click)="check()">Mark as checked</button>
+    <button jsyButton type="button" (click)="remove()">Delete</button>
+  </section>
+</div>

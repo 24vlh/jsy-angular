@@ -1,0 +1,14 @@
+<form class="jsy-stack" aria-label="Visit schedule" novalidate (submit)="save($event, visit)">
+  <jsy-date-time #visit controlId="visit" label="Visit" name="visit" required
+    hint="Choose a time in June 2027." earliest="2027-06-01T08:00" latest="2027-06-30T18:00"
+    timeZone="Europe/Helsinki" [touched]="checked()" [error]="error()"
+    [(value)]="arrival" (partsChange)="edited()"/>
+  <div class="jsy-cluster">
+    <button jsyButton type="submit" variant="primary" [busy]="checking()">Save visit</button>
+    <button jsyButton type="button" variant="quiet" (click)="restore(visit)">Undo changes</button>
+    <span role="status">{{ checking() ? "Checking availability…" : "" }}</span>
+  </div>
+  <p role="status">
+    <strong>Saved visit</strong> {{ (saved() | date: "d MMMM y, HH:mm") ?? "None yet" }}
+  </p>
+</form>

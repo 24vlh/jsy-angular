@@ -1,0 +1,179 @@
+<div class="jsy-shell jsy-shell--page">
+  <header class="jsy-shell__header">
+    <h1 class="jsy-shell__title">
+      <svg aria-hidden="true" [jsyIcon]="icons.disk"></svg>
+      Disk recovery
+    </h1>
+    <button #controls jsyButton type="button" variant="quiet" aria-haspopup="dialog"
+      [disabled]="page() !== 'ready'" (click)="settings.set(true)">
+      <svg aria-hidden="true" [jsyIcon]="icons.adjustments"></svg>
+      <span class="jsy-shell__label">Simulation controls</span>
+    </button>
+  </header>
+  <nav class="jsy-navigation jsy-navigation--bottom" aria-label="Pages">
+    <a class="jsy-navigation__item" href="{{address('disks')}}" [attr.aria-current]="history() ? null : 'page'">
+      <svg aria-hidden="true" [jsyIcon]="icons.disk"></svg>Disks</a>
+    <a class="jsy-navigation__item" href="{{address('history')}}" [attr.aria-current]="history() ? 'page' : null">
+      <svg aria-hidden="true" [jsyIcon]="icons.recovery"></svg>History
+      @if (state().attempts.length; as count) {
+        <span class="jsy-count">{{count}}<span class="jsy-sr-only"> {{count === 1 ? "attempt" : "attempts"}}</span></span>
+      }
+    </a>
+  </nav>
+
+  <main class="jsy-shell__content jsy-stack">
+    <jsy-state [state]="page()" [headingLevel]="2" [messages]="{ failed: {
+      title: 'History unavailable', action: null,
+      message: 'Connections are paused. Check browser storage and reopen this window. Existing records have been left in place.' } }">
+      <ng-template>
+        <div class="jsy-stack">
+          @if (!state().run) {
+            <div class="jsy-notice" role="status"><div class="jsy-notice__content">
+              <strong>Earlier browser simulation</strong>
+              <p class="jsy-notice__message">These records predate the separate connector. You can inspect them here. To start a new run, reset the simulation in Simulation controls.</p>
+            </div></div>
+          }
+          @if (session.problem(); as problem) {
+            <div class="jsy-notice jsy-notice--warning" role="alert">
+              <div class="jsy-notice__content jsy-stack">
+                <strong>Confirmation pending</strong>
+                <p class="jsy-notice__message">{{ problem.message }}</p>
+                <div><button jsyButton type="button" [disabled]="session.saving()"
+                  (click)="session.save(problem.action, problem.revision)">{{ problem.action.kind === 'release' ? 'Retry release' : 'Check saved requests' }}</button></div>
+              </div>
+            </div>
+          }
+          @if (session.interrupt()) { <small class="jsy-status jsy-status--warning">Next connection will stop before the reply</small> }
+          @if (issue()) {
+            <div role="alert" class="jsy-notice jsy-notice--warning">
+              <div class="jsy-notice__content">
+                <strong>Cinder · Identity conflict</strong>
+                <p class="jsy-notice__message">{{ issue() }}</p>
+              </div>
+            </div>
+          }
+
+          @if (!history()) {
+            <section class="jsy-stack" aria-labelledby="disks">
+              <div class="jsy-cluster">
+                <h2 #destination class="jsy-shell__title" id="disks" tabindex="-1">Disks</h2>
+                <small>{{ available().length }} available</small>
+              </div>
+              <jsy-panel-layout listLabel="Simulated disks" [focusFallback]="query">
+                <input #query type="search" class="jsy-text-input" aria-label="Filter disks" placeholder="Filter disks"
+                  [value]="filter()" (input)="filter.set(query.value)">
+                <jsy-scoped-selection label="Disks" [items]="items()" [returnTarget]="query" [(activeId)]="inspected"
+                  [selection]="selection()" (selectionChange)="checked.set($event)">
+                  <div jsySelectionActions>
+                    @if (selected().length) {
+                      <jsy-review [labels]="reviewLabels" [snapshot]="plan()" (confirmRequested)="connect($event)"/>
+                    } @else {
+                      <button type="button" jsyButton variant="primary" disabled>Review connection</button>
+                    }
+                  </div>
+                </jsy-scoped-selection>
+                <section jsySidePanel [heading]="active()?.name ?? 'Disk'" [icon]="icons.disk" [subject]="inspected()"
+                  [opened]="!!active()" (closeRequested)="inspected.set(null)">
+                  @if (active(); as active) {
+                    <span class="jsy-status" [class.jsy-status--positive]="active.status === 'Ready' || active.status === 'Connected'">{{ active.status }}</span>
+                    <label>{{ active.used }} GB used of {{ active.capacity }} GB
+                      <meter class="jsy-meter" [max]="active.capacity" [value]="active.used"></meter>
+                    </label>
+                    <dl class="jsy-facts jsy-facts--actions">
+                      <div><dt>{{ active.devices.length > 1 ? 'Device IDs' : 'Device ID' }}</dt><dd>{{ active.devices.join(' · ') }}</dd></div>
+                      @if (active.status === 'Identity conflict') {
+                        <div><dt>Expected</dt><dd>{{ active.device }}</dd></div>
+                      }
+                      <div><dt>Volume ID</dt><dd>{{ active.volume }}</dd></div>
+                      <div><dt>Format</dt><dd>{{ active.format }}</dd></div>
+                      <div><dt>Access</dt><dd>Read-only</dd></div>
+                    </dl>
+                  }
+                </section>
+              </jsy-panel-layout>
+            </section>
+          } @else {
+            <div class="jsy-cluster">
+              <h2 #destination class="jsy-shell__title" tabindex="-1">History</h2>
+              <small role="status"><span>{{ recorded() }} {{ recorded() === 1 ? 'request' : 'requests' }} recorded</span>
+                <span class="jsy-sr-only">
+                  @for (result of results(); track result.snapshot.attemptId) {
+                    {{ result.snapshot.attemptId }}.
+                    @for (item of result.snapshot.items; track item.id) { {{ item.label }} {{ item.status }}. {{ item.detail }} }
+                  }
+                </span>
+              </small>
+            </div>
+            <jsy-state [state]="results().length ? 'ready' : 'empty'" (actionRequested)="go('disks')" [messages]="{ empty: {
+              title: 'No requests yet', message: 'Choose disks and review a connection to create the first record.', action: 'Choose disks' } }">
+              <ng-template>
+                <div class="jsy-stack jsy-stack--sections">
+                  @for (result of results(); track result.snapshot.attemptId) {
+                    <section class="jsy-stack" [attr.aria-label]="result.snapshot.attemptId">
+                      <div class="jsy-cluster">
+                        <h3>{{ result.snapshot.attemptId }}</h3>
+                        @if (result.parent) { <span>Retry of {{ result.parent }}</span> }
+                        <small><time show="moment" [jsyTime]="result.time"></time></small>
+                      </div>
+                      <jsy-outcomes [snapshot]="result.snapshot" [labels]="outcomeLabels" [retryReview]="retryConfig"
+                        (inspectRequested)="check($event)" (retryRequested)="retry($event)"/>
+                      @if (result.release) {
+                        <div><button jsyButton type="button" [disabled]="session.saving()" (click)="session.save({ kind: 'release' })">Release Beacon</button></div>
+                      }
+                    </section>
+                  }
+                </div>
+              </ng-template>
+            </jsy-state>
+          }
+        </div>
+      </ng-template>
+    </jsy-state>
+    <small>Simulated disks only. History stays in this browser. The connector keeps its own local records.</small>
+  </main>
+
+  <dialog jsyDialog class="jsy-dialog--scroll" [opened]="settings() && page() === 'ready'"
+    [initialFocus]="title" [returnTarget]="controls" (closeRequested)="settings.set(false)">
+    <header class="jsy-dialog__header">
+      <h2 #title jsyDialogTitle tabindex="-1">Simulation controls</h2>
+    </header>
+    <div class="jsy-dialog__body jsy-stack">
+      @if (state().run) {
+      <div class="jsy-stack">
+        <strong>Connection recovery</strong>
+        <label class="jsy-choice">
+          <input type="checkbox" class="jsy-checkbox" [checked]="session.interrupt()" [disabled]="session.saving()"
+            (change)="session.interrupt.set(!session.interrupt())">
+          Interrupt after the next commit
+        </label>
+        <p>On your next connection or retry, the connector will save the results and stop before replying. Reopen this window to recover them.</p>
+      </div>
+      <div class="jsy-stack">
+        <strong>Cinder · VOL-93C6</strong>
+        <p>Simulate a second device with the same volume ID, or replace the original. Either change blocks receipt checks for Cinder.</p>
+        <div class="jsy-cluster">
+          @if (state().inventory !== 'original') {
+            <button type="button" jsyButton [disabled]="session.saving()" (click)="inventory('original')">{{ state().inventory === 'duplicate' ? 'Remove duplicate' : 'Restore NV-306' }}</button>
+          }
+          @if (state().inventory !== 'duplicate') {
+            <button type="button" jsyButton [disabled]="session.saving()" (click)="inventory('duplicate')">Add duplicate</button>
+          }
+          @if (state().inventory !== 'replacement') {
+            <button type="button" jsyButton [disabled]="session.saving()" (click)="inventory('replacement')">Replace with NV-906</button>
+          }
+        </div>
+        <small role="status">{{ issue() || 'Only NV-306 is present.' }}</small>
+      </div>
+      <label class="jsy-choice">
+        <input type="checkbox" class="jsy-checkbox" [checked]="state().unrelated" [disabled]="session.saving()"
+          (change)="session.save({ kind: 'receipt', unrelated: !state().unrelated })">
+        Return an unrelated receipt
+      </label>
+      }
+      <div><button jsyButton type="button" variant="quiet" [disabled]="session.saving()" (click)="reset()">Reset simulation</button></div>
+    </div>
+    <footer class="jsy-dialog__footer">
+      <button type="button" jsyButton variant="primary" (click)="settings.set(false)">Done</button>
+    </footer>
+  </dialog>
+</div>

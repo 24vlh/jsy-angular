@@ -1,0 +1,32 @@
+<div class="jsy-selection">
+  <jsy-long-table label="Crossings" [(sort)]="crossings.sort" [(query)]="query">
+    <button jsyResultActions jsyButton type="button" (click)="print()">Print</button>
+    <table class="jsy-table jsy-table--pinned" [style.--jsy-table-min]="'44rem'" [(jsySelection)]="chosen">
+      <thead>
+        <tr>
+          <th jsySelectShown></th>
+          <th jsySort="boat">Boat</th>
+          <th jsySort="minutes">Minutes</th>
+          <th scope="col">Route and note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *jsyRows="let crossing of crossings.rows(); id: idOf; text: textOf">
+          <td [jsySelectRow]="crossing.id" [label]="'Crossing ' + crossing.number"></td>
+          <th scope="row" [jsyMarked]="crossing.number + ' ' + crossing.boat" [query]="query()"></th>
+          <td class="jsy-table__number">{{ crossing.minutes }}</td>
+          <td>
+            <span [jsyMarked]="crossing.route" [query]="query()"></span>&ngsp;
+            <small [jsyMarked]="crossing.note" [query]="query()"></small>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    @if (!crossings.rows().length) {
+      <p jsyNoResults>Every crossing is deleted.</p>
+    }
+  </jsy-long-table>
+  <section jsySelectionBar label="Selected crossings" [(selection)]="chosen">
+    <button jsyButton type="button" (click)="remove()">Delete</button>
+  </section>
+</div>

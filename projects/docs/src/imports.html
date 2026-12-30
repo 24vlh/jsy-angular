@@ -1,0 +1,17 @@
+<ng-content/>
+<section class="jsy-stack jsy-manual__body">
+  <div class="guide-row">
+    <h2 class="guide-doc-title">Styles for these examples</h2>
+    <a class="jsy-link" href="http://127.0.0.1:4201/{{ reference() }}.html">Local CSS reference ↗</a>
+  </div>
+  @if (code(); as code) {
+    <div>
+      <p>The examples on this page import these parts. Add a component or directive to the <code>imports</code> of your component.</p>
+      <pre class="jsy-code jsy-code__source"><code>{{ code }}</code></pre>
+    </div>
+  }
+  <div>
+    <p>Nothing to do if your application loads <code>&#64;24vlh/jsy-css</code>. For a smaller stylesheet, load only the files that you need, in this order.</p>
+    <pre class="jsy-code jsy-code__source"><code>@for (file of imports(); track file) {&#64;import "&#64;24vlh/jsy-css/{{ file }}";{{ "\n" }}}</code></pre>
+  </div>
+</section>

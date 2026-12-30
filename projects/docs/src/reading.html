@@ -1,0 +1,61 @@
+<h1 class="jsy-manual__title">Reading progress</h1>
+<p>Show readers where they are in a text. Let them mark sections as read and keep a place to return to.</p>
+<guide-imports example="reading">
+  <div class="jsy-manual__examples">
+    <section guideExample example="reading" entry="print-guide.component.ts" heading="Keep a place in a manual"
+      instructions="Choose Remember this place under Test copy. Go back to the contents and choose Continue reading. Press the button again to forget the place.">
+      <print-guide/>
+    </section>
+    <section guideExample example="reading" entry="pocket-edition.ts" heading="A shorter edition"
+      instructions="Ink test is saved already. Switch to the pocket edition. Show the full edition to use the place again.">
+      <pocket-edition/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="reading" heading="The light between flashes"
+      instructions="Tick Read under the first section. Open what the watch book says without leaving the passage. Follow the note in A second window and return to the sentence.">
+      <light-journal/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Keep a place in a manual</strong>. Put <code>jsyReading</code> on an <code>article</code> and write one template for each section. A signal holds the saved place.</p>
+    <guide-implementation example="reading" entry="print-guide.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>The light between flashes</strong>. The template holds the story, its notes and a source that opens in place. The service keeps the marks while the application is open.</p>
+    <guide-implementation example="reading"/>
+    <h2>JsyReading</h2>
+    <p>Import <code>JsyReading</code> and <code>JsyReadingSection</code> from <code>&#64;24vlh/jsy-angular/content</code>. The server renders the whole text with its headings and its contents.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Input</th><th>Type and effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsyReading</code></td><td>Required string. The name of the text in every request.</td></tr>
+        <tr><td><code>headingLevel</code></td><td>The level of the section headings, from 2 to 4. The default is 2, below the title of the page.</td></tr>
+        <tr><td><code>[readIds]</code></td><td>The sections that are read. Without this input there are no boxes to tick. Start with <code>[]</code>.</td></tr>
+        <tr><td><code>[savedId]</code></td><td>The saved section, or <code>null</code>. Without this input no place can be saved.</td></tr>
+        <tr><td><code>[progressLine]</code></td><td>The default is <code>true</code>. A thin line at the top grows while the text passes, in browsers that support it.</td></tr>
+        <tr><td><code>[pageUrl]</code></td><td>The address for the links when it differs from the current one. Leave out the part after <code>#</code>.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyReadingLabels&gt;</code>.</td></tr>
+      </tbody>
+    </table>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Output</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td><code>(activeChanged)</code></td><td><code>JsyReadingPosition</code>. The section that the reader reaches.</td></tr>
+        <tr><td><code>(readRequested)</code></td><td><code>JsyReadRequest</code>. Someone ticks or clears a section. Bind the accepted list back.</td></tr>
+        <tr><td><code>(placeRequested)</code></td><td><code>JsyPlaceRequest</code>. The section to save, or <code>null</code> to forget it.</td></tr>
+      </tbody>
+    </table>
+    <h3>Sections and slots</h3>
+    <p>Each <code>ng-template</code> needs <code>jsyReadingSection</code>, an ID without spaces, and <code>heading</code>. Put the title and a picture in <code>jsyReadingHeader</code>, buttons beside the contents in <code>jsyReadingTools</code> and notes in <code>jsyReadingEnd</code>. Wrap a section in <code>&#64;if</code> to remove it from the text and the contents.</p>
+    <h3>Show a source at its place</h3>
+    <p>Put <code>[jsyPopover]</code> on a button beside the passage. The panel opens there, and Escape returns to the passage. Keep the list of sources at the end for print.</p>
+    <h3>Return to the right sentence</h3>
+    <ol>
+      <li>Export the article with <code>#reader="jsyReading"</code>. Give every note link its own ID and bind <code>reader.href('ledger')</code>.</li>
+      <li>Call <code>reader.remember($event)</code> on the press.</li>
+      <li>Bind the way back to <code>reader.returnHref('ledger', 'first-beam')</code>. It leads to the last note link, or to the section when nobody used one.</li>
+    </ol>
+    <h3>Keyboard, scrolling and the router</h3>
+    <p>Everything is a link, a box or a button in the order of the text. The current section carries <code>aria-current="location"</code>. The page can scroll, or a pane inside it. For a fixed masthead set <code>scroll-padding-block-start</code> on the root and <code>--jsy-document-offset</code> on the contents.</p>
+    <p>The links work without a router. With the Angular router, pass a plain press on them to <code>router.navigate([], &#123; fragment &#125;)</code>, so Back returns to the old place.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,87 @@
+@let result=check();
+<div class="jsy-cluster">
+  <h2 #heading tabindex="-1" class="jsy-shell__title">Remote access</h2>
+  <span class="jsy-badge jsy-status" role="status" [class.jsy-badge--positive]="result.ready" [class.jsy-status--positive]="result.ready"
+    [class.jsy-badge--warning]="!result.ready" [class.jsy-status--warning]="!result.ready">
+    {{result.ready ? "Ready for travel" : "Not ready"}} · {{result.count}} of 3
+  </span>
+  <span class="jsy-toolbar__end">Boot {{gateway().boot}}</span>
+</div>
+@if (!result.connected) {
+  <div class="jsy-notice jsy-notice--warning" role="alert">Refresh the gateway before checking access. Previous results cannot establish readiness.</div>
+}
+<div class="jsy-grid">
+  @for (row of result.routes; track row.scope) {
+    <section class="jsy-card jsy-card--panel" [attr.aria-label]="names[row.scope]">
+      <header class="jsy-card__header">
+        <h3 class="jsy-card__title">{{names[row.scope]}}</h3>
+        <span class="jsy-badge" role="status" [class.jsy-badge--positive]="row.verified" [class.jsy-badge--subtle]="!row.verified">{{row.reason}}</span>
+      </header>
+      <div class="jsy-card__body">
+        <small>{{sources[row.scope]}} · {{row.at ? time(row.at) : "Not checked"}}</small>
+        @if (!row.allowed) {
+          @if (!result.connected) {
+            <p>Refresh GW-07 to check this route.</p>
+          } @else if (result.trust!=="In date") {
+            <p>Read the current certificate report before checking this route.</p>
+          } @else {
+            <p>Ask the administrator to confirm this address on GW-07 and supply a new report.</p>
+          }
+        } @else {
+          @if (row.address) {
+            <p><code>{{row.address}}</code> · C-{{state().certificate?.serial}}</p>
+          } @else {
+            <p>{{row.scope==="local" ? "Check sign-in on the gateway’s own network." : "Check sign-in from a separate network."}}</p>
+          }
+          <jsy-field [label]="row.scope==='local'?'Simulate local sign-in':'Simulate outside sign-in'">
+            <select #outcome jsyFieldControl class="jsy-select">
+              @for (option of outcomes; track option[0]) {
+                <option [value]="option[0]" [selected]="option[0]===(row.scope==='local'?'confirmed':'unavailable')">{{option[1]}}</option>
+              }
+            </select>
+          </jsy-field>
+          <div class="jsy-cluster">
+            <button jsyButton type="button" (click)="observe(row.scope,outcome.value)">Check {{row.scope}} sign-in</button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+  <section class="jsy-card jsy-card--panel" aria-label="Recovery plan">
+    <header class="jsy-card__header">
+      <h3 class="jsy-card__title">Recovery plan</h3>
+      <span class="jsy-badge" role="status" [class.jsy-badge--positive]="result.recovery==='Confirmed'" [class.jsy-badge--subtle]="result.recovery!=='Confirmed'">{{result.recovery}}</span>
+    </header>
+    <div class="jsy-card__body">
+      <small>On-site contact · {{state().fallback ? time(state().fallback!.at) : "Not checked"}}</small>
+      <p>Check who can reach the local console.</p>
+      <jsy-field label="Simulate contact response">
+        <select #contact jsyFieldControl class="jsy-select" [disabled]="!result.connected">
+          <option value="confirmed">Console access confirmed</option>
+          <option value="absent">No contact available</option>
+        </select>
+      </jsy-field>
+      <div class="jsy-cluster">
+        <button jsyButton type="button" [disabled]="!result.connected" (click)="confirmFallback(contact.value)">Check recovery plan</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="jsy-grid">
+  <jsy-metric [snapshot]="metric()"/>
+  <section class="jsy-card jsy-card--panel" aria-labelledby="renewal-title">
+    <header class="jsy-card__header"><h3 class="jsy-card__title" id="renewal-title">After certificate maintenance</h3></header>
+    <div class="jsy-card__body">
+      <p>A new certificate report clears both sign-in checks. Verify each route again.</p>
+      <jsy-field label="Next simulated report">
+        <select #report jsyFieldControl class="jsy-select" [disabled]="!result.connected">
+          @for (option of reports; track option[0]) { <option [value]="option[0]">{{option[1]}}</option> }
+        </select>
+      </jsy-field>
+      <div class="jsy-cluster">
+        <button jsyButton type="button" [disabled]="!result.connected" (click)="read(report.value)">Read certificate report</button>
+      </div>
+    </div>
+  </section>
+</div>
+<p class="jsy-reading">Each check lasts 60 seconds. If no address is verified, use the on-site contact to confirm the intended gateway. All results and addresses are simulated.</p>

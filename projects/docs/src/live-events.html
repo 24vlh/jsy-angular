@@ -1,0 +1,63 @@
+<h1 class="jsy-manual__title">Live events</h1>
+<p>One event from the plan to the recording, with the start in the time of the reader.</p>
+<guide-imports example="live-events">
+  <div class="jsy-manual__examples">
+    <section guideExample example="live-events" entry="night-watch.ts"
+      heading="Announce an event"
+      instructions="Add the event to your calendar. The file is made in this page.">
+      <night-watch/>
+    </section>
+    <section guideExample example="live-events" class="jsy-manual__example--wide"
+      heading="Follow a programme"
+      instructions="Go through the moments. The main action keeps its place and changes its words.">
+      <harbour-programme/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Pass the start and the end as moments with a zone, such as <code>2027-01-16T19:00:00Z</code>.</p>
+    <guide-implementation example="live-events" entry="night-watch.ts"/>
+    <h2>Which moment shows when</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>State</th><th>Without a word of your server</th><th>Main action</th></tr></thead>
+      <tbody>
+        <tr><td><code>planned</code></td><td>Before the start</td><td>Add to calendar</td></tr>
+        <tr><td><code>soon</code></td><td>15 minutes before the start</td><td>Take a seat, to <code>href</code></td></tr>
+        <tr><td><code>live</code></td><td>From the start to the end</td><td>Watch now, to <code>href</code></td></tr>
+        <tr><td><code>ended</code></td><td>After the end</td><td>None</td></tr>
+        <tr><td><code>recording</code></td><td>Never. Only your server knows</td><td>Watch the recording, to <code>recordingHref</code> or <code>href</code></td></tr>
+      </tbody>
+    </table>
+    <p>Pass <code>state</code> when your server knows it. An event can begin late, and the clock of a device can be wrong. While the state is <code>planned</code>, the clock changes it to <code>soon</code> and never to <code>live</code>.</p>
+    <h2>Full implementation</h2>
+    <p>Words inside the element that belong to some moments only get <code>data-jsy-for</code> with the names of these states. The small labels on the cards follow the same rules.</p>
+    <guide-implementation example="live-events"/>
+    <h2>JsyLiveEvent API</h2>
+    <p>Selector <code>jsy-live-event</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>heading</code></td><td><code>string</code>. Required.</td></tr>
+        <tr><td><code>[start]</code>, <code>[end]</code></td><td>Required. A date, a number or a text with a zone.</td></tr>
+        <tr><td><code>[state]</code></td><td>One of the states, or null for the clock.</td></tr>
+        <tr><td><code>[soon]</code></td><td><code>number</code>, 15. Minutes before the start.</td></tr>
+        <tr><td><code>[href]</code>, <code>[recordingHref]</code></td><td>Where people watch.</td></tr>
+        <tr><td><code>[timeZone]</code></td><td>The zone of the place, such as Europe/Helsinki. Its time shows beside the one of the reader.</td></tr>
+        <tr><td><code>[picture]</code>, <code>[note]</code>, <code>[viewers]</code></td><td>A picture, a few words beside the state, and people who watch or wait.</td></tr>
+        <tr><td><code>stateOnPicture</code></td><td>Puts the state, such as Live, into the corner of the picture. Usually it stands above the title. A picture that is missing gives it back.</td></tr>
+        <tr><td><code>[eventId]</code></td><td>Stays the same when the event moves. A calendar then replaces the old entry.</td></tr>
+        <tr><td><code>[description]</code>, <code>[place]</code></td><td>For the calendar file.</td></tr>
+        <tr><td><code>[jsyLiveActions]</code></td><td>More links beside the main action.</td></tr>
+        <tr><td><code>[headingLevel]</code>, <code>[labels]</code></td><td><code>number</code>, 2, and other usual words.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyLiveLabel API</h2>
+    <p>Selector <code>jsy-live-label</code>. It has <code>start</code>, <code>end</code>, <code>state</code>, <code>soon</code> and <code>labels</code>. Put it into the text of a card. With <code>onPicture</code> it sits in the corner of the picture beside it. <code>calendarFile()</code> makes a file for your own button.</p>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A screen reader hears once that the event is live or has ended. It never reads the running countdown by itself.</li>
+      <li>The main action keeps the focus when the state changes. When it leaves after the end, focus goes to the event.</li>
+      <li>A server writes the time of the place with its name. The time of the reader appears in the browser.</li>
+    </ul>
+  </article>
+</guide-imports>

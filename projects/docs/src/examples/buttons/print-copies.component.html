@@ -1,0 +1,13 @@
+<div class="jsy-cluster">
+  <button jsyButton type="button" variant="primary"
+    [disabled]="copies() >= 5"
+    (click)="copies.update(add)">
+    Add copy
+  </button>
+  <button jsyButton type="button" variant="quiet"
+    [disabled]="copies() === 1"
+    (click)="copies.set(1)">
+    Reset
+  </button>
+  <output>{{ copies() }} of 5</output>
+</div>

@@ -1,0 +1,51 @@
+<h1 class="jsy-manual__title">Many pictures and films</h1>
+<p>Look through an archive in three sizes, choose what you need and open one without losing the choice or the place.</p>
+<guide-imports example="picture-grid">
+  <div class="jsy-manual__examples">
+    <section guideExample example="picture-grid" entry="pier-pictures.ts" class="jsy-manual__example--wide"
+      heading="Four pictures of a day"
+      instructions="Move with the arrow keys and press Enter. Close the picture and you are where you were.">
+      <pier-pictures/>
+    </section>
+    <section guideExample example="picture-grid" class="jsy-manual__example--wide"
+      heading="Search and choose in an archive"
+      instructions="Find Crane, choose all 60 and search for something else. The choice stays. Then clear the search, open a film further down and go back: the archive shows the same place.">
+      <harbour-archive/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <p>Build <strong>Four pictures of a day</strong>. The grid and the <a class="jsy-link" routerLink="/images">image viewer</a> take the same list. Each picture is a link to its file, so it also opens in a new tab and without a script.</p>
+    <guide-implementation example="picture-grid" entry="pier-pictures.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Search and choose in an archive</strong>. A service that lives as long as the application keeps the search, the size, the choice and the place. That is all a return needs.</p>
+    <guide-implementation example="picture-grid"/>
+    <h2>Thousands of pictures</h2>
+    <p>Give the grid the whole list. The browser loads a picture when it comes near and draws only what is in sight, so find on the page, printing and the scroll bar still know all of them. Give small files as <code>thumbnail</code>. Beyond a few thousand, load the list in parts with <code>JsyLoadMore</code> or show one year at a time. When a server renders the page, give the grid only the first pictures there and the whole list in the browser. Otherwise every visitor waits for thousands of tiles before anything shows.</p>
+    <h2>JsyPictureGrid API</h2>
+    <p>Selector <code>jsy-picture-grid</code>, from <code>&#64;24vlh/jsy-angular/media</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[pictures]</code></td><td><code>readonly JsyGridPicture[]</code>. Required. The records of <code>JsyImageViewer</code> with three more fields: <code>href</code> for a film or a page of its own, <code>detail</code> for a second line and <code>seconds</code> for the length of a film.</td></tr>
+        <tr><td><code>label</code></td><td><code>string</code>. Required. Says what the grid shows.</td></tr>
+        <tr><td><code>size</code></td><td><code>"small"</code>, <code>"standard"</code> or <code>"large"</code>. The small size leaves the detail out.</td></tr>
+        <tr><td><code>[(selection)]</code></td><td><code>JsySelection | null</code>. Without it nothing can be chosen and no box shows. Your application may refuse a change. The box then shows what you kept.</td></tr>
+        <tr><td><code>[(place)]</code></td><td><code>string | null</code>. The ID of the picture where the person is. Keep it outside the page and the grid comes back to it.</td></tr>
+        <tr><td><code>current</code></td><td><code>string | null</code>. The ID of the picture that is open beside the grid.</td></tr>
+        <tr><td><code>(openRequested)</code></td><td><code>JsyGridOpening</code> with the picture and the event. Call <code>event.preventDefault()</code> to open it yourself. Otherwise the link opens.</td></tr>
+        <tr><td><code>ids()</code></td><td>The IDs that are shown. Give them to <code>jsySelectionBar</code> as <code>[shown]</code>, and it says how many of the chosen ones a search hides.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Your words, also for the whole application under <code>pictureGrid</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard, touch and screen readers</h2>
+    <ul>
+      <li>The grid is one stop for the Tab key. The arrow keys, Home and End move in it, Enter opens and Space chooses.</li>
+      <li>Shift with an arrow key takes everything on the way. Shift with a press on a box takes everything since the last one. Ctrl and A take all that is shown.</li>
+      <li>On touch, the box below each picture chooses and the picture opens. Nothing lies on a picture.</li>
+      <li>A picture that fails keeps its place and says in words what it shows. It can still be chosen.</li>
+      <li>When the picture with the focus leaves the list, its neighbour takes the focus.</li>
+    </ul>
+  </article>
+</guide-imports>

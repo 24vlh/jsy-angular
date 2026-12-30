@@ -1,0 +1,59 @@
+<h1 class="jsy-manual__title">Short forms</h1>
+<p>One or two fields and a button, for a newsletter, a link by mail or an invitation. The answer appears where the form was.</p>
+<guide-imports example="short-forms">
+  <div class="jsy-manual__examples">
+    <section guideExample example="short-forms" entry="harbour-letter.ts"
+      heading="Subscribe to a letter"
+      instructions="Send the empty form first. Then write an address.">
+      <harbour-letter/>
+    </section>
+    <section guideExample example="short-forms"
+      heading="Accept an invitation"
+      instructions="Try a wrong code, then TIDE twice, because the first request gets lost. PIER was used before.">
+      <watch-invitation/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the form a name and a function that sends the entries. Without <code>fields</code> it asks for an email address.</p>
+    <guide-implementation example="short-forms" entry="harbour-letter.ts"/>
+    <h2>What your function returns</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Answer</th><th>What people see</th></tr></thead>
+      <tbody>
+        <tr><td><code>"sent"</code></td><td>“Check your mail”, with the address that they wrote</td></tr>
+        <tr><td><code>"already"</code></td><td>That nothing was changed</td></tr>
+        <tr><td><code>"done"</code></td><td>That it is complete</td></tr>
+        <tr><td>An object with <code>state</code>, <code>title</code>, <code>message</code>, <code>icon</code> and <code>again</code></td><td>Your words</td></tr>
+        <tr><td><code>throw new Error("…")</code></td><td>Your sentence below the field. The entries stay</td></tr>
+        <tr><td>Any other error</td><td>That the server did not answer</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Do not tell strangers who is on your list.</strong> If that matters, always return <code>"sent"</code> and write the truth into the mail.</p>
+    <h2>Full implementation</h2>
+    <p>The service stands for your server. A link inside the element appears with the answer.</p>
+    <guide-implementation example="short-forms"/>
+    <h2>JsyShortForm API</h2>
+    <p>Selector <code>jsy-short-form</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code></td><td><code>string</code>. Required. The name of the form.</td></tr>
+        <tr><td><code>[send]</code></td><td><code>(entries) =&gt; Promise</code>. Required. The entries by field name, without spaces around them.</td></tr>
+        <tr><td><code>[fields]</code></td><td>A list of <code>name</code>, <code>label</code>, <code>type</code>, <code>autocomplete</code>, <code>optional</code> and <code>error</code>. The type is text, email, tel or code.</td></tr>
+        <tr><td><code>action</code></td><td><code>string</code>, Send. The words on the button.</td></tr>
+        <tr><td><code>note</code></td><td><code>string</code>. What happens with the entry. An error takes this place.</td></tr>
+        <tr><td><code>[(state)]</code></td><td><code>"ready" | "sending" | "failed" | "sent" | "already" | "done"</code>. Start with an answer that you know.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>, 3. The level of the title in an answer.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other usual words.</td></tr>
+        <tr><td><code>restart()</code></td><td>Shows the form again with what was written.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Enter sends. A missing or wrong entry gets the focus and its message.</li>
+      <li>The answer gets the focus, so a screen reader reads its title. Someone who went on to another part of the page keeps their place and hears the title.</li>
+      <li>The form and its answer take the same room, so the page does not jump.</li>
+    </ul>
+  </article>
+</guide-imports>

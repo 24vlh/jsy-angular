@@ -1,0 +1,106 @@
+<jsy-panel-layout listLabel="Copied folders" [focusFallback]="title">
+  <div class="jsy-list-tools">
+    <h3 #title tabindex="-1">Copied folders</h3>
+    <button jsyButton variant="primary" type="button" (click)="panel.set('form')">
+      <svg aria-hidden="true" [jsyIcon]="icons.add"></svg> Add folder
+    </button>
+  </div>
+  <div class="jsy-record-list">
+    <div class="jsy-record-list__layout">
+      <div class="jsy-record-list__header" aria-hidden="true">
+        <span></span><span>Folder</span><span class="jsy-record__optional">Copied to</span><span>State</span><span></span>
+      </div>
+      <ul class="jsy-record-list__rows">
+        @for (folder of store.folders(); track folder.id) {
+          <li class="jsy-record">
+            <span class="jsy-record__mark"><svg aria-hidden="true" [jsyIcon]="icons.folder"></svg></span>
+            <div class="jsy-record__title">
+              <button type="button" class="jsy-record__open" (click)="inspect(folder)"
+                [attr.aria-current]="open() === folder ? 'true' : null">{{ folder.name }}</button>
+              <small class="jsy-record__optional">{{ folder.place }}</small>
+            </div>
+            <span class="jsy-record__detail jsy-record__optional">{{ folder.target }}</span>
+            <div class="jsy-record__state">
+              <ng-container [ngTemplateOutlet]="state" [ngTemplateOutletContext]="{ $implicit: folder }"/>
+            </div>
+            <div class="jsy-record__actions">
+              @let copying = folder.state === "copying";
+              @if (folder.state !== "offline" && !(copying && open() === folder)) {
+                <button jsyButton type="button" variant="quiet" [attr.aria-label]="(copying ? 'Stop copying: ' : 'Copy now: ') + folder.name"
+                  (click)="copy(folder)">{{ copying ? "Stop copying" : "Copy now" }}</button>
+              }
+              <jsy-menu-button iconOnly variant="quiet" [label]="'More for ' + folder.name"
+                [commands]="commands" (commandRequested)="command($event, folder)"/>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+  <output class="jsy-sr-only">{{ store.message() }}</output>
+
+  <section jsySidePanel #details="jsySidePanel" [heading]="open()?.name ?? 'Details'"
+    [icon]="icons.folder" [opened]="!!open()" [subject]="chosen()" (closeRequested)="panel.set(null)">
+    @if (open(); as folder) {
+      <div><ng-container [ngTemplateOutlet]="state" [ngTemplateOutletContext]="{ $implicit: folder }"/></div>
+      <dl class="jsy-facts">
+        <div><dt>Folder</dt><dd>{{ folder.place }}</dd></div>
+        <div><dt>Copied to</dt><dd>{{ folder.target }}</dd></div>
+        <div><dt>Repeats</dt><dd>Every day at 20:00</dd></div>
+      </dl>
+    }
+    <footer jsySidePanelActions>
+      @if (open(); as folder) {
+        @if (folder.state === "offline") {
+          <span>Connect the disk to copy this folder.</span>
+        } @else {
+          <button #run jsyButton variant="primary" type="button" (click)="copy(folder)">
+            {{ folder.state === "copying" ? "Stop copying" : "Copy now" }}</button>
+        }
+      }
+    </footer>
+  </section>
+
+  <form jsySidePanel heading="Add folder" [opened]="panel() === 'form'" (closeRequested)="panel.set(null)" (submit)="add($event)">
+    <jsy-field label="Name">
+      <input jsyFieldControl class="jsy-text-input" name="name" required maxlength="60" pattern=".*\S.*"
+        title="Enter a name" autocomplete="off">
+    </jsy-field>
+    <jsy-field label="Copy to">
+      <select jsyFieldControl class="jsy-select" name="target">
+        <option>Archive disk</option>
+        <option>Travel disk</option>
+      </select>
+    </jsy-field>
+    <footer jsySidePanelActions>
+      <button jsyButton type="reset" (click)="panel.set(null)">Cancel</button>
+      <button jsyButton variant="primary" type="submit">Add folder</button>
+    </footer>
+  </form>
+</jsy-panel-layout>
+
+<ng-template #state let-folder>
+  @switch (folder.state) {
+    @case ("copying") {
+      <span class="jsy-status jsy-status--running">{{ folder.note }}</span>
+      <progress class="jsy-progress" max="100" aria-label="Copied" [value]="folder.progress"></progress>
+    }
+    @case ("copied") { <span class="jsy-status jsy-status--positive">{{ folder.note }}</span> }
+    @case ("never") { <span class="jsy-status jsy-status--none">{{ folder.note }}</span> }
+    @default { <span class="jsy-status jsy-status--warning">{{ folder.note }}</span> }
+  }
+</ng-template>
+
+<dialog jsyDialog class="jsy-dialog--compact" [opened]="!!removing()" [returnTarget]="title"
+  (closeRequested)="removing.set(null)">
+  @if (removing(); as folder) {
+    <header class="jsy-dialog__header">
+      <h3 jsyDialogTitle>Remove {{ folder.name }}?</h3>
+    </header>
+    <div class="jsy-dialog__body"><p>Its copies stay on the disk. No new copies are made.</p></div>
+    <footer class="jsy-dialog__footer">
+      <button jsyButton type="button" (click)="removing.set(null)">Keep it</button>
+      <button jsyButton variant="negative" type="button" (click)="remove(folder)">Remove folder</button>
+    </footer>
+  }
+</dialog>

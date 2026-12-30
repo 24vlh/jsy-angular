@@ -1,0 +1,13 @@
+<ul class="jsy-stack">
+  @for (station of stations(); track station.id) {
+    <li>
+      <div class="jsy-cluster jsy-cluster--between">
+        <strong>{{ station.name }}</strong>
+        <div class="jsy-cluster">
+          <button jsyButton type="button" variant="quiet" (click)="export(station)">Export<span class="jsy-sr-only"> {{ station.name }}</span></button>
+          <button jsyButton type="button" variant="quiet" (click)="retire(station)">Retire<span class="jsy-sr-only"> {{ station.name }}</span></button>
+        </div>
+      </div>
+    </li>
+  } @empty { <li>Every station is retired.</li> }
+</ul>

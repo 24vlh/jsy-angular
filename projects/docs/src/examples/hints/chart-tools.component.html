@@ -1,0 +1,44 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <button jsyButton type="button" class="jsy-button--icon" aria-label="Fewer hours"
+      jsyHint="Shows only the latest readings" [softDisabled]="hours() === 1" (click)="hours.set(hours() - 1)">
+      <svg aria-hidden="true" [jsyIcon]="icons.fewer"></svg>
+    </button>
+    <button jsyButton type="button" class="jsy-button--icon" aria-label="More hours"
+      jsyHint="Goes back to 03:00" [softDisabled]="hours() === most" (click)="hours.set(hours() + 1)">
+      <svg aria-hidden="true" [jsyIcon]="icons.more"></svg>
+    </button>
+    <button jsyButton type="button" variant="primary" [softDisabled]="!kept()"
+      [jsyHint]="kept() ? 'Sends ' + kept() + ' to the harbour office' : 'Keep a reading first'" (click)="send()">
+      Send
+    </button>
+    <span role="status">{{ sent() }}</span>
+  </div>
+  <table class="jsy-table">
+    <caption class="jsy-sr-only">Water levels</caption>
+    <thead><tr><th scope="col">Time</th><th scope="col">Height</th><th scope="col">Reading</th></tr></thead>
+    <tbody>
+      @for (reading of shown(); track reading.time) {
+        <tr>
+          <th scope="row">{{ reading.time }}</th>
+          <td>{{ reading.height }} m</td>
+          <td>
+            <div class="jsy-cluster">
+              <button jsyButton type="button" class="jsy-button--icon" [attr.aria-label]="'Keep ' + reading.time"
+                [attr.aria-pressed]="kept() === reading.time" (click)="kept.set(reading.time)">
+                <svg aria-hidden="true" [jsyIcon]="icons.keep"></svg>
+              </button>
+              <button jsyButton type="button" variant="quiet" [jsyPopover]="source" [jsyPopoverContext]="{ $implicit: reading }">
+                Source<span class="jsy-sr-only"> of {{ reading.time }}</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <ng-template #source let-reading>
+    <h3>{{ reading.station }}</h3>
+    <p>{{ reading.checked }}</p>
+  </ng-template>
+</div>

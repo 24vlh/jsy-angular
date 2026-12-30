@@ -1,0 +1,26 @@
+<div class="jsy-stack">
+  <div class="jsy-grid">
+    <jsy-field label="Machine">
+      <select #machine jsyFieldControl class="jsy-select" (change)="feed.open(machine.value)">
+        <option>Studio</option>
+        <option>Mobile</option>
+      </select>
+    </jsy-field>
+    <jsy-field label="Find in the messages">
+      <input #search jsyFieldControl class="jsy-text-input" type="search" placeholder="Try cover"
+        [value]="query()" (input)="query.set(search.value)">
+    </jsy-field>
+  </div>
+  <jsy-live-log selectable label="Transfer messages" [snapshot]="feed.log.snapshot()"
+    [matches]="matches()" (reviewRequested)="review.set($event)"/>
+</div>
+
+<dialog jsyDialog [opened]="!!review()" (openedChange)="review.set(null)" class="jsy-dialog--scroll">
+  <header class="jsy-dialog__header"><h3 jsyDialogTitle>Selected lines</h3></header>
+  <div class="jsy-dialog__body">
+    <jsy-code-block caption="Lines to send to support" [source]="text()"/>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" (click)="review.set(null)">Close</button>
+  </footer>
+</dialog>

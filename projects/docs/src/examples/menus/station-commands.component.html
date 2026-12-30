@@ -1,0 +1,25 @@
+<div class="jsy-stack">
+  <h3>Morning report</h3>
+  <div class="jsy-cluster">
+    <jsy-menu-button label="Selection commands" split variant="primary" [commands]="store.commands()"
+      (openChanged)="store.opened($event)" (commandRequested)="store.apply($event)">
+      <button jsyButton variant="primary" type="button" (click)="store.apply('all')">Select all</button>
+      <svg aria-hidden="true" triggerIcon [jsyIcon]="icons.chevronDown"></svg>
+    </jsy-menu-button>
+    <output>{{ store.selected().size }} of {{ store.stations.length }} selected</output>
+  </div>
+  @for (station of store.stations; track station.id) {
+    <div class="jsy-cluster">
+      <label class="jsy-choice">
+        <input type="checkbox" class="jsy-checkbox" [checked]="store.selected().has(station.id)"
+          (change)="store.toggle(station.id)"> {{ station.label }}
+      </label>
+      <span class="jsy-status" [class.jsy-status--positive]="station.status === 'Online'"
+        [class.jsy-status--warning]="station.status === 'Delayed'">{{ station.status }}</span>
+    </div>
+  }
+  <label class="jsy-choice">
+    <input type="checkbox" class="jsy-checkbox" #refresh
+      (change)="store.simulate.set(refresh.checked)"> Refresh while open
+  </label>
+</div>

@@ -1,0 +1,17 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster jsy-cluster--between">
+    <h3>People on this round</h3>
+    <ul max="4" label="Six people on this round" [jsyAvatars]="round"></ul>
+  </div>
+  @for (member of members; track member.id) {
+    <jsy-person [person]="member">
+      <span class="jsy-dot" [class.jsy-dot--positive]="member.here" [class.jsy-dot--none]="!member.here"></span>
+      <span jsyPersonDetail>
+        {{ member.role }} ·
+        @if (member.here) { Here now } @else { Last here <time [jsyTime]="member.seen"></time> }
+      </span>
+      <button jsyButton type="button" variant="quiet" (click)="write(member.name)">Write<span class="jsy-sr-only"> to {{ member.name }}</span></button>
+    </jsy-person>
+  }
+  <jsy-person detail="Team of four" [icon]="night.icon" [person]="night.team"/>
+</div>

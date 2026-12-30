@@ -1,0 +1,9 @@
+<div class="jsy-stack">
+  <jsy-editor label="News" [session]="session" [formField]="fields.text"/>
+  <button jsyButton type="button" [attr.aria-pressed]="news.full()" (click)="news.full.set(!news.full())">
+    Let the server refuse
+  </button>
+  <section aria-label="Published">
+    <jsy-markdown level="3" [text]="news.published().text"/>
+  </section>
+</div>

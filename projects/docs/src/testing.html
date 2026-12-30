@@ -1,0 +1,100 @@
+<h1 class="jsy-manual__title">Test what you built</h1>
+<p>Handles find a control by the words that people read and use it as people do. Your tests stay right when the markup inside a control changes.</p>
+<article class="jsy-manual__body">
+  <h2>Quick implementation</h2>
+  <p>Add <code>&#64;angular/cdk</code> with the version of your Angular to the tools of your application. The handles use the harnesses of the CDK, so they work in unit tests and in a real browser.</p>
+  <pre class="jsy-code jsy-code__source"><code>pnpm add --save-dev &#64;angular/cdk&#64;22</code></pre>
+  <p>Open a page of the application in the test. Questions and messages stand outside your component, so <code>root</code> finds them.</p>
+  <pre class="jsy-code jsy-code__source"><code>/** Opens the whole application at one address. */
+async function open(address: string) &#123;
+  TestBed.configureTestingModule(&#123; providers: config.providers &#125;);
+  const fixture = TestBed.createComponent(App);
+  const router = TestBed.inject(Router);
+  await router.navigateByUrl(address);
+  const page = TestbedHarnessEnvironment.loader(fixture);
+  return &#123;
+    router,
+    page,
+    // Questions and messages stand outside the component.
+    root: TestbedHarnessEnvironment.documentRootLoader(fixture),
+    press: async (label: string) =&gt;
+      (await page.getHarness(JsyButtonHarness.with(&#123; label &#125;))).press(),
+  &#125;;
+&#125;</code></pre>
+  <p>Then write what a person does and sees.</p>
+  <pre class="jsy-code jsy-code__source"><code>it("asks before it deletes", async () =&gt; &#123;
+  const &#123; page, root, router, press &#125; = await open("/visits/3");
+  await press("Delete");
+  const question = await root.getHarness(JsyConfirmHarness.with(&#123; label: "Delete the visit?" &#125;));
+  expect(await question.message()).toBe("Puffin group 3 loses its place at the harbour.");
+  await question.cancel();
+  expect(router.url).toBe("/visits/3");
+  await press("Delete");
+  await (await root.getHarness(JsyConfirmHarness)).confirm();
+  expect(await root.hasHarness(JsyMessageHarness.with(&#123; label: "Visit deleted" &#125;))).toBe(true);
+  expect(router.url).toBe("/visits");
+  const table = await page.getHarness(JsyResultWindowHarness);
+  expect(await table.summary()).toBe("1 to 10 of 33");
+&#125;);</code></pre>
+  <p>Both parts come from the test of the starter application in <code>projects/starter</code>, which has the whole file.</p>
+  <h2>Tests without a browser</h2>
+  <p>jsdom knows no dialogs, no popovers and no layout. Call <code>prepareTestDom()</code> before each test. It adds a small stand-in for what is missing and leaves a real browser as it is. Check colours, sizes and focus rings in a browser.</p>
+  <h2>API</h2>
+  <p>Every handle has <code>with(&#123; label &#125;)</code> to find one of several and <code>label()</code> to read its words. A word that is not there gives an error that names the ones that are.</p>
+  <table class="jsy-manual__table">
+    <thead><tr><th>Name</th><th>What it does besides</th></tr></thead>
+    <tbody>
+        <tr><td><code>JsyButtonHarness</code></td><td><code>press()</code>, <code>isBusy()</code>, <code>isDisabled()</code></td></tr>
+        <tr><td><code>JsyFieldHarness</code></td><td><code>value()</code>, <code>enter(text)</code>, <code>choose(label)</code>, <code>errors()</code>, <code>hint()</code>, <code>isRequired()</code></td></tr>
+        <tr><td><code>JsyDescribedFieldsHarness</code></td><td><code>labels()</code>, <code>errors()</code>, <code>fill(&#123; Name: value &#125;)</code> by the names that people read</td></tr>
+        <tr><td><code>JsySettingHarness</code></td><td><code>isOn()</code>, <code>toggle()</code>, <code>value()</code>, <code>enter(text)</code>, <code>choose(label)</code>, <code>isWaiting()</code>, <code>status()</code></td></tr>
+        <tr><td><code>JsyFieldGroupHarness</code></td><td><code>choices()</code>, <code>chosen()</code>, <code>choose(label)</code>, <code>errors()</code></td></tr>
+        <tr><td><code>JsyQuantityHarness</code></td><td><code>value()</code>, <code>enter(number)</code>, <code>increase(times)</code>, <code>decrease(times)</code></td></tr>
+        <tr><td><code>JsyDateTimeHarness</code></td><td><code>value()</code>, <code>enter(value)</code>, <code>zone()</code></td></tr>
+        <tr><td><code>JsyCalendarHarness</code></td><td><code>month()</code>, <code>chosen()</code>, <code>about(day)</code>, <code>choose(day)</code>, <code>offers()</code>, <code>take(period)</code>, <code>status()</code></td></tr>
+        <tr><td><code>JsyDateFieldHarness</code></td><td><code>value()</code>, <code>enter(day)</code>, <code>choose(day)</code>, <code>calendar()</code></td></tr>
+        <tr><td><code>JsyPeriodFieldHarness</code></td><td><code>value()</code>, <code>enter(from, to)</code>, <code>choose(from, to)</code>, <code>take(period)</code>, <code>summary()</code>, <code>calendar()</code></td></tr>
+        <tr><td><code>JsySearchSelectHarness</code></td><td><code>search(text)</code>, <code>options()</code>, <code>choose(label)</code>, <code>clear()</code>, <code>value()</code></td></tr>
+        <tr><td><code>JsyTagFieldHarness</code></td><td><code>value()</code>, <code>add(text)</code>, <code>remove(tag)</code>, <code>search(text)</code>, <code>choose(suggestion)</code>, <code>waiting()</code>, <code>status()</code></td></tr>
+        <tr><td><code>JsyEditorHarness</code></td><td><code>value()</code>, <code>enter(text)</code>, <code>tools()</code>, <code>use(tool)</code>, <code>preview()</code>, <code>note()</code>, <code>saving()</code>, <code>save()</code></td></tr>
+        <tr><td><code>JsyFileChooserHarness</code></td><td><code>drop(...files)</code>, <code>files()</code>, <code>issue(name)</code>, <code>remove(name)</code>, <code>status()</code></td></tr>
+        <tr><td><code>JsyPasswordHarness</code></td><td><code>value()</code>, <code>enter(text)</code>, <code>isShown()</code>, <code>toggle()</code>, <code>openRules()</code>, <code>suggest()</code>, <code>copy()</code></td></tr>
+        <tr><td><code>JsyRecoveryCodesHarness</code></td><td><code>codes()</code>, <code>copy()</code>, <code>print()</code>, <code>save()</code>, <code>message()</code>, <code>isKept()</code>, <code>keep()</code></td></tr>
+        <tr><td><code>JsyProofHarness</code></td><td><code>message()</code>, <code>ways()</code>, <code>enterPassword(text)</code>, <code>enterCode(code)</code>, <code>usePasskey()</code>, <code>failure()</code>, <code>confirm()</code>, <code>cancel()</code>. Use the root loader</td></tr>
+        <tr><td><code>JsyCodeAppHarness</code></td><td><code>key()</code>, <code>link()</code>, <code>hasPicture()</code>, <code>enter(code)</code>, <code>problem()</code>, <code>requestNewKey()</code></td></tr>
+        <tr><td><code>JsyAppMenuHarness</code></td><td><code>pages()</code>, <code>more()</code>, <code>current()</code>, <code>open(page)</code></td></tr>
+        <tr><td><code>JsyBreadcrumbsHarness</code></td><td><code>steps()</code>, <code>here()</code>, <code>open(step)</code></td></tr>
+        <tr><td><code>JsyAppearanceButtonHarness</code></td><td><code>label()</code>, <code>choices()</code>, <code>choose(label)</code></td></tr>
+        <tr><td><code>JsySegmentedHarness</code></td><td><code>options()</code>, <code>chosen()</code>, <code>choose(label)</code>, <code>reasons()</code>. The same in both forms</td></tr>
+        <tr><td><code>JsyComparedPicturesHarness</code></td><td><code>compare(form)</code>, <code>place()</code>, <code>move(percent)</code>, <code>show(picture)</code></td></tr>
+        <tr><td><code>JsyPictureGridHarness</code></td><td><code>pictures()</code>, <code>chosen()</code>, <code>choose(title)</code>, <code>chooseEvery()</code>, <code>open(title)</code></td></tr>
+        <tr><td><code>JsyMenuHarness</code></td><td><code>open()</code>, <code>commands()</code>, <code>choose(...path)</code>, <code>isChecked(label)</code>, <code>reason(label)</code></td></tr>
+        <tr><td><code>JsyTabsHarness</code></td><td><code>labels()</code>, <code>selected()</code>, <code>select(label)</code>, <code>text()</code></td></tr>
+        <tr><td><code>JsyDialogHarness</code></td><td><code>isOpen()</code>, <code>text()</code>, <code>escape()</code></td></tr>
+        <tr><td><code>JsyConfirmHarness</code></td><td><code>message()</code>, <code>consequences()</code>, <code>type(phrase)</code>, <code>confirm()</code>, <code>cancel()</code></td></tr>
+        <tr><td><code>JsyMessageHarness</code></td><td><code>message()</code>, <code>tone()</code>, <code>act()</code>, <code>close()</code></td></tr>
+        <tr><td><code>JsyMessagesHarness</code></td><td><code>titles()</code>, <code>closeAll()</code></td></tr>
+        <tr><td><code>JsyLongTableHarness</code></td><td><code>rows()</code> that are drawn, <code>row(label)</code>, <code>total()</code>, <code>summary()</code>, <code>sortBy(column)</code>, <code>found()</code>, <code>search()</code></td></tr>
+        <tr><td><code>JsyLiveLogHarness</code></td><td><code>lines()</code> that are drawn, <code>status()</code>, <code>isFollowing()</code>, <code>pause()</code>, <code>follow()</code>, <code>found()</code>, <code>search()</code></td></tr>
+        <tr><td><code>JsyActivityHarness</code></td><td><code>days()</code>, <code>entries()</code>, <code>entry(label)</code>, <code>hasEarlier()</code>, <code>showEarlier()</code>, <code>failure()</code></td></tr>
+        <tr><td><code>JsyChartHarness</code></td><td><code>series()</code>, <code>reading()</code>, <code>readPeriod(number)</code>, <code>choices()</code>, <code>toggle(name)</code>, <code>rows()</code></td></tr>
+        <tr><td><code>JsyBarsHarness</code></td><td><code>rows()</code></td></tr>
+        <tr><td><code>JsySharesHarness</code></td><td><code>parts()</code>, <code>rows()</code></td></tr>
+        <tr><td><code>JsyActivityEntryHarness</code></td><td><code>time()</code>, <code>changes()</code>, <code>problem()</code>. Its label is the sentence of the entry.</td></tr>
+        <tr><td><code>JsyRowSearchHarness</code></td><td><code>enter(text)</code>, <code>status()</code>, <code>next()</code>, <code>previous()</code>. From <code>search()</code> of a long table or a log.</td></tr>
+        <tr><td><code>JsyResultWindowHarness</code></td><td><code>rows()</code>, <code>row(label)</code>, <code>summary()</code>, <code>sortBy(column)</code>, <code>pagination()</code>, <code>retry()</code></td></tr>
+        <tr><td><code>JsyRowHarness</code></td><td><code>cells()</code>, <code>press(label)</code>. From <code>row(label)</code> of the table.</td></tr>
+        <tr><td><code>JsyPaginationHarness</code></td><td><code>page()</code>, <code>pages()</code>, <code>open(page)</code>, <code>next()</code>, <code>previous()</code>, <code>choosePageSize(size)</code></td></tr>
+        <tr><td><code>JsySelectionHarness</code></td><td><code>items()</code>, <code>selected()</code>, <code>tick(name)</code>, <code>open(name)</code>, <code>summary()</code></td></tr>
+        <tr><td><code>JsySidePanelHarness</code></td><td><code>isOpen()</code>, <code>text()</code>, <code>close()</code>, <code>back()</code></td></tr>
+        <tr><td><code>JsyListDetailsHarness</code></td><td><code>share()</code>, <code>wider()</code>, <code>narrower()</code>, <code>usual()</code>, <code>isListHidden()</code>, <code>toggleList()</code></td></tr>
+        <tr><td><code>JsyStateHarness</code></td><td><code>state()</code>, <code>message()</code>, <code>act()</code></td></tr>
+    </tbody>
+  </table>
+  <p>The handles for fields share <code>errors()</code>, <code>hint()</code>, <code>warning()</code>, <code>isRequired()</code>, <code>isDisabled()</code> and <code>visit()</code>. <code>JsyHarness</code> is the base for a handle of your own.</p>
+  <h2>What these tests do not show</h2>
+  <ul>
+    <li>Whether a person who hears the page understands it. Try it with a screen reader.</li>
+    <li>Whether your server refuses what it has to refuse. Test the server on its own.</li>
+  </ul>
+</article>

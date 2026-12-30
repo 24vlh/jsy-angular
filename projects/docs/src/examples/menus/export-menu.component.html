@@ -1,0 +1,4 @@
+<div class="jsy-cluster">
+  <jsy-menu-button label="Export" [commands]="formats" (commandRequested)="format.set($event)"/>
+  <output>notes.{{format()}}</output>
+</div>

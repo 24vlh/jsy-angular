@@ -1,0 +1,13 @@
+<article class="jsy-stack">
+  <h3>A day at South quay</h3>
+  <p>The gauge stands beside the old crane. Twice a day the water climbs to the second ring, and twice it falls back to the stones.</p>
+  <p *jsyIfAllowed="'visits'; else quiet">You are visitor {{ counter.visits() }} today.</p>
+  <ng-template #quiet><p>This visit is not counted.</p></ng-template>
+  <footer class="jsy-cluster">
+    <button jsyButton jsyConsentOpen type="button" variant="quiet">Privacy choices</button>
+    @if (consent.answer(); as answer) {
+      <span class="jsy-text-muted">Allowed: {{ answer.allowed.length }} of {{ consent.purposes().length }}</span>
+    }
+  </footer>
+</article>
+<section jsyConsentNotice [labels]="words"></section>

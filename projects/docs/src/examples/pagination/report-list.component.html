@@ -1,0 +1,7 @@
+<section class="jsy-stack" aria-labelledby="reports">
+  <h3 id="reports" tabindex="-1">Reports, page {{ page() }} of {{ last }}</h3>
+  <ul>
+    @for (report of shown(); track report) { <li>{{ report }}</li> }
+  </ul>
+  <jsy-pagination [total]="total" [pageSize]="size" [page]="page()" [href]="link"/>
+</section>

@@ -1,0 +1,65 @@
+<h1 class="jsy-manual__title">List with a side panel</h1>
+<p>Keep a list in place while someone reads the details of one item or fills in a form beside it.</p>
+<guide-imports example="panel-layout">
+  <div class="jsy-manual__examples">
+    <section guideExample example="panel-layout" entry="station-list.component.ts" class="jsy-manual__example--wide"
+      heading="Open one item"
+      instructions="Choose a station. Its details open beside the list. Press Escape to return to the row.">
+      <station-list/>
+    </section>
+    <section guideExample example="panel-layout" class="jsy-manual__example--wide"
+      heading="Look after copied folders"
+      instructions="Open Station photos and start a copy in the panel. Open Add folder, type a name and close the panel. The name is still there when you open it again.">
+      <folder-copies/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Open one item</strong>. Put the list in <code>jsy-panel-layout</code> and the details in a <code>section</code> with <code>jsySidePanel</code>. The parent holds the open item. The panel only asks to close.</p>
+    <guide-implementation example="panel-layout" entry="station-list.component.ts"/>
+    <p><strong>Check the result.</strong> Choose North basin. Focus moves to its title in the panel. Press Escape. The panel closes and focus returns to North basin.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Look after copied folders.</strong> The details and the form share the place beside the list, one at a time. The service copies, stops, adds and removes folders. The component decides which panel is open and asks before it removes anything.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>folder-copies</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>FolderCopies</code> from <code>./folder-copies/folder-copies.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;folder-copies /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="panel-layout"/>
+    <h2>JsyPanelLayout API</h2>
+    <p>Selector <code>jsy-panel-layout</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[listLabel]</code></td><td><code>string</code> · Required. Name the region that contains the list.</td></tr>
+        <tr><td><code>[focusFallback]</code></td><td><code>HTMLElement | null</code> · Default <code>null</code>. Receives the focus when a panel closes and the control that opened it is gone.</td></tr>
+        <tr><td><code>[fill]</code></td><td><code>boolean</code> · Default <code>false</code>. Fill the height of an application window. The list and the panel then scroll separately.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsySidePanel API</h2>
+    <p>Selector <code>section[jsySidePanel], form[jsySidePanel]</code>. Export name <code>jsySidePanel</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[opened]</code></td><td><code>boolean</code> · Required. Show the panel. Open only one at a time. Use <code>[(opened)]</code> when nothing has to be checked before closing.</td></tr>
+        <tr><td><code>[heading]</code></td><td><code>string</code> · Required. The title of the panel.</td></tr>
+        <tr><td><code>[icon]</code></td><td><code>JsyIconData | null</code> · Default <code>null</code>. A sign for the kind of item, before the title.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code> · Default <code>3</code>. The level of the title in the outline of the page.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsySidePanelLabels&gt;</code> · Default English words for the buttons Back and Close.</td></tr>
+        <tr><td><code>[subject]</code></td><td><code>string | null</code> · Default <code>null</code>. The ID of the item shown. Focus moves to the title when it changes.</td></tr>
+        <tr><td><code>(closeRequested)</code></td><td><code>JsyPanelCloseReason</code> · Event. Says <code>back</code>, <code>button</code> or <code>escape</code>. Set <code>opened</code> to false to accept.</td></tr>
+        <tr><td><code>focusHeading()</code></td><td><code>void</code> · Method. Move focus to the title when someone chooses the item that is already open.</td></tr>
+      </tbody>
+    </table>
+    <p>Put the buttons for the open item in a <code>footer</code> with <code>jsySidePanelActions</code>. They stay in view while the panel scrolls.</p>
+    <h2>Open, close and return</h2>
+    <p>Focus moves to the title when a panel opens. Back, Close and Escape ask to close it, then focus returns to the control that opened it. If that control is gone, focus moves to <code>focusFallback</code>. An open menu or dialog takes Escape first. In a search field with text, Escape clears the text and the panel stays.</p>
+    <p>A closed panel stays in the page, so a form keeps what was typed. Only Cancel clears it. When the panel would lose something important, keep <code>opened</code> true and ask first.</p>
+    <p>From 56.25rem the panel is beside the list. In a narrower space it covers the list and shows Back instead of Close. The width of the container decides, not the width of the window.</p>
+    <h2>Show what is running</h2>
+    <p>Start a copy in the panel, then close it. The one button to stop the copy moves to the row. Remove a folder from the “More” menu. The question names the folder and says what stays.</p>
+    <p>Build the rows with <code>.jsy-record-list</code> from JSY CSS. Use a <a class="jsy-link" href="/menus">command menu</a> with <code>iconOnly</code> for the “More” button.</p>
+    <h2>Keep the details always in view</h2>
+    <p>When an item is always chosen, no component is needed. Use the classes <code>.jsy-panel-layout</code> and <code>.jsy-panel-layout--split</code> from JSY CSS. The details stay beside the list and follow it in a narrow space. <a class="jsy-link" href="/inspection">Inspection findings</a> uses this layout.</p>
+  </article>
+</guide-imports>

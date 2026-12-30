@@ -1,0 +1,44 @@
+<h1 class="jsy-manual__title">Places on a picture</h1>
+<p>Number the parts of a screen, make its buttons work or show what changed. Each place is percent of the picture, so it stays right at every size.</p>
+<guide-imports example="picture-spots">
+  <div class="jsy-manual__examples">
+    <section guideExample example="picture-spots" entry="station-steps.ts" class="jsy-manual__example--wide"
+      heading="Number the steps on a screen"
+      instructions="Make the window narrow. The list goes below the picture and every number stays at its place.">
+      <station-steps/>
+    </section>
+    <section guideExample example="picture-spots" entry="station-notes.component.ts" class="jsy-manual__example--wide"
+      heading="Read the notes on a screen"
+      instructions="Open 3 and then 4. Both belong to the two buttons, so they stand beside each other and mark the same area. Press Settled and the number is hollow.">
+      <station-notes/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Number the steps on a screen</strong>. Take a picture of your application and give its size in pixels. Say the same in words beside it, because the numbers on the picture are only decoration for a screen reader.</p>
+    <guide-implementation example="picture-spots" entry="station-steps.ts"/>
+    <h2>Full implementation</h2>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <p>Build <strong>Read the notes on a screen</strong>. Each number is a button with a <a class="jsy-link" routerLink="/hints">panel</a>. Numbers that would cover each other move to the side by themselves, also after the picture gets another size. A mark that someone is just placing keeps its exact point: give it the class <code>jsy-spot jsy-spot--number</code> without <code>jsySpot</code>.</p>
+    <guide-implementation example="picture-spots" entry="station-notes.component.ts"/>
+    <h2>Find the numbers of a place</h2>
+    <p>Measure the corner of the place in the picture file and divide by its size. A button that begins at pixel 210 of 800 has <code>x: 26.25</code>. A program that takes the pictures knows the box of each element and can write the places beside them.</p>
+    <h2>JsySpots and JsySpot API</h2>
+    <p>Selectors <code>[jsySpots]</code> and <code>[jsySpot]</code>, from <code>&#64;24vlh/jsy-angular/media</code>. Put the places and the picture into <code>jsySpots</code>. The class <code>jsy-spots</code> around it arranges two pictures or a picture and its list.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[width]</code> and <code>[height]</code> of <code>jsySpots</code></td><td><code>number</code>. Required. The size of the picture file in pixels.</td></tr>
+        <tr><td><code>[jsySpot]</code></td><td><code>JsyPlace | null</code>. Required. <code>x</code> and <code>y</code> are the corner, <code>width</code> and <code>height</code> the size, all in percent. A point has no size. <code>null</code> is for a number about the whole picture, inside <code>jsy-spots__whole</code>.</td></tr>
+        <tr><td><code>look</code></td><td><code>"number"</code>, <code>"area"</code> for what a note is about, <code>"change"</code> for what is different now or <code>"next"</code> for the button of the next step. Without a look the place shows itself under the pointer.</td></tr>
+        <tr><td><code>settled</code></td><td><code>boolean</code>. A hollow number for something that is done.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Something to press is a link or a button with a name that says where it leads or what it opens. A mark is a <code>span</code>.</li>
+      <li>Say in the name what only the colour shows, such as <q>Note 1, settled</q>.</li>
+      <li>Tab follows the order in your template. A small place still has room for a finger.</li>
+    </ul>
+  </article>
+</guide-imports>

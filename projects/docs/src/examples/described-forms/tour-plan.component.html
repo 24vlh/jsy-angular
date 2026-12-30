@@ -1,0 +1,18 @@
+<form class="jsy-stack" novalidate (submit)="send($event)">
+  <jsy-described-fields [form]="plan">
+    <fieldset jsyFieldGroup *jsyDescribedKind="'days' of plan; let field; let days = value; let set = set; let leave = leave; let errors = errors; let id = controlId"
+      [label]="field.label" [errors]="errors" touched>
+      <div class="jsy-cluster">
+        @for (day of week; track day; let first = $first) {
+          <label class="jsy-choice">
+            <input class="jsy-checkbox" type="checkbox" [attr.id]="first ? id : null"
+              [checked]="days.includes(day)" (change)="set(turn(days, day))" (blur)="leave()">
+            <span>{{ day }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+  </jsy-described-fields>
+  <div><button jsyButton type="submit" variant="primary">Plan the tour</button></div>
+  <p role="status">{{ sent() }}</p>
+</form>

@@ -1,0 +1,12 @@
+<form class="jsy-stack" aria-label="Booking" [formRoot]="booking">
+  <jsy-field label="Name" [limit]="40">
+    <input jsyFieldControl class="jsy-text-input" autocomplete="name" [formField]="booking.name">
+  </jsy-field>
+  <jsy-quantity label="Seats" [formField]="booking.seats"/>
+  <jsy-date-time label="Arrival" [formField]="booking.arrival"/>
+  <jsy-search-select label="Station" optional [options]="stations" [formField]="booking.station"/>
+  <div class="jsy-cluster">
+    <button jsyButton type="submit" variant="primary" [busy]="booking().submitting()">Book</button>
+    <span role="status">{{ booked() }}</span>
+  </div>
+</form>

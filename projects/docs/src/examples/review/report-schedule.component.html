@@ -1,0 +1,17 @@
+<div class="jsy-stack">
+  <jsy-field label="The server">
+    <select #reply jsyFieldControl class="jsy-select" (change)="schedule.reply.set(reply.value)">
+      <option value="applies">applies the change</option>
+      <option value="refuses">refuses the change</option>
+      <option value="vanishes">applies it, but the answer gets lost</option>
+    </select>
+  </jsy-field>
+  <p>Harbour reports go out {{ schedule.rhythm() }}.</p>
+  <jsy-review [snapshot]="schedule.plan()" [attempt]="schedule.attempt()" [labels]="labels"
+    (confirmRequested)="schedule.confirm($event)" (inspectRequested)="schedule.inspect()">
+    <div jsyReviewOptions>
+      <button jsyButton type="button" variant="quiet" (click)="schedule.changeElsewhere()">Let someone else change it now</button>
+    </div>
+  </jsy-review>
+  <p role="status">{{ schedule.message() }}</p>
+</div>

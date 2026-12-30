@@ -1,0 +1,22 @@
+<div class="jsy-stack">
+  <jsy-search label="Search the harbour library" placeholder="Stations, articles and films"
+    action="/search-and-commands" recent="harbour-library" [source]="library.suggest" [(value)]="draft"/>
+  @if (query()) {
+    <h3 id="library-results">{{ results().length }} results for “{{ query() }}”</h3>
+    <ol class="jsy-results" aria-labelledby="library-results">
+      @for (entry of results(); track entry.id) {
+        <li>
+          <article class="jsy-result">
+            <p class="jsy-result__path">{{ entry.group }}</p>
+            <!-- biome-ignore lint/a11y/useHeadingContent: jsyMarked writes the title. -->
+            <h4 class="jsy-result__title">
+              <!-- biome-ignore lint/a11y/useAnchorContent: jsyMarked writes the title. -->
+              <a href="{{ entry.href }}"><span [jsyMarked]="entry.label" [query]="query()"></span></a>
+            </h4>
+            <p class="jsy-result__excerpt" [jsyMarked]="entry.detail" [query]="query()"></p>
+          </article>
+        </li>
+      }
+    </ol>
+  }
+</div>

@@ -1,0 +1,246 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false,
+    "packageManager": "pnpm"
+  },
+  "projects": {
+    "jsy-angular": {
+      "projectType": "library",
+      "root": "projects/jsy-angular",
+      "sourceRoot": "projects/jsy-angular/src",
+      "prefix": "jsy",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/jsy-angular/tsconfig.json",
+            "outputPath": "dist/jsy-angular",
+            "compilationMode": "partial",
+            "progress": false
+          }
+        }
+      }
+    },
+    "docs": {
+      "projectType": "application",
+      "root": "projects/docs",
+      "sourceRoot": "projects/docs/src",
+      "prefix": "guide",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "projects/docs/tsconfig.json",
+            "browser": "projects/docs/src/main.ts",
+            "index": "projects/docs/src/index.html",
+            "outputPath": "dist/docs",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": ["projects/docs/src/guide.css"],
+            "assets": [
+              {
+                "glob": "*.{png,webm}",
+                "input": ".cache/guide/films",
+                "output": "films"
+              },
+              {
+                "glob": "guide.css",
+                "input": ".cache/guide",
+                "output": "css"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/docs/node_modules/@24vlh/jsy-css",
+                "output": "css",
+                "ignore": ["package.json"]
+              },
+              {
+                "glob": "**/*.{html,ts,js}",
+                "input": "projects/docs/src/examples",
+                "output": "examples"
+              }
+            ]
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "outputPath": "dist/development"
+            },
+            "button": {
+              "browser": "projects/docs/button/main.ts",
+              "tsConfig": "projects/docs/button/tsconfig.json",
+              "index": {
+                "input": "projects/docs/button/index.html",
+                "output": "index.html"
+              },
+              "styles": [],
+              "assets": [
+                {
+                  "glob": "{foundation,components/button}.css",
+                  "input": "projects/docs/node_modules/@24vlh/jsy-css",
+                  "output": "css"
+                }
+              ],
+              "outputPath": "dist/button",
+              "statsJson": true
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "docs:build:development",
+            "prebundle": false
+          }
+        }
+      }
+    },
+    "disk-pilot": {
+      "projectType": "application",
+      "root": "projects/disk-pilot",
+      "sourceRoot": "projects/disk-pilot/src",
+      "prefix": "pilot",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "projects/disk-pilot/tsconfig.json",
+            "browser": "projects/disk-pilot/src/main.ts",
+            "index": "projects/disk-pilot/src/index.html",
+            "outputPath": "dist/disk-pilot",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": ["projects/disk-pilot/src/styles.css"]
+          },
+          "configurations": {
+            "audit": {
+              "optimization": false,
+              "browser": "projects/disk-pilot/src/audit.ts",
+              "tsConfig": "projects/disk-pilot/tsconfig.audit.json",
+              "outputPath": "dist/disk-pilot-audit"
+            }
+          }
+        }
+      }
+    },
+    "panel-pilot": {
+      "projectType": "application",
+      "root": "projects/panel-pilot",
+      "sourceRoot": "projects/panel-pilot/src",
+      "prefix": "panel",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "projects/panel-pilot/tsconfig.json",
+            "browser": "projects/panel-pilot/src/main.ts",
+            "index": "projects/panel-pilot/src/index.html",
+            "outputPath": "dist/panel-pilot",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": ["projects/panel-pilot/src/styles.css"]
+          },
+          "configurations": {
+            "audit": {
+              "optimization": false,
+              "browser": "projects/panel-pilot/src/audit.ts",
+              "tsConfig": "projects/panel-pilot/tsconfig.audit.json",
+              "outputPath": "dist/panel-pilot-audit"
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "panel-pilot:build",
+            "prebundle": false
+          }
+        }
+      }
+    },
+    "starter": {
+      "projectType": "application",
+      "root": "projects/starter",
+      "sourceRoot": "projects/starter/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "projects/starter/tsconfig.json",
+            "browser": "projects/starter/src/main.ts",
+            "server": "projects/starter/src/main.server.ts",
+            "outputMode": "static",
+            "index": "projects/starter/src/index.html",
+            "outputPath": "dist/starter",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": ["projects/starter/src/styles.css"]
+          }
+        }
+      }
+    },
+    "parts": {
+      "projectType": "application",
+      "root": "tests/parts",
+      "sourceRoot": "tests/parts",
+      "prefix": "parts",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "tests/parts/tsconfig.json",
+            "browser": "tests/parts/main.ts",
+            "index": "tests/parts/index.html",
+            "outputPath": "dist/parts",
+            "progress": false,
+            "sourceMap": false,
+            "optimization": {
+              "styles": {
+                "inlineCritical": false
+              },
+              "fonts": false
+            },
+            "styles": [],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/docs/node_modules/@24vlh/jsy-css",
+                "output": "css",
+                "ignore": ["package.json"]
+              }
+            ],
+            "server": "tests/parts/main.server.ts",
+            "outputMode": "static"
+          }
+        }
+      }
+    }
+  }
+}

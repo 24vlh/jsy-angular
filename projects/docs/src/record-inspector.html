@@ -1,0 +1,64 @@
+<h1 class="jsy-manual__title">Selection and inspection</h1>
+<p>Read one record while you tick several others for an action. Ticks stay when a filter hides their rows.</p>
+<guide-imports example="record-inspector">
+  <div class="jsy-manual__examples">
+    <section guideExample example="record-inspector" entry="asset-list.component.ts" class="jsy-manual__example--wide"
+      heading="Open one, tick several"
+      instructions="Open Poster, then tick Trailer. The open record and the ticked ones are separate.">
+      <asset-list/>
+    </section>
+    <section guideExample example="record-inspector" class="jsy-manual__example--wide"
+      heading="Keep a selection across filters and refreshes"
+      instructions="Tick two records and search for Pier. Review the selection. Refresh to see what happens to a record that is gone.">
+      <archive-desk/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Open one, tick several</strong>. Give the list its <code>items</code> and bind two signals. <code>[(selection)]</code> holds the ticked records and <code>[(activeId)]</code> the open one.</p>
+    <guide-implementation example="record-inspector" entry="asset-list.component.ts"/>
+    <p><strong>Check the result.</strong> Open Trailer and choose Select all shown. All three are ticked and Trailer stays open.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Keep a selection across filters and refreshes.</strong> The service holds the records. The component filters them and forgets ticks of records that no longer exist. The review names each record that the list does not show now.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>archive-desk</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ArchiveDesk</code> from <code>./archive-desk/archive-desk.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;archive-desk /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="record-inspector"/>
+    <h2>JsyScopedSelection API</h2>
+    <p>Selector <code>jsy-scoped-selection</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Names the list.</td></tr>
+        <tr><td><code>[items]</code></td><td><code>readonly JsySelectionItem[]</code> · Required. The records that a filter or a page shows now.</td></tr>
+        <tr><td><code>[(selection)]</code></td><td><code>JsySelection</code> · Default <code>JsySelection.none</code>. The ticked records, also those that are not shown.</td></tr>
+        <tr><td><code>[(activeId)]</code></td><td><code>string | null</code> · Default <code>null</code>. The open record.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td><code>HTMLElement | null</code> · Default <code>null</code>. Where the focus goes when the list becomes empty under it.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsySelectionLabels&gt;</code> · Default English words.</td></tr>
+        <tr><td><code>hiddenIds()</code></td><td><code>readonly string[]</code> · Signal. Ticked records that are not shown.</td></tr>
+        <tr><td><code>focusRecord(id?)</code></td><td><code>void</code> · Method. Go to a record in the list, or to the open one.</td></tr>
+      </tbody>
+    </table>
+    <p>An item has an <code>id</code>, a <code>label</code> and an optional <code>detail</code>. With a <code>disabledReason</code> it can be opened but not ticked. Put the details between the tags with <code>jsyInspector</code> and buttons for the ticked records with <code>jsySelectionActions</code>.</p>
+    <h2>Work with a selection</h2>
+    <p>A <code>JsySelection</code> never changes. Each method returns a new one, so you can accept it, decline it or keep the last one for undo. To decline a change, bind <code>[selection]</code> and handle <code>(selectionChange)</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>JsySelection.of(ids)</code></td><td>Start with these records.</td></tr>
+        <tr><td><code>JsySelection.everything</code></td><td>Every match of the search, also on pages that are not loaded. It keeps the exceptions.</td></tr>
+        <tr><td><code>has(id), empty</code></td><td>Is this record ticked? Is nothing ticked?</td></tr>
+        <tr><td><code>count(matches)</code></td><td>How many are ticked. Pass the number of all matches.</td></tr>
+        <tr><td><code>toggle(id), set(ids, chosen)</code></td><td>Change one record or several.</td></tr>
+        <tr><td><code>without(ids)</code></td><td>Forget records that no longer exist.</td></tr>
+        <tr><td><code>hidden(ids)</code></td><td>Ticked records that are not among these.</td></tr>
+      </tbody>
+    </table>
+    <h3>Try a hidden selection</h3>
+    <p>Tick B24 and P08 and search for <strong>Pier</strong>. The line below the list says that one is not shown. <strong>Review selected</strong> names both. <strong>Clear those not shown</strong> keeps P08. Tick B24 again and choose <strong>Refresh records</strong>. B24 left the archive and its tick is gone.</p>
+    <h3>Keyboard and screen readers</h3>
+    <p>The list is one stop for Tab. Up, Down, Home and End move between the records. Left and Right move between the box and the name. Space ticks, Enter opens. Hold Shift to tick a whole range. A screen reader hears how many are ticked and how many of them are not shown.</p>
+  </article>
+</guide-imports>

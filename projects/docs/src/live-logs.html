@@ -1,0 +1,95 @@
+<h1 class="jsy-manual__title">Live logs</h1>
+<p>Follow messages as they arrive. The log stands still as soon as someone reads, and it stays quick with 100,000 lines. People can search in it and save it.</p>
+<guide-imports example="live-logs">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="live-logs" entry="build-log.ts"
+      heading="Follow a build"
+      instructions="Scroll up and build another page. The log stays where you read and counts the new line. Scroll back to the end to follow again.">
+      <build-log/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="live-logs" entry="quality-log.ts"
+      heading="A finished log with a filter"
+      instructions="Tick the box to see only the warning.">
+      <quality-log/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="live-logs" entry="busy-router.ts"
+      heading="Fifty lines a second"
+      instructions="Start the lines and scroll up while they run. Press Home to see the oldest of 100,000 lines.">
+      <busy-router/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="live-logs" entry="gateway-log.ts"
+      heading="Search and save a log"
+      instructions="Search for refused and press Enter to go from one to the next. Receive more lines meanwhile. Then save the log and open the file.">
+      <gateway-log/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="live-logs"
+      heading="Select lines for support"
+      instructions="Tick two lines. Write cover in the search field and review the selection. It also holds the line that the search hides.">
+      <transfer-monitor/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Make a <code>JsyLogBuffer</code>, append lines and give its <code>snapshot</code> to the log. The buffer numbers the lines, counts them and forgets the oldest ones.</p>
+    <guide-implementation example="live-logs" entry="build-log.ts"/>
+    <p>For a log that is finished, give the lines as an array.</p>
+    <h2>Fast logs</h2>
+    <p>Only the rows around the visible ones are in the page. Collect lines that arrive within a few milliseconds and append them together, because each call draws the end again.</p>
+    <p>A filter is a function that sees each line once. Give <code>null</code> when nothing is filtered. When the words of a search change, give a new function, as <strong>Select lines for support</strong> does with <code>computed</code>.</p>
+    <h2>Search and save</h2>
+    <p>The search of the browser finds only the lines that are drawn. With <code>searchable</code> the log has a field that looks through every line it holds, says how many match and goes from one to the next. Going to a match pauses the log, so the reading place stays while lines arrive.</p>
+    <p>A search shows where the matches are and leaves the other lines around them. <code>[matches]</code> hides the other lines. Both work together, and the search then looks through the lines on show.</p>
+    <p><code>saveAs</code> gives the log a name and a button that saves its lines as a text file. The file begins with the name, the period, the time zone and the number of lines, and it says when earlier lines are no longer kept. While a filter is on, people choose between the lines on show and all of them.</p>
+    <p>Give each line its <code>moment</code>. The file then writes the whole date with its distance from UTC, also when the clock changed in between. Without it the file has your <code>time</code> as it is. <code>timeZone</code> says where the times are read. Without it the zone of <code>provideJsyFormats</code> counts, and then the one of the device.</p>
+    <h2>Full implementation</h2>
+    <p>The service in <strong>Select lines for support</strong> holds one buffer. Call <code>clear()</code> when another source begins. The selection of the old source then goes away.</p>
+    <guide-implementation example="live-logs"/>
+    <h2>When the log stands still</h2>
+    <p>It pauses when someone scrolls up, selects words, moves to a box or presses Pause. Following starts again at the end of the log. After the button, or while lines are ticked, only the button starts it.</p>
+    <p>Lines are counted during a pause and nothing is lost. What the reader sees stays complete, even when the buffer has already forgotten it.</p>
+    <h2>JsyLiveLog API</h2>
+    <p>Selector <code>jsy-live-log</code>, from <code>&#64;24vlh/jsy-angular/operations</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyLogSnapshot | readonly JsyLogLine[]</code>. Required.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code>. The name of this log for a screen reader.</td></tr>
+        <tr><td><code>[matches]</code></td><td><code>(line: JsyLogLine) =&gt; boolean</code>, or <code>null</code> for every line.</td></tr>
+        <tr><td><code>[searchable]</code></td><td><code>boolean</code>. A field that searches in the lines on show.</td></tr>
+        <tr><td><code>[(query)]</code></td><td><code>string</code>. The words of that search. Every word has to be in the line.</td></tr>
+        <tr><td><code>[saveAs]</code></td><td><code>string</code>. The name of the log in its file. With it people can save the lines.</td></tr>
+        <tr><td><code>[timeZone]</code></td><td><code>string</code>. The zone of the times in that file, such as <code>Europe/Helsinki</code>.</td></tr>
+        <tr><td><code>[selectable]</code></td><td><code>boolean</code>. A box on every line.</td></tr>
+        <tr><td><code>[live]</code></td><td><code>"off" | "polite"</code>, off. Whether a screen reader reads new lines.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(reviewRequested)</code></td><td><code>JsyLogReview</code>. The ticked lines in their order, each with its number <code>sequence</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyLogLine</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>time</code>, <code>source</code>, <code>message</code></td><td><code>string</code>. Required. Write the time as your readers need it.</td></tr>
+        <tr><td><code>moment</code></td><td><code>Date | string | number</code>. When it happened, for the saved file.</td></tr>
+        <tr><td><code>tone</code></td><td><code>"warning"</code> or <code>"negative"</code> marks the line. The message says what is wrong.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyLogBuffer</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>new JsyLogBuffer(&#123; capacity &#125;)</code></td><td>How many lines to keep, 10,000.</td></tr>
+        <tr><td><code>append(lines)</code></td><td>Adds lines at the end.</td></tr>
+        <tr><td><code>clear()</code></td><td>Starts another stream at line 1.</td></tr>
+        <tr><td><code>snapshot()</code></td><td><code>JsyLogSnapshot</code>. A signal with <code>streamId</code>, <code>total</code> and <code>entries</code>. An older snapshot never changes.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Tab reaches the log. The arrow keys, Page Up, Page Down, Home and End scroll it.</li>
+      <li>All boxes are one stop for Tab. Up and Down move between them, Space ticks one and Shift with a click ticks a range.</li>
+      <li>The log has the role log and stays silent by default. Set <code>live="polite"</code> only when a few lines arrive in a minute. During a pause it is always silent.</li>
+      <li>Only the rows around the visible ones are in the page. In the search of the log Enter goes to the next match and Shift with Enter to the previous one. The number of matches and the words of the line are said.</li>
+    </ul>
+  </article>
+</guide-imports>

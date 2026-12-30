@@ -1,0 +1,65 @@
+<h1 class="jsy-manual__title">Display settings</h1>
+<p>Give a part of the page its own colours and spacing, or let people choose the settings of the whole page.</p>
+<guide-imports example="display">
+  <div class="jsy-manual__examples">
+    <section guideExample example="display" entry="reading-density.component.ts"
+      heading="Adjust the reading space"
+      instructions="Choose Compact. The text around the card keeps its spacing.">
+      <reading-density/>
+    </section>
+    <section guideExample example="display" entry="night-chart.ts"
+      heading="A dark part of the page"
+      instructions="Switch the panel to dark and back. It still follows the text size of this guide.">
+      <night-chart/>
+    </section>
+    <section guideExample example="display" class="jsy-manual__example--wide"
+      heading="Ask before a change applies"
+      instructions="Open the story, turn on Confirm changes and choose another colour. Apply it or cancel. The story stays open.">
+      <reading-preview/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p><code>jsySurface</code> applies settings to an element and everything in it. <code>jsyDisplayControls</code> turns a native form into the choice. Pass the signal itself to the form and its value to the surface.</p>
+    <guide-implementation example="display" entry="reading-density.component.ts"/>
+    <p><strong>Check the result.</strong> Choose Compact and the space inside the card shrinks. Reset brings it back.</p>
+    <h2>The five settings</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Setting</th><th>Values</th></tr></thead>
+      <tbody>
+        <tr><td><code>appearance</code></td><td><code>light</code>, <code>dark</code>, <code>contrast</code> for high contrast, or <code>system</code> to follow the device</td></tr>
+        <tr><td><code>theme</code></td><td><code>rust</code>, <code>blue</code>, <code>green</code>, <code>teal</code>, <code>indigo</code>, <code>violet</code>, <code>slate</code>, or <code>custom</code> for your own pair of colours</td></tr>
+        <tr><td><code>density</code></td><td><code>regular</code> or <code>compact</code></td></tr>
+        <tr><td><code>scale</code></td><td><code>100</code>, <code>125</code>, <code>150</code> or <code>200</code> percent</td></tr>
+        <tr><td><code>motion</code></td><td><code>system</code>, or <code>reduce</code> to stop movement</td></tr>
+      </tbody>
+    </table>
+    <p>Leave a setting out and the part takes it from what is around it. <code>JSY_DISPLAY_OPTIONS</code> has all the values for your own lists.</p>
+    <p>The settings of a whole application belong on the <code>body</code>. 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/preferences">Display settings that stay</a> puts them there and keeps them for the next visit.</p>
+    <h2>Full implementation</h2>
+    <p>In <strong>Ask before a change applies</strong>, the component holds the wish and the service holds the settings that apply. The form always shows what applies. After a refusal it goes back by itself.</p>
+    <guide-implementation example="display"/>
+    <h2>JsySurface API</h2>
+    <p>Selector <code>[jsySurface]</code>. It also adds the class <code>jsy</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsySurface]</code></td><td><code>JsyDisplayChoice</code>. Required. Any of the five settings.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyDisplayControls API</h2>
+    <p>Selector <code>form[jsyDisplayControls]</code>. Name each list or group of radio buttons after its setting.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyDisplayControls]</code></td><td><code>Signal&lt;JsyDisplayChoice&gt;</code>. Required. The signal with the settings that apply, not its value.</td></tr>
+        <tr><td><code>(changeRequested)</code></td><td><code>JsyDisplayChoice</code>. The settings with the change in them. Put them into the signal to accept.</td></tr>
+        <tr><td><code>(resetRequested)</code></td><td>Someone pressed the reset button of the form. Bring back your own defaults.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <p>The form is native. Give every list a label. When you refuse a change, the list goes back to the setting that applies, and so does what a screen reader reads.</p>
+  </article>
+</guide-imports>

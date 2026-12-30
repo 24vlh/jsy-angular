@@ -1,0 +1,55 @@
+<h1 class="jsy-manual__title">Previews on cards</h1>
+<p>A few silent seconds or a second picture, while someone rests on a card.</p>
+<guide-imports example="previews">
+  <div class="jsy-manual__examples">
+    <section guideExample example="previews" entry="film-card.ts"
+      heading="Show a film before it opens"
+      instructions="Rest on the card with the pointer or go to its title with Tab. On a touch screen, press the button on the picture.">
+      <film-card/>
+    </section>
+    <section guideExample example="previews" entry="station-films.component.ts" class="jsy-manual__example--wide"
+      heading="A row of films and pictures"
+      instructions="Move across the cards quickly, then slowly. Only one preview runs. Escape stops it.">
+      <station-films/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Put <code>jsyPreview</code> on the card and <code>jsyPreviewFrame</code> on the place of the picture. A good clip lasts 5 to 10 seconds, has no sound and stays below one megabyte.</p>
+    <guide-implementation example="previews" entry="film-card.ts"/>
+    <h2>Several cards</h2>
+    <p>Pass <code>second</code> instead of <code>film</code> for another picture.</p>
+    <guide-implementation example="previews" entry="station-films.component.ts"/>
+    <h2>When it starts and stops</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Someone</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Rests on the card for a quarter of a second, with the pointer or with Tab</td><td>It loads and starts. Crossing the card starts nothing</td></tr>
+        <tr><td>Uses a touch screen or asked for less movement</td><td>A button on the picture starts and stops it</td></tr>
+        <tr><td>Asked for less data</td><td>Nothing loads by itself</td></tr>
+        <tr><td>Leaves, presses Escape, scrolls away, opens another tab or starts another preview</td><td>It stops</td></tr>
+        <tr><td>Has no connection</td><td>The first picture stays</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyPreview API</h2>
+    <p>Selector <code>[jsyPreview]</code>. It has no inputs. <code>start()</code> and <code>stop()</code> are there for your own code.</p>
+    <h2>JsyPreviewFrame API</h2>
+    <p>Selector <code>[jsyPreviewFrame]</code>, inside the card.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsyPreviewFrame</code></td><td><code>string</code>. Required. The address of the first picture.</td></tr>
+        <tr><td><code>label</code></td><td><code>string</code>. Required. The title of the card, for the name of the button.</td></tr>
+        <tr><td><code>[film]</code> or <code>[second]</code></td><td><code>string</code>. The address of the clip or of another picture.</td></tr>
+        <tr><td><code>[note]</code></td><td><code>string</code>. A few words on the picture, such as the number of parts. Usually they stand in the text of the card. A screen reader skips the note, so say it there as well.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other names for the button.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The preview is only for the eyes, so a screen reader skips the clip. Say in the text of the card what the film shows.</li>
+      <li>With Tab the preview starts when the link of the card has the focus. Where the button is shown, it is a Tab stop and says whether the preview runs.</li>
+      <li>Escape stops the preview first. The next Escape closes a dialog around the card.</li>
+    </ul>
+  </article>
+</guide-imports>

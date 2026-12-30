@@ -1,0 +1,13 @@
+<form class="jsy-stack" aria-label="Depth reading" novalidate (submit)="save($event, reading)">
+  <jsy-quantity #reading controlId="water-depth" label="Water depth" unit="m" name="depth" required
+    min="0" [max]="limit()" step="0.25" [hint]="'Enter 0 to ' + limit() + ' m in steps of 0.25 m.'"
+    [touched]="checked()" [(value)]="depth"/>
+  <div class="jsy-cluster">
+    <button jsyButton type="submit" variant="primary">Save depth</button>
+    <button jsyButton type="button" variant="quiet" (click)="restore(reading)">Undo changes</button>
+    <button jsyButton type="button" [busy]="waiting()" (click)="changeLimit()">
+      {{ limit() === 2 ? "Lower the limit" : "Restore the limit" }}
+    </button>
+  </div>
+  <p role="status"><strong>Saved depth</strong> {{ saved() }} m</p>
+</form>

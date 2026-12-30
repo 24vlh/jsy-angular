@@ -1,0 +1,102 @@
+<h1 class="jsy-manual__title">Trends</h1>
+<p>Show how a value changed. A chart gives every number, a small line gives the direction and a strip of days gives the answer for two weeks.</p>
+<guide-imports example="trends">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="trends" entry="queue-depth.ts"
+      heading="One line with a gap"
+      instructions="Point at the chart or move the slider with the arrow keys. The queue was empty at 14:02. Nobody knows what happened at 14:03. Open All values for the table.">
+      <queue-depth/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="trends" entry="cold-store.ts"
+      heading="A chart that grows"
+      instructions="Start the probe. The chart shows the newest reading. Move the slider back and the chart stays at your time. Move it to the end to follow again.">
+      <cold-store/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="trends" heading="Two lines and other periods"
+      instructions="Press Show incoming peak and then Later. Your time stays selected until it leaves the period.">
+      <gateway-history/>
+    </section>
+    <section guideExample example="trends" entry="load-lines.ts"
+      heading="A small line beside a value"
+      instructions="The gap in the first line is a check without an answer.">
+      <load-lines/>
+    </section>
+    <section guideExample example="trends" entry="copy-days.ts"
+      heading="The last two weeks"
+      instructions="Point at a day, or press Tab and then the arrow keys. The words for the day show below.">
+      <copy-days/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give one sample for each step in time, also when nothing answered. Its value is then <code>null</code> and the line has a gap. The scale follows the readings.</p>
+    <guide-implementation example="trends" entry="queue-depth.ts"/>
+    <p>The samples have equal distances on the chart. If your readings come at irregular times, first choose a step such as one minute and give one value for each.</p>
+    <h2>A chart that grows</h2>
+    <p>Give a new <code>snapshot</code> with every reading. The chart shows the newest one until someone chooses a time. Then it stays there, also while new readings arrive. Fix <code>min</code> and <code>max</code> here, or the scale jumps with every peak.</p>
+    <p>A long recording is no problem. The line keeps the lowest and the highest reading of each place on the screen, and the table is built when it opens, 100 rows at a time.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Two lines and other periods</strong> keeps the readings in a service. Give <code>range</code> when there is more before or after the period. Give each device its own <code>seriesId</code>, so that a time chosen for one is not kept for the other.</p>
+    <guide-implementation example="trends"/>
+    <h2>A small line</h2>
+    <p>Put <code>jsy-sparkline</code> beside a value that is already written. It then needs no label. When the numbers are not in the text, say in <code>label</code> what the line shows.</p>
+    <guide-implementation example="trends" entry="load-lines.ts"/>
+    <h2>A strip of days</h2>
+    <p>Two to four weeks fit, oldest day first. Leave out <code>tone</code> on a day when nothing was planned or known. Such a day is hollow and does not count in the sentence above.</p>
+    <guide-implementation example="trends" entry="copy-days.ts"/>
+    <h2>JsyTrend API</h2>
+    <p>Selector <code>jsy-trend</code>, from <code>&#64;24vlh/jsy-angular/operations</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyTrendSnapshot</code>. Required.</td></tr>
+        <tr><td><code>[format]</code></td><td><code>(value: number) =&gt; string</code>. Another way to write numbers.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(sampleRequested)</code></td><td><code>JsySampleRequest</code>. Someone chose a time.</td></tr>
+        <tr><td><code>(rangeRequested)</code></td><td><code>JsyRangeRequest</code>. The direction, with the first and last ID on show.</td></tr>
+        <tr><td><code>selectSample(request)</code></td><td>Shows a time that another control names. False when it is not in the period.</td></tr>
+        <tr><td><code>jsyTrendActions</code></td><td>A place for your own button beside the slider.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyTrendSnapshot</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>title</code>, <code>primary</code></td><td>Required. The name of the chart and of its line.</td></tr>
+        <tr><td><code>samples</code></td><td>Required. <code>label</code> and <code>value</code> for each step, with a <code>comparison</code> for the second line. Add an <code>id</code> when two steps have the same label, for example on two days.</td></tr>
+        <tr><td><code>unit</code></td><td>One unit for both lines.</td></tr>
+        <tr><td><code>comparison</code></td><td>The name of a second, dashed line.</td></tr>
+        <tr><td><code>min</code>, <code>max</code></td><td>The scale. A reading beyond it stays at the edge, and its number is still exact.</td></tr>
+        <tr><td><code>seriesId</code></td><td>Needed when the chart can show another source.</td></tr>
+        <tr><td><code>range</code></td><td><code>canGoEarlier</code> and <code>canGoLater</code>. Shows both buttons.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsySparkline API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[values]</code></td><td><code>readonly (number | null)[]</code>. Required. In order of time, with <code>null</code> for a gap.</td></tr>
+        <tr><td><code>[min]</code>, <code>[max]</code></td><td><code>number</code>. The scale. By default the smallest and the largest value.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code>. What the line shows, for a screen reader.</td></tr>
+        <tr><td><code>[wide]</code></td><td><code>boolean</code>. As wide as its box.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyDays API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code>. Required. What the days show.</td></tr>
+        <tr><td><code>[days]</code></td><td><code>readonly JsyDay[]</code>. Required. <code>date</code>, <code>text</code> and <code>tone</code>.</td></tr>
+        <tr><td><code>[summary]</code></td><td><code>string</code>. Another sentence above the strip. Empty shows none.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words for the sentence.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The slider reads the chart. Left and Right move one step, Home and End go to the limits. It says the time and every value.</li>
+      <li>The table gives the same values as text. It is one stop for Tab. The arrow keys move between the times and Enter chooses one.</li>
+      <li>The drawing itself is hidden from screen readers. A new reading is not announced. When the chosen time leaves the period, the control says so.</li>
+      <li>The strip of days is one stop for Tab, on the newest day. Left, Right, Home and End move. On a page from right to left, the arrows change sides.</li>
+    </ul>
+  </article>
+</guide-imports>

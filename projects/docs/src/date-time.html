@@ -1,0 +1,72 @@
+<h1 class="jsy-manual__title">Date and time</h1>
+<p>Ask for a day and a clock time. The value stays local until you say which time zone it counts in.</p>
+<guide-imports example="date-time">
+  <div class="jsy-manual__examples">
+    <section guideExample example="date-time" entry="opening-time.component.ts"
+      heading="Schedule an opening"
+      instructions="Change the day or the time. The summary follows. Clear the time to see that a half entry has no value.">
+      <opening-time/>
+    </section>
+    <section guideExample example="date-time" entry="delivery-hours.ts"
+      heading="Limit a delivery window"
+      instructions="Choose a day and a time after 5:00 PM and leave the field. Then try 5:00 PM itself.">
+      <delivery-hours/>
+    </section>
+    <section guideExample example="date-time" entry="open-time.ts"
+      heading="Leave the time open"
+      instructions="The day alone is enough here. Add a time and clear it again.">
+      <open-time/>
+    </section>
+    <section guideExample example="date-time" class="jsy-manual__example--wide"
+      heading="Check availability before saving"
+      instructions="Save 12 June and wait. Save it again and change the day before the answer arrives.">
+      <visit-editor/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Schedule an opening</strong>. The value is one text such as <code>2027-05-01T09:00</code>. It is <code>null</code> until both the date and the time are there.</p>
+    <guide-implementation example="date-time" entry="opening-time.component.ts"/>
+    <p><strong>Check the result.</strong> Set the time to 00:00. Midnight is a value like any other. Clear the time and leave the field. The control asks for the missing half.</p>
+    <h3>A day without a time yet</h3>
+    <p>With <code>timeOptional</code> the day alone is a complete entry, and the value is <code>2027-05-10</code>. The control says at the time that it may stay empty. A time without a day, or a time that somebody began and did not finish, is still refused.</p>
+    <h3>Hours that hold on every day</h3>
+    <p><code>earliest</code> and <code>latest</code> are the first and the last moment of the whole period. <code>minTime</code> and <code>maxTime</code> are the hours of each day in it, and both of them are allowed. From 22:00 to 06:00 is a night. The reason stands at the half that is wrong, and <code>focus()</code> leads there.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Check availability before saving.</strong> The control checks that the entry is complete and within the limits. The component asks the service whether the day is free and ignores an answer for an earlier entry.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>visit-editor</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>VisitEditor</code> from <code>./visit-editor/visit-editor.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;visit-editor /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="date-time"/>
+    <h2>JsyDateTime API</h2>
+    <p>Selector <code>jsy-date-time</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Names the pair, for example Arrival.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>string | null</code> · Default <code>null</code>. The local date and time, such as <code>2027-03-01T09:00</code>. With <code>timeOptional</code> also a day alone, such as <code>2027-03-01</code>.</td></tr>
+        <tr><td><code>[earliest], [latest]</code></td><td><code>string</code> · The earliest and latest local value, in the same form or as a day alone. A day alone allows all of its hours.</td></tr>
+        <tr><td><code>[minTime], [maxTime]</code></td><td><code>string</code> · The hours that hold on every day, such as 09:00 and 17:00.</td></tr>
+        <tr><td><code>[timeOptional]</code></td><td><code>boolean</code> · Default <code>false</code>. The day alone is a complete entry.</td></tr>
+        <tr><td><code>[error], [timeError]</code></td><td><code>string | null</code> · What your application finds wrong with the date, and with the time. Each message stands at its own field.</td></tr>
+        <tr><td><code>[step]</code></td><td><code>number | null</code> · Default <code>null</code>. Seconds between two times that the browser offers.</td></tr>
+        <tr><td><code>[timeZone]</code></td><td><code>string</code> · The zone the time counts in, such as Europe/Helsinki. The control shows it, together with the time of the reader if that differs. By default the zone from <a class="jsy-link" href="/formats">provideJsyFormats</a>, which is shown only to a reader whose clock differs.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsyDateTimeLabels&gt;</code> · Default English words.</td></tr>
+        <tr><td><code>(partsChange)</code></td><td><code>JsyDateTimeParts</code> · Event. The date and the time on their own, also while one is missing.</td></tr>
+        <tr><td><code>accepted()</code></td><td><code>boolean</code> · Signal. True when the entry is complete and within the limits.</td></tr>
+        <tr><td><code>read()</code></td><td><code>JsyDateTimeParts</code> · Method. What the two fields hold now.</td></tr>
+        <tr><td><code>reset()</code></td><td><code>void</code> · Method. Drop a half entry and show the value again.</td></tr>
+        <tr><td><code>focus()</code></td><td><code>void</code> · Method. Move the focus to the half that is wrong. Without a fault that is the date.</td></tr>
+      </tbody>
+    </table>
+    <p>The inputs that every form control shares, such as <code>hint</code>, <code>required</code> and <code>disabled</code>, are on the page <a class="jsy-link" href="/fields">Labelled fields</a>. The control also takes <code>[formField]</code>, <code>[formControl]</code> and <code>[(ngModel)]</code>. An error of Signal Forms names its half with <code>part: "time"</code>, the type is <code>JsyDateTimeError</code>. Without a name it stands at the date.</p>
+    <h2>Turn a local time into a moment</h2>
+    <p>Nine o’clock in Helsinki is not nine o’clock in Lisbon. Store the local value together with its zone for a meeting at a place. To compare moments, use <code>momentIn(value, "Europe/Helsinki")</code>, which returns a <code>Date</code>. It also handles the two nights when the clock changes.</p>
+    <h3>Try a slow answer</h3>
+    <p>Save <strong>12 June 2027</strong> and wait. The day is full and the message stands at the field. The last saved visit stays in view. Save 12 June again, change the day to 14 June while the check runs and save it. The slow answer for 12 June changes nothing.</p>
+    <h3>Keyboard and screen readers</h3>
+    <p>Both fields are the native ones of the browser, so typing and the picker work as people know them. A screen reader hears the name of the pair, then Date or Time. With <code>name="visit"</code> a form sends <code>visit-date</code> and <code>visit-time</code>.</p>
+  </article>
+</guide-imports>

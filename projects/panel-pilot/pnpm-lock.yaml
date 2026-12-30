@@ -1,0 +1,123 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@24vlh/jsy-angular':
+        specifier: file:../../dist/jsy-angular.tgz
+        version: file:../../dist/jsy-angular.tgz(@24vlh/jsy-css@file:../../.cache/jsy-css.tgz)(@angular/common@22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(rxjs@7.8.2))
+      '@24vlh/jsy-css':
+        specifier: file:../../.cache/jsy-css.tgz
+        version: file:../../.cache/jsy-css.tgz
+      '@angular/common':
+        specifier: 22.3.4
+        version: 22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: 22.3.4
+        version: 22.3.4(rxjs@7.8.2)
+      '@angular/platform-browser':
+        specifier: 22.3.4
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(rxjs@7.8.2))
+      rxjs:
+        specifier: 7.8.2
+        version: 7.8.2
+      tslib:
+        specifier: 2.9.1
+        version: 2.9.1
+
+packages:
+
+  '@24vlh/jsy-angular@file:../../dist/jsy-angular.tgz':
+    resolution: {integrity: sha512-ZLq26VK+AaMm8nHP8+wfcAVdwR1wpmrOitO/bKNBiNduCWkCYpoiA3WpxS3M0sBTKCsjz161+C3BYBq7wi6C2Q==, tarball: file:../../dist/jsy-angular.tgz}
+    version: 1.0.0-rc.1.build.141
+    peerDependencies:
+      '@24vlh/jsy-css': 1.0.0-rc.2.build.214
+      '@angular/cdk': ^22.3.5
+      '@angular/common': ^22.3.3
+      '@angular/core': ^22.3.3
+      '@angular/router': ^22.3.3
+    peerDependenciesMeta:
+      '@angular/cdk':
+        optional: true
+      '@angular/router':
+        optional: true
+
+  '@24vlh/jsy-css@file:../../.cache/jsy-css.tgz':
+    resolution: {integrity: sha512-u9r4X7FiJ5NukMbX5iQPO18FV6wWTNhLY89CJvEXGcMEIcrUWBV6katPfFnpzSd7F6FAv9ANdH9NJ9OFzMGnHQ==, tarball: file:../../.cache/jsy-css.tgz}
+    version: 1.0.0-rc.2.build.214
+    hasBin: true
+
+  '@angular/common@22.3.4':
+    resolution: {integrity: sha512-nivKOQs7Pq7uGhhGm06C8lgGxsbHHXocwNoMLnFeQwgMgr32oIvDyHBW06EOA31L1SDnea3a6mRbFWW4wo0n1A==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    peerDependencies:
+      '@angular/core': 22.3.4
+      rxjs: ^6.5.3 || ^7.4.0
+
+  '@angular/core@22.3.4':
+    resolution: {integrity: sha512-j6TCDtgMzSEir749yvJocIWK/x+OEPDrdZ2gCTO/NLeMydH35if78ozgUIMMFO6s6HcFFK+i2XbGsfLBORTDjg==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    peerDependencies:
+      '@angular/compiler': 22.3.4
+      rxjs: ^6.5.3 || ^7.4.0
+      zone.js: ~0.15.0 || ~0.16.0
+    peerDependenciesMeta:
+      '@angular/compiler':
+        optional: true
+      zone.js:
+        optional: true
+
+  '@angular/platform-browser@22.3.4':
+    resolution: {integrity: sha512-TUjE3rK+EgT1CGTRGcRtoQuFoge/SSdqWFUa/eAje4HU7I5bap8GdSaHlDB5ja2TeB/AqcJ/o2+tofAQD588Tw==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    peerDependencies:
+      '@angular/animations': 22.3.4
+      '@angular/common': 22.3.4
+      '@angular/core': 22.3.4
+    peerDependenciesMeta:
+      '@angular/animations':
+        optional: true
+
+  rxjs@7.8.2:
+    resolution: {integrity: sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==}
+
+  tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
+
+snapshots:
+
+  '@24vlh/jsy-angular@file:../../dist/jsy-angular.tgz(@24vlh/jsy-css@file:../../.cache/jsy-css.tgz)(@angular/common@22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(rxjs@7.8.2))':
+    dependencies:
+      '@24vlh/jsy-css': file:../../.cache/jsy-css.tgz
+      '@angular/common': 22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(rxjs@7.8.2)
+
+  '@24vlh/jsy-css@file:../../.cache/jsy-css.tgz': {}
+
+  '@angular/common@22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2)':
+    dependencies:
+      '@angular/core': 22.3.4(rxjs@7.8.2)
+      rxjs: 7.8.2
+      tslib: 2.9.1
+
+  '@angular/core@22.3.4(rxjs@7.8.2)':
+    dependencies:
+      rxjs: 7.8.2
+      tslib: 2.9.1
+
+  '@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(rxjs@7.8.2))':
+    dependencies:
+      '@angular/common': 22.3.4(@angular/core@22.3.4(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(rxjs@7.8.2)
+      tslib: 2.9.1
+
+  rxjs@7.8.2:
+    dependencies:
+      tslib: 2.9.1
+
+  tslib@2.9.1: {}

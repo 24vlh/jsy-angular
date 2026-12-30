@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "declaration": false,
+    "outDir": "../../out-tsc/starter",
+    "paths": { "@angular/*": ["./node_modules/@angular/*"] }
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "full"
+  },
+  "include": ["src/main.ts", "src/main.server.ts"]
+}

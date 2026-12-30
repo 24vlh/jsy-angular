@@ -1,0 +1,65 @@
+<h1 class="jsy-manual__title">History of changes</h1>
+<p>See by day who changed what, when, and from which value to which. Newest first, with programs and unknown people named as such.</p>
+<guide-imports example="history">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="history" entry="station-history.ts"
+      heading="What happened to a station"
+      instructions="Find out who changed the interval and why the night copy stopped. The new password is not shown, only that it changed.">
+      <station-history/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="history"
+      heading="A long history that goes on"
+      instructions="Show earlier changes twice. Scroll into the middle and let somebody close the lock. What you read stays where it is. Take the connection away and ask for more.">
+      <warning-history/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the entries as a list, in any order. Each one has an <code>id</code>, a <code>time</code>, who did it and what happened. The name stands in front of <code>what</code>, so write "changed the interval" and not a whole sentence.</p>
+    <guide-implementation example="history" entry="station-history.ts"/>
+    <h2>Who did it</h2>
+    <p><code>by</code> is a person as in <strong>People</strong>, or <code>&#123; program: "Night copy" &#125;</code> for something that ran by itself. Give <code>null</code> when nobody knows who it was. The history then says so instead of leaving a gap.</p>
+    <h2>What changed</h2>
+    <p>A change with <code>before</code> and <code>after</code> shows both. Leave out <code>before</code> for something new and <code>after</code> for something that is gone. An empty text counts as a value and is called empty. <code>value</code> is a fact beside the changes, such as a number of files. More than two changes of one entry wait behind a line that people open.</p>
+    <p>For a password or a key write <code>secret: true</code>. The page says that it changed and never holds a value. Keep the values out of your answer too, because they already travelled to the browser when you send them.</p>
+    <p>When a part of the sentence has a page, give <code>what</code> in parts, with <code>label</code> and <code>href</code>. A <code>problem</code> says why something did not work, because an attempt that failed belongs into a history too.</p>
+    <h2>Days and times</h2>
+    <p>A day begins at midnight in <code>timeZone</code>, then in the zone of <code>provideJsyFormats</code>, then in the one of the device. Take the zone of the place when several people compare what they see. An entry whose time cannot be read stands at the end and is not left out.</p>
+    <h2>Earlier and new entries</h2>
+    <p>Set <code>more</code> while there are earlier entries, and add them when <code>earlierRequested</code> comes. The focus then goes to the first one of them. New entries come on top. What somebody reads keeps its place, and a screen reader hears how many arrived.</p>
+    <guide-implementation example="history"/>
+    <h2>JsyActivity API</h2>
+    <p>Selector <code>jsy-activity</code>, from <code>&#64;24vlh/jsy-angular/operations</code>. Put a heading above it, because it has no name of its own.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[entries]</code></td><td><code>readonly JsyActivityEntry[]</code>. Required.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>. The level of the headings with the days, by default 3.</td></tr>
+        <tr><td><code>[timeZone]</code></td><td><code>string</code>. Where a day begins and how a time reads.</td></tr>
+        <tr><td><code>[more]</code></td><td><code>boolean</code>. There are earlier entries.</td></tr>
+        <tr><td><code>[state]</code></td><td><code>"ready" | "loading" | "failed"</code>. How the earlier entries are doing.</td></tr>
+        <tr><td><code>[automatic]</code></td><td><code>boolean</code>. Also asks near the end of the list. After two times it waits for a press.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(earlierRequested)</code></td><td>Somebody wants to see earlier entries.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyActivityEntry</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td><code>string</code>. Required. It stays the same when the list comes again.</td></tr>
+        <tr><td><code>time</code></td><td><code>Date | string | number</code>. Required. A text needs its distance from UTC, or a Z at the end.</td></tr>
+        <tr><td><code>by</code></td><td><code>JsyPersonData</code>, <code>JsyActivityProgram</code> or <code>null</code>. Required. A program can have an <code>icon</code>.</td></tr>
+        <tr><td><code>what</code></td><td><code>string</code>, or parts of the sentence with <code>label</code> and <code>href</code>. Required.</td></tr>
+        <tr><td><code>changes</code></td><td><code>readonly JsyActivityChange[]</code>. Each has a <code>label</code>.</td></tr>
+        <tr><td><code>problem</code></td><td><code>string</code>. Why it did not work.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Tab reaches the links, the folded changes and the button at the end.</li>
+      <li>Each day is a heading with a list below it, so people jump from day to day.</li>
+      <li>The time of an entry is a <code>time</code> element with the whole moment.</li>
+    </ul>
+  </article>
+</guide-imports>

@@ -1,0 +1,71 @@
+<h1 class="jsy-manual__title">Command menus</h1>
+<p>Group related commands under a labelled button and run each action by its stable ID.</p>
+<guide-imports example="menus">
+  <div class="jsy-manual__examples">
+    <section guideExample example="menus" entry="export-menu.component.ts"
+      heading="Choose an export format"
+      instructions="Choose a format. The output shows which file the command would produce.">
+      <export-menu/>
+    </section>
+    <section guideExample example="menus" entry="sort-menu.ts"
+      heading="Choose one of several"
+      instructions="Open the menu. The present order has a mark. Size says why it is not available.">
+      <sort-menu/>
+    </section>
+    <section guideExample example="menus" class="jsy-manual__example--wide"
+      heading="Select stations by status"
+      instructions="Use the primary action, then open Selection commands. Clear the selection and add only online stations.">
+      <station-commands/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Choose an export format</strong>. Give the button a <code>label</code> and the <code>commands</code>. Each command has an ID and the words that people read.</p>
+    <guide-implementation example="menus" entry="export-menu.component.ts"/>
+    <p><strong>Check the result.</strong> Open Export, move to Text and press Enter. The menu closes and the file is called notes.txt. Escape closes the menu without a change.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Select stations by status.</strong> A split button offers the most frequent action directly. The service builds the menu from the selection and carries out each command.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>station-commands</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>StationCommands</code> from <code>./station-commands/station-commands.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;station-commands /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="menus"/>
+    <h2>JsyMenuButton API</h2>
+    <p>Selector <code>jsy-menu-button</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. The words on the button and the name of the menu.</td></tr>
+        <tr><td><code>[commands]</code></td><td><code>readonly JsyCommand[]</code> · Required. The entries, in this order.</td></tr>
+        <tr><td><code>[iconOnly]</code></td><td><code>boolean</code> · Default <code>false</code>. A square button with three dots. The label stays its name.</td></tr>
+        <tr><td><code>[split]</code></td><td><code>boolean</code> · Default <code>false</code>. Join a button that you put between the tags with the menu button.</td></tr>
+        <tr><td><code>[variant]</code></td><td><code>JsyButtonVariant</code> · Default <code>"default"</code>. The look of the button.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code> · Default <code>false</code>.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsyMenuLabels&gt;</code> · Default English word for Back in a submenu.</td></tr>
+        <tr><td><code>[menuId]</code></td><td><code>string</code> · Made for you.</td></tr>
+        <tr><td><code>(commandRequested)</code></td><td><code>string</code> · Event. The ID of the chosen command.</td></tr>
+        <tr><td><code>(openChanged)</code></td><td><code>boolean</code> · Event. Start or stop work that only an open menu needs.</td></tr>
+      </tbody>
+    </table>
+    <h2>Describe a command</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Field</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>id, label</code></td><td><code>string</code> · Required.</td></tr>
+        <tr><td><code>disabledReason</code></td><td><code>string</code> · Why the command is not available. People can still reach it and read the reason.</td></tr>
+        <tr><td><code>children</code></td><td><code>readonly JsyCommand[]</code> · Opens another level.</td></tr>
+        <tr><td><code>kind, checked</code></td><td><code>"check" | "radio"</code> and <code>boolean</code> · An entry that is on or off. Radio is one choice out of a group.</td></tr>
+        <tr><td><code>href</code></td><td><code>string</code> · A real link. It can open in a new tab.</td></tr>
+        <tr><td><code>icon</code></td><td><code>JsyIconData</code> · A drawing before the words.</td></tr>
+        <tr><td><code>negative</code></td><td><code>boolean</code> · Marks a command that removes something. Put it last.</td></tr>
+        <tr><td><code>startsGroup</code></td><td><code>boolean</code> · Draws a line above the command.</td></tr>
+      </tbody>
+    </table>
+    <p>See <code>negative</code> and <code>startsGroup</code> in the <a class="jsy-link" href="/panel-layout">list with a side panel</a>. To show something else on the button, put it between the tags with <code>triggerIcon</code>.</p>
+    <h2>When a command changes</h2>
+    <p>Turn on <strong>Refresh while open</strong> and open the menu. After a moment Add latest station is not available. The focus stays there, so the reason can be read. Neither Enter nor a click runs it.</p>
+    <h3>Keyboard and screen readers</h3>
+    <p>Down opens the menu at the first command, Up at the last one. Up, Down, Home, End and the first letters move. Right opens a submenu and Left returns. Both follow the reading direction. Escape goes back one level or closes the menu and returns to the button. Tab leaves without a choice.</p>
+  </article>
+</guide-imports>

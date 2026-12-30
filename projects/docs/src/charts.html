@@ -1,0 +1,108 @@
+<h1 class="jsy-manual__title">Charts</h1>
+<p>Compare numbers in lines, columns, bars and shares. Every picture has the same numbers in a table, and a value that nobody knows leaves a gap.</p>
+<guide-imports example="charts">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="charts" entry="lock-passages.ts"
+      heading="Two lines over the same months"
+      instructions="Point at a month, touch it or press Tab and use the arrow keys. Look what happens in March, where one count is missing. Then open the table.">
+      <lock-passages/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="charts"
+      heading="More series than one picture can hold"
+      instructions="Change to Stacked and read a total. Go back to Lines, open Choose what is drawn, take one ferry away and add another. Read week 24, then count the next week. Your week stays.">
+      <ferry-traffic/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="charts" entry="crew-changes.ts"
+      heading="Values on both sides of zero"
+      instructions="Compare who came with who left. Columns below the line are values below zero.">
+      <crew-changes/>
+    </section>
+    <section guideExample example="charts" entry="rain-by-station.ts"
+      heading="A few things side by side"
+      instructions="Read the names and the numbers. This is a table, and a screen reader reads it as one.">
+      <rain-by-station/>
+    </section>
+    <section guideExample example="charts" entry="disk-use.ts"
+      heading="The parts of a whole"
+      instructions="Find the largest folder. Then open the table for the small ones that stand together.">
+      <disk-use/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the periods once and each series with one value for each period. Write <code>null</code> for a value that nobody knows. A series that is too short has gaps at its end.</p>
+    <guide-implementation example="charts" entry="lock-passages.ts"/>
+    <h2>Which picture</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>People want to</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>See how something changes over time</td><td><code>jsy-chart</code> with lines, up to four at once</td></tr>
+        <tr><td>Compare amounts in equal periods</td><td><code>jsy-chart</code> with <code>kind="columns"</code>, up to four side by side</td></tr>
+        <tr><td>See a total and what it consists of</td><td><code>jsy-chart</code> with <code>kind="stacked"</code>, up to six parts</td></tr>
+        <tr><td>Compare a few things at one moment</td><td><code>jsy-bars</code></td></tr>
+        <tr><td>See the parts of one whole</td><td><code>jsy-shares</code></td></tr>
+        <tr><td>Watch one measurement with its limits</td><td>
+          <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+          <a class="jsy-link" routerLink="/trends">Trends</a></td></tr>
+      </tbody>
+    </table>
+    <h2>A scale that does not deceive</h2>
+    <p>Every scale contains zero and goes up in round steps. A picture that begins at 90 makes a small change look large, so there is no setting for it. When only small changes on a high level matter, draw the change itself.</p>
+    <p>Values below zero go down from the line of zero. Bars that lie put them on the other side, with the same scale on both.</p>
+    <h2>Gaps</h2>
+    <p>A line breaks where a value is missing, and a value that stands alone is a dot. A column has a hatched field. A stack with a missing part shows the parts that are known and gives no total, because nobody knows it. Shares are not drawn at all then, because the other parts would look larger than they are.</p>
+    <h2>Many series</h2>
+    <p>People can tell about four lines apart. Put the most important ones first. Everybody can choose others below the picture, and a series keeps its colour and its dashes while others come and go. A stack of more than six draws five and adds up the rest, so its height stays right. The table always has all series.</p>
+    <p>Bind <code>[(drawn)]</code> to keep the choice. It holds the <code>id</code> of each series, or its name when there is no <code>id</code>.</p>
+    <guide-implementation example="charts"/>
+    <h2>Periods that move on</h2>
+    <p>When a new period arrives, somebody who reads an older one stays there. Everybody else sees the newest. The name of a period finds its place again, so write the year too when the same month comes twice, and give the short form as <code>short</code>.</p>
+    <h2>Bars and shares</h2>
+    <guide-implementation example="charts" entry="rain-by-station.ts"/>
+    <p>Of more than six parts the smallest go together. Mark what is left over, such as free space, with <code>rest</code>. It has no colour of its own.</p>
+    <guide-implementation example="charts" entry="disk-use.ts"/>
+    <h2>JsyChart API</h2>
+    <p>Selector <code>jsy-chart</code>, from <code>&#64;24vlh/jsy-angular/charts</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[heading]</code></td><td><code>string</code>. Required. Says what is counted.</td></tr>
+        <tr><td><code>[note]</code></td><td><code>string</code>. One more line, such as the source or the reason for a gap.</td></tr>
+        <tr><td><code>[periods]</code></td><td><code>readonly (string | JsyChartPeriod)[]</code>. Required. A period has a <code>name</code> and can have a <code>short</code> one for the edge of the picture.</td></tr>
+        <tr><td><code>[series]</code></td><td><code>readonly JsyChartSeries[]</code>. Required. Each has a <code>name</code>, its <code>values</code> and an <code>id</code> when two names are equal.</td></tr>
+        <tr><td><code>[kind]</code></td><td><code>"lines" | "columns" | "stacked"</code>. Lines by default.</td></tr>
+        <tr><td><code>[(drawn)]</code></td><td><code>readonly string[] | null</code>. The series in the picture. Null means the first ones.</td></tr>
+        <tr><td><code>[periodName]</code></td><td><code>string</code>. Heads the periods in the table, such as "Month".</td></tr>
+        <tr><td><code>[unit]</code></td><td><code>string</code>. Stands after each value, not at the scale.</td></tr>
+        <tr><td><code>[format]</code></td><td><code>(value: number) => string</code>. How a number looks. By default the way of the language.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>. By default 3.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words. All three pictures share the group <code>charts</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyBars API</h2>
+    <p>Selector <code>jsy-bars</code>. It keeps your order, so give the largest first. <code>heading</code>, <code>note</code>, <code>unit</code>, <code>format</code>, <code>headingLevel</code> and <code>labels</code> as above.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[bars]</code></td><td><code>readonly JsyBar[]</code>. Required. Each has a <code>name</code>, a <code>value</code> or <code>null</code>, and an <code>id</code> when two names are equal.</td></tr>
+        <tr><td><code>[name]</code></td><td><code>string</code>. Heads the names for people who listen to the table, such as "Station".</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyShares API</h2>
+    <p>Selector <code>jsy-shares</code>. The other inputs are the ones above.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[parts]</code></td><td><code>readonly JsyPart[]</code>. Required. Each has a <code>name</code> and a <code>value</code>. <code>rest: true</code> marks what is left over.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Tab goes to the picture. The arrow keys go from period to period, Home and End to the first and the last, and Escape puts the card away.</li>
+      <li>A screen reader hears the period with all its values. It never hears the drawing.</li>
+      <li>Lines have dashes of their own, also beside their names, so nobody needs the colours. Columns and stacks stand in the order of their names.</li>
+      <li>A finger reads the picture and still scrolls the page. On a phone the values stand below, where no finger covers them.</li>
+      <li>Tables with more than a hundred periods come in pages.</li>
+    </ul>
+  </article>
+</guide-imports>

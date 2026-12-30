@@ -1,0 +1,66 @@
+# Local work and recovery copies
+.*-work/
+.private/
+.tmp/
+private/
+*.local
+*.local.*
+*.bak
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Credentials and machine-specific settings
+*.env
+*.env.*
+.npmrc
+.netrc
+.git-credentials
+.ssh/
+id_rsa*
+id_ed25519*
+id_ecdsa*
+known_hosts*
+authorized_keys*
+*.key
+*.pem
+*.ppk
+*.p12
+*.pfx
+
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+artifacts/
+*.tgz
+*.zip
+*.tar
+*.tar.*
+*.sha256
+*.log
+.cache/
+playwright-report/
+test-results/
+.angular/
+out-tsc/
+
+# Local simulated disk connector history
+/projects/disk-pilot/.data/
+*.sqlite*
+*.db
+
+# Private state, credentials and local tooling
+.aws/
+.agents/
+.codex/
+.gnupg/
+.env
+.env.*
+!.env.example

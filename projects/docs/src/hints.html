@@ -1,0 +1,66 @@
+<h1 class="jsy-manual__title">Hints and popovers</h1>
+<p>Explain a button in a few words, or open a small panel that has room for more.</p>
+<guide-imports example="hints">
+  <div class="jsy-manual__examples">
+    <section guideExample example="hints" entry="save-hint.ts"
+      heading="Explain a button"
+      instructions="Rest the pointer on Save, reach it with Tab or hold it on a touch screen. Escape closes the hint.">
+      <save-hint/>
+    </section>
+    <section guideExample example="hints" entry="datum-note.ts"
+      heading="Open a note"
+      instructions="Press the button. Press Escape, the button again or any place beside the note to close it.">
+      <datum-note/>
+    </section>
+    <section guideExample example="hints" entry="chart-tools.component.ts" class="jsy-manual__example--wide"
+      heading="Tools of a chart"
+      instructions="Reach Send with Tab before you keep a reading. Its hint says what is missing. Then keep a reading and open its source.">
+      <chart-tools/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Add <code>jsyHint</code> to a button or a link. The button keeps its own name, so the hint says something that the name does not.</p>
+    <guide-implementation example="hints" entry="save-hint.ts"/>
+    <h2>Choose between the two</h2>
+    <ul>
+      <li>A <strong>hint</strong> is one short sentence about a button or a link. It opens by itself and nothing in it can be pressed.</li>
+      <li>A <strong>popover</strong> has a heading, text, links and buttons. It opens when someone presses its button.</li>
+      <li>Text that everybody needs belongs in the page. Few people look for it behind a button.</li>
+    </ul>
+    <h2>Say why a button waits</h2>
+    <p>In <strong>Tools of a chart</strong>, Send uses <code>softDisabled</code>. The button ignores presses but stays in the Tab order, so its hint can say what is missing. A button with <code>disabled</code> takes no focus, and people with a keyboard never read its hint.</p>
+    <p>One <code>ng-template</code> serves every row of the table. <code>jsyPopoverContext</code> passes the reading, and <code>let-reading</code> receives it.</p>
+    <h2>JsyHint API</h2>
+    <p>Selector <code>[jsyHint]</code>, for a button or a link.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsyHint</code></td><td><code>string | null</code>. Required. The words. Nothing opens while they are empty.</td></tr>
+        <tr><td><code>[hintDelay]</code></td><td><code>number</code>, 500. Milliseconds before a resting pointer opens the hint. While one hint is open, its neighbours open at once.</td></tr>
+        <tr><td><code>aria-describedby</code></td><td><code>string</code>. The ID of a description of your own. It stays and is read first.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyPopover API</h2>
+    <p>Selector <code>button[jsyPopover]</code>. Write <code>#note="jsyPopover"</code> to call its method.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyPopover]</code></td><td><code>TemplateRef</code>. Required. The content of the panel. It is created on opening and removed on closing.</td></tr>
+        <tr><td><code>[jsyPopoverContext]</code></td><td><code>object</code>. Values for the template. <code>$implicit</code> arrives in <code>let-name</code>.</td></tr>
+        <tr><td><code>jsyPopoverLabel</code></td><td><code>string</code>. A name for a panel that has no heading. Otherwise its first heading names it.</td></tr>
+        <tr><td><code>(openChange)</code></td><td><code>boolean</code>. The panel has opened or closed.</td></tr>
+        <tr><td><code>close()</code></td><td>Closes the panel, for example after a choice in it.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A hint opens as soon as the keyboard reaches its button. Escape closes it and leaves a dialog around it open. A press on the button closes it too.</li>
+      <li>A screen reader reads the hint after the name of the button. The hint does not have to be open for that.</li>
+      <li>On a touch screen, a press of half a second opens the hint for five seconds.</li>
+      <li>After a press, focus stays on the button of a popover. Tab goes on into the panel. Escape closes the panel and brings focus back to the button.</li>
+      <li>The button tells a screen reader whether its panel is open.</li>
+    </ul>
+    <p>The content of a popover is not in the page before it opens. A search engine does not find it, and neither does the search of the browser.</p>
+  </article>
+</guide-imports>

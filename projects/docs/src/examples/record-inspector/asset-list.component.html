@@ -1,0 +1,3 @@
+<jsy-scoped-selection label="Assets" [items]="items" [(selection)]="selection" [(activeId)]="open">
+  <p jsyInspector>{{ open() }} · {{ open() === "Trailer" ? "Video" : "Image" }}</p>
+</jsy-scoped-selection>

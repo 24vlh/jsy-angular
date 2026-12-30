@@ -1,0 +1,39 @@
+<jsy-developer [views]="kit.views()" [activeId]="kit.page()" (activeIdChange)="kit.open($event)"
+  [labels]="{ browse: 'Browse the handbook' }">
+  <header jsyDeveloperHeader class="jsy-project__header">
+    <div class="jsy-cluster">
+      <strong>Gauge kit</strong><span class="jsy-badge jsy-badge--outlined">v2</span>
+    </div>
+  </header>
+  <jsy-field jsyDeveloperTools label="Find a page">
+    <input #search jsyFieldControl class="jsy-text-input" type="search" [value]="kit.query()"
+      (input)="kit.query.set(search.value)">
+  </jsy-field>
+
+  @switch (kit.page()) {
+    @case ("start") {
+      <h3 class="jsy-developer__title">Gauge kit</h3>
+      <p>The kit records the water level at two stations. Begin with the first reading.</p>
+      <h4 class="jsy-developer__subtitle">Check the inputs</h4>
+      <p>This command lists the connected gauges. Expect Basin and Pier.</p>
+      <jsy-code-block caption="List the gauges" language="shell" source="gauge inspect --inputs"/>
+    }
+    @case ("first") {
+      <h3 class="jsy-developer__title">The first reading</h3>
+      <p>Put the gauge into the water and wait for the green light. The first reading arrives within 15 minutes.</p>
+    }
+    @case ("gaps") {
+      <h3 class="jsy-developer__title">Missing readings</h3>
+      <p>Leave a missed reading empty. A zero is a measured level.</p>
+    }
+    @case ("settings") {
+      <h3 class="jsy-developer__title">Settings</h3>
+      <p>The kit reads one file when it starts.</p>
+      <jsy-code-block numbered caption="sampling.ini" [source]="settings"/>
+    }
+    @case ("changes") {
+      <h3 class="jsy-developer__title">What is new</h3>
+      <p>Version 2 records every 15 minutes instead of every 30. Your archive needs twice the space.</p>
+    }
+  }
+</jsy-developer>

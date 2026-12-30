@@ -1,0 +1,71 @@
+<h1 class="jsy-manual__title">Settings</h1>
+<p>Change one thing at once. The row waits until the server confirms it, and says so when it does not.</p>
+<guide-imports example="settings">
+  <div class="jsy-manual__examples">
+    <section guideExample example="settings" entry="night-light.ts"
+      heading="A switch that waits for the answer"
+      instructions="Press anywhere in the row. The switch waits for a second until the station confirms.">
+      <night-light/>
+    </section>
+    <section guideExample example="settings" class="jsy-manual__example--wide"
+      heading="A station that confirms, refuses and stays silent"
+      instructions="Turn on the heater, turn off the camera and turn on the fog horn. Then write 20 boats and leave the field.">
+      <station-settings/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p><code>setting()</code> holds one setting. <code>value</code> reads what counts now from your signals. <code>save</code> sends what somebody chose. Put a <code>label</code> with <code>jsySetting</code> around a switch or a box, and the whole row can be pressed.</p>
+    <guide-implementation example="settings" entry="night-light.ts"/>
+    <h2>What the row does</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>What happens</th><th>What people see</th></tr></thead>
+      <tbody>
+        <tr><td>Somebody chooses</td><td>The new value at once, and “Saving” beside the name. The control can still be changed. Only the newest wish goes out next.</td></tr>
+        <tr><td><code>save</code> ends</td><td>The new value counts. When your server takes another value, return that one.</td></tr>
+        <tr><td><code>save</code> throws an error</td><td>The earlier value comes back, with the text of <code>new Error("…")</code> below the name. Write it for people. What a browser throws is not shown. The row then says “Not saved. The earlier value is back.”</td></tr>
+        <tr><td>No answer after ten seconds</td><td>“No answer yet”. Nobody knows whether the change counts, so the row goes on waiting. A new choice goes out at once. <code>value</code> can also bring the news, for example when your page reads the station again.</td></tr>
+      </tbody>
+    </table>
+    <p>A change goes on when somebody leaves the page. Keep <code>setting()</code> in a service when the row has to show the answer after they come back.</p>
+    <h2>Rows with something else</h2>
+    <p>Put a list or a field into a <code>div</code> with <code>jsySetting</code>. A list is sent when somebody chooses, and a typed value when they leave the field or press Enter. A value that breaks a rule of the field, such as <code>max</code>, is not sent. It stays in the field, and the row says what to change. A number field gives a number. Add <code>required</code>, or let your type accept <code>null</code> for an empty one.</p>
+    <p>An <code>a</code> with <code>jsySetting</code> is a row that leads to a page. A <code>div</code> can also hold a button or a plain value. For a control whose value your application sets itself, write <code>jsySettingControl</code> without a value. It gets the name and the explanation of the row, and nothing else.</p>
+    <guide-implementation example="settings"/>
+    <h2>At once or together</h2>
+    <p>Let a setting act at once when it stands alone and can be taken back. Use a form with <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. --><a class="jsy-link" routerLink="/form-session">Saving a form</a> when several values depend on each other or when a change interrupts something. Never mix both in one group.</p>
+    <h2>setting API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>value()</code></td><td>In the options. Required. Reads what counts now. Call your signals in it.</td></tr>
+        <tr><td><code>save(wish)</code></td><td>In the options. Required. Returns a promise.</td></tr>
+        <tr><td><code>subject()</code></td><td>In the options. Whose setting it is, such as the ID of a device. Another subject starts with what counts there, and nothing typed goes along.</td></tr>
+        <tr><td><code>patience</code></td><td>In the options. Milliseconds until the row says that no answer came. 10000 by default.</td></tr>
+        <tr><td><code>choose(value)</code></td><td>Sends a wish from your own code, for example from a menu.</td></tr>
+        <tr><td><code>value()</code>, <code>waiting()</code>, <code>late()</code></td><td>What the control shows, whether it waits, and whether that takes longer than usual.</td></tr>
+        <tr><td><code>refused()</code>, <code>failure()</code></td><td>Whether the last wish was refused, and why.</td></tr>
+      </tbody>
+    </table>
+    <p><code>setting()</code> works anywhere, also outside a component. It returns a <code>JsySettingValue</code> and takes <code>JsySettingOptions</code>.</p>
+    <h2>JsySetting API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsySetting</code></td><td>Required. The name in two to four words, on a <code>label</code>, a <code>div</code> or an <code>a</code>. Put the rows into <code>.jsy-settings</code>.</td></tr>
+        <tr><td><code>hint</code></td><td>One sentence that says what changes for the person.</td></tr>
+        <tr><td><code>error</code></td><td>Your own message. It stands before what the control reports.</td></tr>
+        <tr><td><code>controlId</code></td><td>The <code>id</code> of the control, when you need a known one.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>jsySettingIcon</code></td><td>On an icon inside the row. It stands before the name.</td></tr>
+        <tr><td><code>[jsySettingControl]</code></td><td>On the <code>input</code> or the <code>select</code>. The setting from <code>setting()</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A screen reader says the name of the row and then its explanation. It does not read the whole row as one long name.</li>
+      <li>It says “Saving” when a change waits, and the reason when it is refused. The focus stays on the control.</li>
+      <li>The control is never disabled while it waits, because that would take the focus away.</li>
+    </ul>
+  </article>
+</guide-imports>

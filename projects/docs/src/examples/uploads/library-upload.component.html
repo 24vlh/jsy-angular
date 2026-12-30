@@ -1,0 +1,14 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster jsy-cluster--bottom">
+    <label class="jsy-field">
+      <span class="jsy-field__label">Connection</span>
+      <select #line class="jsy-select" (change)="library.line.set(line.value)">
+        <option value="fast">Fast</option>
+        <option value="slow">Slow</option>
+        <option value="breaks">Breaks once at 41%</option>
+      </select>
+    </label>
+    <button jsyButton type="button" (click)="samples()">Add four samples</button>
+  </div>
+  <jsy-uploads label="Add to the library" hint="Up to ten files with 200 MB each." [queue]="library.queue"/>
+</div>

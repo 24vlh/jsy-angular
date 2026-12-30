@@ -1,0 +1,27 @@
+<!-- biome-ignore-all lint/a11y/noLabelWithoutControl: The row writes its name into the label. -->
+<!-- biome-ignore-all lint/a11y/useAriaPropsForRole: Native checkboxes expose their checked state. -->
+<!-- biome-ignore-all lint/a11y/useAnchorContent: The row writes its name into the link. -->
+<div class="jsy-stack">
+  <div class="jsy-settings">
+    <label jsySetting="Boat heater" hint="Keeps the engines above freezing.">
+      <span class="jsy-switch"><input type="checkbox" role="switch" [jsySettingControl]="heater"></span>
+    </label>
+    <label jsySetting="Quay camera" hint="Records only while something moves.">
+      <span class="jsy-switch"><input type="checkbox" role="switch" [jsySettingControl]="camera"></span>
+    </label>
+    <label jsySetting="Fog horn" hint="Sounds when nobody can see the outer pier.">
+      <span class="jsy-switch"><input type="checkbox" role="switch" [jsySettingControl]="horn"></span>
+    </label>
+    <div jsySetting="Boats at the pier" hint="From 1 to 12.">
+      <input class="jsy-text-input" type="number" min="1" max="12" required [jsySettingControl]="boats">
+    </div>
+    <div jsySetting="Time between readings">
+      <select class="jsy-select" [jsySettingControl]="minutes">
+        @for (pause of pauses; track pause) { <option [value]="pause">{{ pause }} minutes</option> }
+      </select>
+    </div>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <a jsySetting="Display" hint="Colours, contrast and text size." routerLink="/preferences"><svg aria-hidden="true" [jsyIcon]="arrow"></svg></a>
+  </div>
+  <p>The station itself has the heater {{ state().heater ? "on" : "off" }}, {{ state().boats }} boats and a reading every {{ state().minutes }} minutes.</p>
+</div>

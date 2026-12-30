@@ -1,0 +1,92 @@
+<h1 class="jsy-manual__title">Measurements</h1>
+<p>Show one value with its name and its age. Add a meter when it matters how much is left.</p>
+<guide-imports example="metrics">
+  <div class="jsy-manual__examples">
+    <section guideExample example="metrics" entry="free-space.ts"
+      heading="One value"
+      instructions="Rest the pointer on the time for the full date.">
+      <free-space/>
+    </section>
+    <section guideExample example="metrics" entry="port-counters.ts"
+      heading="Zero is a value, nothing is not"
+      instructions="Port 1 counted zero packets. Port 2 is silent. Tick the box to let it report.">
+      <port-counters/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="metrics" entry="host-meters.ts"
+      heading="Disk, memory and temperature"
+      instructions="Copy 30 GB twice to see the warning, and once more for the last step.">
+      <host-meters/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="metrics" heading="A reading that can grow old"
+      instructions="Refresh while the gateway does not answer. The last reading stays and says why. Then let the gateway send a new one, or open Workshop, which has never sent any.">
+      <gateway-monitor/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give a name and a value. Numbers get the separators of the reader’s language, and <code>updated</code> shows how long ago the value was read.</p>
+    <guide-implementation example="metrics" entry="free-space.ts"/>
+    <p>Pass <code>null</code> when there is no value. The control then says No data. A sensor that sends <code>NaN</code> gets the same words. Say why with <code>reason</code>. It shows only while the value is missing. Without it the control says that the reason is unknown, and the console names the metric once while you develop.</p>
+    <h2>Add a meter</h2>
+    <p>A meter belongs into a <code>dd</code> inside the metric. It is the native element, so it also works without the metric. From <code>warnAt</code> on it warns, from <code>criticalAt</code> on it shows a problem. A bar alone gives no number, so keep the value beside it.</p>
+    <guide-implementation example="metrics" entry="host-meters.ts"/>
+    <h2>Full implementation</h2>
+    <p>In <strong>A reading that can grow old</strong> the metric gets one <code>snapshot</code> with everything it shows. The service decides which reply counts. It keeps the last reading when a check fails, refuses an older one and forgets the request when another gateway opens.</p>
+    <guide-implementation example="metrics"/>
+    <h2>JsyMetric API</h2>
+    <p>Selector <code>jsy-metric</code>, from <code>&#64;24vlh/jsy-angular/operations</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code>. What is measured.</td></tr>
+        <tr><td><code>[value]</code></td><td><code>number | string | null</code>. A string shows as it is.</td></tr>
+        <tr><td><code>[unit]</code></td><td><code>string</code>, such as GB.</td></tr>
+        <tr><td><code>[tone]</code></td><td><code>JsyStatusTone</code>. Colours the value. Say the same in words.</td></tr>
+        <tr><td><code>[detail]</code></td><td><code>string</code>. One line below the value, with the sign of the tone.</td></tr>
+        <tr><td><code>[updated]</code></td><td><code>Date | string | number</code>. The time of the reading.</td></tr>
+        <tr><td><code>[reason]</code></td><td><code>string</code>. Why the value is missing or old. It shows only then.</td></tr>
+        <tr><td><code>[format]</code></td><td><code>(value: number) =&gt; string</code>. Another way to write the number.</td></tr>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyMetricSnapshot</code>. All of this in one object, with a state and actions. It wins over the other inputs.</td></tr>
+        <tr><td><code>[announce]</code></td><td><code>"changes" | "all" | "off"</code>, changes. What a screen reader hears.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(refreshRequested)</code></td><td><code>JsyMetricRequest</code>. The source and the time of the reading on show.</td></tr>
+        <tr><td><code>(findingRequested)</code></td><td><code>JsyFindingRequest</code>. The same with the ID of the finding.</td></tr>
+        <tr><td>Content</td><td>Any <code>dd</code> shows below the value.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyMetricSnapshot</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>sourceId</code></td><td>Required. One quantity of one device. Another device needs another ID.</td></tr>
+        <tr><td><code>label</code>, <code>source</code></td><td>The label is required. The source shows behind it.</td></tr>
+        <tr><td><code>reading</code></td><td>Required. <code>null</code>, or <code>value</code>, <code>unit</code> and <code>observedAt</code>. The words for the time come from the control unless you give <code>time</code> and <code>age</code>.</td></tr>
+        <tr><td><code>availability</code></td><td><code>"stale"</code> keeps the value and marks it as the last known one.</td></tr>
+        <tr><td><code>status</code>, <code>reason</code></td><td>Words for the state, and why the reading is old or missing. Without a reason the control says that it is unknown.</td></tr>
+        <tr><td><code>refresh</code></td><td>Shows the button. Set <code>busy</code> while you ask. The button keeps the focus.</td></tr>
+        <tr><td><code>finding</code></td><td>Shows a button for the details. Give it an <code>id</code>.</td></tr>
+        <tr><td><code>tone</code></td><td>The colour. An old reading warns by itself.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyMeter API</h2>
+    <p>Selector <code>meter[jsyMeter]</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code>. Required. The name for a screen reader.</td></tr>
+        <tr><td><code>[value]</code></td><td><code>number</code>. Required. Beyond the scale it stays at its end. Without a number the meter is hidden.</td></tr>
+        <tr><td><code>[min]</code>, <code>[max]</code></td><td><code>number</code>, 0 and 100.</td></tr>
+        <tr><td><code>[warnAt]</code>, <code>[criticalAt]</code></td><td><code>number</code>. The value where the bar changes its colour.</td></tr>
+        <tr><td><code>[unit]</code></td><td><code>string</code>. A screen reader says the value with this unit. Without it, it says the share in percent.</td></tr>
+        <tr><td><code>[valueText]</code></td><td><code>string</code>. Other words for a screen reader, such as 14 of 16 GB.</td></tr>
+        <tr><td><code>tone()</code></td><td><code>"warning" | "negative" | null</code>. Read it with <code>#bar="jsyMeter"</code> for the words beside the bar.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The value is a term with its description, so a screen reader reads the name and the value together.</li>
+      <li>A new value stays quiet, because eight values every few seconds make a page unusable. The control speaks when a reading appears, grows old or goes missing, and when someone pressed Refresh.</li>
+      <li>Refresh and Details carry the name of the measurement, so a list of buttons makes sense.</li>
+    </ul>
+  </article>
+</guide-imports>

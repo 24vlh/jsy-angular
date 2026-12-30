@@ -1,0 +1,10 @@
+<form class="jsy-stack jsy-measure" (submit)="$event.preventDefault(); save()">
+  <jsy-tag-field label="Keywords" hint="Type tide and wait a moment. The library suggests what other films use."
+    [source]="library.find" [formField]="film.keywords" />
+  <jsy-tag-field label="People in this film" optional placeholder="A name, then Enter"
+    [formField]="film.people" />
+  <div class="jsy-cluster">
+    <button jsyButton type="submit" variant="primary">Save</button>
+    <output>{{ saved() }}</output>
+  </div>
+</form>

@@ -1,0 +1,74 @@
+<h1 class="jsy-manual__title">Confirm and messages</h1>
+<p>Ask before something is lost, and say in a line what has just happened.</p>
+<guide-imports example="confirm">
+  <div class="jsy-manual__examples">
+    <section guideExample example="confirm" entry="delete-draft.ts"
+      heading="Ask one question"
+      instructions="Press Delete a draft, then Enter. Cancel had the focus, so nothing is lost.">
+      <delete-draft/>
+    </section>
+    <section guideExample example="confirm" entry="archive-report.ts"
+      heading="Offer a way back"
+      instructions="Archive the report, then press Undo in the message.">
+      <archive-report/>
+    </section>
+    <section guideExample example="confirm" entry="retire-stations.component.ts" class="jsy-manual__example--wide"
+      heading="Finish the work before the dialog closes"
+      instructions="Retire North basin and type its name. The first answer is a refusal, so press the button again. Export shows one message that changes.">
+      <retire-stations/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Inject <code>JsyConfirm</code> and wait for <code>ask()</code>. It gives true only after a press on the confirming button. Cancel and Escape give false. No element in your template is needed.</p>
+    <guide-implementation example="confirm" entry="delete-draft.ts"/>
+    <h2>Ask rarely</h2>
+    <p>A question that comes every day is answered without reading. Ask when something cannot come back. Otherwise do it at once and offer Undo in a message, as <strong>Offer a way back</strong> does.</p>
+    <p>Say in the title what will happen and name the button after it, such as Delete or Retire. A <code>phrase</code> that people type helps only where a mistake is very expensive. Never ask for a password there.</p>
+    <h2>Work that can fail</h2>
+    <p>Give the work to <code>run</code>. The dialog stays open and its button shows that something is going on. If <code>run</code> throws, the text of the error appears in the dialog and the person can try again. Write that text for people. <code>ask()</code> gives true when <code>run</code> has succeeded.</p>
+    <h2>Messages</h2>
+    <p>Inject <code>JsyNotify</code> and call <code>show()</code> with a line of text or with a message. The place for messages appears by itself. When a dialog is open, the messages move into it, because the page behind a dialog cannot be reached. A message stands above a selection bar, a bar at the end of a form, a bottom navigation and the question for consent, also when such a bar takes a second line.</p>
+    <p>A message leaves after five seconds or later. More words and an action give it more time. An error stays until someone closes it. A problem that lasts belongs in the page, beside the thing that it concerns.</p>
+    <p><code>show()</code> returns a reference. <strong>Export</strong> uses it to turn “Exporting” into “is exported”. A message with the same <code>id</code> takes the place of the earlier one. You can call it in an <code>effect()</code>, like every method of the library: the effect runs again only for what you read in it yourself.</p>
+    <h2>JsyConfirm API</h2>
+    <p><code>ask(request)</code> returns <code>Promise&lt;boolean&gt;</code>. A second question waits for the first.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>title</code></td><td><code>string</code>. Required. The question.</td></tr>
+        <tr><td><code>message</code></td><td><code>string</code>. What the person needs to know to answer.</td></tr>
+        <tr><td><code>consequences</code></td><td><code>readonly string[]</code>. What will happen, one line each.</td></tr>
+        <tr><td><code>tone</code></td><td><code>"primary" | "negative"</code>, primary. Use negative when something is lost. The dialog then starts on Cancel.</td></tr>
+        <tr><td><code>phrase</code></td><td><code>string</code>. A word to type before the button works.</td></tr>
+        <tr><td><code>run</code></td><td><code>() =&gt; Promise&lt;unknown&gt;</code>. Work to finish before the dialog closes.</td></tr>
+        <tr><td><code>labels</code></td><td><code>confirm</code>, <code>cancel</code>, <code>type</code> and <code>failed</code>. The last one appears unless <code>run</code> throws <code>new Error("…")</code> with words for people.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyNotify API</h2>
+    <p><code>show(message)</code> returns a reference. <code>remove(id)</code> takes a message away.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>title</code></td><td><code>string</code>. Required. What happened.</td></tr>
+        <tr><td><code>message</code></td><td><code>string</code>. A second line.</td></tr>
+        <tr><td><code>tone</code></td><td><code>"info" | "success" | "warning" | "error"</code>, info.</td></tr>
+        <tr><td><code>action</code></td><td><code>&#123; label, run &#125;</code>. One button. The message closes when it is used.</td></tr>
+        <tr><td><code>duration</code></td><td><code>number | "none"</code>. Milliseconds, if the usual time does not fit.</td></tr>
+        <tr><td><code>id</code></td><td><code>string</code>. Replaces an earlier message with the same ID.</td></tr>
+        <tr><td><code>update(change)</code></td><td>On the reference. Changes the message while it is open.</td></tr>
+        <tr><td><code>open()</code></td><td>On the reference. True until the message is closed, used or removed.</td></tr>
+        <tr><td><code>remove()</code></td><td>On the reference. Takes the message away.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Focus starts on Cancel when something would be lost, in the field when a phrase is asked and on the confirming button otherwise.</li>
+      <li>Escape means no. While <code>run</code> works, the dialog cannot be closed.</li>
+      <li>After the answer, focus goes back to the button that asked.</li>
+      <li>A message never takes the focus. A screen reader says it when it has finished its sentence, and an error at once.</li>
+      <li>The time of a message stops under the pointer, while focus is in it and while the window is in the background.</li>
+    </ul>
+    <p>Call both from something that a person does, not while a page is drawn on a server.</p>
+  </article>
+</guide-imports>

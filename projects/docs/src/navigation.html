@@ -1,0 +1,78 @@
+<h1 class="jsy-manual__title">Moving between pages</h1>
+<p>Open a new page without a reload, and still have its title, its focus, its progress and its description right.</p>
+<guide-imports example="navigation">
+  <div class="jsy-manual__examples">
+    <section guideExample example="navigation" entry="report-head.component.ts" class="jsy-manual__example--wide"
+      heading="What a page says about itself"
+      instructions="Choose a report. The title of this tab changes and the tags for search engines and shared links appear.">
+      <report-head/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <p>This guide works this way. Press the arrow for the next page above. Focus moves to the new title and a screen reader reads it. Go back with the browser and focus is on the link that you used.</p>
+    <h2>Quick implementation</h2>
+    <p>Four small files make the frame of a website. <code>app.config.ts</code> sets up the moves, <code>app.ts</code> shows the progress, and each page describes itself with <code>pageHead()</code>.</p>
+    <guide-implementation example="navigation" [show]="['app.config.ts', 'app.ts', 'app.routes.ts', 'report-page.ts']"/>
+    <p><strong>Check the result.</strong> Open a report from a link. The title of the tab has the name of the report and of the site. The keyboard goes on from the heading of the page.</p>
+    <h2>What happens on a move</h2>
+    <ol>
+      <li>When the next page takes longer than 200 ms, <code>jsy-route-progress</code> shows a thin bar at the top.</li>
+      <li>Focus moves to the main heading. If a dialog or a field on the new page has taken focus already, it stays there.</li>
+      <li><code>jsy-route-progress</code> says the title of the page to a screen reader.</li>
+      <li>On the way back, focus returns to the link that opened the page.</li>
+    </ol>
+    <p>A new filter, another number after the question mark or a jump within the page is not a new page. Focus stays.</p>
+    <p><code>provideJsyNavigation()</code> also lets the links in every JSY control use the router, for example in a menu or in the 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/pagination">pages of a list</a>. A new tab, a download and another website still belong to the browser.</p>
+    <h2>Describe a page</h2>
+    <p>Call <code>pageHead()</code> in the constructor of a page. The function may read signals, so the head follows a record when it arrives. Return null while it loads. Leave <code>title</code> out of the route, because both would write it.</p>
+    <p><code>JSY_SITE</code> completes the addresses and puts the name of the site behind the title. When the page goes, its tags go with it.</p>
+    <h2>On a server</h2>
+    <p><code>ng add &#64;angular/ssr</code> adds the rendering on a server. Keep <code>provideClientHydration()</code>, so that the browser takes over the finished page and does not build it again. Every JSY control draws itself there. A few things differ:</p>
+    <ul>
+      <li>A time shows the day until the browser knows how long ago it is.</li>
+      <li>A hint and the content of a popover or a question are not in the page that the server sends.</li>
+      <li>Nobody knows the stored display settings on a server. 
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-link" routerLink="/preferences">The start script</a> applies them before the first picture.</li>
+      <li>IDs are counted anew for each page, so the server and the browser give the same ones.</li>
+    </ul>
+    <p>Your part is the HTTP status. A report that does not exist needs a 404 from the server, even when the page explains it in words.</p>
+    <h2>provideJsyNavigation and jsy-route-progress API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>focus</code></td><td><code>string</code>. In the options. A selector for what receives focus. By default the first heading in <code>main</code>.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>loading</code> is the name of the bar, Loading the page. On <code>jsy-route-progress</code>.</td></tr>
+        <tr><td><code>[delay]</code></td><td><code>number</code>, 200. On <code>jsy-route-progress</code>. Milliseconds before the bar appears.</td></tr>
+        <tr><td><code>JsyNavigation</code></td><td>A service with <code>pending()</code> and <code>announcement()</code>, for a progress of your own.</td></tr>
+        <tr><td><code>JSY_FOLLOW_LINK</code></td><td>From the main entry. A function that opens an address inside the application, for controls with links. <code>provideJsyNavigation()</code> sets it. Provide your own for another router.</td></tr>
+        <tr><td><code>jsyViewTransitions</code></td><td>For <code>withViewTransitions(jsyViewTransitions)</code>. A new page fades in. The first page stands still. A change within one page stands still too, and every change for people who asked for less movement.</td></tr>
+        <tr><td><code>jsyPages</code></td><td>On <code>&lt;router-outlet jsyPages/&gt;</code>. Only the page moves. The rest of the window stays in place and takes every press, also while the new page arrives. Import <code>JsyPages</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyPage and JsySite API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>title</code></td><td><code>string</code>. Required.</td></tr>
+        <tr><td><code>description</code></td><td><code>string</code>. One or two sentences for search results and shared links.</td></tr>
+        <tr><td><code>address</code></td><td><code>string</code>. The one address of this page. <code>JSY_SITE</code> completes a path.</td></tr>
+        <tr><td><code>image</code></td><td><code>&#123; url, alt, width, height &#125;</code>. For a shared link. The picture of the site stands in.</td></tr>
+        <tr><td><code>type</code></td><td><code>"website" | "article" | "profile" | "video.other"</code>, website.</td></tr>
+        <tr><td><code>hidden</code></td><td><code>boolean</code>. Keeps the page out of search engines.</td></tr>
+        <tr><td><code>languages</code></td><td>The same page in other languages, by code.</td></tr>
+        <tr><td><code>data</code></td><td>Facts for search engines, as schema.org describes them.</td></tr>
+        <tr><td><code>name</code> and <code>address</code></td><td>On <code>JsySite</code>. Required. The name and the start of every address, such as https://example.org.</td></tr>
+        <tr><td><code>locale</code>, <code>image</code>, <code>title</code></td><td>On <code>JsySite</code>. The language, a picture for every page and a function that joins the two names.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Give every page one <code>h1</code> inside <code>main</code>. It is where people arrive.</li>
+      <li>Focus moves without scrolling. The router restores the place on the page.</li>
+      <li>The first page keeps the start of the document, so a skip link is the first stop.</li>
+    </ul>
+  </article>
+</guide-imports>

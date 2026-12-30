@@ -1,0 +1,8 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <jsy-segmented label="How the ferries are drawn" around=".jsy-stack" [options]="kinds" [(value)]="chosen"/>
+    <button type="button" jsyButton (click)="traffic.count()">Count the next week</button>
+  </div>
+  <jsy-chart heading="People on the ferries" note="The counter of the Seixal ferry was broken in weeks 22 and 23."
+    periodName="Week" [kind]="kind()" [periods]="traffic.weeks()" [series]="traffic.ferries()" [(drawn)]="drawn"/>
+</div>

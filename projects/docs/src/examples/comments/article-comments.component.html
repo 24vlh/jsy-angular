@@ -1,0 +1,14 @@
+<div class="jsy-stack">
+  <label class="jsy-field jsy-measure">
+    <span class="jsy-field__label">What happens to the next comment</span>
+    <select #next class="jsy-select" (change)="server.next.set(next.value)">
+      <option value="published">It is published at once</option>
+      <option value="waiting">It waits for approval</option>
+      <option value="lost">It does not arrive</option>
+    </select>
+  </label>
+  <section headingLevel="3" [limit]="600" keepAs="guide-comments" [jsyComments]="server.comments()"
+    [send]="send" [loadMore]="more()" [href]="address" (helpfulChange)="helpful($event)"
+    (hiddenChange)="hide($event)" (deleteRequested)="remove($event)" (reportRequested)="report($event)">
+  </section>
+</div>

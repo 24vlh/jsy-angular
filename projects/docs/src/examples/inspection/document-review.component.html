@@ -1,0 +1,21 @@
+<div class="jsy-stack">
+  <jsy-inspection [snapshot]="review.snapshot()" (recheckRequested)="review.check()"
+    (cancelRequested)="review.cancel()" (previewRequested)="review.open($event)">
+    <svg aria-hidden="true" jsyInspectionIcon size="large" [jsyIcon]="icon"></svg>
+  </jsy-inspection>
+  <jsy-field label="The certificate of the editor">
+    <select #certificate jsyFieldControl class="jsy-select" (change)="review.certificate.set(certificate.value)">
+      <option value="missing">is missing</option>
+      <option value="found">arrives with the next check</option>
+      <option value="silent">cannot be checked, the server is silent</option>
+    </select>
+  </jsy-field>
+</div>
+
+<dialog jsyDialog class="jsy-dialog--scroll" [opened]="!!review.preview()" (openedChange)="review.preview.set(null)">
+  <header class="jsy-dialog__header"><h3 jsyDialogTitle>{{ review.preview()?.title }}</h3></header>
+  <div class="jsy-dialog__body"><p>{{ review.preview()?.text }}</p></div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" (click)="review.preview.set(null)">Close</button>
+  </footer>
+</dialog>

@@ -1,0 +1,99 @@
+<h1 class="jsy-manual__title">The frame of an application</h1>
+<p>One line with the name, the search and the menu, and below it the work on one sheet. In a narrow window the work still comes first.</p>
+<guide-imports example="app-shell">
+  <div class="jsy-manual__examples">
+    <section guideExample example="app-shell" entry="watch-frame.ts" class="jsy-manual__example--wide"
+      heading="Up to five pages"
+      instructions="Make the window narrow. The row of pages moves to the lower edge, in reach of the thumb. Then go back with the browser.">
+      <watch-frame/>
+    </section>
+    <section guideExample example="app-shell" class="jsy-manual__example--wide"
+      heading="More pages and a search"
+      instructions="Make the window narrow. Open the menu, close it with its cross, open it again and choose a page. Then open the search and close it with its cross.">
+      <station-frame/>
+    </section>
+    <section guideExample example="app-shell" entry="harbour-office.ts" class="jsy-manual__example--wide"
+      heading="An office with seven pages"
+      instructions="Make the window narrow. Three pages stay in the bar and More shows the others. Open Berths, make the window wide again and go back with the way above the title. Then choose which boats you see, and change light and dark at the top.">
+      <harbour-office/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Up to five pages</strong>. The classes of JSY CSS do the whole work. Every entry is a link with an address, so Back, a reload and a bookmark lead to the page.</p>
+    <guide-implementation example="app-shell" entry="watch-frame.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>More pages and a search</strong>. The menu and the search are native popovers. <code>jsyFolded</code> adds what an application needs, because its page changes without a new document.</p>
+    <guide-implementation example="app-shell"/>
+    <h2>What jsyFolded does</h2>
+    <ul>
+      <li>A link in the menu closes it, and so does a button with <code>jsy-shell__close</code>, which the browser runs without a script. With Ctrl the link opens another tab and the menu stays.</li>
+      <li>The search opens with the keyboard ready. The cross at its end empties and closes it, and so does a choice or a search that is sent.</li>
+      <li>When the window gets wider, the part goes back to its place and keeps the focus. When it gets narrower, the focus moves to the button that opens it.</li>
+    </ul>
+    <p>Put it on the element with <code>popover</code> and an <code>id</code>. The button that opens it has the same <code>id</code> as its <code>popovertarget</code>. With room the button goes and the part stands in its place.</p>
+    <h2>JsyFolded API</h2>
+    <p>Selector <code>[popover][jsyFolded]</code>, from <code>&#64;24vlh/jsy-angular</code>. In a template it is <code>#menu="jsyFolded"</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>opened()</code></td><td>True while it lies above the page.</td></tr>
+        <tr><td><code>close()</code></td><td>Closes it, for example after your own form in it was sent. With room nothing happens.</td></tr>
+        <tr><td><code>leave()</code></td><td><code>boolean</code>. Closes it and gives the focus to its button. With room it says false and moves nothing. Empty your own search field first, because the button only shows without words.</td></tr>
+      </tbody>
+    </table>
+    <h2>Every page in reach at every width</h2>
+    <p>Build <strong>An office with seven pages</strong>. <code>jsy-app-menu</code> stands beside the page and goes below it when there is less room. Up to five entries stand in the bar. Of more, three stay, and one button shows the others. The focus and what somebody has typed stay where they are.</p>
+    <guide-implementation example="app-shell" entry="harbour-office.ts"/>
+    <h3>JsyAppMenu API</h3>
+    <p>Selector <code>jsy-app-menu</code>, from <code>&#64;24vlh/jsy-angular/frame</code>. Put it before the page into <code>jsy-shell__body</code>. It needs no router. With <code>provideJsyNavigation()</code> its links use the router.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>entries</code></td><td><code>JsyAppEntry[]</code>, required. Each has <code>href</code> and <code>label</code>. <code>short</code> has fewer words for the bar. <code>near</code> keeps up to three entries in the bar when not all fit. <code>state</code> shows a sign with its words, <code>count</code> what waits there, and <code>startsGroup</code> draws a line above.</td></tr>
+        <tr><td><code>address</code></td><td><code>string</code>. Only when your application changes the address without Angular. Otherwise it follows by itself.</td></tr>
+      </tbody>
+    </table>
+    <p>The entry that leads to the page is marked, and otherwise the one that stands closest above it. An entry with something behind the question mark fits only a page that has the same there.</p>
+    <h2>Ask how much room there is</h2>
+    <p>The look follows by itself. Ask only when your page consists of other parts with less room.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>injectRoom()</code></td><td>Measures the place of your component in the text size of the person, so larger text leaves less room. <code>injectRoom(() => ".jsy-shell")</code> measures the element around it with this selector.</td></tr>
+        <tr><td><code>width()</code></td><td>The room as a signal.</td></tr>
+        <tr><td><code>atLeast(44)</code></td><td>A signal that is true from this width on. At 44 the menu goes beside the page.</td></tr>
+        <tr><td><code>provideJsyFirstRoom()</code></td><td>The room until a browser has measured it. A server that knows from the request that it answers a phone gives <code>() => 24</code> here. Without it a page begins wide.</td></tr>
+      </tbody>
+    </table>
+    <h2>The way back</h2>
+    <p><code>&lt;nav jsyBreadcrumbs [steps]="steps" here="Berths">&lt;/nav></code> shows the pages above this one, the highest first. With little room only the nearest one stays. The present page is named and is no link.</p>
+    <h2>Light and dark from the header</h2>
+    <p><code>jsy-appearance-button</code> changes the same setting as <code>jsyDisplayControls</code> on your page with settings, and its sign shows what is on. <code>offered</code> names the choices. High contrast is not among them at first.</p>
+    <h2>One choice in every width</h2>
+    <p><code>jsy-segmented</code> shows several values side by side, or as a list when their words need more room. Name, value and focus stay. A single value is text.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>options</code></td><td><code>JsySegment[]</code>, required. Each has <code>value</code> and <code>label</code>, and can have <code>icon</code>, <code>count</code> and <code>disabledReason</code>. The reason stands below the choice.</td></tr>
+        <tr><td><code>value</code></td><td><code>string | null</code>, in both directions.</td></tr>
+        <tr><td><code>label</code></td><td>Required. The name of the choice for a screen reader.</td></tr>
+        <tr><td><code>name</code></td><td>The name in a form.</td></tr>
+        <tr><td><code>besideFrom</code></td><td>The room from which they stand side by side. Without it the length of the words decides.</td></tr>
+        <tr><td><code>around</code></td><td>The selector of the element whose room counts. Name one when the choice stands in a place that is only as wide as its content.</td></tr>
+        <tr><td><code>disabled</code></td><td>Nothing can be chosen now.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keep the line on top short</h2>
+    <p>Give a button in the header a sign and put its words into <code>jsy-shell__label</code>. In a narrow window the sign stays and a screen reader still reads the words. Three signs beside the name fit on the smallest phone. Everything else belongs to the menu or to its page.</p>
+    <p>For a website with sections and a wide menu, use the 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/site-header">site header</a>.</p>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The menu follows its button with Tab. Escape closes it and the focus returns to the button.</li>
+      <li>In the search the first Escape closes the list and the next one the search.</li>
+      <li>The open page is marked with <code>aria-current</code>. Give the menu a name.</li>
+    </ul>
+  </article>
+</guide-imports>

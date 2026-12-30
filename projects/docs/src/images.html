@@ -1,0 +1,58 @@
+<h1 class="jsy-manual__title">Image viewer</h1>
+<p>Look at a picture in full size, move through the collection and return to the picture that you opened.</p>
+<guide-imports example="images">
+  <div class="jsy-manual__examples">
+    <section guideExample example="images" entry="route-map.component.ts" heading="Inspect a route map"
+      instructions="Open the map with the arrow. Choose Show in full size, then drag or use the arrow keys to follow a line.">
+      <route-map/>
+    </section>
+    <section guideExample example="images" entry="proof-copy.ts" heading="Recover a damaged proof"
+      instructions="Open the cover. The first copy is damaged on purpose. Try again loads a good one. This small proof has no full size.">
+      <proof-copy/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="images" heading="Explore the harbour prints"
+      instructions="With a mouse, press the lighthouse, hover over the sailboat for its arrow or use the magnifier on the bridge. On touch, use the control in the corner. Move with the arrow keys and press Escape to return.">
+      <harbour-prints/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Inspect a route map</strong>. Give the viewer a list of pictures and put the ID of a picture on a figure inside it. The example draws its map. Replace the drawing with the address of your file.</p>
+    <guide-implementation example="images" entry="route-map.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Explore the harbour prints</strong>. One viewer serves the whole collection. The service supplies a small and a large picture for each print.</p>
+    <guide-implementation example="images"/>
+    <h2>JsyImageViewer</h2>
+    <p>Import <code>JsyImageViewer</code> and <code>JsyImageFigure</code> from <code>&#64;24vlh/jsy-angular/media</code>. The figures can stand anywhere inside <code>&lt;jsy-image-viewer&gt;</code>, such as in an article or a grid.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[items]</code></td><td>Required <code>readonly JsyImageItem[]</code>. The order gives Previous and Next. The viewer closes when the picture that it shows leaves the list.</td></tr>
+        <tr><td><code>[(activeId)]</code></td><td>The ID of the open picture, or <code>null</code>. A link can set it before the list is there.</td></tr>
+        <tr><td><code>[zoomAllowed]</code></td><td>The default is <code>true</code>. Use <code>false</code> for a small original.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td>Optional element that takes the focus when the opener is gone.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyImageLabels&gt;</code>. Set <code>title</code> to name the collection.</td></tr>
+        <tr><td><code>(openRequested)</code>, <code>(currentChanged)</code></td><td>The ID of the picture that opens, or that follows it.</td></tr>
+        <tr><td><code>(closeRequested)</code></td><td><code>"button"</code>, <code>"cancel"</code> for Escape or <code>"outside"</code>.</td></tr>
+        <tr><td><code>(retryRequested)</code></td><td>The ID of a picture that is loaded again. Supply another <code>src</code> if you have one.</td></tr>
+      </tbody>
+    </table>
+    <h3>Describe a picture</h3>
+    <p>A <code>JsyImageItem</code> needs <code>id</code>, <code>title</code>, <code>alt</code> and <code>src</code>, the picture in full size. <code>thumbnail</code> is a smaller file for the page. With <code>srcset</code> and <code>sizes</code> the browser chooses the file for the page and for the viewer. Only Show in full size loads <code>src</code>. Give <code>width</code> and <code>height</code>, so the text does not jump. <code>caption</code> and <code>credit</code> show in both places.</p>
+    <h3>JsyImageFigure</h3>
+    <p>Set <code>jsyImageFigure</code> on a <code>figure</code> to the ID. Add <code>priority</code> to the first picture of a page. <code>icon</code> is <code>arrows</code> or <code>magnifier</code>. <code>indicator</code> chooses where people press.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Indicator</th><th>Mouse and keyboard</th></tr></thead>
+      <tbody>
+        <tr><td><code>cursor</code> (default)</td><td>The whole picture opens the viewer.</td></tr>
+        <tr><td><code>hover</code></td><td>The control appears over the picture with the pointer or with Tab.</td></tr>
+        <tr><td><code>always</code></td><td>The control stays visible.</td></tr>
+      </tbody>
+    </table>
+    <p>On touch the control always stands in the corner.</p>
+    <h3>JsyPicture</h3>
+    <p>Use <code>&lt;jsy-picture&gt;</code> for a picture without a viewer. It keeps its place while it loads and shows its description when it fails. It takes <code>src</code>, <code>alt</code>, <code>width</code>, <code>height</code>, <code>srcset</code>, <code>sizes</code>, <code>sources</code> for other formats, <code>others</code> for more addresses, <code>priority</code>, <code>ratio</code>, <code>crop</code>, <code>position</code> and <code>preview</code>. What stands inside the element lies over the picture.</p>
+    <h3>Keyboard, touch and focus</h3>
+    <p>Left and Right move through the pictures and follow the direction of the page. Home and End reach the first and the last one. A swipe does the same. In full size the arrow keys and dragging move the picture. Escape and Close return to the link that you used. Without a script the link opens the picture.</p>
+  </article>
+</guide-imports>

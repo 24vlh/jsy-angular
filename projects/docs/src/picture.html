@@ -1,0 +1,79 @@
+<h1 class="jsy-manual__title">Pictures</h1>
+<p>A picture that keeps its place while it loads and says what it shows when it fails.</p>
+<guide-imports example="picture">
+  <div class="jsy-manual__examples">
+    <section guideExample example="picture" entry="pier-picture.ts"
+      heading="Show a picture"
+      instructions="Load this page again. The text below does not move while the picture arrives.">
+      <pier-picture/>
+    </section>
+    <section guideExample example="picture" entry="coast-pictures.component.ts" class="jsy-manual__example--wide"
+      heading="Cut a picture and survive a missing file"
+      instructions="Clear the box. Both addresses are down now, and the place shows in words what the picture is about.">
+      <coast-pictures/>
+    </section>
+    <section guideExample example="picture" entry="tide-pictures.ts" class="jsy-manual__example--wide"
+      heading="Two tides in one basin"
+      instructions="Move the line with the pointer, a finger or the arrow keys. Then see both beside each other and in turn.">
+      <tide-pictures/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Put a picture of your own in the <code>public</code> folder and change the address. <code>width</code> and <code>height</code> are the size of the file. They give the shape before the file is there.</p>
+    <guide-implementation example="picture" entry="pier-picture.ts"/>
+    <h2>Load the right file early enough</h2>
+    <ul>
+      <li>Add <code>priority</code> to the largest picture that people see first. Every other picture loads when it comes near.</li>
+      <li><code>srcset</code> lists the same picture in several widths and <code>sizes</code> says how wide it appears. The browser takes the smallest file that is sharp.</li>
+      <li><code>sources</code> offers another format, or another cut for a narrow screen. The first one that fits wins.</li>
+    </ul>
+    <pre class="jsy-code jsy-code__source"><code>readonly small = [&#123; media: "(width &lt; 40rem)", srcset: "/pier-narrow.jpg", width: 600, height: 750 &#125;];
+
+&lt;jsy-picture priority src="/pier.jpg" srcset="/pier.jpg 960w, /pier-large.jpg 1920w" sizes="100vw"
+  alt="The outer pier at sunset" [width]="960" [height]="540" [sources]="small"/&gt;</code></pre>
+    <h2>Cut, wait and fail</h2>
+    <p><code>crop</code> with a <code>ratio</code> cuts every picture in a row to the same shape. <code>position</code> names the point that has to stay, such as the lighthouse on the left. <code>preview</code> fills the place while the file loads. Store the main colour of a picture beside its address and pass it here.</p>
+    <p>When a file fails, the picture tries the addresses in <code>others</code>. When all of them fail, the words of <code>alt</code> take its place. The page keeps its shape.</p>
+    <h2>JsyPicture API</h2>
+    <p>Selector <code>jsy-picture</code>, from <code>&#64;24vlh/jsy-angular/media</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>src</code></td><td><code>string</code>. Required. The address.</td></tr>
+        <tr><td><code>alt</code></td><td><code>string</code>. Required. What the picture shows. Leave it empty when the picture only decorates.</td></tr>
+        <tr><td><code>[width]</code> and <code>[height]</code></td><td><code>number</code>. The size of the file in pixels.</td></tr>
+        <tr><td><code>srcset</code> and <code>sizes</code></td><td><code>string</code>. The same as on a plain <code>img</code>.</td></tr>
+        <tr><td><code>[sources]</code></td><td><code>readonly JsyPictureSource[]</code>. <code>srcset</code>, and if you need them <code>media</code>, <code>type</code>, <code>sizes</code>, <code>width</code> and <code>height</code>.</td></tr>
+        <tr><td><code>[others]</code></td><td><code>readonly string[]</code>. Addresses to try after a failure.</td></tr>
+        <tr><td><code>priority</code></td><td><code>boolean</code>, false. Loads at once and before other files.</td></tr>
+        <tr><td><code>crop</code></td><td><code>boolean</code>, false. Fills the shape and cuts what is left over.</td></tr>
+        <tr><td><code>ratio</code></td><td><code>string</code>, such as 4/3. By default the shape of the file.</td></tr>
+        <tr><td><code>position</code></td><td><code>string</code>, such as 12% 100%. The point that a cut keeps.</td></tr>
+        <tr><td><code>preview</code></td><td><code>string</code>. A colour or a gradient.</td></tr>
+        <tr><td><code>(loaded)</code> and <code>(failed)</code></td><td>The picture is there, or no address works.</td></tr>
+      </tbody>
+    </table>
+    <h2>Compare two pictures</h2>
+    <p>Build <strong>Two tides in one basin</strong>. <code>jsy-compared-pictures</code> shows both in the same shape, so the same detail has the same size in both. People choose whether one lies over the other, both stand beside each other or they take turns at the same place.</p>
+    <guide-implementation example="picture" entry="tide-pictures.ts"/>
+    <h3>JsyComparedPictures API</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>first</code>, <code>second</code></td><td>Required. Each has <code>src</code>, <code>label</code> such as “Before”, and <code>alt</code> with what it shows.</td></tr>
+        <tr><td><code>label</code></td><td>Required. What both show, for a screen reader.</td></tr>
+        <tr><td><code>width</code>, <code>height</code></td><td>Required. The size of the first file. The second one is fitted into the same shape.</td></tr>
+        <tr><td><code>form</code></td><td><code>"over"</code>, <code>"beside"</code> or <code>"turn"</code>, in both directions.</td></tr>
+        <tr><td><code>forms</code></td><td>The forms that people choose from. With a single one there is no choice.</td></tr>
+        <tr><td><code>place</code></td><td>How much of the first picture shows, in percent, in both directions.</td></tr>
+      </tbody>
+    </table>
+    <p>The line follows the pointer, a finger that moves across and the slider below the pictures. A finger that moves up or down scrolls the page.</p>
+    <h2>Keyboard and screen readers</h2>
+    <p>A screen reader reads <code>alt</code> as on every picture, also when the file is missing. The picture takes no focus. Put it into a link or use the 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/images">image viewer</a> when people should open it.</p>
+    <p>Without a script, and on a server, this is a plain <code>picture</code> element. It loads before your application starts.</p>
+  </article>
+</guide-imports>

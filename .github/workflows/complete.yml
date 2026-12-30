@@ -1,0 +1,24 @@
+# Every check in Chromium, Firefox and WebKit, the engine of Safari. Somebody starts it by hand before each version. It
+# never publishes, tags or commits.
+name: Complete test
+
+on:
+  workflow_dispatch:
+    inputs:
+      browsers:
+        description: Which browsers
+        type: choice
+        options: ['["chromium", "firefox", "webkit"]', '["chromium"]', '["firefox"]', '["webkit"]']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.browsers }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    with:
+      browsers: ${{ inputs.browsers }}

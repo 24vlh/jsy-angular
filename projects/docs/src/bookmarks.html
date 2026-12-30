@@ -1,0 +1,64 @@
+<h1 class="jsy-manual__title">Saved items and resume</h1>
+<p>Keep the places that a reader saves, apart from what they watched last. These examples keep everything in memory for this visit.</p>
+<guide-imports example="bookmarks">
+  <div class="jsy-manual__examples">
+    <section guideExample example="bookmarks" entry="save-article.component.ts" heading="Keep an article"
+      instructions="Press Save article twice to add and remove it. Save it again and follow the link to its heading.">
+      <save-article/>
+    </section>
+    <section guideExample example="bookmarks" entry="catalogue-check.ts" heading="Handle a revised recording"
+      instructions="Remove Arrival, change Catalogue to Recording revised and return the late answer. It cannot remove the revised entry. Choose Available to open its transcript again.">
+      <catalogue-check/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="bookmarks" heading="Save a passage and a moment"
+      instructions="Save the passage. Go to 00:04 and save the moment. Tick Remember where I stopped, play a few seconds and pause. Clear the history, then open both saved places.">
+      <sound-journal/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="bookmarks" entry="import-places.ts" heading="Preview an import"
+      instructions="The field guide holds the same crossing twice and a newer chart. Preview it, then add the new entry. The first chart stays in the notebook.">
+      <import-places/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Save one thing</h2>
+    <p>For a button that only remembers yes or no, use <code>JsySaved</code> with a signal: <code>&lt;button jsyButton [(jsySaved)]="saved"&gt;Save&lt;/button&gt;</code>. The rest of this page is about a list that several pages or devices share.</p>
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Keep an article</strong>. The button and the list get the same collection. Both send their changes to one handler.</p>
+    <guide-implementation example="bookmarks" entry="save-article.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Save a passage and a moment</strong>. The service keeps what people save apart from the last place that they heard. The sample makes its own sound. Replace it with your recording.</p>
+    <guide-implementation example="bookmarks"/>
+    <h2>JsySave</h2>
+    <p>Import <code>JsySave</code> from <code>&#64;24vlh/jsy-angular/content</code> and put it on a <code>jsyButton</code>. Keep the name of the button the same. The pressed state says whether the item is saved.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsySave]</code></td><td>Required <code>JsyBookmark | null</code>. The button waits while it is <code>null</code>, unavailable or saved in another version.</td></tr>
+        <tr><td><code>[collection]</code></td><td>Required <code>JsyBookmarkCollection</code> with <code>profileId</code>, <code>revision</code> and <code>items</code>.</td></tr>
+        <tr><td><code>(saveRequested)</code></td><td><code>JsySaveRequest</code> with the item and the wanted <code>saved</code> state. Set <code>[busy]</code> on the button while you write it.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyBookmarks</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[collection]</code></td><td>Required. An entry without an ID, a version or a label is left out.</td></tr>
+        <tr><td><code>[removing]</code></td><td>The ID of an entry whose removal still runs.</td></tr>
+        <tr><td><code>[history]</code></td><td>Optional <code>JsyPlaybackHistory</code> with <code>enabled</code> and <code>items</code>. Without it there is no history on the page.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyBookmarkLabels&gt;</code>. Set <code>heading</code> to name the list.</td></tr>
+        <tr><td><code>(saveRequested)</code></td><td>The same request as the button, with <code>saved</code> set to false.</td></tr>
+        <tr><td><code>(resumeRequested)</code></td><td><code>JsyResumeRequest</code> for an entry without an address. <code>source</code> is <code>"saved"</code> or <code>"history"</code>.</td></tr>
+        <tr><td><code>(historyRequested)</code></td><td>Someone turns the history on or off. Entries stay until they are cleared.</td></tr>
+        <tr><td><code>(clearHistoryRequested)</code></td><td>Clear the history alone. Saved places stay.</td></tr>
+      </tbody>
+    </table>
+    <h3>Describe a place</h3>
+    <p>A <code>JsyBookmark</code> needs <code>id</code>, <code>version</code> and <code>label</code>. Add <code>href</code> for a page, or <code>seconds</code> for a moment that your player opens. Set <code>unavailable</code> to the reason when a place cannot be opened now. It can still be removed.</p>
+    <h3>Accept a change once</h3>
+    <p><code>applyBookmarkChange(collection, request)</code> returns the new collection, or <code>null</code> when the list has changed in the meantime. Raise <code>revision</code> with every change. Check the rights again where you store it.</p>
+    <h3>Compare before an import</h3>
+    <p><code>compareBookmarks(collection, incoming)</code> returns <code>additions</code>, <code>existing</code> and <code>conflicts</code>. It never chooses between two versions. The notebook example shows them in <code>JsyReview</code> before anything is added.</p>
+    <h3>Keyboard and focus</h3>
+    <p>Space and Enter press the save button, and the focus stays on it. After a removal the focus goes to the next entry, the previous one or the heading of the empty list. A late answer leaves the focus alone when the reader has moved on.</p>
+  </article>
+</guide-imports>

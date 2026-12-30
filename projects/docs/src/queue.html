@@ -1,0 +1,62 @@
+<h1 class="jsy-manual__title">Programme queue</h1>
+<p>Choose a film, jump to a chapter or load more films while the current one plays on.</p>
+<guide-imports example="queue">
+  <div class="jsy-manual__examples" jsyPlaybackGroup>
+    <section guideExample class="jsy-manual__example--wide" example="queue" entry="study-pair.component.ts" heading="Switch between two films"
+      instructions="Choose Uneven peaks. The film starts and the focus stays in the list. Tick the box to let the next film start by itself.">
+      <study-pair/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="queue" heading="Open a film at a chapter"
+      instructions="Press the picture to open the film at 0:07. Play it and load earlier films. The first request for more films fails on purpose. Try again, choose a film and find it with Show the current film. Close returns to the link that you used.">
+      <tidal-cinema/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="queue" entry="chapter-notes.ts" heading="Read before watching"
+      instructions="Choose a listening point to read its note. One film alone shows only its chapters. This example has no player.">
+      <chapter-notes/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Switch between two films</strong>. One signal holds the ID of the current film. Give the queue the player. It then starts what a person chooses and follows the time of the film.</p>
+    <guide-implementation example="queue" entry="study-pair.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Open a film at a chapter</strong>. The service holds the films and the part of the list that is loaded. The component opens the dialog, also for an address that ends in <code>#tide-quay-13</code>.</p>
+    <guide-implementation example="queue"/>
+    <h2>JsyProgrammeQueue</h2>
+    <p>Import <code>JsyProgrammeQueue</code> from <code>&#64;24vlh/jsy-angular/media</code>. Put it beside the player inside <code>.jsy-playlist__layout</code>. In a narrow place it stands under the player.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Input</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[entries]</code></td><td>Required <code>readonly JsyProgrammeEntry[]</code> in the order of the list. An entry without an ID, a title or an address is left out, and so is a second one with the same ID.</td></tr>
+        <tr><td><code>[(activeId)]</code></td><td>The ID of the current film. Bind only the input when a choice changes the address of the page.</td></tr>
+        <tr><td><code>[player]</code></td><td>The <code>JsyPlayer</code> or <code>JsyEmbed</code> that shows the current film. A chosen film or chapter then starts.</td></tr>
+        <tr><td><code>[autoAdvance]</code></td><td>The default is <code>false</code>. Starts the next film when one ends. Give people a switch for it.</td></tr>
+        <tr><td><code>[seconds]</code></td><td>The time that marks the current chapter when there is no player.</td></tr>
+        <tr><td><code>headingLevel</code></td><td>The level of the heading of the list. The default is 3. The chapters come one level below.</td></tr>
+        <tr><td><code>lengthOnPicture</code></td><td>Puts the length of each film on its small picture. Usually it stands below the title.</td></tr>
+        <tr><td><code>[previousCursor]</code>, <code>[nextCursor]</code></td><td>A string offers more films in that direction. <code>null</code> marks the end of the list.</td></tr>
+        <tr><td><code>programmeId</code>, <code>windowId</code></td><td>Optional names of what the cursors belong to. Another value drops a request that still runs.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyQueueLabels&gt;</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>Describe a film</h3>
+    <p>An entry needs <code>id</code>, <code>title</code> and <code>href</code>. Add <code>poster</code>, <code>duration</code> and <code>chapters</code> with <code>title</code>, <code>seconds</code> and <code>href</code> when you have them. The addresses keep a new tab, a bookmark and a page without a script working. An address on another site opens there.</p>
+    <h3>Handle a choice</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Output</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td><code>(activeIdChange)</code></td><td>The ID of another film, from a press or at the end of the current one.</td></tr>
+        <tr><td><code>(selectionRequested)</code></td><td><code>JsyProgrammeSelection</code> with <code>id</code>, <code>seconds</code> and <code>href</code> for every choice, chapters included. Pass <code>href</code> to your router when each film has its own page.</td></tr>
+        <tr><td><code>(extendRequested)</code></td><td><code>JsyQueueRequest</code> with <code>edge</code>, <code>cursor</code>, <code>signal</code> and <code>finish</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>Load more films</h3>
+    <ol>
+      <li>Pass <code>request.signal</code> to your loader. Stop, a new list and closing the page abort it.</li>
+      <li>Call <code>request.finish("loaded")</code>. Add the films and move the cursor only when it returns <code>true</code>.</li>
+      <li>Call <code>request.finish("failed")</code> to offer another try. The film plays on.</li>
+    </ol>
+    <h3>Keyboard and screen reader</h3>
+    <p>Tab moves through the chapters and the films. Enter starts one and leaves the focus in the list. <code>queue.findCurrent()</code> focuses the current chapter or film. The place in the list is announced when the film changes. After loading, the focus moves to the first new film if it was still on the button.</p>
+  </article>
+</guide-imports>

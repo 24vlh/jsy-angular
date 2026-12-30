@@ -1,0 +1,101 @@
+<h1 class="jsy-manual__title">Search and commands</h1>
+<p>Help people find a page, a record or an action with a few letters.</p>
+<guide-imports example="search-and-commands">
+  <div class="jsy-manual__examples">
+    <section guideExample example="search-and-commands" entry="station-finder.ts"
+      heading="Find a station"
+      instructions="Type quay, press the down arrow and then Enter.">
+      <station-finder/>
+    </section>
+    <section guideExample example="search-and-commands" entry="desk-commands.ts"
+      heading="Go to a page or do something"
+      instructions="Press Alt and K, type unit and press Enter. Open the list again and see the other command.">
+      <desk-commands/>
+    </section>
+    <section guideExample example="search-and-commands" class="jsy-manual__example--wide"
+      heading="Search a library"
+      instructions="Type tide and wait for the suggestions. Press Enter for the page with all results. Then empty the field and see your recent search.">
+      <library-search/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the field a name and some entries. Each entry needs an <code>id</code> and a <code>label</code>.</p>
+    <guide-implementation example="search-and-commands" entry="station-finder.ts"/>
+    <h2>Where the suggestions come from</h2>
+    <ul>
+      <li><code>[options]</code> holds entries that are here already. The field filters them itself. It ignores capitals and accents and looks into <code>label</code>, <code>detail</code> and <code>words</code>.</li>
+      <li><code>[source]</code> asks your server. It is a function that receives the words and an <code>AbortSignal</code>. Pass the signal to <code>fetch</code>, so that an older request stops when someone types on. An answer to older words never shows.</li>
+      <li>Both work together. Entries of the page come first, and those of the server follow.</li>
+    </ul>
+    <p>With <code>href</code> an entry is a real link. Otherwise react to <code>(chosen)</code>, or give the entry a <code>run</code> function in the command dialog.</p>
+    <h2>A page with all results</h2>
+    <p><code>action</code> is the address of that page. Enter opens it with the words as <code>q</code>, unless someone has moved to a suggestion. This also works before the scripts have loaded, because the field is part of a normal form. In <strong>Search a library</strong> the results come from the address, so people can share them and go back.</p>
+    <p>Without <code>action</code>, Enter opens the first suggestion.</p>
+    <p><code>recent</code> keeps the last five searches on this device. Give each search its own name. <code>jsyMarked</code> marks the words in your own results. It never reads the text as HTML.</p>
+    <h2>Full implementation</h2>
+    <guide-implementation example="search-and-commands"/>
+    <h2>Commands</h2>
+    <p>Put <code>jsy-command-dialog</code> once into the application and give it the pages. It opens with Ctrl and K, or with Command and K on a Mac. This guide uses these keys itself, so the example has its own.</p>
+    <p>A page adds its commands with <code>pageCommands()</code> in its constructor. They go away with the page. The function may read signals, so a command can change its name. The dialog closes first and then the command runs, so a command may open a dialog of its own.</p>
+    <p>A command can have its own keys, such as <code>shortcut: "Alt+N"</code>. They work while the dialog is closed too. A field that uses the same keys keeps them.</p>
+    <h2>jsy-search API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code></td><td><code>string</code>. Required. The name of the field.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>string</code>. The words in the field.</td></tr>
+        <tr><td><code>placeholder</code></td><td><code>string</code>. Shown in the empty field. The label by default.</td></tr>
+        <tr><td><code>[options]</code></td><td><code>readonly JsySuggestion[]</code>. Entries that are here already.</td></tr>
+        <tr><td><code>[source]</code></td><td><code>(query, signal) =&gt; results</code>, or a promise of them.</td></tr>
+        <tr><td><code>action</code></td><td><code>string</code>. The address of the page with all results.</td></tr>
+        <tr><td><code>name</code></td><td><code>string</code>, q. The name of the words in that address.</td></tr>
+        <tr><td><code>recent</code></td><td><code>string</code>. The key for recent searches on this device.</td></tr>
+        <tr><td><code>[limit]</code></td><td><code>number</code>, 4. Entries of a group before “Show all”.</td></tr>
+        <tr><td><code>[delay]</code></td><td><code>number</code>, 150. Milliseconds of rest before the source is asked.</td></tr>
+        <tr><td><code>inline</code></td><td><code>boolean</code>. The list is part of the page and always open.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(chosen)</code></td><td><code>JsySuggestion</code>. Someone chose an entry.</td></tr>
+        <tr><td><code>(searched)</code></td><td><code>string</code>. Someone asked for all results.</td></tr>
+        <tr><td><code>jsySearchHelp</code></td><td>An attribute for your own buttons, shown when nothing fits.</td></tr>
+        <tr><td><code>focus()</code></td><td>Moves to the field.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsySuggestion</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>id, label</code></td><td>Required.</td></tr>
+        <tr><td><code>detail</code></td><td>A second line.</td></tr>
+        <tr><td><code>group</code></td><td>The heading above the entry.</td></tr>
+        <tr><td><code>words</code></td><td>More words that find it. They are not shown.</td></tr>
+        <tr><td><code>href</code></td><td>Where it leads.</td></tr>
+        <tr><td><code>run</code></td><td><code>() =&gt; void</code>. What it does. For commands.</td></tr>
+        <tr><td><code>shortcut</code></td><td>Keys such as <code>Alt+N</code>. <code>Mod</code> is Ctrl, or Command on a Mac. For commands.</td></tr>
+        <tr><td><code>icon, picture, person</code></td><td>One sign before the name.</td></tr>
+        <tr><td><code>disabled</code></td><td>It is shown and cannot be chosen.</td></tr>
+      </tbody>
+    </table>
+    <h2>Commands API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsy-command-dialog</code></td><td>Has <code>[options]</code>, <code>[source]</code>, <code>action</code>, <code>[limit]</code>, <code>[labels]</code> and <code>(chosen)</code> as above.</td></tr>
+        <tr><td><code>shortcut</code></td><td><code>string | null</code>, Mod+K. The keys that open the dialog.</td></tr>
+        <tr><td><code>[searchLabels]</code></td><td>Other words for the field in it.</td></tr>
+        <tr><td><code>button[jsyOpenCommands]</code></td><td>A button that opens the dialog and shows its keys.</td></tr>
+        <tr><td><code>pageCommands()</code></td><td>Commands of the component that calls it.</td></tr>
+        <tr><td><code>JsyCommands</code></td><td>A service with <code>open()</code>, <code>close()</code> and <code>add()</code>.</td></tr>
+        <tr><td><code>[jsyMarked]</code></td><td>A text with <code>[query]</code> marked in it.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Focus stays in the field. The up and down arrows move through the entries and Enter opens one. With Ctrl and Enter a link opens in a new tab.</li>
+      <li>Escape first closes the list. A second press empties the field.</li>
+      <li>The number of results is said when typing rests, not after every letter.</li>
+      <li>An unfinished word in a script such as Japanese starts no search.</li>
+      <li>The dialog gives focus back to where it was.</li>
+    </ul>
+  </article>
+</guide-imports>

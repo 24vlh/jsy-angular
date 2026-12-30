@@ -1,0 +1,88 @@
+<h1 class="jsy-manual__title">Days and periods</h1>
+<p>Ask for a day or for a time from one day to another. People type it, choose it in a month or take a ready period such as the last seven days.</p>
+<guide-imports example="calendar">
+  <div class="jsy-manual__examples">
+    <section guideExample example="calendar" entry="log-period.ts"
+      heading="Choose the period of a log"
+      instructions="Open the calendar and take the last seven days. Then choose two days of your own, the later one first.">
+      <log-period/>
+    </section>
+    <section guideExample example="calendar" entry="publication-day.ts"
+      heading="Choose a day that is free"
+      instructions="Open the calendar and stand on a struck day. Then type 7 April 2027 and see the same reason below the field.">
+      <publication-day/>
+    </section>
+    <section guideExample example="calendar" class="jsy-manual__example--wide"
+      heading="Show what happens in a month"
+      instructions="Go to 9 March with the arrow keys. Then go to April. Its marks come a moment later.">
+      <tide-month/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Choose the period of a log</strong>. The value is <code>&#123; from, to &#125;</code>. Both are plain days such as <code>2027-03-27</code>, and both belong to the period. It is <code>null</code> until both days are there.</p>
+    <guide-implementation example="calendar" entry="log-period.ts"/>
+    <p><strong>Check the result.</strong> The two days of the example have 47 hours, because the clocks change on the second one. Choose the last day before the first one in the calendar. The control puts them in order. When somebody types them the wrong way round, it says so instead.</p>
+    <h3>From days to moments</h3>
+    <p>A server or a log needs moments. <code>periodMoments(period, timeZone)</code> gives <code>from</code> and <code>until</code>, two dates. <code>until</code> is the first moment that no longer belongs to the period, so ask for everything before it.</p>
+    <h3>Ready periods</h3>
+    <p>Without <code>ready</code> people find today, the last 7 and 30 days, this month and the last one. Give your own as a list of names and functions, and use <code>moveDay()</code> to count. An empty list offers none. A ready period stops at your limits, and one that lies outside of them cannot be pressed.</p>
+    <pre class="jsy-code"><code>readonly ready: readonly JsyReadyPeriod[] = [
+  &#123; name: "Last 14 days", period: (to) =&gt; (&#123; from: moveDay(to, &#123; days: -13 &#125;), to &#125;) &#125;,
+];</code></pre>
+    <h2>Full implementation</h2>
+    <p><strong>Show what happens in a month.</strong> The calendar stands in the page. It says which month it shows, and the component loads the marks of that month only.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>tide-month</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>TideMonth</code> from <code>./tide-month/tide-month.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;tide-month /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="calendar"/>
+    <h2>JsyPeriodField API</h2>
+    <p>Selector <code>jsy-period-field</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. The visible name of the period.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>JsyPeriod | null</code> · Default <code>null</code>. The first and the last day.</td></tr>
+        <tr><td><code>[earliest], [latest]</code></td><td><code>string</code> · The first and the last day that can be chosen.</td></tr>
+        <tr><td><code>[closed]</code></td><td><code>JsyDayWords | null</code> · Default <code>null</code>. A function that gets a day and says why a period cannot begin or end on it, or returns <code>null</code>.</td></tr>
+        <tr><td><code>[mark]</code></td><td><code>JsyDayWords | null</code> · Default <code>null</code>. A function that says what happens on a day.</td></tr>
+        <tr><td><code>[ready]</code></td><td><code>readonly JsyReadyPeriod[] | null</code> · Default <code>null</code>, which offers the five usual ones.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsyCalendarLabels&gt;</code> · Default English words. The names of the ready periods are among them.</td></tr>
+        <tr><td><code>(monthShown)</code></td><td><code>string</code> · Event. The month that the open calendar shows, such as <code>2027-03</code>.</td></tr>
+        <tr><td><code>accepted()</code></td><td><code>boolean</code> · Signal. False while a day is missing or wrong. Ask it before you send.</td></tr>
+        <tr><td><code>reset()</code></td><td><code>void</code> · Method. Drop a half entry and show the value again.</td></tr>
+        <tr><td><code>focus()</code></td><td><code>void</code> · Method. Move the focus to the first day, or to the one that is wrong.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyDateField API</h2>
+    <p>Selector <code>jsy-date-field</code>. The value is one day such as <code>2027-04-06</code>, or <code>null</code>. <code>earliest</code>, <code>latest</code>, <code>closed</code>, <code>mark</code>, <code>labels</code>, <code>monthShown</code>, <code>accepted()</code>, <code>reset()</code> and <code>focus()</code> are the same as above.</p>
+    <p>The inputs that every form control shares, such as <code>hint</code>, <code>required</code> and <code>disabled</code>, are on the page <a class="jsy-link" href="/fields">Labelled fields</a>. Both fields also take <code>[formField]</code>, <code>[formControl]</code> and <code>[(ngModel)]</code>. For a form that the browser sends, set <code>name</code>. A period sends two entries that end in <code>-from</code> and <code>-to</code>. An error of Signal Forms names its day with <code>part: "last"</code>, the type is <code>JsyPeriodError</code>.</p>
+    <h2>JsyCalendar API</h2>
+    <p>Selector <code>jsy-calendar</code>. One month in the page. It shows what you give it and asks for a day.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string | null</code> · Default <code>null</code>. Name it when it stands in the page.</td></tr>
+        <tr><td><code>[chosen]</code></td><td><code>string | JsyChosenDays | null</code> · Default <code>null</code>. A day, or a period. While <code>to</code> is <code>null</code>, the calendar shows what would be chosen.</td></tr>
+        <tr><td><code>[note]</code></td><td><code>string | null</code> · Default <code>null</code>. A sentence below the month. Without it the chosen day stands there.</td></tr>
+        <tr><td><code>[earliest], [latest], [closed], [mark], [labels]</code></td><td>As above. Give <code>closed</code> and <code>mark</code> a new function when their answers change.</td></tr>
+        <tr><td><code>(dayRequested)</code></td><td><code>string</code> · Event. Somebody took this day.</td></tr>
+        <tr><td><code>(monthShown)</code></td><td><code>string</code> · Event. The month that is shown, also the first one.</td></tr>
+        <tr><td><code>focus()</code></td><td><code>void</code> · Method. Move the focus to the day where the person is.</td></tr>
+      </tbody>
+    </table>
+    <h2>Which days people see</h2>
+    <p>A day is a day of the wall calendar and has no time zone. Which day is today depends on the place. The zone from <a class="jsy-link" href="/formats">provideJsyFormats</a> decides it, and without one the zone of the reader does. At midnight the mark moves on by itself.</p>
+    <p>Names, numbers, the first day of the week and the direction follow the language of the application. In Germany a week begins on Monday, in the United States on Sunday and in Egypt on Saturday.</p>
+    <h3>A day that cannot be chosen</h3>
+    <p>It is struck through and can still be reached, because its reason stands below the month. A screen reader hears the reason with the day. A marked day has a dot and its words in the same place.</p>
+    <h3>When a time belongs to it</h3>
+    <p>For an arrival or an opening use <code>JsyDateTime</code> on the page <a class="jsy-link" href="/date-time">Date and time</a>.</p>
+    <h3>Keyboard and screen readers</h3>
+    <p>The calendar is one stop. The arrows go to the next day and the next week, Home and End to the ends of the week, Page Up and Page Down to the month before and after, and with Shift to the year. Enter or the space bar takes the day.</p>
+    <p>In a field the first press begins a period and the second one ends it. Escape closes the calendar and returns to its button. A screen reader hears the month when it changes and the whole period when it is complete.</p>
+    <p>Firefox keeps the sign of its own calendar in every date input, beside the button of this field, and offers no way to hide it. Its calendar knows your limits but not your closed days. The field names the reason when somebody takes one there.</p>
+  </article>
+</guide-imports>

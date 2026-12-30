@@ -1,0 +1,129 @@
+<h1 class="jsy-manual__title">Words and languages</h1>
+<p>Every control speaks English from the start. Change one word, or give all of them another language.</p>
+<guide-imports example="words">
+  <div class="jsy-manual__examples">
+    <section guideExample example="words" entry="newer-older.ts"
+      heading="Other words in one place"
+      instructions="The list starts with the newest entry, so its buttons say Newer and Older.">
+      <newer-older/>
+    </section>
+    <section guideExample example="words" [show]="['two-languages.component.ts', 'two-languages.component.html', 'language.ts']" class="jsy-manual__example--wide"
+      heading="Switch the language"
+      instructions="Choose Deutsch. The words change at once and the list stays on its page.">
+      <two-languages/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Most controls have an input <code>labels</code>. Pass only the words that you change.</p>
+    <guide-implementation example="words" entry="newer-older.ts"/>
+    <h2>One language for the whole application</h2>
+    <p><code>provideJsyLabels()</code> takes a set of words, or a function that returns a signal with one. The function runs where <code>inject()</code> works. When the signal changes, every control changes with it.</p>
+    <guide-implementation example="words" [show]="['app.config.ts', 'language.ts']"/>
+    <p>The words of the control itself win. Then comes your set, then English. The example above gives its words to one area only, because this guide stays English.</p>
+    <p>Words with a number are functions, because every language counts in its own way. <code>page: (number) =&gt; ...</code> receives the number and returns the text.</p>
+    <h2>What the set does not cover</h2>
+    <ul>
+      <li>The texts that you write, such as labels, titles and messages.</li>
+      <li>Dates, numbers and file sizes. They follow <code>LOCALE_ID</code> of Angular, which is fixed when the application starts. The page
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-link" routerLink="/formats">Times and numbers</a> has their zone and units.</li>
+      <li>The attributes <code>lang</code> and <code>dir</code> on the <code>html</code> element. Set them with the language. A screen reader needs <code>lang</code> to choose its voice.</li>
+    </ul>
+    <h2>The parts of a set</h2>
+    <p><code>JsyLabelSet</code> has one entry for each kind of control. Your editor offers the words in it.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>Used by</th></tr></thead>
+      <tbody>
+        <tr><td><code>copy</code></td><td><code>JsyCopy</code></td></tr>
+        <tr><td><code>menu</code></td><td><code>JsyMenuButton</code></td></tr>
+        <tr><td><code>notify</code></td><td><code>JsyNotify</code></td></tr>
+        <tr><td><code>confirm</code></td><td><code>JsyConfirm</code></td></tr>
+        <tr><td><code>connection</code></td><td><code>JsyConnectionStatus</code></td></tr>
+        <tr><td><code>state</code></td><td><code>JsyState</code></td></tr>
+        <tr><td><code>formats</code></td><td><code>JsyTime</code> and <code>injectFormats()</code></td></tr>
+        <tr><td><code>field</code></td><td><code>JsyField</code>, <code>JsyFieldGroup</code> and <code>JsyFormProblems</code></td></tr>
+        <tr><td><code>quantity</code></td><td><code>JsyQuantity</code></td></tr>
+        <tr><td><code>dateTime</code></td><td><code>JsyDateTime</code></td></tr>
+        <tr><td><code>calendar</code></td><td><code>JsyCalendar</code>, <code>JsyDateField</code> and <code>JsyPeriodField</code></td></tr>
+        <tr><td><code>searchSelect</code></td><td><code>JsySearchSelect</code></td></tr>
+        <tr><td><code>multiSelect</code></td><td><code>JsyMultiSelect</code></td></tr>
+        <tr><td><code>tagField</code></td><td><code>JsyTagField</code></td></tr>
+        <tr><td><code>editor</code></td><td><code>JsyEditor</code></td></tr>
+        <tr><td><code>fileChooser</code></td><td><code>JsyFileChooser</code></td></tr>
+        <tr><td><code>uploads</code></td><td><code>JsyUploads</code></td></tr>
+        <tr><td><code>describedForm</code></td><td><code>JsyDescribedFields</code></td></tr>
+        <tr><td><code>setting</code></td><td><code>JsySetting</code></td></tr>
+        <tr><td><code>formSession</code></td><td><code>formSession()</code>, <code>JsySaveStatus</code> and <code>JsyFormProblems</code></td></tr>
+        <tr><td><code>longTable</code></td><td><code>JsyLongTable</code></td></tr>
+        <tr><td><code>results</code></td><td><code>JsyResultWindow</code> and <code>JsyPagination</code></td></tr>
+        <tr><td><code>selection</code></td><td><code>JsyScopedSelection</code></td></tr>
+        <tr><td><code>bulk</code></td><td><code>JsySelectionBar</code>, <code>JsySelectShown</code> and <code>JsySelectRow</code></td></tr>
+        <tr><td><code>sidePanel</code></td><td><code>JsySidePanel</code></td></tr>
+        <tr><td><code>listDetails</code></td><td><code>JsyListDetails</code></td></tr>
+        <tr><td><code>appMenu</code></td><td><code>JsyAppMenu</code></td></tr>
+        <tr><td><code>breadcrumbs</code></td><td><code>JsyBreadcrumbs</code></td></tr>
+        <tr><td><code>appearance</code></td><td><code>JsyAppearanceButton</code></td></tr>
+        <tr><td><code>segmented</code></td><td><code>JsySegmented</code></td></tr>
+        <tr><td><code>search</code></td><td><code>JsySearch</code></td></tr>
+        <tr><td><code>commands</code></td><td><code>JsyCommandDialog</code></td></tr>
+        <tr><td><code>filters</code></td><td><code>JsyFilterBar</code></td></tr>
+        <tr><td><code>loadMore</code></td><td><code>JsyLoadMore</code></td></tr>
+        <tr><td><code>reorder</code></td><td><code>JsyReorder</code></td></tr>
+        <tr><td><code>carousel</code></td><td><code>JsyCarousel</code></td></tr>
+        <tr><td><code>comparedPictures</code></td><td><code>JsyComparedPictures</code></td></tr>
+        <tr><td><code>image</code></td><td><code>JsyImageViewer</code></td></tr>
+        <tr><td><code>pictureGrid</code></td><td><code>JsyPictureGrid</code></td></tr>
+        <tr><td><code>player</code></td><td><code>JsyPlayer</code></td></tr>
+        <tr><td><code>queue</code></td><td><code>JsyProgrammeQueue</code></td></tr>
+        <tr><td><code>embed</code></td><td><code>JsyEmbed</code></td></tr>
+        <tr><td><code>code</code></td><td><code>JsyCodeBlock</code></td></tr>
+        <tr><td><code>codeFiles</code></td><td><code>JsyCodeFiles</code></td></tr>
+        <tr><td><code>developer</code></td><td><code>JsyDeveloper</code></td></tr>
+        <tr><td><code>review</code></td><td><code>JsyReview</code></td></tr>
+        <tr><td><code>outcomes</code></td><td><code>JsyOutcomes</code></td></tr>
+        <tr><td><code>trend</code></td><td><code>JsyTrend</code></td></tr>
+        <tr><td><code>metric</code></td><td><code>JsyMetric</code></td></tr>
+        <tr><td><code>days</code></td><td><code>JsyDays</code></td></tr>
+        <tr><td><code>job</code></td><td><code>JsyJobView</code>, <code>JsyJobRow</code>, <code>JsyJobStop</code>, <code>JsyJobList</code></td></tr>
+        <tr><td><code>log</code></td><td><code>JsyLiveLog</code></td></tr>
+        <tr><td><code>activity</code></td><td><code>JsyActivity</code></td></tr>
+        <tr><td><code>charts</code></td><td><code>JsyChart</code>, <code>JsyBars</code> and <code>JsyShares</code></td></tr>
+        <tr><td><code>inspection</code></td><td><code>JsyInspection</code></td></tr>
+        <tr><td><code>reading</code></td><td><code>JsyReading</code></td></tr>
+        <tr><td><code>sharing</code></td><td><code>JsySharing</code></td></tr>
+        <tr><td><code>bookmarks</code></td><td><code>JsyBookmarks</code></td></tr>
+        <tr><td><code>recall</code></td><td><code>JsyRecall</code></td></tr>
+        <tr><td><code>question</code></td><td><code>JsyQuestion</code></td></tr>
+        <tr><td><code>consent</code></td><td><code>JsyConsentNotice</code></td></tr>
+        <tr><td><code>consentGate</code></td><td><code>JsyConsentGate</code></td></tr>
+        <tr><td><code>shortForm</code></td><td><code>JsyShortForm</code></td></tr>
+        <tr><td><code>passwords</code></td><td><code>JsyPassword</code>, <code>JsyNewPassword</code></td></tr>
+        <tr><td><code>codeApp</code></td><td><code>JsyCodeApp</code></td></tr>
+        <tr><td><code>proof</code></td><td><code>JsyProof</code></td></tr>
+        <tr><td><code>recoveryCodes</code></td><td><code>JsyRecoveryCodes</code></td></tr>
+        <tr><td><code>codeEntry</code></td><td><code>JsyOneTimeCode</code> and <code>JsyResend</code></td></tr>
+        <tr><td><code>passkey</code></td><td><code>JsyPasskeyButton</code></td></tr>
+        <tr><td><code>inbox</code></td><td><code>JsyInbox</code> and <code>JsyBell</code></td></tr>
+        <tr><td><code>comments</code></td><td><code>JsyComments</code></td></tr>
+        <tr><td><code>composer</code></td><td><code>JsyComposer</code></td></tr>
+        <tr><td><code>live</code></td><td><code>JsyLiveEvent</code> and <code>JsyLiveLabel</code></td></tr>
+        <tr><td><code>preview</code></td><td><code>JsyPreview</code></td></tr>
+        <tr><td><code>siteHeader</code></td><td><code>JsySiteHeader</code></td></tr>
+        <tr><td><code>navigation</code></td><td><code>JsyRouteProgress</code></td></tr>
+      </tbody>
+    </table>
+    <h2>provideJsyLabels API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>provideJsyLabels(set)</code></td><td>For <code>bootstrapApplication</code> or the <code>providers</code> of a route. Takes a <code>JsyLabelSet</code>.</td></tr>
+        <tr><td><code>provideJsyLabels(() =&gt; signal)</code></td><td>The same with a signal, for a language that changes while the application runs.</td></tr>
+        <tr><td><code>[labels]</code></td><td>On a control. A part of its words.</td></tr>
+        <tr><td><code>JsyLabels</code></td><td>The type with every word. Use it to check that a translation is complete.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <p>Some of these words never appear on the screen, such as “Page 3” behind the number 3. People with a screen reader hear them, so translate them too.</p>
+  </article>
+</guide-imports>

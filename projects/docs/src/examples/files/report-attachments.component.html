@@ -1,0 +1,14 @@
+<form class="jsy-stack" aria-label="Report attachments" novalidate (submit)="send($event, chooser)">
+  <jsy-file-chooser #chooser controlId="report-files" label="Attachments" name="files" multiple
+    accept=".pdf,.csv,.txt" maxFiles="3" maxSize="2000000" [check]="store.check"
+    hint="Up to three PDF, CSV or TXT files of 2 MB." [disabled]="sending()"
+    [error]="error()" [(value)]="files" (valueChange)="error.set(null)">
+    <svg aria-hidden="true" [jsyIcon]="icons.folderUpload" size="large"></svg>
+  </jsy-file-chooser>
+  <div class="jsy-cluster">
+    <button jsyButton type="submit" variant="primary" [busy]="sending()">Send the report</button>
+    <button jsyButton type="button" [disabled]="sending()" (click)="add(store.samples())">Add two samples</button>
+    <button jsyButton type="button" [disabled]="sending()" (click)="add([store.empty()])">Add an empty file</button>
+  </div>
+  <p role="status">{{ message() }}</p>
+</form>

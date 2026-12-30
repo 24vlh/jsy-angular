@@ -1,0 +1,96 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <h2 #heading tabindex="-1" class="jsy-shell__title">Account and sessions</h2>
+    <span>Operator · Harbour gateway</span>
+    @if (!broken()) {
+      <small class="jsy-toolbar__end">List {{observed().version}} · {{time(observed().observedAt)}}</small>
+      <button #refreshButton jsyButton type="button" (click)="refresh()">Refresh sessions</button>
+    }
+  </div>
+  @if (broken()) {
+    <div role="alert" class="jsy-notice jsy-notice--warning">The session list is unavailable. Open the simulation in a fresh tab.</div>
+  } @else if (pending(); as request) {
+    <div class="jsy-notice jsy-notice--warning" role="status">
+      <div class="jsy-notice__content">
+        <strong>{{clients[request.target].name}} · Verification required</strong>
+        <div>
+          @switch (request.receipt) {
+            @case ("unknown") { The reply was lost. }
+            @case ("received") { Request received. }
+            @case ("expired") { The session ended during review. }
+          }
+          Refresh sessions to check the outcome before another decision.
+        </div>
+      </div>
+    </div>
+  } @else if (stale()) {
+    <div class="jsy-notice jsy-notice--warning" role="status">This list has expired. Refresh sessions before you end one.</div>
+  }
+  <div class="jsy-record-list">
+    <div class="jsy-record-list__layout">
+      <ul class="jsy-record-list__rows">
+        <li class="jsy-record">
+          <div class="jsy-record__title"><strong>This tab</strong></div>
+          <span class="jsy-record__detail">Web browser</span>
+          <div class="jsy-record__state"><span class="jsy-status jsy-status--positive">Current</span></div>
+          <div class="jsy-record__actions">
+            <button jsyButton type="button" variant="quiet" aria-haspopup="dialog" (click)="leaveTab()">Sign out</button>
+          </div>
+        </li>
+        @if (!broken()) {
+          @for (row of rows(); track row.id) {
+            <li class="jsy-record">
+              <div class="jsy-record__title"><strong>{{row.name}}</strong></div>
+              <span class="jsy-record__detail">{{row.app}} · {{row.reference}}</span>
+              <div class="jsy-record__state">
+                <span class="jsy-status">{{pending() || stale() ? "Last seen: " + row.status : row.status}}</span>
+              </div>
+              <div class="jsy-record__actions">
+                @if (!pending() && row.status==="Active") {
+                  <jsy-review openVariant="quiet" [about]="row.name" [snapshot]="row.review" [labels]="row.labels" confirmVariant="negative"
+                    (confirmRequested)="request(row.id,$event,response())"/>
+                }
+              </div>
+            </li>
+          }
+        }
+      </ul>
+    </div>
+  </div>
+  @if (!broken() && !pending()) {
+    <div class="jsy-cluster">
+      <jsy-field label="Simulated reply to End session">
+        <select #reply jsyFieldControl class="jsy-select" (change)="response.set(reply.value)">
+          @for (option of responses; track option[0]) { <option [value]="option[0]">{{option[1]}}</option> }
+        </select>
+      </jsy-field>
+    </div>
+  }
+</div>
+<section class="jsy-stack" aria-labelledby="responsibility">
+  <h2 class="jsy-shell__title" id="responsibility">Where to manage access</h2>
+  <div class="jsy-grid">
+    <section class="jsy-card jsy-card--panel" aria-labelledby="recovery">
+      <header class="jsy-card__header"><h3 class="jsy-card__title" id="recovery">Account and recovery</h3></header>
+      <div class="jsy-card__body">
+        <p><strong>Gateway administrator</strong></p>
+        <p>Request a role change or account recovery. Sign in again to check the account.</p>
+      </div>
+    </section>
+    <section class="jsy-card jsy-card--panel" aria-labelledby="factor">
+      <header class="jsy-card__header"><h3 class="jsy-card__title" id="factor">Sign-in factor</h3></header>
+      <div class="jsy-card__body">
+        <p><strong>Identity provider</strong></p>
+        <p>Replace a lost factor in the provider’s private account settings. Return here to check sessions.</p>
+      </div>
+    </section>
+    <section class="jsy-card jsy-card--panel" aria-labelledby="passphrase">
+      <header class="jsy-card__header"><h3 class="jsy-card__title" id="passphrase">Service passphrase</h3></header>
+      <div class="jsy-card__body">
+        <p><strong>Service administrator</strong></p>
+        <p>Coordinate changes for Directory and Relay. Check both services after maintenance.</p>
+        <div><a jsyButton href="{{addressOf('profile')}}">Inspect client services</a></div>
+      </div>
+    </section>
+  </div>
+</section>

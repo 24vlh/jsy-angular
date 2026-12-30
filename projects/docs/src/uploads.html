@@ -1,0 +1,73 @@
+<h1 class="jsy-manual__title">Uploads</h1>
+<p>A list of files on their way. Each one shows how far it is and can be stopped or sent again.</p>
+<guide-imports example="uploads">
+  <div class="jsy-manual__examples">
+    <section guideExample example="uploads" entry="picture-upload.ts"
+      heading="Send pictures"
+      instructions="Choose or drop pictures. Two travel at a time. Nothing leaves this page.">
+      <picture-upload/>
+    </section>
+    <section guideExample example="uploads" class="jsy-manual__example--wide"
+      heading="Fill a library"
+      instructions="Let the connection break, add four samples and try the failed ones again. The empty file never leaves.">
+      <library-upload/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p><code>uploadQueue()</code> needs one function that sends one file. The queue does the rest.</p>
+    <guide-implementation example="uploads" entry="picture-upload.ts"/>
+    <h2>Your request</h2>
+    <p><code>fetch()</code> does not report progress. Use <code>XMLHttpRequest</code>, or <code>HttpClient</code> with <code>reportProgress</code>. Without a report the file shows no share, and everything else works.</p>
+    <pre class="jsy-code jsy-code__source"><code>send: (file, &#123; signal, progress &#125;) =&gt;
+  new Promise((done, fail) =&gt; &#123;
+    const request = new XMLHttpRequest();
+    request.open("POST", "/files");
+    request.upload.onprogress = (&#123; loaded, total &#125;) =&gt; progress(loaded, total);
+    request.onload = () =&gt;
+      request.status &lt; 300 ? done(request.response) : fail(new Error("The library is full."));
+    request.onerror = () =&gt; fail(new TypeError("No connection"));
+    signal.addEventListener("abort", () =&gt; request.abort());
+    request.send(file);
+  &#125;),</code></pre>
+    <p>Throw an <code>Error</code> with a sentence that helps people. For any other error the list says that the connection broke. What the function returns is kept in <code>result</code>.</p>
+    <p>Check the type, the size and the content again on your server. A name and a type can lie.</p>
+    <h2>Full implementation</h2>
+    <p>The queue is in a service. Provide that service for the whole application, and the files travel on while people visit other pages.</p>
+    <guide-implementation example="uploads"/>
+    <h2>uploadQueue API</h2>
+    <p>Call it where <code>inject()</code> works. It ends with the class that created it.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>send</code></td><td><code>(file, &#123; signal, progress &#125;) =&gt; Promise</code>. Required.</td></tr>
+        <tr><td><code>parallel</code></td><td><code>number</code>, 2. Files at the same time.</td></tr>
+        <tr><td><code>accept</code></td><td><code>string</code>, such as <code>image/*</code> or <code>.csv</code>.</td></tr>
+        <tr><td><code>maxSize</code>, <code>maxFiles</code></td><td><code>number</code>. Bytes for one file, and files in the list.</td></tr>
+        <tr><td><code>check</code></td><td><code>(file) =&gt; string | null</code>. Your reason to refuse a file.</td></tr>
+        <tr><td><code>items()</code></td><td>Each file with <code>state</code>, <code>sent</code>, <code>speed</code>, <code>reason</code> and <code>result</code>. The state is waiting, sending, done, failed, cancelled or refused.</td></tr>
+        <tr><td><code>open()</code></td><td>How many wait or travel.</td></tr>
+        <tr><td><code>add(files)</code>, <code>cancel(id)</code>, <code>retry(id)</code>, <code>retryAll()</code>, <code>remove(id)</code>, <code>cancelAll()</code>, <code>clear()</code></td><td>What the list does, for your own code.</td></tr>
+      </tbody>
+    </table>
+    <p><code>fileSize(bytes, locale)</code> writes a size as the list does, such as 4.2 MB.</p>
+    <h2>JsyUploads API</h2>
+    <p>Selector <code>jsy-uploads</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code></td><td><code>string</code>. Required.</td></tr>
+        <tr><td><code>[queue]</code></td><td>Required. From <code>uploadQueue()</code>.</td></tr>
+        <tr><td><code>hint</code></td><td><code>string</code>. Say the limits before someone chooses.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code>, false. No new files. Those on their way go on.</td></tr>
+        <tr><td><code>[labels]</code>, <code>[fileLabels]</code></td><td>Other words of the list and of the file field.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A screen reader hears when a file arrived or failed and when the last one is through. It does not hear every percent.</li>
+      <li>After Try again and Cancel, focus stays on the same file. After Remove it goes to the next one and after the last one to the file field. After Try failed files again it goes to the list.</li>
+      <li>The browser asks before someone closes the page while files are on their way.</li>
+    </ul>
+  </article>
+</guide-imports>

@@ -1,0 +1,13 @@
+<jsy-result-window label="Files" summary="2 files" [total]="2" [(sort)]="sort">
+  <table class="jsy-table">
+    <caption>Project files</caption>
+    <thead>
+      <tr><th scope="col">File</th><th jsySort="size" class="jsy-table__number">Size (KB)</th></tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.name) {
+        <tr><th scope="row">{{ row.name }}</th><td class="jsy-table__number">{{ row.size }}</td></tr>
+      }
+    </tbody>
+  </table>
+</jsy-result-window>

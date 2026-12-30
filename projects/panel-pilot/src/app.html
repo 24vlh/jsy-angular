@@ -1,0 +1,291 @@
+<div class="jsy-shell jsy-shell--page">
+  <header class="jsy-shell__header">
+    <h1 class="jsy-shell__title">
+      <svg aria-hidden="true" [jsyIcon]="icons.server"></svg>
+      Control panel
+    </h1>
+    <div class="jsy-cluster">
+      @if (!problem() && !pending() && page() !== "account") {
+        <button jsyButton type="button" variant="quiet" (click)="refresh('normal',false)">
+          <svg aria-hidden="true" [jsyIcon]="icons.refresh"></svg>
+          <span class="jsy-shell__label">{{recovering() ? "Check recovery" : "Refresh report"}}</span>
+        </button>
+      }
+      <button #controls jsyButton type="button" variant="quiet" aria-haspopup="dialog"
+        (click)="selectedScenario.set('normal'); settings.set(true)">
+        <svg aria-hidden="true" [jsyIcon]="icons.adjustments"></svg>
+        <span class="jsy-shell__label">Simulation controls</span>
+      </button>
+    </div>
+  </header>
+  <nav class="jsy-navigation jsy-navigation--bottom" aria-label="Pages">
+    @for (entry of pages; track entry.id) {
+      <a class="jsy-navigation__item" href="{{addressOf(entry.id)}}" [attr.aria-current]="page() === entry.id ? 'page' : null">
+        <svg aria-hidden="true" [jsyIcon]="entry.icon"></svg>{{entry.title}}</a>
+    }
+  </nav>
+
+  <main class="jsy-shell__content jsy-stack">
+    @let r = report();
+    @let failure = problem();
+    @let waiting = step();
+    @let disconnected = pending()?.command === "restart" && pending()?.sequence === r?.sequence;
+    @let ready = !failure && !expired() && r?.access === "ready" && pending()?.command !== "restart";
+    @if (page() === "account") {
+      <panel-account [now]="now()" (signOut)="leave()"/>
+    } @else {
+    <div class="jsy-cluster">
+      @if (page() === "overview") {
+        <h2 class="jsy-shell__title" #summary tabindex="-1">Harbour gateway</h2>
+      } @else {
+        <strong #summary tabindex="-1">Harbour gateway</strong>
+      }
+      <span class="jsy-badge jsy-status" [class.jsy-badge--positive]="ready" [class.jsy-status--positive]="ready"
+        [class.jsy-badge--warning]="!ready" [class.jsy-status--warning]="!ready" role="status">
+        {{ failure ? "Unverified" : disconnected ? "Disconnected" : expired() ? "Report expired" : ready ? "Connected" : "Verifying restart" }}
+      </span>
+      <span class="jsy-toolbar__end">GW-07 @if (r && !failure && !disconnected) { · Report {{r.sequence}} · {{time(r.observedAt)}} }</span>
+    </div>
+    @if (sessionList.value()?.pending) {
+      <div class="jsy-notice jsy-notice--warning" role="status">
+        <div class="jsy-notice__content jsy-cluster">
+          <strong>A session change needs verification.</strong>
+          <a jsyButton href="{{addressOf('account')}}">Check sessions</a>
+        </div>
+      </div>
+    }
+    @if (failure) {
+      <div class="jsy-notice jsy-notice--warning" role="alert">
+        <div class="jsy-notice__content jsy-stack">
+          <strong>{{ pending() ? "Verification interrupted" : "Workspace unavailable" }}</strong>
+          <p class="jsy-notice__message">{{problems[failure]}}</p>
+          @if (pending()) { <p>The request is still open. Reconnect to check its outcome.</p> }
+          @if (failure !== "storage") {
+            <div class="jsy-cluster"><button #next jsyButton type="button" variant="primary" (click)="refresh()">Reconnect</button></div>
+          }
+        </div>
+      </div>
+    } @else if (waiting && page() !== "overview") {
+      <ng-container [ngTemplateOutlet]="progress"/>
+      <p>This page opens again when the change is verified.</p>
+    } @else if (r && page() === "remote") {
+      @if (routes(); as state) {
+        <panel-trust [gateway]="r" [now]="now()" [state]="state" (stateChange)="routes.set($event)"/>
+      }
+    } @else if (r && page() === "profile") {
+      @if (profile(); as active) {
+        <panel-profile [profile]="active" [gateway]="r" [now]="now()" [permitted]="profileAllowed()"
+          (apply)="applyProfile($event)" (check)="checkRole($event)"/>
+      }
+    } @else if (r) {
+      <ng-container [ngTemplateOutlet]="progress"/>
+      @if (profile()?.verifying) {
+        <div class="jsy-notice" role="status"><div class="jsy-notice__content jsy-cluster">
+          <strong>Check Directory and Relay before the next change.</strong>
+          <a jsyButton href="{{addressOf('profile')}}">Verify profile</a>
+        </div></div>
+      }
+      @if (!waiting && result() && !expired()) {
+        <div role="status" class="jsy-notice" [class.jsy-notice--success]="!failed()" [class.jsy-notice--error]="failed()"><strong>{{result()}}</strong></div>
+      }
+      @if (!disconnected) {
+        @if (r.release.recovery !== "clear" && !expired()) {
+          <div class="jsy-notice jsy-notice--warning" role="status">
+            <div class="jsy-notice__content">
+              @switch (r.release.recovery) {
+                @case ("interrupted") {
+                  <strong>Release interrupted</strong>
+                  <p class="jsy-notice__message">The gateway paused Relay changes. Check recovery for a fresh decision.</p>
+                }
+                @case ("repairing") {
+                  <strong>Repair in progress</strong>
+                  <p class="jsy-notice__message">The gateway is checking the release files. Check recovery again before making changes.</p>
+                }
+                @case ("advisory") {
+                  <strong>Release warning</strong>
+                  <p class="jsy-notice__message">The last download needed a retry. The gateway still permits changes.</p>
+                }
+              }
+            </div>
+          </div>
+        }
+        @if (rejected() && !expired()) {
+          <div class="jsy-notice jsy-notice--error" role="alert">
+            <div class="jsy-notice__content">
+              <strong>Proposal rejected</strong>
+              <p class="jsy-notice__message">{{proposalMessage()}} Refresh the report to request a new review.</p>
+            </div>
+          </div>
+        }
+        @if (expired()) {
+          <div role="status" class="jsy-notice jsy-notice--warning">These values are from the last report. {{waiting ? "Continue verification to refresh them." : "Refresh the report before reviewing a change."}}</div>
+        }
+        <div class="jsy-grid">
+          <section aria-label="Relay service" class="jsy-card jsy-card--panel">
+            <header class="jsy-card__header">
+              <h3 class="jsy-card__title">
+                <svg aria-hidden="true" [jsyIcon]="icons.activity"></svg>
+                Relay service
+              </h3>
+              @let installed = r.running === r.available;
+              @let permitted = r.release.allowed[change()];
+              @let confirmed = serviceStatus() === "Up to date";
+              <span class="jsy-badge jsy-status" [class.jsy-status--positive]="confirmed" [class.jsy-badge--positive]="confirmed"
+                [class.jsy-status--warning]="!confirmed" [class.jsy-badge--warning]="!confirmed">
+                {{serviceStatus()}}
+              </span>
+            </header>
+            <div class="jsy-card__body">
+              <dl class="jsy-facts jsy-facts--actions">
+                <div><dt>{{ready && !pending() ? "Running" : "Last observed"}}</dt><dd>{{r.running}}</dd></div>
+                <div><dt>Available</dt><dd>{{r.available}}</dd></div>
+                <div><dt>Source</dt><dd>Stable channel</dd></div>
+                <div><dt>Recovery</dt><dd>{{recoveryLabel()}}</dd></div>
+                @if (details()) {
+                  <div><dt>Target</dt><dd>{{r.device}} · {{r.service}}</dd></div>
+                  <div><dt>Deployment</dt><dd>{{r.release.deployment ? "Update #" + r.release.deployment : installed ? "Untracked build" : "Original build"}}</dd></div>
+                  @if (r.release.receipt; as receipt) {
+                    <div><dt>Package result</dt><dd>#{{receipt.id}} · {{receipt.command}} {{receipt.outcome}}</dd></div>
+                  }
+                  <div><dt>Report</dt><dd>{{r.sequence}} · {{time(r.observedAt)}}</dd></div>
+                }
+              </dl>
+              @if (!pending() && !installed && permitted) {
+                @if (r.blocker !== "none") {
+                  <div class="jsy-notice jsy-notice--warning"><div class="jsy-notice__content">
+                    <strong>{{blockers[r.blocker]}}</strong>
+                    <p class="jsy-notice__message">To simulate the fix, choose No conflict in Simulation controls and read a new report.</p>
+                  </div></div>
+                }
+              }
+              @if (details() && installed && !reversible() && !pending()) {
+                <p>Rollback needs an approved recovery copy and the same deployment verified by this tab.</p>
+              }
+              <div class="jsy-cluster">
+                @if (!pending()) {
+                  @if (!serviceProposal() && !installed) {
+                    <button jsyButton type="button" disabled>{{labels[change()].open}}</button>
+                  } @else if (serviceProposal()) {
+                    <jsy-review [openVariant]="installed ? 'default' : 'primary'" [snapshot]="serviceReview()" [labels]="labels[change()]"
+                      [confirmVariant]="installed ? 'negative' : 'primary'" (confirmRequested)="approve(change(),$event)"/>
+                  }
+                }
+                <button jsyButton type="button" variant="quiet" [attr.aria-expanded]="details()" (click)="details.set(!details())">
+                  {{details() ? "Hide details" : "Release details"}}
+                </button>
+              </div>
+            </div>
+          </section>
+          <section aria-label="Maintenance" class="jsy-card jsy-card--panel">
+            <header class="jsy-card__header">
+              <h3 class="jsy-card__title">
+                <svg aria-hidden="true" [jsyIcon]="icons.maintenance"></svg>
+                Maintenance
+              </h3>
+              <span class="jsy-badge jsy-status" [class.jsy-status--positive]="ready" [class.jsy-badge--positive]="ready"
+                [class.jsy-status--warning]="!ready" [class.jsy-badge--warning]="!ready">
+                {{ ready ? "Access verified" : expired() ? "Last report" : r.boot !== pending()?.boot ? "Access pending" : "Previous boot" }}
+              </span>
+            </header>
+            <div class="jsy-card__body">
+              <dl class="jsy-facts jsy-facts--actions">
+                <div><dt>Device</dt><dd>{{r.device}}</dd></div>
+                <div><dt>System</dt><dd>{{r.system}}</dd></div>
+                <div><dt>Boot</dt><dd>{{r.boot}}</dd></div>
+                <div><dt>Last check</dt><dd>{{time(r.observedAt)}}</dd></div>
+              </dl>
+              @if (!pending()) {
+                @if (restartProposal()) {
+                  <jsy-review openVariant="default" [snapshot]="restart()" [labels]="labels.restart"
+                    confirmVariant="negative" (confirmRequested)="approve('restart',$event)"/>
+                } @else {
+                  <div class="jsy-cluster"><button jsyButton type="button" disabled>Review restart</button>
+                    @if (!r.release.allowed.restart) { <small>Paused during repair</small> }
+                  </div>
+                }
+              }
+            </div>
+          </section>
+        </div>
+        <div class="jsy-grid">
+          @for (metric of readings(); track metric.sourceId) { <jsy-metric [snapshot]="metric"/> }
+        </div>
+      }
+    }
+    @if (log().total && (page() === "overview" || failure)) {
+      <section class="jsy-stack">
+        <h2 class="jsy-shell__title">Activity</h2>
+        <jsy-live-log [snapshot]="log()" [labels]="{ region: 'Gateway activity' }"/>
+      </section>
+    }
+    }
+    <small>Simulation. No device changes.</small>
+  </main>
+</div>
+
+<ng-template #progress>
+  @if (step(); as waiting) {
+    <div role="status" class="jsy-notice">
+      <div class="jsy-notice__content jsy-cluster">
+        <strong>{{waiting.message}}</strong>
+        <button #next jsyButton type="button" variant="primary" class="jsy-toolbar__end" (click)="refresh()">{{waiting.action}}</button>
+      </div>
+    </div>
+  }
+</ng-template>
+
+<dialog jsyDialog class="jsy-dialog--scroll" [opened]="settings()"
+  [initialFocus]="title" [returnTarget]="controls" (closeRequested)="settings.set(false)">
+  <header class="jsy-dialog__header">
+    <h2 #title jsyDialogTitle tabindex="-1">Simulation controls</h2>
+  </header>
+  @if (settings() && page() === "profile" && !problem()) {
+    <div class="jsy-dialog__body jsy-stack">
+      <p>Change one service report to test when client settings become unavailable.</p>
+      <jsy-field label="Service role">
+        <select #role jsyFieldControl class="jsy-select">@for (name of roles; track name) { <option>{{name}}</option> }</select>
+      </jsy-field>
+      <jsy-field label="Role report">
+        <select #condition jsyFieldControl class="jsy-select">
+          @for (option of conditions; track option[0]) { <option [value]="option[0]">{{option[1]}}</option> }
+        </select>
+      </jsy-field>
+    </div>
+    <footer class="jsy-dialog__footer">
+      <button jsyButton type="button" (click)="settings.set(false)">Cancel</button>
+      <button jsyButton type="button" variant="primary" [disabled]="!!expired()" (click)="checkRole(role.value,condition.value)">Read role report</button>
+    </footer>
+  } @else if (settings()) {
+  <div class="jsy-dialog__body jsy-stack">
+    <p>Read one report from the simulated gateway. Reloading checks any open request.</p>
+    <jsy-field label="Next report">
+      <select #scenario jsyFieldControl class="jsy-select" (change)="selectedScenario.set(scenario.value)">
+        @for (option of scenarios; track option[0]) {
+          @if (canSample(option[0])) { <option [value]="option[0]">{{option[1]}}</option> }
+        }
+      </select>
+    </jsy-field>
+    <jsy-field label="Update compatibility">
+      <select #conflict jsyFieldControl class="jsy-select" [value]="blocker()">
+        <option value="none">No conflict</option>
+        <option value="dependency">Missing dependency</option>
+        <option value="configuration">Configuration conflict</option>
+        <option value="rollback">No rollback copy</option>
+        <option value="release">Incompatible build</option>
+      </select>
+    </jsy-field>
+    <jsy-field label="Change proposal">
+      <select #preparation jsyFieldControl class="jsy-select" [disabled]="!!pending()">
+        @for (option of faults; track option[0]) { <option [value]="option[0]">{{option[1]}}</option> }
+      </select>
+    </jsy-field>
+    <p>Start over clears this tab’s request and activity. Use Read report to check an existing change.</p>
+  </div>
+  <footer class="jsy-dialog__footer">
+    <button jsyButton type="button" variant="quiet" (click)="settings.set(false)">Cancel</button>
+    <button jsyButton type="button" [disabled]="requiresChange(selectedScenario())" (click)="simulate(scenario.value,conflict.value,preparation.value,true)">Start over</button>
+    <button jsyButton type="button" variant="primary" [disabled]="problem()==='storage'"
+      (click)="simulate(scenario.value,conflict.value,preparation.value)">Read report</button>
+  </footer>
+  }
+</dialog>

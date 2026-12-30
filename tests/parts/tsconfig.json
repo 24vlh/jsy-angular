@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    "types": [],
+    "outDir": "../../out-tsc/parts",
+    "paths": {
+      "@24vlh/jsy-angular": ["../../dist/jsy-angular"],
+      "@24vlh/jsy-angular/*": ["../../dist/jsy-angular/*"],
+      "@24vlh/jsy-css/icons/core.js": ["../../.cache/core"]
+    }
+  },
+  "angularCompilerOptions": { "compilationMode": "full" },
+  "include": ["main.ts", "main.server.ts", "commands.ts"],
+  "exclude": []
+}

@@ -1,0 +1,12 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    <button type="button" jsyButton (click)="history.change()">Let somebody close the lock</button>
+    <label class="jsy-choice">
+      <input type="checkbox" class="jsy-checkbox" [checked]="history.offline()"
+        (change)="history.offline.set($any($event.target).checked)">
+      The connection is gone
+    </label>
+  </div>
+  <jsy-activity [entries]="history.entries()" [more]="history.more()" [state]="history.state()"
+    [labels]="{ earlier: 'Show earlier changes' }" (earlierRequested)="history.load()"/>
+</div>

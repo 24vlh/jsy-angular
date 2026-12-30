@@ -1,0 +1,54 @@
+<h1 class="jsy-manual__title">Load more</h1>
+<p>Add to a long list where people are, without another page.</p>
+<guide-imports example="load-more">
+  <div class="jsy-manual__examples">
+    <section guideExample example="load-more" entry="word-list.ts"
+      heading="Show more words"
+      instructions="Reach the button with Tab and press Enter. Focus moves to the first new word.">
+      <word-list/>
+    </section>
+    <section guideExample example="load-more" class="jsy-manual__example--wide"
+      heading="Go back in a log"
+      instructions="Show two earlier days. Then say that the server does not answer and try again.">
+      <harbour-log/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Say how many entries are here and how many there are. Add the next ones when <code>(requested)</code> comes.</p>
+    <guide-implementation example="load-more" entry="word-list.ts"/>
+    <p>Give the element around the entries as <code>[list]</code>. Then focus moves to the first new entry after a press, and the reader goes on there.</p>
+    <h2>Pages or more</h2>
+    <p>Use this for a stream that people read from top to bottom, such as news or a log. When people compare, sort or come back to an entry, a list with pages is better.</p>
+    <h2>Loading by itself</h2>
+    <p>With <code>automatic</code> the list also loads when its end comes near. After two times it waits for a press, so everybody can reach what stands below it. Focus does not move then.</p>
+    <h2>An address for the longer list</h2>
+    <p>With <code>href</code> the button is a link, such as <code>/log?days=4</code>. Search engines follow it, and it works before the scripts have loaded. Your page still receives <code>(requested)</code>.</p>
+    <h2>Full implementation</h2>
+    <guide-implementation example="load-more"/>
+    <h2>jsy-load-more API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[shown]</code></td><td><code>number</code>. Required. How many entries are here.</td></tr>
+        <tr><td><code>[total]</code></td><td><code>number | null</code>. How many there are.</td></tr>
+        <tr><td><code>[more]</code></td><td><code>boolean</code>, true. Whether the list goes on. Only for a list without a total.</td></tr>
+        <tr><td><code>[state]</code></td><td><code>ready</code>, <code>loading</code> or <code>failed</code>.</td></tr>
+        <tr><td><code>[list]</code></td><td><code>HTMLElement</code>. The element whose children are the entries.</td></tr>
+        <tr><td><code>automatic</code></td><td><code>boolean</code>. Also load near the end.</td></tr>
+        <tr><td><code>href</code></td><td><code>string</code>. The address of the longer list.</td></tr>
+        <tr><td><code>message</code></td><td><code>string</code>. Other words for a failure.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(requested)</code></td><td>Load the next entries.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>After a press, focus moves to the first link or heading in the first new entry. If someone has moved on in the meantime, focus stays with them.</li>
+      <li>The button keeps its focus while it loads and after a failure. Then it says Try again.</li>
+      <li>A screen reader hears how many entries have arrived.</li>
+      <li>When everything is here, the button goes away. Focus never goes with it.</li>
+    </ul>
+    <p>For very long lists, give each part the class <code>jsy-defer</code>. The browser then draws only what is near.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,13 @@
+<div class="jsy-playlist">
+  <div class="jsy-playlist__layout">
+    @if (evening.film(); as film) {
+      @if (film.outside; as outside) {
+        <figure #screen [jsyEmbed]="outside" [(allowed)]="evening.allowed"></figure>
+      } @else if (film.own; as own) {
+        <jsy-player #screen [source]="own"/>
+      }
+    }
+    <jsy-programme-queue [labels]="{ title: 'An evening of films' }" [entries]="evening.films"
+      [(activeId)]="evening.active" [player]="screen()"/>
+  </div>
+</div>

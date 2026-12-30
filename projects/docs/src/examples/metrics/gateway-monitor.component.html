@@ -1,0 +1,22 @@
+<div class="jsy-grid">
+  <jsy-metric [snapshot]="monitor.metric()" (refreshRequested)="monitor.refresh()"
+    (findingRequested)="details.set(!details())"/>
+  <div class="jsy-stack">
+    <jsy-field label="Gateway">
+      <select #source jsyFieldControl class="jsy-select" (change)="open(source.value)">
+        <option>Studio</option>
+        <option>Workshop</option>
+      </select>
+    </jsy-field>
+    <jsy-field label="The gateway">
+      <select #reply jsyFieldControl class="jsy-select" (change)="monitor.reply.set(reply.value)">
+        <option value="silent">does not answer</option>
+        <option value="old">sends an old reading</option>
+        <option value="new">sends a new reading</option>
+      </select>
+    </jsy-field>
+  </div>
+</div>
+@if (details()) {
+  <p role="status">The rate is the mean of one minute. A check that fails keeps the last reading.</p>
+}

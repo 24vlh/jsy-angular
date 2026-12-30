@@ -1,0 +1,47 @@
+<h1 class="jsy-manual__title">Change many things at once</h1>
+<p>Select, review, send and look at each result. Three controls make up the whole way.</p>
+<guide-imports example="batch">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="batch" entry="pause-alerts.ts"
+      heading="Review two changes and see both results"
+      instructions="Pause both and confirm. Open Email for what it was before.">
+      <pause-alerts/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="batch"
+      heading="Change several stations"
+      instructions="Select all shown and then search for Bay. The review still names four stations. Confirm it, check West Point and send the change again to the two that refused.">
+      <station-rollout/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>A review shows all changes and a list of results shows what became of them.</p>
+    <guide-implementation example="batch" entry="pause-alerts.ts"/>
+    <h2>Full implementation</h2>
+    <p>The service in <strong>Change several stations</strong> holds the selection, builds the review from it and keeps one state for each station.</p>
+    <guide-implementation example="batch"/>
+    <h2>The parts</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Step</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>Select</td><td><code>jsy-scoped-selection</code> with <code>[items]</code> and <code>[(selection)]</code>. A search never changes the selection. The list says how many ticked rows it does not show. See 
+          <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+          <a class="jsy-link" routerLink="/record-inspector">Selection and inspection</a>.</td></tr>
+        <tr><td>Review</td><td><code>jsy-review</code> in the place <code>jsySelectionActions</code>. Name every record that changes, also the hidden ones. See 
+          <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+          <a class="jsy-link" routerLink="/review">Review before a change</a>.</td></tr>
+        <tr><td>Results</td><td><code>jsy-outcomes</code>. One result for each record, with the next step where one is needed. See 
+          <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+          <a class="jsy-link" routerLink="/outcomes">Results of a batch</a>.</td></tr>
+      </tbody>
+    </table>
+    <h2>Connect your server</h2>
+    <ul>
+      <li>Send the reviewed IDs and the ID of the attempt. Let the server check the rights again and refuse the same attempt twice.</li>
+      <li>When an answer gets lost, the result is unknown. Read the state of the record. Do not send the change again.</li>
+      <li>Store open attempts on the server. Closing the page neither stops nor reverses a change.</li>
+    </ul>
+    <h2>Keyboard and screen readers</h2>
+    <p>The results replace the selection, so the pressed button goes away. Move the focus to the heading of the results, as the component in <strong>Change several stations</strong> does. The heading then says how many stations changed.</p>
+  </article>
+</guide-imports>

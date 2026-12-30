@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Harbour visits</title>
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="jsy" data-jsy-theme="teal">
+    <!-- What jsyPreferencesScript("starter-display") returns. A dark page never starts white. -->
+    <script>(()=>{try{const s=JSON.parse(localStorage.getItem("starter-display"))||{},o={"appearance":["light","dark","contrast","system"],"theme":["rust","blue","green","teal","indigo","violet","slate","custom"],"density":["regular","compact"],"scale":["100","125","150","200"],"motion":["system","reduce"]};for(const n in o)if(o[n].includes(s[n])&&s[n]!=="system"||n==="appearance"&&s[n]==="system")document.body.setAttribute("data-jsy-"+n,s[n])}catch{}})()</script>
+    <app-root></app-root>
+  </body>
+</html>

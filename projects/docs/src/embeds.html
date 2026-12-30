@@ -1,0 +1,57 @@
+<h1 class="jsy-manual__title">Films from other sites</h1>
+<p>Show a film from YouTube or another site. That site hears nothing before someone presses Play or allows it for the whole site.</p>
+<guide-imports example="embeds">
+  <div class="jsy-manual__examples" jsyPlaybackGroup>
+    <section guideExample example="embeds" entry="short-film.component.ts" heading="Show one film"
+      instructions="Press the picture. Only then the page asks YouTube for the player. Without a connection the frame offers another try and a link to the film.">
+      <short-film/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="embeds" heading="Mix your own films with outside ones"
+      instructions="Choose a chapter of the first film, then Big Buck Bunny. The picture waits for your press. Tick the box and the player loads by itself. The chapters then lead through both films.">
+      <film-evening/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Show one film</strong>. Give the figure the address of the film on YouTube, as people share it. Without a script the picture is a link to that address.</p>
+    <guide-implementation example="embeds" entry="short-film.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Mix your own films with outside ones</strong>. Both players follow <code>JsyPlayback</code>, so the queue treats them alike. Store the consent with the other answers of your visitors.</p>
+    <guide-implementation example="embeds"/>
+    <h2>JsyEmbed</h2>
+    <p>Import <code>JsyEmbed</code> from <code>&#64;24vlh/jsy-angular/media</code> and put <code>[jsyEmbed]</code> on a <code>figure</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Input</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyEmbed]</code></td><td>Required <code>JsyEmbedFilm</code> with <code>id</code>, <code>title</code> and <code>href</code>. Optional are <code>poster</code> and <code>duration</code> in seconds.</td></tr>
+        <tr><td><code>[(allowed)]</code></td><td>The stored consent. With <code>true</code> the player loads when the reader comes near it, and waits for Play. Without the input there is no box to tick, and every film needs its press.</td></tr>
+        <tr><td><code>[adapter]</code></td><td>A <code>JsyEmbedAdapter</code> for another site. The default is <code>youtubeFilms</code>.</td></tr>
+        <tr><td><code>titleOnPicture</code>, <code>lengthOnPicture</code></td><td>Put the title or the length on the picture. Usually both stand below it. After the press they stand below, so nothing covers the player. The title needs a <code>poster</code> in the shape of the film, 16 to 9.</td></tr>
+        <tr><td><code>headingLevel</code></td><td>The level of the title, from 1 to 5. The default is 3.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyEmbedLabels&gt;</code>. Check the sentence about the address of the visitor against your privacy notice.</td></tr>
+      </tbody>
+    </table>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Output</th><th>When it fires</th></tr></thead>
+      <tbody>
+        <tr><td><code>(allowedChange)</code></td><td>Someone ticks or clears the box. Store the answer, or ask your consent dialog, and bind the result back.</td></tr>
+        <tr><td><code>(playbackStateChanged)</code></td><td>The same states as <code>JsyPlayer</code>. A blocked or missing film is <code>failed</code>.</td></tr>
+        <tr><td><code>(timeObserved)</code></td><td><code>JsyPlaybackTime</code> while the film runs.</td></tr>
+      </tbody>
+    </table>
+    <h3>Keep the picture on your own site</h3>
+    <p>Save the picture of the film and serve it from your own address. A picture from the other site tells it who reads the page before anyone presses Play.</p>
+    <h3>When the film does not play</h3>
+    <ul>
+      <li>A player that stays silent for eight seconds counts as blocked. The frame offers another try and the link.</li>
+      <li>A film that its owner keeps from other sites shows the same state. The link leads to it.</li>
+      <li>A removed film says so. Put a link with <code>jsyEmbedInstead</code> inside the figure to offer something in its place.</li>
+    </ul>
+    <h3>Another site</h3>
+    <p>An adapter turns the address of a film into the address of its player, and the messages of that player into states and seconds. It needs <code>site</code> and <code>player(href, start)</code>. Add <code>greeting</code>, <code>read</code> and <code>command</code> when the player understands messages. Without <code>read</code> the player shows as soon as its page has loaded, and chapters cannot move it. The address has to start with <code>https</code> or lead to your own site.</p>
+    <h3>Security policy</h3>
+    <p>Allow the player in the content security policy of your site with <code>frame-src https://www.youtube-nocookie.com</code>. No script of the other site runs in your page.</p>
+    <h3>Keyboard and screen reader</h3>
+    <p>Enter and Space start the film. The focus moves into the player when it is ready, and to the next action when it is not. A film that loads by consent leaves the focus alone. With the control key or the middle button the picture opens the other site.</p>
+  </article>
+</guide-imports>

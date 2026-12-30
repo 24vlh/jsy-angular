@@ -1,0 +1,11 @@
+<form class="jsy-stack" novalidate (submit)="save($event, folder)">
+  <jsy-field label="Folder name" controlId="folder-name"
+    hint="Keep the name short." [error]="error()">
+    <input jsyFieldControl #folder class="jsy-text-input" required
+      (input)="error.set(null); created.set('')">
+  </jsy-field>
+  <div class="jsy-cluster">
+    <button jsyButton variant="primary" type="submit">Create folder</button>
+    <span role="status">{{ created() ? 'Created ' + created() : '' }}</span>
+  </div>
+</form>

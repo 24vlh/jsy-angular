@@ -1,0 +1,87 @@
+<h1 class="jsy-manual__title">Permission</h1>
+<p>Ask before something sends data about the reader to others. Until there is an answer, nothing of it runs.</p>
+<guide-imports example="consent">
+  <div class="jsy-manual__examples">
+    <section guideExample example="consent" entry="quay-film.ts"
+      heading="Let a film wait"
+      instructions="Allow films. The film appears in the same place and loads only now.">
+      <quay-film/>
+    </section>
+    <section guideExample example="consent" class="jsy-manual__example--wide"
+      heading="Ask for each purpose"
+      instructions="Answer the question at the lower edge. Then change your answer with Privacy choices.">
+      <harbour-journal/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Name the purposes once, in the configuration of your application. Leave out what the site needs to work, because it needs no permission.</p>
+    <pre class="jsy-code jsy-code__source"><code>provideJsyConsent(&#123;
+  purposes: [
+    &#123; id: "films", label: "Films", detail: "Harbour Films learns your address." &#125;,
+    &#123; id: "visits", label: "Counting visits", detail: "For 30 days, without your name." &#125;,
+  ],
+&#125;)</code></pre>
+    <p>Then put the content into an <code>ng-template</code>. Angular creates it only after the permission.</p>
+    <guide-implementation example="consent" entry="quay-film.ts"/>
+    <h2>Full implementation</h2>
+    <p>Put <code>&lt;section jsyConsentNotice&gt;&lt;/section&gt;</code> once at the end of the page and a button with <code>jsyConsentOpen</code> into the footer. <code>whenAllowed()</code> starts what has no place on the page, such as statistics. The function that it returns runs when someone refuses later.</p>
+    <guide-implementation example="consent"/>
+    <h2>What your application decides</h2>
+    <ul>
+      <li>Which purposes need a permission and what the text says. This depends on the law where you work.</li>
+      <li>Whether you must be able to prove an answer. <code>JsyConsent.answer()</code> has the choice, the version and the date. Send them to your server if you need them there.</li>
+      <li>What to delete after a refusal. The library removes the content from the page. It cannot delete what another script stored.</li>
+    </ul>
+    <h2>provideJsyConsent API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>purposes</code></td><td>A list of <code>id</code>, <code>label</code> and <code>detail</code>. A function may read signals, for example for another language.</td></tr>
+        <tr><td><code>version</code></td><td><code>number</code>, 1. Raise it when a purpose gets another meaning. Everybody is asked again. A new purpose alone needs no new version.</td></tr>
+        <tr><td><code>days</code></td><td><code>number</code>. Ask again after this time. By default an answer stays.</td></tr>
+        <tr><td><code>key</code></td><td><code>string</code>, jsy-consent. The name in <code>JSY_STORE</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyConsentNotice API</h2>
+    <p>Selector <code>section[jsyConsentNotice]</code>. Project a link to your privacy page.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>, 2.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Your title, your message and other words.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyConsentGate API</h2>
+    <p>Selector <code>jsy-consent-gate</code>. Project a link to the same thing somewhere else, for people who do not allow it.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>purpose</code></td><td><code>string</code>. Required. The ID of one purpose.</td></tr>
+        <tr><td><code>ng-template</code></td><td>Required. The content that waits.</td></tr>
+        <tr><td><code>[heading]</code>, <code>[message]</code></td><td>What waits and who learns what. By default the <code>detail</code> of the purpose.</td></tr>
+        <tr><td><code>[icon]</code></td><td>A shield by default.</td></tr>
+        <tr><td><code>[height]</code></td><td><code>string</code>, such as 20rem. The height of the content, so that the page does not jump.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>, 3.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other usual words.</td></tr>
+      </tbody>
+    </table>
+    <h2>In your own code</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>*jsyIfAllowed="'films'; else wait"</code></td><td>Shows something only with the permission.</td></tr>
+        <tr><td><code>button[jsyConsentOpen]</code></td><td>Opens the question again.</td></tr>
+        <tr><td><code>whenAllowed(purpose, start)</code></td><td>Starts something with the permission. Call it where <code>inject()</code> works.</td></tr>
+        <tr><td><code>JsyConsent</code></td><td><code>allows(id)</code>, <code>answer()</code>, <code>settled()</code>, <code>choose(ids)</code>, <code>allow(id)</code>, <code>allowAll()</code>, <code>refuseAll()</code> and <code>reopen()</code>. <code>allow(id)</code> leaves the others as they are, also the date of their answer.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The question blocks nothing. People can read and use the page before they answer.</li>
+      <li>Both answers have the same size and weight, and no switch is on beforehand.</li>
+      <li>After the answer, focus goes to the button that opens the question again. Escape closes a question that was opened again and changes nothing.</li>
+      <li>A server does not know the answer. It sends the page without the question and without the content, so nothing appears and disappears again.</li>
+    </ul>
+  </article>
+</guide-imports>

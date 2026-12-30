@@ -1,0 +1,73 @@
+<h1 class="jsy-manual__title">Getting started</h1>
+<p>Install two packages, load one stylesheet and write your first control.</p>
+<div class="jsy-manual__examples">
+  <section guideExample example="buttons" entry="print-copies.component.ts"
+    heading="Your first control"
+    instructions="Press Add copy four times. The button stops at five. Reset goes back to one copy.">
+    <print-copies/>
+  </section>
+</div>
+<article class="jsy-manual__body">
+  <h2>What you need</h2>
+  <p>An application with Angular 22.3.3 or a later version 22. <code>ng new</code> makes one. The controls are standalone and need no module.</p>
+  <h2>Install</h2>
+  <p>Download JSY CSS, JSY Angular and the list of their checksums from the releases on GitHub. Put the three files into the folder of your application. The first command says whether the packages are complete and unchanged.</p>
+  <pre class="jsy-code jsy-code__source"><code>sha256sum --check SHA256SUMS.txt
+pnpm add --ignore-scripts --strict-peer-dependencies ./jsy-css-1.0.0-rc.2.build.214.tgz ./jsy-angular-1.0.0-rc.1.build.141.tgz</code></pre>
+  <p>Each build of JSY Angular works with one build of JSY CSS, so update both together. <code>--strict-peer-dependencies</code> stops an installation with another one and names the version that fits. For every later installation write <code>strictPeerDependencies: true</code> into <code>pnpm-workspace.yaml</code>.</p>
+  <h2>Load the styles</h2>
+  <p>Add this to the global stylesheet of your application. The second line brings the typeface IBM Plex Sans and is not required.</p>
+  <pre class="jsy-code jsy-code__source"><code>&#64;import "&#64;24vlh/jsy-css";
+&#64;import "&#64;24vlh/jsy-css/fonts.css";</code></pre>
+  <p>Put the class <code>jsy</code> on the <code>body</code> in <code>index.html</code>. The colour is your choice.</p>
+  <pre class="jsy-code jsy-code__source"><code>&lt;body class="jsy" data-jsy-theme="teal"&gt;
+  &lt;app-root&gt;&lt;/app-root&gt;
+&lt;/body&gt;</code></pre>
+  <h2>Write your first control</h2>
+  <p><code>JsyButton</code> is a directive on a native button. One signal holds the number, and both buttons follow it.</p>
+  <guide-implementation example="buttons" entry="print-copies.component.ts"/>
+  <p><strong>Check the result.</strong> Press Add copy four times. The button stops at 5 of 5. Reset goes back to 1 of 5.</p>
+  <h2>Import only what you use</h2>
+  <p>Nothing loads that you do not import.</p>
+  <table class="jsy-manual__table">
+    <thead><tr><th>Import from</th><th>What it has</th></tr></thead>
+    <tbody>
+      <tr><td><code>&#64;24vlh/jsy-angular</code></td><td>Buttons, icons, hints, dialogs, questions before an action, menus, tabs, messages, loading and error states, people, times, display settings</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/forms</code></td><td>Labels and errors, lists with search, numbers, dates, files and uploads, forms in steps, saving with conflicts</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/data</code></td><td>Tables of thousands of rows, pages, sorting, selection and joint actions, a list beside its details, order by dragging</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/find</code></td><td>Search with suggestions, filters, a command search for the keyboard</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/operations</code></td><td>Live logs with search and saving, a history of changes, measurements, trends, running work, reviews before a change, results of each item, inspections</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/developer</code></td><td>Code with colours and copying, code in several files, a frame for reference pages</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/content</code></td><td>Reading progress, saved items, sharing, questions and answer cards</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/media</code></td><td>Pictures, image viewer, carousels, video and sound with captions, playlists</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/people</code></td><td>Comments, notifications, short forms, live events, previews</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/sign-in</code></td><td>Passwords, codes from a message or an app, passkeys, recovery codes, a proof before something important</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/frame</code></td><td>The menu of an application, the way back, light and dark, one choice in every width, how much room there is</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/consent</code></td><td>Asking before something is stored or loaded from elsewhere</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/calendar</code></td><td>A day, a period, a month in the page</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/charts</code></td><td>Lines, columns, stacks, bars and shares, each with its table</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/editor</code></td><td>A text with tools and a preview, stored as Markdown, and the page that shows it</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/described</code></td><td>A form whose fields are described as data</td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/site</code></td><td>Titles and previews for search engines, focus on a new page, the header of a site. Needs <code>&#64;angular/router</code></td></tr>
+      <tr><td><code>&#64;24vlh/jsy-angular/testing</code></td><td>Handles for your own tests. Needs <code>&#64;angular/cdk</code></td></tr>
+    </tbody>
+  </table>
+  <h2>Go on from here</h2>
+  <ul>
+    <li>
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/choose">Which part do I need?</a> finds the control for a task.</li>
+    <li>
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/your-part">What your application does itself</a> lists what no control decides for you.</li>
+    <li>
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/navigation">Moving between pages</a>, 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/preferences">Display settings that stay</a> and 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/words">Words and languages</a> are set up once for the whole application.</li>
+  </ul>
+  <h2>Use this guide</h2>
+  <p>Press <strong>Code</strong> beside an example to see its files and to copy them. <strong>Quick implementation</strong> is the shortest example that works. The end of each page lists the styles, for an application that does not load all of them.</p>
+</article>

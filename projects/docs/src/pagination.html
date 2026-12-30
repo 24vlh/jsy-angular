@@ -1,0 +1,59 @@
+<h1 class="jsy-manual__title">Pages of a list</h1>
+<p>Split a long list into pages. With addresses, people can share them and search engines can find them.</p>
+<guide-imports example="pagination">
+  <div class="jsy-manual__examples">
+    <section guideExample example="pagination" entry="archive-pages.ts"
+      heading="Change the page in place"
+      instructions="Go to the last page and back.">
+      <archive-pages/>
+    </section>
+    <section guideExample example="pagination" entry="rows-per-page.ts"
+      heading="Choose how many rows"
+      instructions="Go to the last page and choose 10. The list starts again at page 1.">
+      <rows-per-page/>
+    </section>
+    <section guideExample example="pagination" entry="report-list.component.ts" class="jsy-manual__example--wide"
+      heading="Pages with an address"
+      instructions="Go to page 3 and look at the address. Then go back with the browser, or open page 4 in a new tab.">
+      <report-list/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the number of entries and bind the page. A page has 25 entries unless you set <code>pageSize</code>.</p>
+    <guide-implementation example="pagination" entry="archive-pages.ts"/>
+    <p>A table has these pages built in. See 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/records">Sortable results</a>.</p>
+    <h2>Buttons or links</h2>
+    <p>Without <code>href</code>, the pages are buttons. That fits a tool where nobody needs to come back to page 7.</p>
+    <p>With <code>href</code>, every page is a real link. People can open it in a new tab, save it and send it to someone. A search engine finds the entries on page 7 only this way. Use it for everything public.</p>
+    <h2>The address decides</h2>
+    <p>In <strong>Pages with an address</strong>, the component reads the page from the address and never keeps it anywhere else. So the browser goes back correctly and a shared link opens the same page. Check the number, because anybody can write <code>page=900</code>.</p>
+    <p>With <code>provideJsyNavigation()</code> the application opens the link without a reload. Without it the browser loads the page. <code>#reports</code> at the end of the address brings the reader to the start of the list. 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/navigation">Moving between pages</a> shows the setup.</p>
+    <p>Let every page describe itself with its own address in <code>pageHead</code>, such as <code>/reports?page=2</code>. If all of them name the first page, a search engine ignores the others.</p>
+    <h2>JsyPagination API</h2>
+    <p>Selector <code>jsy-pagination</code>, from <code>&#64;24vlh/jsy-angular/data</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[total]</code></td><td><code>number</code>. Required. All entries.</td></tr>
+        <tr><td><code>[(page)]</code></td><td><code>number</code>, 1.</td></tr>
+        <tr><td><code>[(pageSize)]</code></td><td><code>number</code>, 25.</td></tr>
+        <tr><td><code>[pageSizes]</code></td><td><code>readonly number[]</code>. Sizes to choose from. A new size goes back to page 1.</td></tr>
+        <tr><td><code>[href]</code></td><td><code>(page: number) =&gt; string</code>. The address of a page.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+      </tbody>
+    </table>
+    <p>With <code>href</code>, <code>pageChange</code> reports a page only when the application opens the link itself. A new size changes no address. Listen to <code>pageSizeChange</code> and go to the new address yourself.</p>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The pages are a navigation named Pages. Each number is read as “Page 3”, and the open page is marked as the current one.</li>
+      <li>You see the first page, the last page and the pages around the open one. A gap has no function and is not read.</li>
+      <li>A button at the end of the list, such as Previous on page 1, stays reachable and does nothing. A link at the end is not there.</li>
+      <li>With only one page there is no navigation.</li>
+    </ul>
+  </article>
+</guide-imports>

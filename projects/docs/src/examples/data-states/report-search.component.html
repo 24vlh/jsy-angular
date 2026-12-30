@@ -1,0 +1,30 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster jsy-cluster--bottom">
+    <jsy-field label="Find a report">
+      <input #term jsyFieldControl class="jsy-text-input" type="search" autocomplete="off"
+        [value]="query()" (input)="query.set(term.value)">
+    </jsy-field>
+    <jsy-field label="The server">
+      <select #answer jsyFieldControl class="jsy-select" (change)="server.set(answer.value)">
+        <option value="answers">answers</option>
+        <option value="fails">fails</option>
+        <option value="refuses">refuses</option>
+      </select>
+    </jsy-field>
+    <button jsyButton type="button" (click)="request.reload()">Refresh</button>
+  </div>
+  <jsy-state height="12rem" [count]="4" [state]="found.state()" [messages]="messages()"
+    (actionRequested)="request.reload()">
+    <ng-template>
+      @if (found.value(); as answer) {
+        <h3>{{ heading(answer) }}</h3>
+        <ul>
+          @for (report of answer.reports; track report) { <li>{{ report }}</li> }
+        </ul>
+      }
+    </ng-template>
+    @if (found.state() === "no-match") {
+      <button jsyStateActions jsyButton type="button" (click)="query.set(''); term.focus()">Show every report</button>
+    }
+  </jsy-state>
+</div>

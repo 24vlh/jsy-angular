@@ -1,0 +1,12 @@
+<div class="jsy-grid">
+  @for (card of cards; track card.title) {
+    <article jsyPreview class="jsy-card">
+      <div class="jsy-card__media" [jsyPreviewFrame]="card.picture" [label]="card.title"
+        [film]="card.film ?? null" [second]="card.second ?? null" [note]="card.note ?? null"></div>
+      <div class="jsy-card__body">
+        <h3 class="jsy-card__title"><a class="jsy-preview__open" href="{{ card.href }}">{{ card.title }}</a></h3>
+        <p class="jsy-card__meta">{{ card.detail }}</p>
+      </div>
+    </article>
+  }
+</div>

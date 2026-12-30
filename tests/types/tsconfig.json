@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "paths": {
+      "@24vlh/jsy-angular": ["../../dist/jsy-angular/types/24vlh-jsy-angular.d.ts"],
+      "@24vlh/jsy-angular/*": ["../../dist/jsy-angular/types/24vlh-jsy-angular-*.d.ts"]
+    }
+  },
+  "angularCompilerOptions": { "compilationMode": "full" },
+  "include": ["*.ts"],
+  "exclude": []
+}

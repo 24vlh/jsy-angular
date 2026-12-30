@@ -1,0 +1,118 @@
+<h1 class="jsy-manual__title">Saving a form</h1>
+<p>Always know whether changes are saved, and never lose them on the way.</p>
+<guide-imports example="form-session">
+  <div class="jsy-manual__examples">
+    <section guideExample example="form-session" entry="station-name.ts"
+      heading="Save one value"
+      instructions="Change the name and save it. Then empty the field and save to see a refusal.">
+      <station-name/>
+    </section>
+    <section guideExample example="form-session" entry="field-note.ts"
+      heading="Save while someone writes"
+      instructions="Write a line and wait. Let the server refuse, write more and load this page again. The note is still here.">
+      <field-note/>
+    </section>
+    <section guideExample example="form-session" class="jsy-manual__example--wide"
+      heading="Two people change one record"
+      instructions="Change the title, let someone else change the record and press Save. Then change something and choose Outer pier.">
+      <station-report/>
+    </section>
+    <section guideExample example="form-session" entry="radio-settings.ts"
+      heading="Keep what somebody typed when the page reads again"
+      instructions="Change the name and choose Mast. Then read the station again. Your two values stay, and the channel follows.">
+      <radio-settings/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p><code>draft</code> is the signal with the values of the form. <code>save</code> sends them. The session compares the draft with the last saved values, and <code>jsy-save-status</code> says how things stand.</p>
+    <guide-implementation example="form-session" entry="station-name.ts"/>
+    <p>With Signal Forms, give the same signal to <code>form()</code>. The full example does that.</p>
+    <h2>What the status says</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>State</th><th>When</th><th>What helps</th></tr></thead>
+      <tbody>
+        <tr><td><code>unchanged</code></td><td>Nothing is different from the saved record</td><td>Nothing to do</td></tr>
+        <tr><td><code>changed</code></td><td>Not saved yet</td><td>Save, or Discard after a draft came back</td></tr>
+        <tr><td><code>saving</code></td><td>The values are on their way</td><td>Wait. Someone can go on writing</td></tr>
+        <tr><td><code>saved</code></td><td>The server has them, with the time</td><td>Nothing to do</td></tr>
+        <tr><td><code>failed</code></td><td><code>save</code> threw an error. Its text appears</td><td>Try again</td></tr>
+        <tr><td><code>offline</code></td><td>No connection</td><td>It sends by itself when the connection is back</td></tr>
+        <tr><td><code>conflict</code></td><td>Someone else changed the record</td><td>Keep my version, or Use the other version</td></tr>
+      </tbody>
+    </table>
+    <h2>Save</h2>
+    <p>Return nothing from <code>save</code> and the values count as saved. Return the record when your server changes it, for example with a new number. The form takes that record. If someone wrote on in the meantime, their words stay and the state is <code>changed</code>.</p>
+    <p>Throw <code>new Error("…")</code> to refuse. People read its text, so write it for them. What the browser or a library throws, such as “Failed to fetch”, is not shown.</p>
+    <p><code>autosave</code> saves after a pause in writing. After a failure or a conflict it waits until a save works again.</p>
+    <h2>Keep a draft</h2>
+    <p>With <code>keepAs</code>, unsaved values stay on this device and come back on the next visit. They come back only when the saved record is still the same. If your record arrives later, call <code>load(record)</code> and the draft follows. A session keeps one draft, and another record replaces it.</p>
+    <p>Everybody who uses this device can read a draft. Leave <code>keepAs</code> out for private values.</p>
+    <h2>A page that reads itself again</h2>
+    <p>A page about a device asks for its state every few seconds. Each answer would replace what somebody is typing. Give the answer to <code>keptFields()</code> instead of copying it. It returns a signal that people can change. A field that somebody changed stays, and every other one follows the server.</p>
+    <guide-implementation example="form-session" entry="radio-settings.ts"/>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>kept(given, options)</code></td><td>One value. <code>given</code> reads your signals.</td></tr>
+        <tr><td><code>keptFields(given, options)</code></td><td>A record, kept field by field.</td></tr>
+        <tr><td><code>keptChoice(offered, usual)</code></td><td>One key out of a list. It stays while the list has it, and also while <code>offered</code> returns <code>null</code> because nobody knows the list. When it is gone, <code>usual</code> receives the list and names another one.</td></tr>
+        <tr><td><code>subject</code></td><td>In the options of the first two, from <code>JsyKeptOptions</code>. Whose value it is, such as the ID of a record. Another subject starts with what is given for it.</td></tr>
+      </tbody>
+    </table>
+    <p>Before something that nobody can take back, such as formatting a drive, let <code>usual</code> return <code>null</code>. Then a drive that disappears leaves the choice empty, and no other one takes its place.</p>
+    <p>With <code>formSession</code> the session decides what is saved. Call <code>load(record)</code> for a new answer while <code>changed()</code> is false, and let <code>JsyConflict</code> speak for the rest.</p>
+    <h2>Two people, one record</h2>
+    <p>Give each record a revision that grows with every change. <code>save</code> receives the record from which the changes started as <code>base</code>. If the server has a newer revision, throw <code>new JsyConflict(theirs)</code>. Nothing is overwritten before the person has seen the other version.</p>
+    <p><code>keepMine()</code> sends the draft again, now with the other version as <code>base</code>. If a third person was faster, there is another conflict. <code>useTheirs()</code> drops the draft.</p>
+    <guide-implementation example="form-session"/>
+    <h2>Leave the page</h2>
+    <p>The browser asks before it closes a tab with unsaved changes. For a move inside your application, add the question to the route:</p>
+    <pre class="jsy-code jsy-code__source"><code>&#123; path: "report", component: ReportPage, canDeactivate: [(page: ReportPage) =&gt; page.session.canLeave()] &#125;</code></pre>
+    <p>Ask the same before you load another record into the form, as the example does with Outer pier.</p>
+    <h2>formSession API</h2>
+    <p><code>formSession(options)</code> belongs into a field of your class, where <code>inject()</code> works.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>draft</code></td><td><code>WritableSignal</code>. Required. The values.</td></tr>
+        <tr><td><code>save(value, &#123; base, overwrite &#125;)</code></td><td>Required. Returns a promise. <code>overwrite</code> is true after <code>keepMine()</code>, for a server without revisions.</td></tr>
+        <tr><td><code>autosave</code></td><td><code>number</code>. Milliseconds without a change.</td></tr>
+        <tr><td><code>keepAs</code></td><td><code>string</code>. The name of the draft in the store.</td></tr>
+        <tr><td><code>equal</code></td><td><code>(a, b) =&gt; boolean</code>. By default the values are compared as JSON.</td></tr>
+      </tbody>
+    </table>
+    <p>The session has these members.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>state()</code>, <code>changed()</code></td><td>The state from the table above, and whether anything is unsaved.</td></tr>
+        <tr><td><code>save()</code></td><td><code>Promise&lt;boolean&gt;</code>. True when everything is saved. A second call waits for the first.</td></tr>
+        <tr><td><code>load(record)</code></td><td>Starts from another record.</td></tr>
+        <tr><td><code>discard()</code></td><td>Goes back to the saved record.</td></tr>
+        <tr><td><code>keepMine()</code>, <code>useTheirs()</code>, <code>theirs()</code></td><td>The two answers to a conflict and the other version.</td></tr>
+        <tr><td><code>base()</code>, <code>savedAt()</code>, <code>failure()</code></td><td>The saved record, the time of the last save and the reason of the last failure.</td></tr>
+        <tr><td><code>restored()</code></td><td>True after a draft came back.</td></tr>
+        <tr><td><code>canLeave()</code></td><td>For the route. Asks only when something would be lost.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsySaveStatus and JsyFormProblems API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[session]</code></td><td>On <code>jsy-save-status</code>. Required.</td></tr>
+        <tr><td><code>[problems]</code></td><td>On <code>jsy-form-problems</code>. Required. Take them from <code>errorSummary()</code> of Signal Forms, or write <code>&#123; message, controlId &#125;</code> yourself. Each problem begins with the label of its field.</td></tr>
+        <tr><td><code>focus()</code></td><td>On <code>jsy-form-problems</code>. Moves to the list of problems after someone sent the form.</td></tr>
+        <tr><td><code>[labels]</code></td><td>On both. Other words.</td></tr>
+        <tr><td><code>[fieldLabels]</code></td><td>On <code>jsy-form-problems</code>. Other words for the rules, such as “Fill in this field.”</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A screen reader says each new state in a few words.</li>
+      <li>After Try again or an answer to a conflict, focus stays beside the text, although the button is gone.</li>
+      <li>Call <code>focus()</code> when the form cannot be sent. A screen reader reads how many entries need a change. Each problem is a button that leads to its field.</li>
+      <li>Let Save answer to Enter, with <code>type="submit"</code> in a <code>form</code>.</li>
+    </ul>
+  </article>
+</guide-imports>

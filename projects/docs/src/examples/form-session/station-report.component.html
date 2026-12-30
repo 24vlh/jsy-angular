@@ -1,0 +1,24 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster">
+    @for (id of store.ids; track id) {
+      <button jsyButton type="button" [attr.aria-pressed]="draft().id === id" (click)="open(id)">
+        {{ store.names[id] }}
+      </button>
+    }
+    <button jsyButton type="button" (click)="store.changeElsewhere(draft().id)">Let someone else change it</button>
+  </div>
+  <form class="jsy-stack" novalidate (submit)="submit($event)">
+    <jsy-form-problems [problems]="sent() ? report().errorSummary() : []"/>
+    <jsy-field label="Title">
+      <input jsyFieldControl class="jsy-text-input" [formField]="report.title">
+    </jsy-field>
+    <jsy-quantity label="Height in metres" step="0.1" [formField]="report.height"/>
+    <div class="jsy-cluster">
+      <button jsyButton type="submit" [variant]="session.theirs() ? 'default' : 'primary'" [busy]="session.state() === 'saving'">Save</button>
+      <jsy-save-status [session]="session"/>
+    </div>
+  </form>
+  @if (session.theirs(); as other) {
+    <p>The other version says “{{ other.title }}” and {{ other.height }} m. If you keep your version, it replaces this one.</p>
+  }
+</div>

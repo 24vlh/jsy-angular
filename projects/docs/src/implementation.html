@@ -1,0 +1,32 @@
+@if (loading()) { <span role="status">Loading code…</span> }
+@if (failed()) {
+  <div role="alert">Could not load the source.
+    <button type="button" jsyButton (click)="load()">Try again</button>
+  </div>
+}
+@if (component(); as owner) {
+  @if (inDialog()) {
+    <p>Save {{ files().length === 1 ? "this file" : "these files together" }} in your application. Import <code>{{ owner.name }}</code> from <code>{{ owner.file }}</code>, add it to the <code>imports</code> of the parent and put <code>{{ owner.tag }}</code> in its template.</p>
+  } @else if (entry()) {
+    <ol>
+      <li>Load <code>&#64;import "&#64;24vlh/jsy-css/{{ example() === "developer" ? "developer" : "all" }}.css";</code> once in the global stylesheet.</li>
+      <li>Save the {{ files().length === 1 ? "file" : "two files" }} below beside the parent component. Keep the {{ files().length === 1 ? "name" : "names" }}.</li>
+      <li>In the parent, write <code>{{ owner.parentImport }}</code> and add <code>{{ owner.name }}</code> to its <code>imports</code>.</li>
+      <li>Put <code>&lt;div class="jsy"&gt;{{ owner.tag }}&lt;/div&gt;</code> in its template. The <code>div</code> is not needed when the body has the class <code>jsy</code>.</li>
+    </ol>
+  }
+  @if (films().length) {
+    <p>Download the film and poster for each recording into <code>public/films/</code> in your application. Keep the filenames.@if (entry() !== "chapter-notes.ts") { The example includes the transcript and caption timing. }</p>
+    <ul>
+      @for (film of films(); track film) {
+        <li class="jsy-cluster">
+          <a class="jsy-link" href="films/{{ film }}.webm" download>{{ film }}.webm</a>
+          <a class="jsy-link" href="films/{{ film }}.png" download>{{ film }}.png</a>
+        </li>
+      }
+    </ul>
+  }
+}
+@if (files().length) {
+  <jsy-code-files [label]="entry() ? 'Quick implementation files' : 'Implementation files'" [files]="sources()"/>
+}

@@ -1,0 +1,3 @@
+<jsy-outcomes label="Copies to the archive" [snapshot]="archive.results()" [retryReview]="review"
+  (inspectRequested)="archive.check($event)" (retryRequested)="archive.retry($event)"
+  (acknowledgeRequested)="archive.accept($event)"/>

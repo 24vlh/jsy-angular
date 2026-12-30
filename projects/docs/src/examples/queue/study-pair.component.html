@@ -1,0 +1,12 @@
+<div class="jsy-playlist">
+  <div class="jsy-playlist__layout">
+    <jsy-player #player [source]="film()"/>
+    <div class="jsy-stack">
+      <jsy-programme-queue [entries]="films" [(activeId)]="active" [player]="player" [autoAdvance]="next()"/>
+      <label class="jsy-choice">
+        <input class="jsy-checkbox" type="checkbox" [checked]="next()" (change)="next.set(!next())">
+        Play the next film by itself
+      </label>
+    </div>
+  </div>
+</div>

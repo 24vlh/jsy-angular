@@ -1,0 +1,45 @@
+<h1 class="jsy-manual__title">Card carousel</h1>
+<p>Move through a row of cards by swipe, keyboard or button. Every link stays a link.</p>
+<guide-imports example="carousel">
+  <div class="jsy-manual__examples">
+    <section guideExample example="carousel" entry="sky-stories.component.ts" heading="Browse a reading list"
+      instructions="Focus the list and press End, then Home. Tab to a story to open its article.">
+      <sky-stories/>
+    </section>
+    <section guideExample example="carousel" entry="studio-prints.ts" heading="Feature a download"
+      instructions="The collection opens with Lagoon in view. Download a wallpaper from its card.">
+      <studio-prints/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="carousel" heading="Explore a film programme"
+      instructions="Choose a title to read its note. Move to the end and choose More films. At the start, Earlier adds the opening film.">
+      <film-programme/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Browse a reading list</strong>. Give the section a heading and one template for each card. Use the same ID for <code>track</code> and <code>jsyCarouselItem</code>.</p>
+    <guide-implementation example="carousel" entry="sky-stories.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Explore a film programme</strong>. The component reads the film from the address. The service adds films at both ends. Replace its timer with your request.</p>
+    <guide-implementation example="carousel"/>
+    <h2>JsyCarousel</h2>
+    <p>Import <code>JsyCarousel</code> and <code>JsyCarouselItem</code> from <code>&#64;24vlh/jsy-angular/media</code>. Put <code>jsyCarousel</code> on a <code>section</code> and <code>jsyCarouselHeading</code> on its heading.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyCarouselItem]</code></td><td>Required string on each <code>ng-template</code>. A second card with the same ID is left out.</td></tr>
+        <tr><td><code>[activeId]</code></td><td>Brings this card into view when it changes. A card with the focus goes first.</td></tr>
+        <tr><td><code>[before]</code>, <code>[after]</code></td><td>The words of a button that asks for more cards at that end, or <code>null</code>.</td></tr>
+        <tr><td><code>[loading]</code></td><td>More cards are on their way. The present ones stay usable.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyCarouselLabels&gt;</code>. Set <code>list</code> to name the row.</td></tr>
+        <tr><td><code>trackId</code></td><td>Optional ID of the list.</td></tr>
+        <tr><td><code>(moreRequested)</code></td><td><code>"before"</code> or <code>"after"</code>. Only a button asks for cards. A swipe never does.</td></tr>
+        <tr><td><code>(rangeChanged)</code></td><td><code>JsyCarouselRange</code> with <code>first</code>, <code>last</code> and <code>total</code> of the cards in view.</td></tr>
+      </tbody>
+    </table>
+    <h3>Keyboard and touch</h3>
+    <p>The list is one Tab stop. Left and Right move by one card and follow the direction of the page. Home and End reach both ends. Tab reaches each link. When every card fits, the buttons disappear.</p>
+    <h3>Number of cards</h3>
+    <p>JSY CSS fits one to four cards. Set <code>--jsy-carousel-limit: 2</code> on the section in your stylesheet for wide cards. Use a grid when people have to compare all of them.</p>
+  </article>
+</guide-imports>

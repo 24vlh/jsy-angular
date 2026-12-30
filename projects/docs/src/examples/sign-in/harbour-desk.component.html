@@ -1,0 +1,46 @@
+<div class="jsy-stack">
+  <label class="jsy-field jsy-measure">
+    <span class="jsy-field__label">What happens with the passkey</span>
+    <select #device class="jsy-select" (change)="server.device.set(device.value)">
+      <option value="accepts">The device accepts it</option>
+      <option value="cancels">Someone closes the question</option>
+      <option value="unknown">The server no longer knows it</option>
+    </select>
+  </label>
+  <section aria-label="Harbour desk" [jsySignIn]="step()">
+    @switch (step()) {
+      @case ("entry") {
+        <form class="jsy-sign-in__step" (submit)="enter($event, password)">
+          <h3>Sign in to the harbour desk</h3>
+          <jsy-passkey [run]="usePasskey" (finished)="step.set('done')">
+            <div class="jsy-separator jsy-separator--words">or</div>
+          </jsy-passkey>
+          <jsy-field label="Name">
+            <input jsyFieldControl class="jsy-text-input" name="name" autocomplete="username webauthn" value="ines">
+          </jsy-field>
+          <jsy-password #password label="Password" name="word" [error]="wrong()"/>
+          <button jsyButton type="submit" variant="primary" [busy]="busy()">Sign in</button>
+        </form>
+      }
+      @case ("code") {
+        <form class="jsy-sign-in__step" (submit)="confirm($event)">
+          <h3>One more step</h3>
+          <p>We sent six digits to the phone that ends in 27. Try 246 810.</p>
+          <jsy-one-time-code label="Code" [error]="wrong()" [(value)]="code"/>
+          <button jsyButton type="submit" variant="primary" [busy]="busy()">Continue</button>
+          <div class="jsy-cluster jsy-cluster--between">
+            <button jsyButton type="button" variant="quiet" (click)="back()">Back</button>
+            <button jsyButton jsyResend type="button" variant="quiet"></button>
+          </div>
+        </form>
+      }
+      @default {
+        <div class="jsy-sign-in__step">
+          <h3>Good morning</h3>
+          <p>You are signed in on this device until you sign out.</p>
+          <button jsyButton type="button" (click)="back()">Sign out</button>
+        </div>
+      }
+    }
+  </section>
+</div>

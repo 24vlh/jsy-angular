@@ -1,0 +1,79 @@
+<h1 class="jsy-manual__title">Review before a change</h1>
+<p>Show what changes and what follows from it before it happens. The person approves exactly what was on show.</p>
+<guide-imports example="review">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="review" entry="digest-review.ts"
+      heading="Change one setting"
+      instructions="Open the review and cancel it. Then open it again and confirm.">
+      <digest-review/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="review"
+      heading="A server that refuses or stays silent"
+      instructions="Change the schedule and type Harbour. In the dialog, let someone else change it and see what happens. Then try a server that refuses, and one whose answer gets lost.">
+      <report-schedule/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Give the target and the changes. Raise <code>reviewId</code> whenever the facts change, and apply the change when <code>confirmRequested</code> arrives.</p>
+    <guide-implementation example="review" entry="digest-review.ts"/>
+    <p>For a plain question with yes and no, use 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/dialogs">a dialog</a>.</p>
+    <h2>Full implementation</h2>
+    <p>The service in <strong>A server that refuses or stays silent</strong> sends the change and sets <code>attempt</code> until it knows the result.</p>
+    <guide-implementation example="review"/>
+    <h2>When the facts change</h2>
+    <p>The dialog compares the open review with every new <code>snapshot</code>. When something differs, it says so and no longer confirms. Your server has to check again. Use the ID to refuse an approval of older facts.</p>
+    <p>Give <code>expiresAt</code> when an approval only makes sense for a while. Give <code>phrase</code> when a mistake is expensive. The person then types it first.</p>
+    <h2>While the change runs</h2>
+    <p>Set <code>attempt</code> as soon as you send the change. It blocks a second one.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Kind</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td><code>"pending"</code></td><td>The change is on its way.</td></tr>
+        <tr><td><code>"unknown"</code></td><td>The answer got lost. The button now offers to check the result. Never send the change again without looking.</td></tr>
+        <tr><td><code>"checking"</code></td><td>You are asking what happened.</td></tr>
+        <tr><td><code>null</code></td><td>Done or refused. The review can be opened again, also with the same facts.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyReview API</h2>
+    <p>Selector <code>jsy-review</code>, from <code>&#64;24vlh/jsy-angular/operations</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[snapshot]</code></td><td><code>JsyReviewSnapshot</code>. Required.</td></tr>
+        <tr><td><code>[attempt]</code></td><td><code>JsyReviewAttempt | null</code>. The running change.</td></tr>
+        <tr><td><code>[openVariant]</code></td><td><code>JsyButtonVariant</code>, primary. The button that opens the review. Use quiet in a list, where every row has one.</td></tr>
+        <tr><td><code>[about]</code></td><td><code>string</code>. Which row the button belongs to, such as Studio laptop. A screen reader then says “Review: Studio laptop”.</td></tr>
+        <tr><td><code>[confirmVariant]</code></td><td><code>"primary" | "negative"</code>, primary. Use negative when something is lost.</td></tr>
+        <tr><td><code>[headingLevel]</code></td><td><code>number</code>, 3. The level of the title.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words, such as <code>open</code>, <code>title</code> and <code>confirm</code>.</td></tr>
+        <tr><td><code>(confirmRequested)</code></td><td><code>number</code>. The approved <code>reviewId</code>.</td></tr>
+        <tr><td><code>(cancelRequested)</code></td><td>The dialog closed without an approval.</td></tr>
+        <tr><td><code>(inspectRequested)</code></td><td><code>string</code>. The <code>attemptId</code> whose result nobody knows.</td></tr>
+        <tr><td><code>jsyReviewOptions</code></td><td>A place for your own fields at the end of the dialog.</td></tr>
+      </tbody>
+    </table>
+    <h3>JsyReviewSnapshot</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>reviewId</code></td><td><code>number</code>. Required.</td></tr>
+        <tr><td><code>target</code></td><td>Required. What changes. <code>scope</code> names the part of it.</td></tr>
+        <tr><td><code>changes</code></td><td>Required. <code>label</code>, <code>current</code> and <code>proposed</code> for each change.</td></tr>
+        <tr><td><code>consequences</code></td><td>What follows from the change, one sentence each.</td></tr>
+        <tr><td><code>actor</code>, <code>revision</code></td><td>Who makes the change, and the version of the facts.</td></tr>
+        <tr><td><code>blockers</code></td><td>Reasons why it cannot happen now. One is enough.</td></tr>
+        <tr><td><code>allowed</code></td><td>False when this person may not do it.</td></tr>
+        <tr><td><code>phrase</code>, <code>expiresAt</code></td><td>Words to type first, and the last moment in milliseconds.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>The dialog opens on its title. Escape closes it, and the button that opened it has the focus again.</li>
+      <li>A change of the facts is announced as an alert. The focus moves to it when the field that had it goes away.</li>
+      <li>The message of the attempt is a status, so a screen reader reads it without moving.</li>
+    </ul>
+  </article>
+</guide-imports>

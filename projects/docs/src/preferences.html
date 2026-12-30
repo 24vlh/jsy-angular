@@ -1,0 +1,70 @@
+<h1 class="jsy-manual__title">Display settings that stay</h1>
+<p>Keep the colours, the density and the text size that a person has chosen.</p>
+<guide-imports example="preferences">
+  <div class="jsy-manual__examples">
+    <section guideExample example="preferences" entry="dark-reading.ts"
+      heading="Remember one choice"
+      instructions="Choose Dark. The whole guide follows and stays dark when you load it again.">
+      <dark-reading/>
+    </section>
+    <section guideExample example="preferences" entry="reader-settings.component.ts" class="jsy-manual__example--wide"
+      heading="A form for the settings"
+      instructions="Open this page in a second tab and choose a colour here. The other tab follows.">
+      <reader-settings/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Inject <code>JsyPreferences</code>. <code>change()</code> takes what the person chose and keeps it on this device. <code>settings()</code> is that choice on top of your defaults. <code>reset()</code> forgets the choice.</p>
+    <guide-implementation example="preferences" entry="dark-reading.ts"/>
+    <p>To apply settings to one part of a page only, put <code>jsySurface</code> on it. 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/display">Display settings</a> explains surfaces.</p>
+    <h2>For the whole application</h2>
+    <p><code>provideJsyPreferences()</code> writes the settings on the <code>body</code> and follows every change, also one from another tab. <code>defaults</code> is what people get before they choose.</p>
+    <guide-implementation example="preferences" [show]="['app.config.ts', 'body-start.html']"/>
+    <h2>No white flash on a dark page</h2>
+    <p>The page appears before your application has started, so it would show the wrong colours for a moment. The script in <code>body-start.html</code> prevents that. Put it into <code>index.html</code>, directly after the opening <code>body</code>. Write your defaults on the <code>body</code> as well.</p>
+    <p>The script is the text that <code>jsyPreferencesScript()</code> returns. It reads the usual place and the usual name only. If you set another <code>key</code>, print your own script in the folder of your application:</p>
+    <pre class="jsy-code jsy-code__source"><code>node --input-type=module -e '
+await import("&#64;angular/compiler");
+const &#123; jsyPreferencesScript &#125; = await import("&#64;24vlh/jsy-angular");
+console.log(jsyPreferencesScript("harbour-display"));'</code></pre>
+    <p>A server that sends a content security policy needs the hash of this script in it. A page that a server renders needs the script too, because the server does not know the choice.</p>
+    <h2>Another place to keep it</h2>
+    <p>By default a choice stays in the local storage of the browser. When the browser refuses, it lasts as long as the page. Provide <code>JSY_STORE</code> to keep it elsewhere, such as in the account of the person. <code>read()</code> answers at once, so load the account first. 
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/form-session">Saving a form</a> keeps its drafts in the same store.</p>
+    <pre class="jsy-code jsy-code__source"><code>&#123; provide: JSY_STORE, useClass: AccountStore &#125;</code></pre>
+    <h2>JsyPreferences API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>settings()</code></td><td><code>JsyDisplaySettings</code>. All five settings as they apply now.</td></tr>
+        <tr><td><code>choice()</code></td><td><code>JsyDisplayChoice</code>. Only what the person chose.</td></tr>
+        <tr><td><code>change(settings)</code></td><td>Adds to the choice and stores it.</td></tr>
+        <tr><td><code>reset()</code></td><td>Forgets the choice.</td></tr>
+      </tbody>
+    </table>
+    <h2>provideJsyPreferences API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>key</code></td><td><code>string</code>, jsy-display. The name in the store. Two applications at one address need two names.</td></tr>
+        <tr><td><code>defaults</code></td><td><code>JsyDisplayChoice</code>. For people who have not chosen.</td></tr>
+      </tbody>
+    </table>
+    <h2>JSY_STORE API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>read(key)</code></td><td>Returns <code>string | null</code>.</td></tr>
+        <tr><td><code>write(key, value)</code></td><td>Null removes the entry.</td></tr>
+        <tr><td><code>watch(key, changed)</code></td><td>Not required. Reports changes from elsewhere and returns a function that stops it.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <p>The form uses native lists, so it needs nothing special. <code>appearance</code> offers high contrast and <code>scale</code> goes to 200 percent. <code>motion</code> with the value reduce stops movement for people whose device does not ask for it.</p>
+    <p><code>jsyDisplayControls</code> proposes all settings at once. After that, a change of your defaults does not reach this person until they press Reset. Call <code>change()</code> with a single setting to avoid it.</p>
+  </article>
+</guide-imports>

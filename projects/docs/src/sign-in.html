@@ -1,0 +1,201 @@
+<h1 class="jsy-manual__title">Signing in</h1>
+<p>A new password, a code from a message or an app, a passkey, the recovery codes and a proof before something important, with everything that can go wrong on the way.</p>
+<guide-imports example="sign-in">
+  <div class="jsy-manual__examples">
+    <section guideExample example="sign-in" entry="first-password.ts"
+      heading="Choose a password"
+      instructions="Type and watch the rules. Or take the suggestion and copy it.">
+      <first-password/>
+    </section>
+    <section guideExample example="sign-in" entry="gate-code.ts"
+      heading="Enter a code"
+      instructions="Copy 24 68 from here and paste it. The last digit sends the code.">
+      <gate-code/>
+    </section>
+    <section guideExample example="sign-in" entry="desk-app.ts"
+      heading="Connect an app for codes"
+      instructions="Scan the picture with an app if you like. 246 810 fits, 000 000 comes too late and any other code is wrong.">
+      <desk-app/>
+    </section>
+    <section guideExample example="sign-in" entry="desk-backups.ts"
+      heading="Prove it before something important"
+      instructions="Delete a backup. The password is anchor. Then delete the other one: for a minute nobody asks again.">
+      <desk-backups/>
+    </section>
+    <section guideExample example="sign-in" entry="desk-codes.ts"
+      heading="Keep the recovery codes"
+      instructions="Make new codes and try to leave before you kept them.">
+      <desk-codes/>
+    </section>
+    <section guideExample example="sign-in" class="jsy-manual__example--wide"
+      heading="Sign in to a desk"
+      instructions="Choose what the device does and use the passkey. Or write any password and then the code 246 810.">
+      <harbour-desk/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>The check stays on your server</h2>
+    <p><strong>These controls prove nothing.</strong> They help people to type and they talk to the device. Whether somebody may enter is decided on your server, for each request.</p>
+    <ul>
+      <li>Your server makes the challenge of a passkey, accepts it once and checks the signature, the origin and the counter. Use a tested library there.</li>
+      <li>Your server repeats every rule for a new password and compares it with a list of known ones. The rule here knows only the most common words.</li>
+      <li>Your server limits how often someone can try a password or a code and how often it sends a new code.</li>
+      <li>The library never stores, logs or sends a password, a code or an answer of a passkey. Do the same. Keep them out of <code>JSY_STORE</code>, addresses and error reports, and never use <code>keepAs</code> for them.</li>
+    </ul>
+    <h2>Quick implementation</h2>
+    <p>Bind the value and send it to your server when someone submits the form. Use <code>jsy-new-password</code> where someone chooses a password and <code>jsy-password</code> where they have one already.</p>
+    <guide-implementation example="sign-in" entry="first-password.ts"/>
+    <p><code>suggest</code> offers a strong password. It comes from the random source of the browser and appears only after someone asks for it. It stands readable in the field, so that they can write it down, and it is hidden again when the form is sent.</p>
+    <h2>Work with a password manager</h2>
+    <ul>
+      <li>Put both fields into a <code>form</code> with a button of the type <code>submit</code>. A password manager offers to save when the form is sent.</li>
+      <li>Keep the name or address of the account in the same form, with <code>autocomplete="username"</code>. Where it is known already, leave its field in the form and make it read-only.</li>
+      <li><code>jsy-password</code> says <code>current-password</code> and <code>jsy-new-password</code> says <code>new-password</code>. For the secret of something else, such as the key of a storage service, set <code>autocomplete="off"</code>.</li>
+      <li>A copied password stays in the clipboard, and some computers keep a history of it. Say so where that matters.</li>
+    </ul>
+    <h2>Enter a code</h2>
+    <p>The code field takes a code with spaces and the one that a phone offers. Inside a form the last digit submits it. Without a form, use <code>completed</code>.</p>
+    <guide-implementation example="sign-in" entry="gate-code.ts"/>
+    <h2>A passkey in your application</h2>
+    <p><code>jsy-passkey</code> shows the button, the wait and the result. Your function does the rest: ask the server for options, let the device sign and let the server check the answer.</p>
+    <pre class="jsy-code jsy-code__source"><code>readonly usePasskey = async (stop: AbortSignal) =&gt; &#123;
+  const options = await this.server.options(stop);
+  const answer = await signInWithPasskey(options, &#123; signal: stop &#125;);
+  return (await this.server.check(answer)) ? "done" : "unknown";
+&#125;;</code></pre>
+    <p>The options are plain JSON, as server libraries send them. <code>createPasskey()</code> works the same way for a new passkey in an account. To offer passkeys in the name field itself, call <code>signInWithPasskey(options, &#123; signal, autofill: true &#125;)</code> when the page opens. Do this only if <code>passkeySupport()</code> says <code>autofill</code>.</p>
+    <h2>Connect an app for codes</h2>
+    <p>Your server makes a key and gives it out in three forms: as a picture, as a link and as text. <code>jsy-code-app</code> shows the form that suits the device first. A computer shows the picture. A phone opens the app from the page, because it cannot scan its own screen. The other way stays at hand below.</p>
+    <guide-implementation example="sign-in" entry="desk-app.ts"/>
+    <ul>
+      <li>Connect the app only after your server has accepted its first code. Until then the person could lock themself out.</li>
+      <li>A code that comes from a clock can miss by a few seconds. Let your server also take the one before and the one after.</li>
+      <li>Say <code>expired</code> when your server no longer waits for this key. Picture, link and key then go away, because an entry made from them would never work.</li>
+      <li>The picture holds the secret. Send it with <code>Cache-Control: no-store</code> or as a <code>data:</code> address, and never let another service draw it.</li>
+      <li>Give out recovery codes right afterwards, for the day when the phone is gone.</li>
+    </ul>
+    <h2>A proof before something important</h2>
+    <p>Somebody is signed in, and still your server wants to know that it is really them before it deletes a backup. <code>JsyProof</code> asks only when the server refuses the work for that reason. It names the action, takes a password, a code or a passkey, and then does the work once more.</p>
+    <guide-implementation example="sign-in" entry="desk-backups.ts"/>
+    <ul>
+      <li>Your server alone decides what needs a proof, which ways count and for how long. The page learns it from the refusal, through <code>wanted()</code>.</li>
+      <li>The work can run twice, first refused and then for real. So let the server refuse before it changes anything.</li>
+      <li>Two pieces of work at the same time bring one question. The second tries again first, because the proof may count for it too.</li>
+      <li>A second refusal after the proof goes to your code like every other failure. Nobody is asked in a circle.</li>
+      <li>Leaving is possible at any time, also while the server checks. The work was then not done, and <code>run()</code> gives <code>null</code>.</li>
+      <li>Ask for the action itself first with a
+        <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+        <a class="jsy-link" routerLink="/confirm">confirmation</a>, when it needs one. A proof says who it is, not that they mean it.</li>
+    </ul>
+    <h2>Recovery codes</h2>
+    <p>A person sees recovery codes once and needs them when everything else is gone. <code>jsy-recovery-codes</code> shows them with three ways to keep them, and it asks before somebody leaves without them.</p>
+    <guide-implementation example="sign-in" entry="desk-codes.ts"/>
+    <p>Paper and file hold the codes and the name of your application, nothing else. Whoever finds the sheet does not learn whose it is. The codes stand in no address, store or message of the library.</p>
+    <p>Call <code>canLeave()</code> where the dialog closes, or in <code>canDeactivate</code> of a route. While the codes are not kept, the browser also asks before the page is closed.</p>
+    <h2>Full implementation</h2>
+    <p>The service stands for your server and for the device. The component clears the code when someone goes back.</p>
+    <guide-implementation example="sign-in"/>
+    <h2>JsyPassword API</h2>
+    <p>Selector <code>jsy-password</code>. It has the inputs of every form control, such as <code>name</code>, <code>required</code> and <code>error</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code></td><td><code>string</code>. Required.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>string</code>.</td></tr>
+        <tr><td><code>autocomplete</code></td><td><code>string</code>, <code>current-password</code>. Tells a password manager what belongs here.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyNewPassword API</h2>
+    <p>Selector <code>jsy-new-password</code>. It has the inputs of every form control, such as <code>name</code>, <code>required</code> and <code>error</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code></td><td><code>string</code>. Required.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>string</code>.</td></tr>
+        <tr><td><code>[minLength]</code></td><td><code>number</code>, 12. A form with its own <code>minLength</code> rule sets it.</td></tr>
+        <tr><td><code>[avoid]</code></td><td>A list of words that must not be in it, such as the name of the person. Bind an empty list while the name is not known yet. The line for it is then there from the start and nothing below moves.</td></tr>
+        <tr><td><code>[rules]</code></td><td>Your own list of <code>label</code> and <code>met(password)</code>. It replaces the usual rules.</td></tr>
+        <tr><td><code>[suggest]</code></td><td><code>boolean</code>, false, or a function that returns your own suggestion. Shows a button that puts a strong password into the field and one that copies it. Give a function when your rules need a form that the usual suggestion does not have.</td></tr>
+        <tr><td><code>accepted()</code></td><td>True when every rule is met.</td></tr>
+        <tr><td><code>suggestPassword(minLength)</code></td><td>The usual suggestion for a field of your own: groups of five signs, at least four of them, without signs that people confuse.</td></tr>
+        <tr><td><code>commonPassword(password)</code>, <code>containsWord(password, words)</code></td><td>Two of the usual rules as functions, for your own list.</td></tr>
+        <tr><td><code>openRules(password, rules)</code></td><td>The rules that are not met yet, for a check outside the field.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyOneTimeCode and JsyResend API</h2>
+    <p>Selectors <code>jsy-one-time-code</code> and <code>button[jsyButton][jsyResend]</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[(value)]</code></td><td><code>string</code>. Only digits.</td></tr>
+        <tr><td><code>[length]</code></td><td><code>number</code>, 6.</td></tr>
+        <tr><td><code>(completed)</code></td><td><code>string</code>. Every digit is there.</td></tr>
+        <tr><td><code>jsyResend</code></td><td><code>number</code>, 30. Seconds until the next code.</td></tr>
+        <tr><td><code>(resendRequested)</code></td><td>Someone wants a new code.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyCodeApp API</h2>
+    <p>Selector <code>jsy-code-app</code>. What you project replaces the first sentence.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>key</code></td><td><code>string</code>. Required. People see it in groups of four and copy it without spaces.</td></tr>
+        <tr><td><code>picture</code></td><td><code>string</code>. The address of the QR code, with its white edge. When it does not load, the way with the key opens.</td></tr>
+        <tr><td><code>link</code></td><td><code>string</code>. The same as an <code>otpauth:</code> link. Any other link is left out.</td></tr>
+        <tr><td><code>[(code)]</code></td><td><code>string</code>. A new key empties it.</td></tr>
+        <tr><td><code>[length]</code></td><td><code>number</code>, 6.</td></tr>
+        <tr><td><code>problem</code></td><td><code>"wrong" | "expired"</code> or <code>null</code>.</td></tr>
+        <tr><td><code>[busy]</code></td><td>The server checks the code or makes a new key.</td></tr>
+        <tr><td><code>(completed)</code></td><td><code>string</code>. Every digit is there. A form around the control is sent as well.</td></tr>
+        <tr><td><code>(newKeyRequested)</code></td><td>The key has expired and the person wants another one.</td></tr>
+        <tr><td><code>[labels]</code></td><td>As everywhere.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyProof API</h2>
+    <p>A service from <code>provideJsyProof(source)</code>. Put it into the providers of the application, or of the route or component that needs it. The function may use <code>inject()</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>run(work, question)</code></td><td>Does the work and gives its result. When the server wants a proof, it asks and does the work once more. <code>null</code> means that somebody left.</td></tr>
+        <tr><td><code>ask(ways, question)</code></td><td>Asks before the work, when the server has said in advance what it will want. Gives <code>true</code> or <code>false</code>.</td></tr>
+        <tr><td><code>question</code></td><td><code>message</code> names what goes on afterwards. <code>title</code> and <code>labels</code> are optional.</td></tr>
+        <tr><td><code>source.wanted(error)</code></td><td>The ways from the refusal: <code>password</code>, <code>code</code> with its number of digits, <code>passkey</code>. <code>null</code> for every other error. A password and a code are both needed when both are named. A passkey stands for both.</td></tr>
+        <tr><td><code>source.check(answer, signal)</code></td><td>Sends the answer to your server. An <code>Error</code> with your words says why it does not fit.</td></tr>
+        <tr><td><code>source.passkey(signal)</code></td><td>Optional. The same function as <code>run</code> of <code>jsy-passkey</code>. Without it a passkey is never offered.</td></tr>
+        <tr><td><code>source.account()</code></td><td>Optional. The name that belongs to the password, so that a password manager offers the right one.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyRecoveryCodes API</h2>
+    <p>Selector <code>jsy-recovery-codes</code>. What you project replaces the sentence above the codes.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[codes]</code></td><td><code>readonly string[]</code>. Required.</td></tr>
+        <tr><td><code>application</code></td><td><code>string</code>. Required. The name above the codes on paper and in the file.</td></tr>
+        <tr><td><code>[(kept)]</code></td><td><code>boolean</code>. The person says that the codes are in a safe place. New codes set it back to false.</td></tr>
+        <tr><td><code>canLeave()</code></td><td>True when the codes are kept. Otherwise it asks and gives you the answer.</td></tr>
+        <tr><td><code>[labels]</code></td><td>As everywhere.</td></tr>
+        <tr><td><code>saveFile(&#123; name, content, type &#125;)</code></td><td>From <code>&#64;24vlh/jsy-angular</code>. Hands a file of your own to the browser. Say where to look afterwards, because no page learns whether it was saved.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyPasskeyButton API</h2>
+    <p>Selector <code>jsy-passkey</code>. What you project appears below the button, only where passkeys work.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[run]</code></td><td><code>(signal) =&gt; Promise&lt;"done" | "unknown"&gt;</code>. Required.</td></tr>
+        <tr><td><code>variant</code></td><td><code>"default" | "primary"</code>. Use <code>primary</code> where the passkey is the main way in.</td></tr>
+        <tr><td><code>(finished)</code></td><td>The server accepted it.</td></tr>
+        <tr><td><code>[disabled]</code>, <code>[labels]</code></td><td>As everywhere.</td></tr>
+        <tr><td><code>JsyPasskeyError</code></td><td>Its <code>reason</code> is cancelled, unsupported, exists or failed.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A rule complains only after someone has left the field. A screen reader says the open rules after a pause and not after each letter.</li>
+      <li>After a wrong code its digits are marked, so typing replaces them.</li>
+      <li>A message of the passkey button gets the focus. Its next Tab stop is the button.</li>
+      <li><code>jsySignIn</code> moves focus to the heading of the next step. Give each step a heading and the class <code>jsy-sign-in__step</code>.</li>
+    </ul>
+  </article>
+</guide-imports>

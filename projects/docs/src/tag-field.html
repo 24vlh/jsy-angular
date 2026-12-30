@@ -1,0 +1,64 @@
+<h1 class="jsy-manual__title">Tag field</h1>
+<p>Collect several values in one field: tags of a film, addresses of guests, numbers of parts. People type them, paste a list or take a suggestion.</p>
+<guide-imports example="tag-field">
+  <div class="jsy-manual__examples">
+    <section guideExample example="tag-field" entry="film-tags.ts"
+      heading="Tag a film"
+      instructions="Type st and choose storm. Then type Tide and press Enter. The field shows where that tag already is.">
+      <film-tags/>
+    </section>
+    <section guideExample example="tag-field" entry="guest-list.ts"
+      heading="Paste a list of addresses"
+      instructions="Paste a few addresses, one of them without the part after the @. The right ones become entries and the wrong one waits for you.">
+      <guest-list/>
+    </section>
+    <section guideExample example="tag-field" class="jsy-manual__example--wide"
+      heading="Describe a film"
+      instructions="Type tide and press Enter before the suggestions come. The late answer changes nothing.">
+      <film-keywords/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Tag a film</strong>. Give the control a <code>label</code>. The value is a list of texts in the order in which they came. <code>options</code> are the known ones, and people can still add their own.</p>
+    <guide-implementation example="tag-field" entry="film-tags.ts"/>
+    <p><strong>Check the result.</strong> Type <code>storm, pilots, fog, lock</code> and press Enter. Three find room. The last one stays in the field, with the reason below it.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Describe a film.</strong> The keywords come from a library that needs a moment. A form with two rules holds both lists.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>film-keywords</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>FilmKeywords</code> from <code>./film-keywords/film-keywords.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;film-keywords /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="tag-field"/>
+    <h2>JsyTagField API</h2>
+    <p>Selector <code>jsy-tag-field</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. The visible name of the field.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>readonly string[]</code> · Default <code>[]</code>. The values in their order.</td></tr>
+        <tr><td><code>[options]</code></td><td><code>readonly string[]</code> · Default <code>[]</code>. Known values. The field suggests those that are not chosen yet.</td></tr>
+        <tr><td><code>[source]</code></td><td><code>JsyTagSource | null</code> · Default <code>null</code>. A function <code>(query, signal)</code> that returns known values or a promise of them.</td></tr>
+        <tr><td><code>[check]</code></td><td><code>JsyTagCheck | null</code> · Default <code>null</code>. A function that gets one value and says why it does not fit, or returns <code>null</code>.</td></tr>
+        <tr><td><code>[maxLength]</code></td><td><code>number</code> · The most values that fit. The field shows how many are there. The rule of the same name in Signal Forms sets it too.</td></tr>
+        <tr><td><code>[placeholder]</code></td><td><code>string | null</code> · Default <code>null</code>. Shows while the field is empty.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsyTagFieldLabels&gt;</code> · Default English words.</td></tr>
+        <tr><td><code>accepted()</code></td><td><code>boolean</code> · Signal. False while a value waits in the field for a correction or a rule is broken. Ask it before you send.</td></tr>
+        <tr><td><code>reset()</code></td><td><code>void</code> · Method. Drop what stands in the field and hide the messages. The value stays.</td></tr>
+        <tr><td><code>focus()</code></td><td><code>void</code> · Method. Move the focus to the field.</td></tr>
+      </tbody>
+    </table>
+    <p>The inputs that every form control shares, such as <code>hint</code>, <code>required</code> and <code>disabled</code>, are on the page <a class="jsy-link" href="/fields">Labelled fields</a>. The control also takes <code>[formField]</code>, <code>[formControl]</code> and <code>[(ngModel)]</code>. For a form that the browser sends, set <code>name</code>. It sends one entry for each value.</p>
+    <h2>What becomes a value</h2>
+    <p>Enter, a comma, a semicolon, a tab and the end of a line each finish a value. So does leaving the field. Spaces around a value go away, and several spaces inside it become one.</p>
+    <p>Capitals make no new value, so <code>Tide</code> and <code>tide</code> are the same and the spelling in <code>options</code> wins. Accents do make a new one, because in some languages they change the word.</p>
+    <p>Whatever does not fit stays in the field with its reason: a value that is already there, one that <code>check</code> refuses and one for which there is no room. After a pasted list only these are left.</p>
+    <h3>When a choice from a fixed list is meant</h3>
+    <p>Here people can always add their own values. If they may only choose from yours, use <code>JsyMultiSelect</code> on the page <a class="jsy-link" href="/searchable-selection">Searchable selection</a>. Its value holds IDs.</p>
+    <h3>Keyboard and screen readers</h3>
+    <p>Down opens the suggestions, the arrows move the highlight and Enter takes it. Without a highlight Enter takes what you typed. Escape closes the list.</p>
+    <p>In an empty field Backspace goes to the last value, and a second press removes it. The arrows walk through the values, Home and End go to both ends, and Delete removes too. A press on the cross of a value does the same for a pointer or a finger.</p>
+    <p>A screen reader hears how many suggestions there are, what was added or removed and every reason. The number of values is part of the label, and it is read out when there is hardly any room left.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,74 @@
+/* Shared shell rules come from the pinned HTML guide. Keep only app integration here. */
+guide-app,
+.guide {
+  display: block;
+  min-block-size: 100dvh;
+}
+.guide > .jsy-sr-only:focus {
+  position: fixed;
+  inset: 0.5rem auto auto 0.5rem;
+  z-index: calc(var(--jsy-layer-sticky) + 2);
+  background: var(--jsy-color-canvas);
+  color: var(--jsy-color-action);
+}
+/* The example scale must not change line boxes between navigation rows. */
+.sidebar {
+  font-size: 1rem;
+}
+/* Keep the additional CSS guide link on the same row as the display summary. */
+@media (69rem < width <= 77rem) {
+  .masthead .guide-find {
+    padding-inline: 0.5rem;
+    gap: 0.3rem;
+  }
+  .masthead .guide-find kbd {
+    margin-inline-start: 0;
+  }
+}
+/* Keep the article index below this application's sticky masthead. */
+.guide .jsy-document__index {
+  --jsy-document-offset: calc(var(--guide-height) + 1rem);
+}
+.guide-resources {
+  display: none;
+}
+@media (max-width: 56rem) {
+  .sidebar:not(.shown) {
+    display: none;
+  }
+}
+@media (max-width: 48rem) {
+  .guide-resources {
+    display: flex;
+    border-block-start: 1px solid var(--jsy-color-border);
+  }
+}
+.guide-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--jsy-gap-inline);
+  justify-content: space-between;
+}
+.guide-doc-title {
+  margin-block: 0;
+  font-size: var(--jsy-type-heading);
+}
+/* An example can be a whole application. Its bars stay below the masthead of the guide. */
+.guide .jsy-manual__examples {
+  position: relative;
+  z-index: var(--jsy-layer-sticky);
+  margin-block-end: 0;
+}
+
+guide-implementation {
+  display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+guide-implementation > p {
+  margin-bottom: var(--jsy-gap);
+}
+.jsy-manual__body guide-implementation .jsy-code__source {
+  max-block-size: 27rem;
+}

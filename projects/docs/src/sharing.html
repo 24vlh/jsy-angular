@@ -1,0 +1,48 @@
+<h1 class="jsy-manual__title">Sharing</h1>
+<p>Show where a link leads, copy it or pass it to the other applications of the device.</p>
+<guide-imports example="sharing">
+  <div class="jsy-manual__examples">
+    <section guideExample example="sharing" entry="article-link.component.ts" heading="Share an article"
+      instructions="Choose Copy link and paste it into a text. All addresses on this page are examples.">
+      <article-link/>
+    </section>
+    <section guideExample example="sharing" entry="help-link.ts" heading="Share from a dialog"
+      instructions="Choose Get help link, then Copy link. Press Escape to return to the button.">
+      <help-link/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="sharing" heading="Share a moment from a film"
+      instructions="Compare Article with Film. Choose At 01:24 to include the starting second. Move the slider one step and the address changes from ?t=84 to ?t=85.">
+      <film-links/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Share an article</strong>. One address needs nothing else. The control copies it by itself.</p>
+    <guide-implementation example="sharing" entry="article-link.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Share a moment from a film</strong>. The service gives three addresses and turns the chosen second into a link. The drawing stands in for a paused film.</p>
+    <guide-implementation example="sharing"/>
+    <h2>JsySharing</h2>
+    <p>Import <code>JsySharing</code> from <code>&#64;24vlh/jsy-angular/content</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Member</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>address</code></td><td>The public address of the page. Leave out private parts, such as an account in the query.</td></tr>
+        <tr><td><code>heading</code></td><td>What the address leads to. The other application receives it too.</td></tr>
+        <tr><td><code>[destinations]</code></td><td><code>readonly JsyShareDestination[]</code> in place of <code>address</code> when people can choose. Each one has <code>id</code>, <code>label</code>, <code>title</code> and <code>address</code>. Set <code>canCopy</code> or <code>canShare</code> to false to remove a button.</td></tr>
+        <tr><td><code>[(scope)]</code></td><td>The ID of the chosen destination. The first one is chosen by default.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsySharingLabels&gt;</code>.</td></tr>
+        <tr><td><code>controlId</code></td><td>Optional ID of the address field.</td></tr>
+        <tr><td><code>(copied)</code>, <code>(shared)</code></td><td><code>JsyShared</code> with <code>scope</code>, <code>title</code> and <code>address</code> after it worked.</td></tr>
+      </tbody>
+    </table>
+    <h3>What happens on each device</h3>
+    <ul>
+      <li>Share appears only where the browser can open the list of applications. It needs HTTPS. Closing that list is not a failure.</li>
+      <li>Without HTTPS the browser refuses the clipboard, for example on a device in the local network. The control then copies in the older way. When that fails too, it selects the address and says which keys to press.</li>
+      <li>An address that is empty or has a line break is not offered. The control says that this cannot be shared.</li>
+    </ul>
+    <h3>Keyboard and screen reader</h3>
+    <p>The arrow keys change the choice. Tab reaches the address, which can be selected by hand, and then the buttons. The result is announced and the focus stays on the button.</p>
+  </article>
+</guide-imports>

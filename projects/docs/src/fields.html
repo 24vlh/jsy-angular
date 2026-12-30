@@ -1,0 +1,99 @@
+<h1 class="jsy-manual__title">Labelled fields</h1>
+<p>Give a text box, a select or a textarea a visible name, a hint and messages that belong to the field.</p>
+<guide-imports example="fields">
+  <div class="jsy-manual__examples">
+    <section guideExample example="fields" entry="folder-name.component.ts"
+      heading="Validate a folder name"
+      instructions="Leave the field blank and choose Create folder. Type a name to clear the error.">
+      <folder-name/>
+    </section>
+    <section guideExample example="fields" entry="caption-limit.ts"
+      heading="Keep a character count"
+      instructions="Type a caption. The count stands beside the name of the field.">
+      <caption-limit/>
+    </section>
+    <section guideExample example="fields" entry="account-password.ts"
+      heading="Show a password"
+      instructions="Type something and choose the eye. Choose it again to hide the text.">
+      <account-password/>
+    </section>
+    <section guideExample example="fields" entry="booking-form.component.ts" class="jsy-manual__example--wide"
+      heading="Check a whole form"
+      instructions="Choose Book without a name. The form names every problem and moves to the first one.">
+      <booking-form/>
+    </section>
+    <section guideExample example="fields" class="jsy-manual__example--wide"
+      heading="Check a report code asynchronously"
+      instructions="Check BAY-01 and then BAY-02 before the first reply. Only the current code can receive an error.">
+      <report-fields/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Validate a folder name</strong>. Put <code>jsyFieldControl</code> on the input inside <code>jsy-field</code>. That connects the label, the hint and the error.</p>
+    <guide-implementation example="fields" entry="folder-name.component.ts"/>
+    <p><strong>Check the result.</strong> Choose Create folder with an empty field, then enter Notes and press Enter. The hint stays in view and the status reads Created Notes.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Check a report code asynchronously.</strong> The component checks the title on the spot and asks the service about the code. An answer for an earlier code changes nothing. The service stands in for a server whose answers arrive out of order.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-fields</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportFields</code> from <code>./report-fields/report-fields.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-fields /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="fields"/>
+    <h2>JsyField API</h2>
+    <p>Selector <code>jsy-field</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. The visible name of the field.</td></tr>
+        <tr><td><code>[hint]</code></td><td><code>string | null</code> · Default <code>null</code>. Help that stays in view.</td></tr>
+        <tr><td><code>[error]</code></td><td><code>string | null</code> · Default <code>null</code>. A message that shows at once, for example from the server.</td></tr>
+        <tr><td><code>[warning]</code></td><td><code>string | null</code> · Default <code>null</code>. Something to consider. It does not stop the form.</td></tr>
+        <tr><td><code>[optional]</code></td><td><code>boolean</code> · Default <code>false</code>. Mark the few fields that may stay empty instead of all the others.</td></tr>
+        <tr><td><code>[limit]</code></td><td><code>number | null</code> · Default <code>null</code>. Count the characters. People can write more and shorten it afterwards.</td></tr>
+        <tr><td><code>[errors], [touched]</code></td><td><code>readonly JsyFieldError[]</code> and <code>boolean</code> · Rules that fail now. They show after someone leaves the field. When a press takes the focus away, they wait until it is over, so a button below stays under the pointer. Signal Forms fills them in.</td></tr>
+        <tr><td><code>[controlId]</code></td><td><code>string</code> · Made for you. Set it when a link or a test needs the ID.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsyFieldLabels&gt;</code> · Default English words for the rules.</td></tr>
+      </tbody>
+    </table>
+    <p>Put <code>jsyFieldControl</code> on one <code>input</code>, <code>select</code> or <code>textarea</code> inside. Its value, events and attributes stay the native ones. Add IDs of further descriptions with <code>aria-describedby</code>.</p>
+    <h2>Write a form with Signal Forms</h2>
+    <p>Build <strong>Check a whole form</strong>. Describe the values and their rules once. Each control gets its field with <code>[formField]</code>. Labels, limits and messages follow the rules.</p>
+    <guide-implementation example="fields" entry="booking-form.component.ts"/>
+    <p>Import <code>FormField</code> and <code>FormRoot</code> from <code>&#64;angular/forms/signals</code>. A message shows after someone leaves the field, or for every field after a failed send. The words come from JSY Angular. A <code>message</code> of your own rule wins.</p>
+    <p>Reactive forms and <code>ngModel</code> work with the same controls. Write <code>[formControl]="seats"</code> or <code>[(ngModel)]="seats"</code> on <code>jsy-quantity</code>. Without a form, <code>[(value)]</code> is enough and the control checks its own limits.</p>
+    <h2>Inputs of every form control</h2>
+    <p>These work the same on <a class="jsy-link" href="/searchable-selection">searchable lists</a>, <a class="jsy-link" href="/quantities">numbers</a>, <a class="jsy-link" href="/date-time">dates</a> and <a class="jsy-link" href="/files">files</a>. Only <code>label</code> is required.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label], [hint], [error]</code></td><td>As on <code>jsy-field</code>. So are <code>warning</code>, <code>optional</code> and <code>controlId</code>.</td></tr>
+        <tr><td><code>[required]</code></td><td><code>boolean</code> · Default <code>false</code>. Say so when the control stays empty.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code> · Default <code>false</code>. Not available. A form does not send it.</td></tr>
+        <tr><td><code>[readonly]</code></td><td><code>boolean</code> · Default <code>false</code>. Can be read and sent, but not changed.</td></tr>
+        <tr><td><code>[name]</code></td><td><code>string</code> · The name under which a form sends the value.</td></tr>
+        <tr><td><code>[touched]</code></td><td><code>boolean</code> · Default <code>false</code>. Show the messages before someone has been in the field, for example after a failed send.</td></tr>
+        <tr><td><code>(touch)</code></td><td><code>void</code> · Event. Someone left the control.</td></tr>
+        <tr><td><code>accepted()</code></td><td><code>boolean</code> · Signal. True when the entry is complete and within the limits of the control.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyFieldGroup API</h2>
+    <p>Selector <code>fieldset[jsyFieldGroup]</code>. Use it for one question with several boxes or radio buttons. It takes the same <code>label</code>, <code>hint</code> and <code>error</code>. With Signal Forms, pass the answer as <code>[field]="booking.kind"</code> to show its messages.</p>
+    <h2>JsyShowPassword API</h2>
+    <p>Selector <code>button[jsyShowPassword]</code>. Export name <code>jsyShowPassword</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyShowPassword]</code></td><td><code>HTMLInputElement</code> · Required. The password field. Give it the type <code>password</code>.</td></tr>
+        <tr><td><code>shown()</code></td><td><code>boolean</code> · Signal. True while the text can be read. Use it to change the icon.</td></tr>
+        <tr><td><code>show()</code>, <code>hide()</code></td><td>For your own commands, such as one that puts a suggestion into the field.</td></tr>
+      </tbody>
+    </table>
+    <p>Put the field and the button in <code>.jsy-field__group</code>. The button keeps its name, for example Show password, and says if it is pressed. The field becomes a password again before its form is sent.</p>
+    <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+    <p><code>jsy-password</code> and <code>jsy-new-password</code> bring the field and this button together. See <a class="jsy-link" routerLink="/sign-in">Signing in</a>.</p>
+    <h2>Keyboard and screen readers</h2>
+    <p>A click on the label moves to the field. A screen reader hears the name, the hint and the present message together. A new message is read out at once. A slow answer never moves the focus.</p>
+  </article>
+</guide-imports>

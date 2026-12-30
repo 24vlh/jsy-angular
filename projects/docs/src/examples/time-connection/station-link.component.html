@@ -1,0 +1,13 @@
+<div class="jsy-shell jsy-shell--framed">
+  <jsy-connection class="jsy-shell__banner" [retry]="retry"/>
+  <div class="jsy-shell__content jsy-stack">
+    <label class="jsy-choice">
+      <input #works type="checkbox" class="jsy-checkbox" [checked]="answers()" (change)="answers.set(works.checked)">
+      <span>The station answers</span>
+    </label>
+    <div class="jsy-cluster">
+      <button jsyButton type="button" [busy]="retry.running()" (click)="retry.now()">Ask the station</button>
+      <span>Last answer <time [jsyTime]="answered()"></time></span>
+    </div>
+  </div>
+</div>

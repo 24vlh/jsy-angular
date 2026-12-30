@@ -1,0 +1,10 @@
+<div class="jsy-stack">
+  <header class="jsy-cluster jsy-cluster--between">
+    <button jsyButton type="button" (click)="messages.arrive()">Let a new one arrive</button>
+    <jsy-bell headingLevel="3" [icon]="icon" [entries]="messages.entries()"
+      (readChange)="messages.read($event)" (actionRequested)="messages.accept($event.id)"/>
+  </header>
+  <section filter headingLevel="3" [jsyInbox]="messages.entries()"
+    (readChange)="messages.read($event)" (actionRequested)="messages.accept($event.id)">
+  </section>
+</div>

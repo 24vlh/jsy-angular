@@ -1,0 +1,32 @@
+<div class="jsy-stack">
+  <label class="jsy-field jsy-measure">
+    <span class="jsy-field__label">Moment</span>
+    <select #moment class="jsy-select" (change)="show(moment.value)">
+      @for (name of programme.moments; track name) { <option>{{ name }}</option> }
+    </select>
+  </label>
+  @let event = programme.watch();
+  <jsy-live-event heading="Night watch at the harbour entrance" headingLevel="3" eventId="night-watch"
+    picture="films/north-basin.png" href="queue" recordingHref="video" timeZone="Europe/Helsinki"
+    place="Harbour entrance" [start]="event.start" [end]="event.end" [state]="event.state" [viewers]="event.viewers">
+    <p data-jsy-for="planned soon">Ines Roy follows the last ferry in and answers your questions about tides after dark.</p>
+    <p data-jsy-for="live">You can go back to the start at any time.</p>
+    <p data-jsy-for="ended">Thank you for watching. The recording will be here tomorrow at noon.</p>
+    <p data-jsy-for="recording">With chapters and captions. The answers begin at minute 31.</p>
+    <a jsyLiveActions class="jsy-link jsy-link--action" href="records">About this station</a>
+  </jsy-live-event>
+  <h3>More events</h3>
+  <div class="jsy-grid">
+    @for (other of programme.others; track other.id) {
+      <article class="jsy-card">
+        <div class="jsy-card__media jsy-media">
+          <img alt="" [src]="other.picture">
+        </div>
+        <div class="jsy-card__body">
+          <h4 class="jsy-card__title">{{ other.title }}</h4>
+          <p class="jsy-card__meta"><jsy-live-label [start]="other.start" [end]="other.end" [state]="other.state"/></p>
+        </div>
+      </article>
+    }
+  </div>
+</div>

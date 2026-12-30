@@ -1,0 +1,65 @@
+<h1 class="jsy-manual__title">Tabs</h1>
+<p>Show one panel at a time while keeping related views in the same part of the page.</p>
+<guide-imports example="tabs">
+  <div class="jsy-manual__examples">
+    <section guideExample example="tabs" entry="ticket-tabs.component.ts"
+      heading="Switch between views"
+      instructions="Select History or use the arrow keys to reach it.">
+      <ticket-tabs/>
+    </section>
+    <section guideExample example="tabs" entry="chapter-tabs.ts"
+      heading="Open a panel with Enter"
+      instructions="Move focus with the arrow keys. Press Enter to open the focused chapter.">
+      <chapter-tabs/>
+    </section>
+    <section guideExample example="tabs" class="jsy-manual__example--wide"
+      heading="Handle a tab closing during a request"
+      instructions="Open Activity and close it while it loads. Reset the tabs to get it back.">
+      <station-views/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Switch between views</strong>. Write one <code>ng-template</code> with <code>jsyTab</code> for each tab. The first one is open. Nothing else is needed.</p>
+    <guide-implementation example="tabs" entry="ticket-tabs.component.ts"/>
+    <p><strong>Check the result.</strong> Focus Details and press Right Arrow. The next tab and its panel open. Home returns to Details.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Handle a tab closing during a request.</strong> The tabs come from data here, because one of them can go away. The service holds the list. The component decides about each request and ignores an answer for a closed tab.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>station-views</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>StationViews</code> from <code>./station-views/station-views.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;station-views /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="tabs"/>
+    <h2>JsyTabs API</h2>
+    <p>Selector <code>jsy-tabs</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. Names the group for a screen reader.</td></tr>
+        <tr><td><code>[(activeId)]</code></td><td><code>string | null</code> · The open tab. Leave it out and the control keeps it itself. Use <code>[activeId]</code> with <code>(activeIdChange)</code> to decide about each request.</td></tr>
+        <tr><td><code>[activation]</code></td><td><code>"automatic" | "manual"</code> · Default <code>"automatic"</code>. Manual waits for Enter or Space. Use it for slow panels.</td></tr>
+        <tr><td><code>[orientation]</code></td><td><code>"horizontal" | "vertical"</code> · Default <code>"horizontal"</code>.</td></tr>
+        <tr><td><code>[keep]</code></td><td><code>"active" | "visited" | "all"</code> · Default <code>"active"</code>. The panels that stay in the page. Visited keeps what was typed. All also serves search engines.</td></tr>
+        <tr><td><code>[items]</code></td><td><code>readonly JsyTabItem[]</code> · Tabs that come from data. They share one <code>&lt;ng-template let-tab&gt;</code>.</td></tr>
+        <tr><td><code>[returnTarget]</code></td><td><code>HTMLElement | null</code> · Default <code>null</code>. Where the focus goes when the last tab goes away under it.</td></tr>
+        <tr><td><code>[idPrefix]</code></td><td><code>string</code> · Made for you. The start of the IDs of the tabs and panels.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyTab API</h2>
+    <p>Selector <code>ng-template[jsyTab]</code>. A <code>JsyTabItem</code> has the same fields, with <code>id</code> for the first one.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[jsyTab]</code></td><td><code>string</code> · Required. The ID of the tab, without spaces.</td></tr>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. The words on the tab.</td></tr>
+        <tr><td><code>[count]</code></td><td><code>number | string</code> · A short addition after the words.</td></tr>
+        <tr><td><code>[icon]</code></td><td><code>JsyIconData</code> · A drawing before the words.</td></tr>
+        <tr><td><code>[disabled]</code></td><td><code>boolean</code> · Default <code>false</code>. The tab cannot open now.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <p>The list is one stop for Tab. Left and Right move between the tabs and follow the reading direction. Vertical tabs use Up and Down. Home and End reach the first and the last tab. Disabled tabs are passed over. The next Tab leads into the panel.</p>
+    <p>When the open tab goes away, the tab beside it opens. Turn on <strong>Keep current tab</strong> in the example to see a request that is declined. The open panel stays.</p>
+  </article>
+</guide-imports>

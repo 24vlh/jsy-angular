@@ -1,0 +1,83 @@
+<h1 class="jsy-manual__title">Video player</h1>
+<p>Watch a film with captions, jump to a passage in the transcript or go on reading when the film stops.</p>
+<guide-imports example="video">
+  <div class="jsy-manual__examples" jsyPlaybackGroup>
+    <section guideExample example="video" entry="basin-lesson.component.ts" heading="Read and seek"
+      instructions="Choose 0:03 or 0:09 to compare the crests. The focus stays in the transcript. The caption menu of the player shows or hides the English captions.">
+      <basin-lesson/>
+    </section>
+    <section guideExample example="video" entry="preview-gate.ts" heading="Load a film on demand"
+      instructions="Press the picture. The film loads and plays from 0:04. Its caption file is damaged on purpose, so the player says that there are no captions. Close the preview to release the film.">
+      <preview-gate/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="video" entry="evening-crest.ts" heading="Put the title on the picture"
+      instructions="Press Play. The film takes the place of the picture and its title moves below, so it covers nothing. In a narrow place the title stands below from the start.">
+      <evening-crest/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="video" heading="Recover a film"
+      instructions="Choose 0:07 in the transcript. Interrupt the stream, then try again. The player returns to the crest and waits for Play. Choose South quay to start another film from the beginning.">
+      <tide-studio/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Read and seek</strong>. A film needs an ID, a title and an address. The spoken words in <code>cues</code> give the transcript, and the captions when there is no caption file.</p>
+    <guide-implementation example="video" entry="basin-lesson.component.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Recover a film</strong>. The service holds the chosen film and gives its address back after a simulated outage. The template reads <code>player.seconds()</code> for the last confirmed position. Remove the interruption when you connect a real film.</p>
+    <guide-implementation example="video"/>
+    <h2>JsyPlayer</h2>
+    <p>Import <code>JsyPlayer</code> from <code>&#64;24vlh/jsy-angular/media</code>. The browser supplies the controls for play, volume, captions and the full screen.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Input</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[source]</code></td><td>Required <code>JsyVideoSource | null</code>. A new ID or revision starts another film from the beginning. <code>null</code> releases the film.</td></tr>
+        <tr><td><code>headingLevel</code></td><td>The level of the title, from 1 to 5. The default is 3. On a page about one film use 1.</td></tr>
+        <tr><td><code>[startAllowed]</code></td><td>The default is <code>true</code>. With <code>false</code> only the picture and the words are there. A press on the picture emits <code>playRequested</code>. The film starts as soon as you set the input to true.</td></tr>
+        <tr><td><code>titleOnPicture</code>, <code>lengthOnPicture</code></td><td>Put the title or the length on the picture before the film. Usually both stand below it. The film then waits for a press, also when it may start, because words never lie on a film. The title needs a <code>poster</code>.</td></tr>
+        <tr><td><code>[requestedTime]</code></td><td>The place to start from, in seconds. It never starts a paused film.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Optional <code>Partial&lt;JsyPlayerLabels&gt;</code> for words of your own.</td></tr>
+        <tr><td><code>titleId</code></td><td>Optional. The ID of the title, when something else on the page refers to it.</td></tr>
+      </tbody>
+    </table>
+    <h3>Describe a film</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>JsyVideoSource</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code>, <code>title</code>, <code>src</code></td><td>Required. Everything else is optional.</td></tr>
+        <tr><td><code>sources</code></td><td>Better formats of the same film, each with <code>src</code> and <code>type</code>. The browser takes the first one that it can play and <code>src</code> last.</td></tr>
+        <tr><td><code>cues</code>, <code>language</code></td><td>The spoken words with their start in seconds, and their language. Include sounds that matter, such as [Chime]. An empty, repeated or late line is left out.</td></tr>
+        <tr><td><code>tracks</code></td><td>Caption files with <code>src</code>, <code>language</code> and <code>label</code>. They replace the captions from <code>cues</code>. The transcript stays.</td></tr>
+        <tr><td><code>captioned</code></td><td>The film or the broadcast carries its captions itself. Without this, <code>cues</code> or <code>tracks</code>, the player says that the film has no captions.</td></tr>
+        <tr><td><code>wordless</code></td><td>Nobody speaks in the film and no sound matters. Then the player does not say that captions are missing.</td></tr>
+        <tr><td><code>live</code></td><td>A broadcast that runs now. It shows “Live” in place of a length.</td></tr>
+        <tr><td><code>poster</code>, <code>width</code>, <code>height</code></td><td>The picture before the film, and the shape that keeps its place.</td></tr>
+        <tr><td><code>duration</code></td><td>In seconds. The player finds it out after loading. Give it when the picture shows first.</td></tr>
+        <tr><td><code>revision</code></td><td>Change it when the cut or the timing changes. Keep it when only the address changes, so the film goes on where it stopped.</td></tr>
+        <tr><td><code>crossOrigin</code></td><td>Needed when a caption file comes from another domain.</td></tr>
+      </tbody>
+    </table>
+    <h3>Listen for changes</h3>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Output</th><th>When it fires</th></tr></thead>
+      <tbody>
+        <tr><td><code>(playbackStateChanged)</code></td><td>Every new <code>JsyPlaybackState</code>: <code>idle</code>, <code>loading</code>, <code>ready</code>, <code>playing</code>, <code>paused</code>, <code>ended</code>, <code>failed</code> or <code>blocked</code>.</td></tr>
+        <tr><td><code>(timeObserved)</code></td><td><code>JsyPlaybackTime</code> with <code>id</code>, <code>revision</code> and <code>seconds</code>. Store it to continue later. It fires several times a second.</td></tr>
+        <tr><td><code>(playRequested)</code></td><td>The ID of a film that is not allowed to start yet.</td></tr>
+        <tr><td><code>(seekRequested)</code></td><td>The seconds that someone chose in the transcript.</td></tr>
+        <tr><td><code>(playbackFailed)</code></td><td><code>JsyPlaybackFailure</code> with the last position and the stage: <code>load</code>, <code>playback</code>, <code>start</code> or <code>captions</code>.</td></tr>
+        <tr><td><code>(retryRequested)</code></td><td>The ID of the film that is loaded again. Supply another address if you have one.</td></tr>
+      </tbody>
+    </table>
+    <h3>Words on the picture</h3>
+    <p>Keep the picture free where people look for a film or compare several. Put the title on it for one film that opens a page or a chapter. A picture of any brightness will do, because the words bring a ground of their own. Leave the lower part of the picture without faces and without writing.</p>
+    <h3>Control the film from outside</h3>
+    <p>Add <code>#player</code> and call <code>player.play()</code>, <code>player.pause()</code>, <code>player.seek(7)</code> or <code>player.focus()</code>. Read <code>player.seconds()</code> and <code>player.playbackState()</code>. A film from another site answers to the same calls. Both follow <code>JsyPlayback</code>.</p>
+    <h3>One film at a time</h3>
+    <p>Put <code>jsyPlaybackGroup</code> on an element around several films. A film that starts pauses the one before it. An open <code>dialog.jsy-theatre</code> also pauses the film behind it. Groups inside each other work on their own. Import <code>JsyPlaybackGroup</code> from the same entry.</p>
+    <h3>Keyboard and screen reader</h3>
+    <p>Tab reaches the film, its controls and every time in the transcript. Enter on a time moves the film and leaves the focus there. The current passage carries <code>aria-current</code>. Only a blocked start and a failure are announced. The film itself does not need a second voice.</p>
+    <h3>Serve a film</h3>
+    <p>The server has to support HTTP byte ranges. Without them the film plays, but a chosen time leads back to zero. If your site restricts data addresses for media, supply caption files in <code>tracks</code>. The server decides who may see a film. <code>startAllowed</code> does not protect it.</p>
+  </article>
+</guide-imports>

@@ -1,0 +1,19 @@
+<div class="jsy-stack">
+  <div class="jsy-cluster jsy-cluster--bottom">
+    <jsy-field controlId="archive-search" label="Find pictures">
+      <input #search jsyFieldControl class="jsy-text-input" type="search" placeholder="Try Crane"
+        [value]="archive.search()" (input)="archive.search.set(search.value)">
+    </jsy-field>
+    <jsy-segmented label="Size" around=".jsy-stack" [options]="sizes" [value]="archive.size()" (valueChange)="archive.resize($event)"/>
+  </div>
+  <div class="jsy-selection">
+    <jsy-picture-grid #grid label="Harbour archive" [pictures]="archive.pictures()" [size]="archive.size()"
+      [(selection)]="archive.chosen" [(place)]="archive.place" (openRequested)="show($event)"/>
+    @if (!archive.pictures().length) { <p>Nothing has these words in its name.</p> }
+    <section jsySelectionBar label="Selected pictures" [shown]="grid.ids()" [(selection)]="archive.chosen"
+      [returnTarget]="search">
+      <button jsyButton type="button" (click)="collect()">Put into the album</button>
+    </section>
+  </div>
+  <jsy-image-viewer [items]="archive.pictures()" [(activeId)]="open" [labels]="{ title: 'Harbour archive' }"/>
+</div>

@@ -1,0 +1,6 @@
+{
+  "extends": "../../projects/starter/tsconfig.json",
+  "compilerOptions": { "rootDir": "../.." },
+  "include": ["globals.d.ts", "../../projects/starter/src/app/visits.spec.ts"],
+  "exclude": []
+}

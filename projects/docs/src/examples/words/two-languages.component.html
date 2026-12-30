@@ -1,0 +1,8 @@
+<div class="jsy-stack" [attr.lang]="language.code()">
+  <fieldset class="jsy-segmented">
+    <legend class="jsy-sr-only">Language</legend>
+    <label><input type="radio" name="language" [checked]="language.code() === 'en'" (change)="language.code.set('en')">English</label>
+    <label><input type="radio" name="language" [checked]="language.code() === 'de'" (change)="language.code.set('de')">Deutsch</label>
+  </fieldset>
+  <ng-container *ngComponentOutlet="tools; environmentInjector: area"/>
+</div>

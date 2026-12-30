@@ -1,0 +1,69 @@
+<h1 class="jsy-manual__title">Filters</h1>
+<p>Let people narrow a list step by step and see what every choice would leave.</p>
+<guide-imports example="filters">
+  <div class="jsy-manual__examples">
+    <section guideExample example="filters" entry="film-filter.ts"
+      heading="Filter three films"
+      instructions="Open Place and choose South quay. The other question counts again.">
+      <film-filter/>
+    </section>
+    <section guideExample example="filters" class="jsy-manual__example--wide"
+      heading="Filter a library"
+      instructions="Choose a kind and a year and look at the address. Reload the page, or send the address to someone. The filters are still there.">
+      <library-filters/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Describe the questions as groups. <code>applyFilters()</code> gives back the entries that fit and the same groups with a number for each choice.</p>
+    <guide-implementation example="filters" entry="film-filter.ts"/>
+    <h2>How the choices work together</h2>
+    <ul>
+      <li>Two answers to one question add up. South quay and North basin show both places.</li>
+      <li>Answers to different questions narrow the list. South quay and 2026 show what fits both.</li>
+      <li>A number says how many entries a choice would leave. A choice with zero cannot be chosen.</li>
+    </ul>
+    <p>When your server filters, give it the filters and take the numbers from its answer. Leave <code>count</code> out if it has none.</p>
+    <h2>Keep the filters in the address</h2>
+    <p><code>readFilters()</code> reads the filters from the address and <code>writeFilters()</code> gives back the new one. They know nothing about a router, so they work with any. Other names in the address, such as the order, stay as they are. A value that no choice offers is left out.</p>
+    <p>In the example the address is the only place that keeps the filters. So a link, a reload and the way back all show the same list. Navigate with <code>scroll: "manual"</code>, or the router moves to the top. When the list has pages, delete the number of the page after each change.</p>
+    <h2>Full implementation</h2>
+    <guide-implementation example="filters"/>
+    <h2>jsy-filter-bar API</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code></td><td><code>string</code>. Required. Names the bar.</td></tr>
+        <tr><td><code>[groups]</code></td><td><code>readonly JsyFilterGroup[]</code>. Required. The questions.</td></tr>
+        <tr><td><code>[total]</code></td><td><code>number</code>. Required. How many entries fit now.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>JsyFilters</code>. The chosen values of each question, such as <code>&#123; year: ['2026'] &#125;</code>. A question without an answer is missing.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words, for example entries for results.</td></tr>
+        <tr><td><code>(cleared)</code></td><td>Someone pressed Clear all. The value is empty already.</td></tr>
+        <tr><td><code>focusResults()</code></td><td>Moves to the number of results.</td></tr>
+      </tbody>
+    </table>
+    <p>What you put between the tags stands beside the number, for example the order.</p>
+    <h2>JsyFilterGroup and functions</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td><code>string</code>. The name of the question, also in the address.</td></tr>
+        <tr><td><code>label</code></td><td><code>string</code>.</td></tr>
+        <tr><td><code>choices</code></td><td>A <code>value</code>, a <code>label</code> and a <code>count</code> if you know it.</td></tr>
+        <tr><td><code>single</code></td><td><code>boolean</code>. Only one answer at a time.</td></tr>
+        <tr><td><code>any</code></td><td><code>string</code>, Any. The words for no answer when <code>single</code> is set.</td></tr>
+        <tr><td><code>applyFilters(items, groups, filters, valuesOf)</code></td><td>The entries that fit and the groups with numbers. <code>valuesOf</code> gives the value of an entry for a question, or several.</td></tr>
+        <tr><td><code>readFilters(address, groups)</code></td><td>The filters in an address.</td></tr>
+        <tr><td><code>writeFilters(address, groups, filters)</code></td><td>The new address as <code>URLSearchParams</code>.</td></tr>
+        <tr><td><code>setFilter(filters, id, values)</code></td><td>The same filters with another answer to one question.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Each question is a button that opens its choices. Escape closes them.</li>
+      <li>After a change the new number of results is said.</li>
+      <li>When someone removes an active filter, focus moves to the next one. After Clear all it moves to the number of results.</li>
+      <li>On a phone the questions move into a drawer. The list behind it changes at once, and the button at the end says how much there is.</li>
+    </ul>
+  </article>
+</guide-imports>

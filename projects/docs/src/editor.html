@@ -1,0 +1,79 @@
+<h1 class="jsy-manual__title">Text editor</h1>
+<p>Write a notice, a report or an answer with headings, lists, links and pictures. The text is stored as plain Markdown, and unsaved words are never lost.</p>
+<guide-imports example="editor">
+  <div class="jsy-manual__examples">
+    <section guideExample class="jsy-manual__example--wide" example="editor"
+      heading="Write, save and publish"
+      instructions="Change the text and press Save. The page below shows what readers get. Then let the server refuse, write more and load this page again. Your words are still here.">
+      <news-editor/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="editor" entry="pier-notice.ts"
+      heading="A text without saving"
+      instructions="Choose a word and press Bold, then take it back with Undo. Put the cursor behind the last line and press Enter. The list goes on.">
+      <pier-notice/>
+    </section>
+    <section guideExample class="jsy-manual__example--wide" example="editor" entry="postcard-writer.ts"
+      heading="Fewer tools and your own preview"
+      instructions="Open the preview and write until the card needs a second stamp. Then press Picture. This page chooses one by itself.">
+      <postcard-writer/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Bind <code>[(value)]</code> to a text, or give a field of Signal Forms with <code>[formField]</code>. The rule <code>maxLength</code> of the form sets the limit too.</p>
+    <guide-implementation example="editor" entry="pier-notice.ts"/>
+    <h2>Save it</h2>
+    <p>Give the editor the session of your form. It shows whether the text is saved, has the button for it and tries again after a failure. With <code>keepAs</code> the words also survive a closed page. A session can hold more than this one text.
+      <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
+      <a class="jsy-link" routerLink="/form-session">Saving a form</a> explains the rest.</p>
+    <guide-implementation example="editor"/>
+    <p>Without a session there is no button and no state, and your own form saves.</p>
+    <h2>Show the text</h2>
+    <p><code>jsy-markdown</code> shows what somebody wrote. The preview of the editor uses it too, so both agree. It builds elements from the text and never takes HTML from it. A script in the text appears as the characters that were typed, and an address that would run something is no link.</p>
+    <p>It knows headings, bold, italic, lists, quotes, code, links, pictures and lines between parts. Tables, footnotes and HTML stay as they were typed.</p>
+    <h2>Your own preview</h2>
+    <p>When your pages show a text in another way, put your own view into an <code>ng-template</code> with <code>jsyEditorPreview</code>. It receives the text and runs again a moment after somebody writes. If you turn Markdown into HTML yourself, clean it first.</p>
+    <guide-implementation example="editor" entry="postcard-writer.ts"/>
+    <h2>Links and pictures</h2>
+    <p>The editor asks for an address and for the words. A picture needs a description, because some readers never see it. Give <code>[choosePicture]</code> when people upload pictures or choose from yours. It returns the address and the description, or <code>null</code> when somebody leaves.</p>
+    <h2>JsyEditor API</h2>
+    <p>Selector <code>jsy-editor</code>, from <code>&#64;24vlh/jsy-angular/editor</code>. It has the inputs of every field: <code>label</code>, <code>hint</code>, <code>warning</code>, <code>error</code>, <code>optional</code>, <code>required</code>, <code>readonly</code>, <code>disabled</code> and <code>name</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[(value)]</code></td><td><code>string</code>. The text in Markdown.</td></tr>
+        <tr><td><code>[maxLength]</code></td><td><code>number</code>. The most characters. Nothing is cut off. A longer text says how much is too much.</td></tr>
+        <tr><td><code>[session]</code></td><td><code>JsyFormSession</code>. Shows how the text is saved, with the button.</td></tr>
+        <tr><td><code>[tools]</code></td><td><code>readonly JsyEditorTool[]</code>. All nine by default: <code>heading</code>, <code>bold</code>, <code>italic</code>, <code>bullets</code>, <code>numbers</code>, <code>quote</code>, <code>link</code>, <code>picture</code>, <code>code</code>. The order of the bar stays the same.</td></tr>
+        <tr><td><code>[choosePicture]</code></td><td><code>() => Promise&lt;JsyEditorTarget | null&gt;</code>. Your own way to find a picture.</td></tr>
+        <tr><td><code>[(previewShown)]</code></td><td><code>boolean</code>. Whether the preview is open.</td></tr>
+        <tr><td><code>[previewLevel]</code></td><td><code>number</code>. The level of the largest heading in the preview. By default 3.</td></tr>
+        <tr><td><code>[placeholder]</code></td><td><code>string</code>. Stands in the empty field.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words, from the group <code>editor</code>. The words about saving come from <code>formSession</code>.</td></tr>
+        <tr><td><code>focus()</code>, <code>reset()</code></td><td>Go to the text, or put away its messages.</td></tr>
+      </tbody>
+    </table>
+    <h2>JsyMarkdown API</h2>
+    <p>Selector <code>jsy-markdown</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[text]</code></td><td><code>string</code>. Required. The Markdown.</td></tr>
+        <tr><td><code>[level]</code></td><td><code>number</code>. The level of the largest heading. By default 2, for a text below the title of a page.</td></tr>
+        <tr><td><code>[newTab]</code></td><td><code>boolean</code>. Links open in a tab of their own.</td></tr>
+      </tbody>
+    </table>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Ctrl B writes bold, Ctrl I italic, Ctrl K a link, Ctrl Shift 8 a list and Ctrl Shift 7 a numbered one. Ctrl S saves. On a Mac it is Command.</li>
+      <li>The same tool takes its signs away again. Undo takes back a tool like anything that was typed.</li>
+      <li>Enter goes on with a list. On an empty line it ends the list.</li>
+      <li>Tab leaves the text. The tools are one stop, and the arrow keys walk from tool to tool.</li>
+      <li>In the full window Escape gives the page back. Firefox starts a new list for Undo when the window changes its size.</li>
+      <li>A screen reader hears when a text is too long, could not be saved or is saved. It does not hear every number that changes.</li>
+    </ul>
+    <h2>What it does not do</h2>
+    <p>A paste brings words and no looks. Bold words of another page arrive as plain words. The bullets of a word processor become a list.</p>
+    <p>People see the signs of Markdown while they write. When your readers never saw any, open the preview from the start with <code>previewShown</code>.</p>
+  </article>
+</guide-imports>

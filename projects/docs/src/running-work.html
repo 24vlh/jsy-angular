@@ -1,0 +1,75 @@
+<h1 class="jsy-manual__title">Running work</h1>
+<p>Show work that a server does: its steps, how far it is, the time left and what stopping means. The page only looks. After a reload, on another page and on a second device the same work is there.</p>
+<guide-imports example="running-work">
+  <div class="jsy-manual__examples">
+    <section guideExample example="running-work" entry="pier-copy.ts"
+      heading="Copy the readings of a pier"
+      instructions="Start the copy and reload the page. The work went on. The same is true for a second tab.">
+      <pier-copy/>
+    </section>
+    <section guideExample example="running-work" class="jsy-manual__example--wide"
+      heading="Copy several stations"
+      instructions="Start two copies and open one of them. The button above the list counts everything that runs. Then choose a server with a full disk, or one that does not answer.">
+      <station-copies/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Copy the readings of a pier</strong>. <code>injectJobs()</code> needs one function that reads the jobs from your server. <code>take()</code> shows the answer to a start at once, before the next look.</p>
+    <guide-implementation example="running-work" entry="pier-copy.ts"/>
+    <h2>Full implementation</h2>
+    <p>Build <strong>Copy several stations</strong>. Each row shows its job in the cell that says how the station is doing. The page stays free meanwhile.</p>
+    <guide-implementation example="running-work" entry="station-copies.component.ts"/>
+    <h2>The record of your server</h2>
+    <p>A job is plain data. The server decides everything in it, and the page keeps no state of its own.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>JsyJob</th><th>What it says</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code>, <code>title</code></td><td>Required. The title says what the work does, such as <q>Install Home Assistant</q>.</td></tr>
+        <tr><td><code>state</code></td><td>Required. <code>waiting</code>, <code>running</code>, <code>no-answer</code> or <code>stopping</code> while it is open. Then <code>done</code>, <code>stopped</code>, <code>partly</code>, <code>failed</code>, <code>unknown</code> when nobody can say how it ended, or <code>unfinished</code> when it was interrupted and can go on.</td></tr>
+        <tr><td><code>steps</code></td><td>Each one has a <code>title</code> and a <code>state</code>: <code>waiting</code>, <code>running</code>, <code>complete</code>, <code>stopping</code>, <code>failed</code> or <code>cancelled</code>. <code>message</code> and <code>seconds</code> are optional. Name them all from the start, so people see what is coming.</td></tr>
+        <tr><td><code>amount</code></td><td>How far the present step is: <code>done</code>, <code>total</code> and a <code>unit</code>, which is <code>byte</code> or <code>percent</code>. Leave the total out while nobody knows it. <code>text</code> says it in your words, such as <q>12 of 40 files</q>.</td></tr>
+        <tr><td><code>now</code>, <code>hint</code></td><td>What happens at the moment, and what can help while the work waits for something outside, such as <q>Is the cable in?</q></td></tr>
+        <tr><td><code>seconds</code>, <code>left</code></td><td>How long it has run, and how long it still takes when your server knows. Send no time of day, because the clocks of two devices differ.</td></tr>
+        <tr><td><code>stopWords</code>, <code>stopEffect</code></td><td>The button that stops it, such as <q>Stop copying</q>, and what stays and what goes then. Without words it cannot be stopped at the moment.</td></tr>
+        <tr><td><code>result</code></td><td>How it ended, in a sentence. After a problem the reason and how things are now.</td></tr>
+        <tr><td><code>retryWords</code></td><td>Your words for starting it again. <code>null</code> offers no second attempt. By default a job that failed says <q>Try again</q>, one that was stopped <q>Start again</q> and one that was interrupted <q>Continue</q>. After an unknown end there is no button, because the work may be done.</td></tr>
+        <tr><td><code>records</code>, <code>waitsFor</code>, <code>href</code></td><td>What it works on by identity, the title of the job before it, and the page that shows it.</td></tr>
+      </tbody>
+    </table>
+    <h2>injectJobs() API</h2>
+    <p>From <code>&#64;24vlh/jsy-angular/operations</code>. Call it in a service of the whole application, so the work stays in view on every page.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>load</code></td><td>Reads all jobs that run and the last results. It gets a signal that ends a request nobody waits for.</td></tr>
+        <tr><td><code>every</code>, <code>idle</code></td><td>Milliseconds between two looks, 1,000 while something runs and 15,000 otherwise. A hidden page does not look, and one that comes back does at once.</td></tr>
+        <tr><td><code>answerWithin</code></td><td>10,000 milliseconds. After that without an answer the jobs say that there is no connection. The last known state stays.</td></tr>
+        <tr><td><code>ended</code></td><td>Once for every job that this page saw running, for example to load its record again.</td></tr>
+        <tr><td><code>all()</code>, <code>active()</code></td><td>The jobs, and those that run or wait.</td></tr>
+        <tr><td><code>ready()</code>, <code>lost()</code></td><td>Whether the server answered once, and whether it is silent now.</td></tr>
+        <tr><td><code>find(record)</code>, <code>isHeld(record)</code></td><td>The job that works on something, and whether another change has to wait.</td></tr>
+        <tr><td><code>take(job)</code>, <code>look()</code></td><td>Takes a job from the answer to a start or from an event of your server, and looks now. With <code>take()</code> alone you need no <code>load</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>The parts</h2>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>jsy-job-view</code></td><td>One job with everything: <code>[job]</code>, <code>[stop]</code> and <code>[retry]</code>. Give a button or link with <code>jsyJobNext</code> for what comes after the end. Other content, such as a log, stands below.</td></tr>
+        <tr><td><code>[jsyJobRow]</code></td><td>Put it on the cell of a row. While a job runs it shows how far it is, otherwise your own content.</td></tr>
+        <tr><td><code>jsy-job-stop</code></td><td>Only the button, for a row with <code>short</code> or for the foot of a side panel.</td></tr>
+        <tr><td><code>jsy-job-list</code></td><td>One button for the header that counts the running work and opens the list. Without a job nothing shows.</td></tr>
+      </tbody>
+    </table>
+    <p><code>[stop]</code> and <code>[retry]</code> are functions that send the order and return a promise. The button waits for it. When your server refuses, the button says so and can be pressed again.</p>
+    <p>The time left appears after five seconds, because before that it would be a guess. It is rounded and gets longer only when the work is really slower.</p>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>A screen reader hears each new step, a hint and the result. It never hears the percent or the time.</li>
+      <li>The header says the end of a job when no view of it is on the page.</li>
+      <li>When the button that was pressed goes away, the focus moves to the result and not to the next button, so a key that is still held presses nothing.</li>
+      <li>Nothing moves while someone holds the mouse or a finger down, also when a step ends at that moment.</li>
+    </ul>
+  </article>
+</guide-imports>

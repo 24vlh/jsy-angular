@@ -1,0 +1,22 @@
+<div class="jsy-stack">
+  <label class="jsy-choice">
+    <input #second type="checkbox" class="jsy-checkbox" [checked]="mirror()" (change)="use(second.checked)">
+    <span>The second address works</span>
+  </label>
+  <div class="jsy-grid">
+    <figure class="jsy-figure">
+      <jsy-picture crop ratio="4/3" position="12% 100%" preview="#abd8d9" src="/films/north-basin.png"
+        alt="A lighthouse with a red band above the North basin"/>
+      <figcaption class="jsy-figure__caption">Cut to 4 by 3 around the lighthouse</figcaption>
+    </figure>
+    @for (addresses of [others()]; track addresses) {
+      <figure class="jsy-figure">
+        <jsy-picture crop ratio="4/3" position="12% 100%" alt="Two red roofs and a crane on the South quay"
+          [src]="down" [others]="addresses" (failed)="failed.set(1)"/>
+        <figcaption class="jsy-figure__caption">
+          The first address is down. {{ failed() ? "So is the second." : "The second one steps in." }}
+        </figcaption>
+      </figure>
+    }
+  </div>
+</div>

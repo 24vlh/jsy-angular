@@ -1,0 +1,71 @@
+<h1 class="jsy-manual__title">File chooser</h1>
+<p>Take files from the picker or by dropping them. Each file is listed with its size, and with the reason when it does not fit.</p>
+<guide-imports example="files">
+  <div class="jsy-manual__examples">
+    <section guideExample example="files" entry="cover-picker.component.ts"
+      heading="Choose a cover"
+      instructions="Choose an image on your computer. Then choose a text. The image stays and the control says why.">
+      <cover-picker/>
+    </section>
+    <section guideExample example="files" entry="batch-size.ts"
+      heading="Measure a batch"
+      instructions="Choose several files to see how many still fit. Remove one to make room.">
+      <batch-size/>
+    </section>
+    <section guideExample example="files" entry="stored-papers.ts"
+      heading="Add to files that are stored"
+      instructions="Remove one of the two stored papers and add one of your own. All of them stand in one list.">
+      <stored-papers/>
+    </section>
+    <section guideExample example="files" class="jsy-manual__example--wide"
+      heading="Check attachments before sending them"
+      instructions="Add the two samples and an empty file. Try to send them, then remove the file that does not fit.">
+      <report-attachments/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>Build <strong>Choose a cover</strong>. The value holds the chosen files as the browser gives them. The control lists them and takes care of removing.</p>
+    <guide-implementation example="files" entry="cover-picker.component.ts"/>
+    <p><strong>Check the result.</strong> Choose an image, open the picker again and cancel it. The image stays. Remove it and the list is empty.</p>
+    <h2>Full implementation</h2>
+    <p><strong>Check attachments before sending them.</strong> The template names the types, the size and the number that fit. The service adds one rule of its own and stands in for the upload. The component sends only when <code>accepted()</code> is true.</p>
+    <ol>
+      <li>Save the component, template and service in a <code>report-attachments</code> folder next to the parent component. Keep the filenames shown.</li>
+      <li>Import <code>ReportAttachments</code> from <code>./report-attachments/report-attachments.component</code> and add it to the parent’s <code>imports</code>.</li>
+      <li>Render <code>&lt;report-attachments /&gt;</code> inside a <code>.jsy</code> container. Load the global styles once using the imports below.</li>
+    </ol>
+    <guide-implementation example="files"/>
+    <h2>JsyFileChooser API</h2>
+    <p>Selector <code>jsy-file-chooser</code></p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Binding or method</th><th>Type and behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>[label]</code></td><td><code>string</code> · Required. The visible name of the field.</td></tr>
+        <tr><td><code>[(value)]</code></td><td><code>readonly File[]</code> · Default <code>[]</code>. All chosen files, also one that does not fit.</td></tr>
+        <tr><td><code>[accept]</code></td><td><code>string | null</code> · Default <code>null</code>. Types or endings, such as <code>.pdf,image/*</code>. Dropped files are checked too.</td></tr>
+        <tr><td><code>[multiple]</code></td><td><code>boolean</code> · Default <code>false</code>. Several files. Without it a new file replaces the last one, unless only the last one fits.</td></tr>
+        <tr><td><code>[stored]</code></td><td><code>readonly JsyStoredFile[]</code> · Default <code>[]</code>. Files that the record already has: <code>id</code>, <code>name</code>, and if you know them <code>size</code> in bytes and <code>href</code>. They stand first and count for <code>maxFiles</code> and <code>required</code>.</td></tr>
+        <tr><td><code>(removeRequested)</code></td><td><code>JsyStoredFile</code> · Event. A stored file should go. Its row stays until you take it out of <code>stored</code>.</td></tr>
+        <tr><td><code>[maxFiles]</code></td><td><code>number</code> · The most files that fit.</td></tr>
+        <tr><td><code>[maxSize]</code></td><td><code>number</code> · The largest size of one file in bytes.</td></tr>
+        <tr><td><code>[check]</code></td><td><code>(file: File) =&gt; string | null</code> · A rule of your own. Return the reason why a file does not fit.</td></tr>
+        <tr><td><code>[labels]</code></td><td><code>Partial&lt;JsyFileChooserLabels&gt;</code> · Default English words.</td></tr>
+        <tr><td><code>(cancelled)</code></td><td><code>void</code> · Event. The picker closed without a choice. The files stay.</td></tr>
+        <tr><td><code>accepted()</code></td><td><code>boolean</code> · Signal. True when every file fits and a required field has one.</td></tr>
+        <tr><td><code>focus()</code></td><td><code>void</code> · Method. Move the focus to the picker.</td></tr>
+      </tbody>
+    </table>
+    <p>The inputs that every form control shares, such as <code>hint</code>, <code>required</code> and <code>disabled</code>, are on the page <a class="jsy-link" href="/fields">Labelled fields</a>. The control also takes <code>[formField]</code>, <code>[formControl]</code> and <code>[(ngModel)]</code>.</p>
+    <h2>Files that do not fit</h2>
+    <p>A file that breaks a rule stays in the list with its reason, so people see what happened to it. Do not send while <code>accepted()</code> is false. In a form without <code>novalidate</code> the browser holds the form back by itself.</p>
+    <p>The rules help people. They do not protect a server. Check the type, the size and the content of every file again where it arrives.</p>
+    <p>A field for one file keeps a good choice. When the new file does not fit, the earlier one stays, and a line names the new one with its reason.</p>
+    <h3>Files that are already stored</h3>
+    <p>When somebody edits a record, give its files as <code>stored</code>. The control lists them before the new ones and asks you to remove one with <code>removeRequested</code>. <code>value</code> and the <code>FormData</code> hold only the new files. In a field for one file the new one stands in the place of the stored one. Remove it and the stored one is back.</p>
+    <h3>Send the files</h3>
+    <p>Set <code>name</code> and the files are part of the <code>FormData</code> of their form. Put a decorative icon between the tags to show it above the words.</p>
+    <h3>Keyboard and screen readers</h3>
+    <p>The whole area is one native file field. Tab reaches it, Space opens the picker. After removing a file the focus moves to the next one, or back to the field. A screen reader hears the number of files and their size together.</p>
+  </article>
+</guide-imports>

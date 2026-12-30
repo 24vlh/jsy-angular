@@ -1,0 +1,57 @@
+<h1 class="jsy-manual__title">Site header</h1>
+<p>Your name, the sections, a search and the account at the start of every page.</p>
+<guide-imports example="site-header">
+  <div class="jsy-manual__examples">
+    <section guideExample example="site-header" entry="harbour-header.ts" class="jsy-manual__example--wide"
+      heading="A small site"
+      instructions="Look at the first link. It is marked, because it leads to this page. In a narrow window the links move into a menu.">
+      <harbour-header/>
+    </section>
+    <section guideExample example="site-header" class="jsy-manual__example--wide"
+      heading="A larger site"
+      instructions="Open Find, then Pages. Press the magnifier, and then Cancel to get the row back.">
+      <harbour-site/>
+    </section>
+  </div>
+  <article class="jsy-manual__body">
+    <h2>Quick implementation</h2>
+    <p>The attribute goes on your own <code>header</code>. The sections are data, and what you put between the tags is your name or logo.</p>
+    <guide-implementation example="site-header" entry="harbour-header.ts"/>
+    <p>This part is in <code>&#64;24vlh/jsy-angular/site</code> and needs the Angular router. With <code>provideJsyNavigation()</code> its links open without a reload.</p>
+    <h2>Sections</h2>
+    <p>A section is a link with <code>href</code>, or a name with <code>groups</code> of links. A group may have a <code>label</code>, a link may have a <code>detail</code>. One <code>feature</code> with a picture stands beside them where there is room.</p>
+    <p>The header marks the link to the open page. On a page below it, such as <code>/stations/north</code>, it marks the closest one above. Use <code>within</code> when a section owns an address that it does not link to.</p>
+    <h2>Search</h2>
+    <p>Give the address of your page with results as <code>searchAction</code>. The search then takes over the row and gives it back on Cancel. For suggestions, put your own field into the header.</p>
+    <pre class="jsy-code jsy-code__source"><code>&lt;ng-template jsySiteSearch&gt;
+  &lt;jsy-search label="Search the site" action="/results" [source]="find"/&gt;
+&lt;/ng-template&gt;</code></pre>
+    <h2>Full implementation</h2>
+    <guide-implementation example="site-header"/>
+    <h2>API</h2>
+    <p>Selector <code>header[jsySiteHeader]</code>.</p>
+    <table class="jsy-manual__table">
+      <thead><tr><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>[sections]</code></td><td><code>readonly JsySiteSection[]</code>. Required.</td></tr>
+        <tr><td><code>searchAction</code></td><td><code>string</code>. The page with results.</td></tr>
+        <tr><td><code>searchName</code></td><td><code>string</code>, q. The name of the words in its address.</td></tr>
+        <tr><td><code>sticky</code></td><td><code>boolean</code>. The header stays in view.</td></tr>
+        <tr><td><code>hideOnScroll</code></td><td><code>boolean</code>. It stays too, but leaves on the way down and comes back on the way up.</td></tr>
+        <tr><td><code>[labels]</code></td><td>Other words.</td></tr>
+        <tr><td><code>(searched)</code></td><td><code>string</code>. Someone sent the search.</td></tr>
+        <tr><td><code>shut()</code></td><td>Closes the menu, an open section and the search.</td></tr>
+        <tr><td><code>jsySiteSlot</code></td><td>On a part of your own: <code>tools</code>, <code>account</code>, <code>action</code>, <code>settings</code> or <code>foot</code>.</td></tr>
+        <tr><td><code>ng-template[jsySiteSearch]</code></td><td>Your own search field.</td></tr>
+      </tbody>
+    </table>
+    <p>On a phone the row has room for the name, the search and the menu button. Repeat the account and the main button in the slot <code>foot</code>. It is the end of the menu.</p>
+    <h2>Keyboard and screen readers</h2>
+    <ul>
+      <li>Enter or the space bar opens a section. Escape closes it and focus stays on its name. A press beside it or Tab out of it closes it too.</li>
+      <li>On a phone the menu covers the page and keeps focus inside. Escape closes it and focus returns to its button.</li>
+      <li>The open page is marked for screen readers with <code>aria-current</code>.</li>
+      <li>A header that has made room comes back as soon as focus reaches it.</li>
+    </ul>
+  </article>
+</guide-imports>
