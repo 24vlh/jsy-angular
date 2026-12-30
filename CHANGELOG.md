@@ -34,7 +34,8 @@
 
 **What to know**
 
-- It works with exactly one build of JSY CSS. `--strict-peer-dependencies` refuses every other one.
+- It works with exactly one build of JSY CSS. `pnpm peers check` says when another one is installed.
+- The README inside the package and under the tag still shows the old command with `--strict-peer-dependencies`. In a new Angular application pnpm then stops because of two build tools of Angular. The command in the README of this repository is right.
 - Pasting into the text editor brings the words and the bullets of a list. Bold words and headings of another page arrive as plain words.
 - Firefox shows the sign of its own calendar beside the one of a date field and offers no way to hide it. Both work.
 - In Safari 17 and 18.0 the first message of `JsyNotify` stays invisible, and buttons that come later into a comment can stay away. In Safari 17 the picture before a film is a low strip. The cause lies in JSY CSS 1.0.0-rc.2, and its next candidate corrects it.

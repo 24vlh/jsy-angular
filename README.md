@@ -21,10 +21,10 @@ The first command says whether the packages are complete and unchanged. The seco
 
 ```sh
 sha256sum --check SHA256SUMS.txt
-pnpm add --ignore-scripts --strict-peer-dependencies ./jsy-css-1.0.0-rc.2.build.214.tgz ./jsy-angular-1.0.0-rc.1.build.141.tgz
+pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.2.build.214.tgz ./jsy-angular-1.0.0-rc.1.build.141.tgz
 ```
 
-`--strict-peer-dependencies` stops an installation with another JSY CSS and names the version that fits. For every later installation write `strictPeerDependencies: true` into `pnpm-workspace.yaml`.
+When the two do not fit, pnpm names `@24vlh/jsy-css` among the peer dependencies with issues, and `pnpm peers check` says which version does. In a new Angular application it can also name `@emnapi/core` and `@emnapi/runtime`. They belong to the build tools of Angular and change nothing here. Leave out `--strict-peer-dependencies` there, because it then refuses every package.
 
 Import the styles once in the global stylesheet of the application. The second line adds IBM Plex Sans and is optional.
 
