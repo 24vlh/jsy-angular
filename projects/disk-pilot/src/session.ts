@@ -32,6 +32,7 @@ export class PilotSession {
   private readonly destroy = inject(DestroyRef);
   private readonly notify = inject(JsyNotify);
   private timer?: number;
+  private change: Promise<void> = Promise.resolve();
 
   constructor() {
     const refresh = () => void this.refresh();
@@ -138,6 +139,11 @@ export class PilotSession {
     return action.kind === "release" ? action : { ...action, receipts: reply.receipts };
   }
 
+  /** Comes back as soon as no change is being saved. */
+  async idle() {
+    while (this.saving()) await this.change;
+  }
+
   async save(action: Action, revision = this.state().revision) {
     const current = this.state();
     if (
@@ -149,6 +155,10 @@ export class PilotSession {
       (!current.run && action.kind !== "reset")
     )
       return false;
+    let done = () => {};
+    this.change = new Promise((resolve) => {
+      done = resolve;
+    });
     this.saving.set(true);
     try {
       const change =
@@ -180,6 +190,7 @@ export class PilotSession {
     } finally {
       this.saving.set(false);
       this.schedule();
+      done();
     }
   }
 }

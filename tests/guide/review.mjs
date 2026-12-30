@@ -44,6 +44,8 @@ export const checks = {
     await part.getByLabel("The server").selectOption("applies");
     dialog = await open(page, part);
     await dialog.getByLabel("Type Harbour to continue").fill("Harbour");
+    // Enter needs a button that can be used, and it can be from the next picture on.
+    await is(() => confirm(dialog).isDisabled(), false);
     await page.keyboard.press("Enter");
     await part.getByText("Harbour reports go out every day.").waitFor();
   },

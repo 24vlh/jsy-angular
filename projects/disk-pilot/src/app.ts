@@ -231,7 +231,9 @@ export class PilotApp {
     }
   }
 
-  check(request: JsyOutcomeRequest) {
+  /** A check only asks, so a press during another change waits for it. Then it has to fit what is there. */
+  async check(request: JsyOutcomeRequest) {
+    await this.session.idle();
     const state = this.state();
     const attempt = state.attempts.find((a) => a.id === request.attemptId);
     const row = attempt?.rows.find(
@@ -239,7 +241,6 @@ export class PilotApp {
     );
     if (
       request.target !== target ||
-      request.revision !== state.revision ||
       !attempt ||
       row?.result !== "unknown" ||
       conflict(state, row.request)

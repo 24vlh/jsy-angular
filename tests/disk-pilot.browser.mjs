@@ -132,6 +132,19 @@ async function reset(page) {
   await button(page, "Clear history and reset").click();
   await text(page, "4 available");
 }
+/** A change counts as saved only some time after the browser wrote it. */
+async function slowDisk(page, wait) {
+  await page.evaluate((wait) => {
+    const own = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, "oncomplete");
+    Object.defineProperty(IDBTransaction.prototype, "oncomplete", {
+      ...own,
+      set(act) {
+        const late = (event) => setTimeout(() => act.call(this, event), wait);
+        own.set.call(this, this.mode === "readwrite" ? late : act);
+      },
+    });
+  }, wait);
+}
 async function requests(page) {
   const session = await stored(page);
   return session.attempts.flatMap((a) => a.rows.map((r) => r.request));
@@ -285,6 +298,8 @@ try {
     await button(page, "Check receipt Cinder").waitFor();
   }
   const foreign = "Return an unrelated receipt";
+  // On a slow disk the change is still being saved when the next button is pressed. The press waits.
+  await slowDisk(page, 700);
   await controls(page, (d) => box(d, foreign).check());
   await button(page, "Check receipt Cinder").click();
   await text(

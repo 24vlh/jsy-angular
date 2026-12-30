@@ -71,6 +71,7 @@ test("the disk pilot connects the chosen disks, checks a lost reply and starts a
     interrupt: signal(false),
     problem: signal(null),
     load: async () => false,
+    idle: async () => {},
     async save(action) {
       const receipts = (attempt) =>
         attempt.rows.map(({ request }) => ({

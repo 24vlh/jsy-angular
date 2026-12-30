@@ -20,11 +20,11 @@
 
 - The complete test of exactly this package ran on computers of GitHub with Linux. It has 383 checks of single controls and 425 checks of the guide with every page wide and on a phone. Both sample applications also ran from start to end, without a failure. Before that, 380 rule tests passed.
 
-  | Browser | Passed | Failed | Left out |
-  | --- | --- | --- | --- |
-  | Chromium 161 | 807 of 808 | 1 | 0 |
-  | Firefox 162 | 799 of 808 | 1 | 8 |
-  | WebKit 27, the engine of Safari | 798 of 808 | 1 | 9 |
+  | Browser                         | Passed     | Failed | Left out |
+  | ------------------------------- | ---------- | ------ | -------- |
+  | Chromium 161                    | 807 of 808 | 1      | 0        |
+  | Firefox 162                     | 799 of 808 | 1      | 8        |
+  | WebKit 27, the engine of Safari | 798 of 808 | 1      | 9        |
 
 - Two checks failed, and what a person notices stands below. Choosing among 2,000 pictures is too slow in Firefox and WebKit. The length of a film touches its play sign in Chromium, on a phone with large and wide letters.
 - Left out are touches of a finger or a pen that the test tool cannot make in that browser. All of them passed in Chromium.

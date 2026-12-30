@@ -412,6 +412,11 @@ export async function runCases(cases, { out, prepare, warm = "about:blank" }) {
       if (message.type() === "error" && !/Failed to load resource/.test(message.text()))
         errors.push(message.text());
     });
+    // Checks refuse and stop requests on purpose, so this is no failure by itself. It explains a page that stayed empty.
+    const missing = [];
+    page.on("requestfailed", (request) => {
+      missing.push(`${new URL(request.url()).pathname} ${request.failure()?.errorText}`);
+    });
     const begun = Date.now();
     let limit;
     try {
@@ -437,7 +442,7 @@ export async function runCases(cases, { out, prepare, warm = "about:blank" }) {
       const drawing = await within(5000, page.evaluate(frames, 2000), "no answer");
       const start = await within(5000, page.evaluate(startOf), "no answer");
       results[name] =
-        `${String(error.stack ?? error).slice(0, 1200)}\nDrawing: ${drawing}\nStart: ${start}\nConsole: ${errors.join(" | ").slice(0, 600)}`;
+        `${String(error.stack ?? error).slice(0, 1200)}\nDrawing: ${drawing}\nStart: ${start}\nNot loaded: ${missing.join(" | ").slice(0, 600)}\nConsole: ${errors.join(" | ").slice(0, 600)}`;
       const picture = join(out, `${name.replaceAll(/\W+/g, "-").slice(0, 80)}.png`);
       await page.screenshot({ path: picture }).catch(() => {});
     } finally {
