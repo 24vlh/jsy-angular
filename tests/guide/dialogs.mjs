@@ -30,6 +30,8 @@ export const checks = {
     const dialog = report.getByRole("dialog", { name: "Edit report title" });
     const field = dialog.getByRole("textbox", { name: "Report title" });
     await field.fill("Evening observations");
+    // Enter needs a button that can be used, and it can be from the next drawing on.
+    await is(() => button(dialog, "Save title").isEnabled(), true);
     await field.press("Enter");
     await dialog.getByText("Saving title…").waitFor();
     await page.keyboard.press("Escape");

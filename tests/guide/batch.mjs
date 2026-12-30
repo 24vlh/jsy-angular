@@ -1,4 +1,4 @@
-import { is } from "../runner.mjs";
+import { drawn, is } from "../runner.mjs";
 
 export const checks = {
   async "one approval changes both and names each result"({ page, example }) {
@@ -32,9 +32,12 @@ export const checks = {
     await is(() => heading.textContent(), "2 of 4 stations changed");
     await rollout.getByRole("checkbox", { name: "Select East Pier" }).check();
     await rollout.getByRole("checkbox", { name: "Select South Inlet" }).check();
+    // A review shows what was chosen when it opened. The second tick belongs to it.
+    await drawn(page);
     await rollout.getByRole("button", { name: "Send again to the selected ones" }).click();
     await page
       .getByRole("dialog", { name: "Send again" })
+      .filter({ hasText: "2 stations" })
       .getByRole("button", { name: "Send again" })
       .click();
     await is(() => heading.textContent(), "4 of 4 stations changed");

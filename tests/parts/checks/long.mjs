@@ -310,9 +310,10 @@ export const checks = {
     const before = await place();
     await press(page, "every");
     await is(async () => (await line(page)).endsWith(" of 50,000"), true);
-    await is(first(page), 5000);
+    await row(page, 5000).waitFor();
     await still(page);
     await whole(page);
+    // Its place counts, not which row begins the table: a line of the row above it may be in view.
     assert.ok(Math.abs((await place()) - before) < 2, `${await place()} and not ${before}`);
   },
 

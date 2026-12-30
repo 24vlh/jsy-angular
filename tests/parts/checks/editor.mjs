@@ -371,7 +371,10 @@ export const checks = {
         subtree: true,
       });
     });
-    await page.keyboard.type("bcdef", { delay: 30 });
+    await page.keyboard.type("bcd", { delay: 30 });
+    // The editor says it with the drawing. Two letters more before that would be said together.
+    await is(() => count(page, "notice"), "1 word · 1 minute to read · 1 character too many");
+    await page.keyboard.type("ef", { delay: 30 });
     await is(() => count(page, "notice"), "1 word · 1 minute to read · 3 characters too many");
     assert.deepEqual(await page.evaluate(() => window.said), ["1 character too many"]);
     await page.keyboard.press("Tab");
@@ -464,7 +467,8 @@ export const checks = {
     await tool(page, "card", "Bold").focus();
     await page.keyboard.press("ArrowLeft");
     await is(() => at(page), "Picture");
-    // Whoever comes back finds the tool that they left.
+    // Whoever comes back finds the tool that they left. The Tab key knows it after the next drawing.
+    await is(() => tool(page, "card", "Picture").getAttribute("tabindex"), "0");
     await page.keyboard.press("Tab");
     await is(() => at(page), "Card");
     await page.keyboard.press("Shift+Tab");

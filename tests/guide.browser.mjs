@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { NOTHING, pageFaults } from "./page-check.mjs";
-import { copyRights, groups, phone as onPhone, runCases, serve } from "./runner.mjs";
+import { copyRights, drawn, groups, phone as onPhone, runCases, serve } from "./runner.mjs";
 
 const folder = process.env.GUIDE_ROOT ?? "dist/docs/browser";
 assert.ok(existsSync(resolve(folder, "index.html")), "Build the guide first");
@@ -17,6 +17,8 @@ async function open(page, path) {
   await page.goto(`${origin}/${path}`, { timeout: 20_000 });
   await page.locator("main h1").first().waitFor({ timeout: 20_000 });
   await page.evaluate(() => document.fonts.ready);
+  // A tick or an attribute of an example comes with the first drawing after its element.
+  await drawn(page);
 }
 
 /** Whether white words can be read on the ground of the page. */
@@ -71,11 +73,7 @@ async function listedStyles(page) {
       Object.assign(stage.style, { width: `${sizes[index][0]}px`, padding: sizes[index][1] });
   });
   // After a change WebKit gives a size that depends on the width of its frame only once the page is drawn.
-  const drawn = () =>
-    page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-    );
-  await drawn();
+  await drawn(page);
   const before = await measure();
   await page.evaluate(async (list) => {
     const all = document.querySelector('[href="/css/all.css"]');
@@ -93,7 +91,7 @@ async function listedStyles(page) {
     }
     all.remove();
   }, files);
-  await drawn();
+  await drawn(page);
   const after = await measure();
   const other = Object.keys(before).filter(
     (key) => after[key] !== "gone" && before[key] !== after[key],

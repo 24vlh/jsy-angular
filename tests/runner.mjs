@@ -63,6 +63,15 @@ async function settles(read, expected, equal, message) {
   }
 }
 
+/**
+ * Waits until the page has drawn what it owes. Nobody answers something that they cannot see yet, and
+ * on a busy computer a check would. tests/parts/checks/fast.mjs is for keys that come earlier.
+ */
+export const drawn = (page) =>
+  page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+
 /** JSY_BROWSER chooses the browser of a run: chromium, firefox or webkit. */
 export const browserName = process.env.JSY_BROWSER ?? "chromium";
 const engine = { chromium, firefox, webkit }[browserName];

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { pageFaults } from "../../page-check.mjs";
-import { is } from "../../runner.mjs";
+import { drawn, is } from "../../runner.mjs";
 
 const text = (page, selector) => page.locator(selector).textContent();
 const shows = (page, selector, wanted) =>
@@ -168,6 +168,7 @@ export const checks = {
     const before = await count();
     await popup.evaluate((node) => node.scrollTo(0, node.scrollHeight));
     await is(async () => (await count()) > before, true);
+    await drawn(page);
     const below = await count();
     await popup.evaluate((node) => node.scrollTo(0, 40));
     const seen = await first();
@@ -219,6 +220,8 @@ export const checks = {
     // Whoever reads further down stays there, and a list that got short is shown whole.
     await quay.fill("quay");
     await is(marked, []);
+    // An answer begins at the top. Nobody scrolls in it before it is there.
+    await drawn(page);
     await popup.evaluate((node) => node.scrollTo(0, 600));
     await change("#quays-arrive");
     await is(async () => (await rows())[0], "Quay 1");

@@ -181,7 +181,7 @@ export const checks = {
     await is(() => now(outer), "32");
     await carry(page, outer, -200);
     await page.mouse.up();
-    assert.ok(Number(await now(outer)) > 32, "A drag to the left made the list smaller");
+    await is(async () => Number(await now(outer)) > 32, true, "A drag to the left made it smaller");
     await page.keyboard.press("Enter");
     await is(() => now(outer), "30");
     // The slider goes one step at a time, for somebody who needs an exact share.

@@ -1,10 +1,14 @@
 // Pictures of numbers, on /charts: gaps, values below zero, twelve series, long names, a phone.
 import assert from "node:assert/strict";
-import { cutOff, is, plain } from "../../runner.mjs";
+import { cutOff, is, drawn as painted, plain } from "../../runner.mjs";
 
 const part = (page, id) => page.locator(`#${id}`);
 const reader = (page, id = "rivers") => part(page, id).getByRole("slider");
-const run = (page, id) => page.evaluate((name) => document.getElementById(name).click(), id);
+/** Presses a button of the page and waits until the picture and its table show the answer. */
+async function run(page, id) {
+  await page.evaluate((name) => document.getElementById(name).click(), id);
+  await painted(page);
+}
 const heard = (page, id) => async () =>
   plain(await reader(page, id).getAttribute("aria-valuetext"));
 const text = async (it) =>

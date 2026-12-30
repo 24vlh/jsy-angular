@@ -5,7 +5,10 @@ const button = (scope, name) => scope.getByRole("button", { name, exact: true })
 const focused = (locator) => locator.evaluate((node) => node === document.activeElement);
 
 export const checks = {
-  async "a time in the transcript moves the film, its caption and the marked line"({ example }) {
+  async "a time in the transcript moves the film, its caption and the marked line"({
+    page,
+    example,
+  }) {
     const lesson = example("basin-lesson");
     await captionsOn(lesson.locator("video"));
     for (const second of [3, 9]) {
@@ -13,7 +16,10 @@ export const checks = {
       await time.press("Enter");
       await is(() => stoppedAt(lesson, second), true);
       await is(() => focused(time), true);
-      const line = await lesson.locator('li[aria-current="true"] span').innerText();
+      // The marked line is the one whose time was pressed.
+      const marked = lesson.locator('li[aria-current="true"]');
+      await is(() => marked.filter({ has: button(page, `Go to 0:0${second}`) }).count(), 1);
+      const line = await marked.locator("span").innerText();
       await is(
         () =>
           lesson

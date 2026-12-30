@@ -1,7 +1,7 @@
 // Words on or below a picture on /on-picture: films, a queue, a card and an event.
 import assert from "node:assert/strict";
 import { playsAfter, serveFilm, youtube } from "../../films.mjs";
-import { is } from "../../runner.mjs";
+import { drawn, is } from "../../runner.mjs";
 
 const WORDS = ".jsy-on-picture, .jsy-scene";
 /** Where the length or the state stands when nobody asked for the picture. */
@@ -216,6 +216,8 @@ export const checks = {
       await page.locator(`#${look}`).click();
       for (const kind of ["white", "black", "busy"]) {
         await page.locator(`#${kind}`).click();
+        // Before that the old pictures still stand there.
+        await drawn(page);
         await page.evaluate(() =>
           Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {}))),
         );
@@ -303,6 +305,7 @@ export const checks = {
     // Without the consent the picture is back, and its words with it.
     const always = outside.getByRole("checkbox");
     await always.check();
+    await drawn(page);
     await always.uncheck();
     await outside.locator(".jsy-scene").waitFor();
     assert.equal(await name.count(), 1);

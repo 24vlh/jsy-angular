@@ -45,7 +45,10 @@ export const checks = {
     // With four lines more, each new failure is the first of the five lines that arrive together.
     for (let times = 0; times < 4; times += 1) await run(page, "more");
     await run(page, "run");
-    await is(async () => (await total(page)) >= 23, true);
+    // How many lines a second a busy computer can draw is not what this check is about.
+    await find(page)
+      .getByText(/^(2[3-9]|[3-9]\d) matches$/)
+      .waitFor();
     // The log still follows its end, because nobody went to a match yet.
     assert.ok((await read(page)).numbers.at(-1) > 1100);
     await field(page).press("Enter");

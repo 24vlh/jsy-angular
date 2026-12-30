@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { is } from "../runner.mjs";
 
 export const checks = {
-  async "a silent station is tried again until it answers"({ example }) {
+  async "a silent station is tried again until it answers"({ page, example }) {
     const station = example("station-link");
     const top = () =>
       station
@@ -20,7 +20,12 @@ export const checks = {
     // The number of seconds and the attempts change only words, never the place of the page.
     await station.getByText(/^Next attempt in /).waitFor();
     const lost = await top();
-    await station.getByText("Asking now").waitFor({ timeout: 8000 });
+    // An attempt takes half a second, and a locator looks only twice a second. The page looks with each drawing.
+    await page.waitForFunction(
+      () => document.querySelector("station-link").innerText.includes("Asking now"),
+      null,
+      { timeout: 8000 },
+    );
     assert.equal(await top(), lost);
     await station.getByRole("checkbox").check();
     await station.locator(".jsy-notice--success").waitFor({ timeout: 8000 });

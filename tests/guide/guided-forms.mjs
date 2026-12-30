@@ -44,7 +44,11 @@ export const checks = {
     await is(() => focused(step(form, "Choose a team folder")), true);
     await act("Review plan");
     await is(() => focused(folder), true);
+    const missing = form.getByText("Choose a team folder.", { exact: true });
+    await missing.waitFor();
     await folder.selectOption("South desk");
+    // The choice arrived when its error goes. A review asked before that is about the earlier plan.
+    await missing.waitFor({ state: "hidden" });
     await act("Review plan");
     await is(() => focused(step(form, "Review your plan")), true);
     await form.getByText("Harbour notes · Team folder · South desk · Map").waitFor();
