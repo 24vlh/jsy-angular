@@ -8,6 +8,7 @@ on:
       browsers:
         description: Which browsers
         type: choice
+        default: '["chromium", "firefox", "webkit"]'
         options: ['["chromium", "firefox", "webkit"]', '["chromium"]', '["firefox"]', '["webkit"]']
 
 permissions:

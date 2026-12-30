@@ -183,7 +183,7 @@ export async function accessChecks(tools) {
   await stale.clock.fastForward(91000);
   await dialog(stale).getByRole("alert").waitFor();
   assert.ok(await button(stale, revoke).isDisabled());
-  await click(stale, "Cancel");
+  await click(dialog(stale), "Cancel");
   await click(stale, refresh);
   await text(device(stale, "Studio laptop"), "Active");
   await stale.evaluate(() => sessionStorage.setItem("session-list-simulation-v1", "{}"));
@@ -228,7 +228,7 @@ export async function accessChecks(tools) {
   await go(audit, account);
   await click(audit, laptop);
   assert.ok(await installed(button(audit, revoke), "jsy-review", "JsyReview"));
-  await click(audit, "Cancel");
+  await click(dialog(audit), "Cancel");
   await click(audit, "Sign out");
   assert.ok(await installed(button(audit, "Stay signed in"), "dialog", "JsyDialog"));
   await audit.close();

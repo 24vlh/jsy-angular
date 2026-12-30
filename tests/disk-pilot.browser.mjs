@@ -65,7 +65,8 @@ async function launch(options = {}) {
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const box = (page, name) => page.getByRole("checkbox", { name, exact: true });
 const text = (page, value) => page.getByText(value, { exact: true }).first().waitFor();
-const dialog = (page) => page.getByRole("dialog");
+// The one that has just closed still fades out. It answers nothing, but it can be found for a moment.
+const dialog = (page) => page.getByRole("dialog").and(page.locator("[open]"));
 const results = (page) => page.locator("jsy-outcomes");
 const row = (page, name) => page.getByRole("row").filter({ hasText: name });
 const mark = (page, name) => row(page, name).getByRole("checkbox");
@@ -84,7 +85,7 @@ async function selectDisk(page, name, checked, count) {
 async function controls(page, act) {
   await button(page, "Simulation controls").click();
   await act(dialog(page));
-  await button(page, "Done").click();
+  await button(dialog(page), "Done").click();
   await dialog(page).waitFor({ state: "hidden" });
 }
 async function fits(page) {
@@ -192,7 +193,7 @@ async function audit() {
   const retry = button(page, "Retry connection");
   assert.ok(await installed(retry, "jsy-outcomes", "JsyOutcomes"));
   assert.ok(await installed(retry, "jsy-review", "JsyReview"));
-  await button(page, "Cancel").click();
+  await button(dialog(page), "Cancel").click();
   // Identical interactive markup without Angular ownership must fail.
   await results(page).evaluate((node) => node.replaceWith(node.cloneNode(true)));
   const copy = box(page, "Select for retry Beacon");
@@ -300,7 +301,7 @@ try {
   await button(page, "Review retry").click();
   await text(dialog(page), "NV-205 · VOL-52B5");
   assert.doesNotMatch(await dialog(page).innerText(), /Atlas|Cinder|Delta/);
-  await button(page, "Cancel").click();
+  await button(dialog(page), "Cancel").click();
   assert.deepEqual(await requests(page), saved);
   await controls(page, (d) => box(d, "Interrupt after the next commit").check());
   await button(page, "Review retry").click();
@@ -354,12 +355,12 @@ try {
   await text(dialog(page), "The facts changed while this was open. Close it and review again.");
   await button(page, "Close Another window changed the history").tap();
   assert.ok(await button(page, "Connect read-only").isDisabled());
-  await button(page, "Cancel").tap();
+  await button(dialog(page), "Cancel").tap();
   assert.deepEqual(await requests(page), []);
   await button(page, "Review connection").tap();
   await text(dialog(page), "NV-306 · VOL-93C6");
   assert.ok(await button(page, "Connect read-only").isDisabled());
-  await button(page, "Cancel").tap();
+  await button(dialog(page), "Cancel").tap();
   await other.close();
   await controls(page, async (d) => {
     await fits(page);

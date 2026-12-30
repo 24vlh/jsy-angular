@@ -29,6 +29,8 @@ export const checks = {
     const profile = example("check-name");
     await is(() => button(profile, "Continue").isDisabled(), true);
     await profile.getByRole("textbox", { name: "Name" }).fill("Research");
+    // Enter needs a button that can be used, and it can be from the next picture on.
+    await is(() => button(profile, "Continue").isEnabled(), true);
     await profile.getByRole("textbox", { name: "Name" }).press("Enter");
     await is(() => focused(step(profile, "Workspace · Research")), true);
   },

@@ -75,6 +75,8 @@ export const checks = {
     await button(cinema, "Stop").press("Enter");
     await is(() => focused(earlier), true);
     await is(() => films(cinema).count(), 1);
+    // The button gets the focus at once and can be used again with the next picture.
+    await is(() => earlier.isEnabled(), true);
     await earlier.press("Enter");
     await is(() => films(cinema).count(), 2);
     await is(() => focused(films(cinema).first()), true);

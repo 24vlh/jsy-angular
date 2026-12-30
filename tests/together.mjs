@@ -36,6 +36,9 @@ export function together(lists, browsers) {
         if (!all.includes(name)) faults.push(`${what}: "${name}" stands in no list`);
         else if (count !== 1) faults.push(`${what}: "${name}" ran ${count} times`);
       }
+      for (const list of here)
+        for (const error of list.outside ?? [])
+          faults.push(`${what}: an error outside a check: ${error.split("\n")[0]}`);
       const results = here.flatMap((list) => Object.entries(list.results));
       const left = results.filter(([, result]) => result.startsWith("left out"));
       const failed = results.filter(

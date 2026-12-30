@@ -354,6 +354,13 @@ export async function runCases(cases, { out, prepare, warm = "about:blank" }) {
   const together = queue.filter(({ alone }) => !alone);
   const count = queue.length;
   const results = {};
+  // An answer to a request of the page can fail while no check waits for it. Without this it would end the whole run,
+  // and nobody would learn what the other checks found.
+  const outside = [];
+  process.on("unhandledRejection", (error) => {
+    outside.push(String(error?.stack ?? error).slice(0, 1200));
+    console.log("FAILED outside a check:", outside.at(-1));
+  });
   await mkdir(out, { recursive: true });
   // The first page of a fresh browser takes long. No check should have to wait for that.
   async function begin() {
@@ -457,11 +464,13 @@ export async function runCases(cases, { out, prepare, warm = "about:blank" }) {
     share: which,
     all: all.map(({ name }) => name),
     results,
+    outside,
   };
   await writeFile(join(out, "checks.json"), JSON.stringify(list, null, 1));
   const left = Object.values(results).filter((result) => result.startsWith("left out")).length;
   const passed = Object.values(results).filter((result) => result === "passed").length;
   const failed = count - left - passed;
+  if (outside.length) console.log(`${outside.length} errors outside a check`);
   console.log(`${passed} of ${count} passed${left ? `, ${left} left out` : ""}`);
-  process.exitCode = failed || !count ? 1 : 0;
+  process.exitCode = failed || outside.length || !count ? 1 : 0;
 }

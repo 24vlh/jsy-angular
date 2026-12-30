@@ -240,7 +240,7 @@ async function expiry() {
   await page.clock.fastForward(91_000);
   await dialog(page).getByRole("alert").waitFor();
   assert.ok(await button(page, "Install update").isDisabled());
-  await click(page, "Cancel");
+  await click(dialog(page), "Cancel");
   await text(page, "Report expired");
   assert.equal(await page.locator(".jsy-metric--warning").count(), 3);
   await click(page, "Refresh report");
@@ -435,7 +435,7 @@ async function expiredRollback() {
   await page.clock.fastForward(91_000);
   await dialog(page).getByRole("alert").waitFor();
   assert.ok(await button(page, "Restore 2.4.0").isDisabled());
-  await click(page, "Cancel");
+  await click(dialog(page), "Cancel");
   await click(page, "Refresh report");
   await click(page, "Review rollback");
   assert.ok(await button(dialog(page), "Restore 2.4.0").isEnabled());
@@ -455,12 +455,12 @@ async function ownership() {
     await click(page, open);
     assert.ok(await installed(button(page, submit), "jsy-review", "JsyReview"));
     assert.ok(await installed(button(page, submit), "dialog", "JsyDialog"));
-    await click(page, "Cancel");
+    await click(dialog(page), "Cancel");
   }
   await install(page);
   await click(page, "Review rollback");
   assert.ok(await installed(button(page, "Restore 2.4.0"), "jsy-review", "JsyReview"));
-  await click(page, "Cancel");
+  await click(dialog(page), "Cancel");
   await page
     .locator("jsy-metric")
     .first()

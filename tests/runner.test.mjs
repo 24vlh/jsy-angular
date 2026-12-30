@@ -75,4 +75,9 @@ test("a divided test with a gap is not complete", () => {
   );
   assert.deepEqual(faults([first, second]), ["webkit, guide: no part left a list"]);
   assert.equal(faults([first, second, guide], ["webkit", "firefox"]).length, 2);
+  // A film that is missing belongs to no check, and the run would look complete without it.
+  assert.deepEqual(
+    faults([first, { ...second, outside: ["Error: no film\n    at route"] }, guide]),
+    ["webkit, parts: an error outside a check: Error: no film"],
+  );
 });
