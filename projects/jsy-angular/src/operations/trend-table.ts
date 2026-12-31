@@ -1,6 +1,7 @@
 import { Component, computed, input, linkedSignal, output, signal } from "@angular/core";
 import { JsyButton } from "../button";
 import { JsyPagination } from "../data/pagination";
+import { injectDrawNow } from "../draw-now";
 import type { JsyTrendLabels } from "../labels";
 import type { JsyTrendSnapshot, TrendRow } from "./trend-state";
 
@@ -93,7 +94,11 @@ export class JsyTrendTable {
     return [this.focused(), this.currentId()].find((id) => id && ids.includes(id)) ?? ids[0];
   });
 
+  private readonly drawNow = injectDrawNow();
+
   protected move(event: KeyboardEvent) {
+    // The way back leads to this row, also when the page is not drawn yet.
+    if (event.key === "Tab") return this.drawNow();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const row = (event.target as HTMLElement).closest("tr");
     const body = row?.parentElement;

@@ -1,4 +1,4 @@
-import { is } from "../runner.mjs";
+import { holdDrawing, is } from "../runner.mjs";
 
 const button = (scope, name) => scope.getByRole("button", { name, exact: true });
 const focused = (locator) => locator.evaluate((node) => node === document.activeElement);
@@ -19,7 +19,7 @@ function plan(example) {
 }
 
 export const checks = {
-  async "each step has its own page and the entry stays"({ example }) {
+  async "each step has its own page and the entry stays"({ page, example }) {
     const print = example("print-plan");
     await print.getByLabel("Paper size").selectOption("A5");
     await button(print, "Continue").click();
@@ -28,13 +28,14 @@ export const checks = {
     await is(() => print.getByLabel("Paper size").inputValue(), "A5");
     const profile = example("check-name");
     await is(() => button(profile, "Continue").isDisabled(), true);
+    // Enter comes right after the last letter, before the button looks as if it could be used.
+    const goOn = await holdDrawing(page);
     await profile.getByRole("textbox", { name: "Name" }).fill("Research");
-    // Enter needs a button that can be used, and it can be from the next picture on.
-    await is(() => button(profile, "Continue").isEnabled(), true);
     await profile.getByRole("textbox", { name: "Name" }).press("Enter");
+    await goOn();
     await is(() => focused(step(profile, "Workspace · Research")), true);
   },
-  async "a plan goes from step to step until it is saved"({ example }) {
+  async "a plan goes from step to step until it is saved"({ page, example }) {
     const { form, name, folder, act } = plan(example);
     await act("Continue");
     await is(() => focused(name), true);
@@ -44,12 +45,12 @@ export const checks = {
     await is(() => focused(step(form, "Choose a team folder")), true);
     await act("Review plan");
     await is(() => focused(folder), true);
-    const missing = form.getByText("Choose a team folder.", { exact: true });
-    await missing.waitFor();
+    await form.getByText("Choose a team folder.", { exact: true }).waitFor();
+    // The review is about the choice that was made right before it.
+    const goOn = await holdDrawing(page);
     await folder.selectOption("South desk");
-    // The choice arrived when its error goes. A review asked before that is about the earlier plan.
-    await missing.waitFor({ state: "hidden" });
     await act("Review plan");
+    await goOn();
     await is(() => focused(step(form, "Review your plan")), true);
     await form.getByText("Harbour notes · Team folder · South desk · Map").waitFor();
     await act("Save plan");

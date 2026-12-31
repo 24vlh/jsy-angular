@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { is } from "../runner.mjs";
 
 export const checks = {
@@ -8,8 +9,15 @@ export const checks = {
     await film.getByText("This film waits for your permission").waitFor();
     if ((await film.locator("video").count()) || asked.some((url) => url.endsWith(".webm")))
       throw new Error("The film loaded too early");
+    // What stands below the film stays where it is, before the answer, while it loads and after.
+    const height = () => film.evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    const waiting = await height();
     await film.getByRole("button", { name: "Allow: Films" }).click();
-    await film.locator("video").waitFor();
+    const video = film.locator("video");
+    await video.waitFor();
+    const loading = await height();
+    await is(() => video.evaluate((node) => node.readyState >= 1), true);
+    assert.deepEqual([loading, await height()], [waiting, waiting]);
   },
   async "an answer can be changed later"({ page, example }) {
     const journal = example("harbour-journal");

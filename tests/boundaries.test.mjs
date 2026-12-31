@@ -12,10 +12,11 @@ test("native markup and class bindings pass", () => {
 });
 
 test("only a long list may tell the browser that it holds its rows itself", () => {
-  const rows = "projects/jsy-angular/src/row-window.ts";
+  const rows = "projects/jsy-angular/src/hold-rows.ts";
   checkCode('content.style.overflowAnchor = "none";', rows);
   for (const [code, file] of [
     ['content.style.overflowAnchor = "none";', "other.ts"],
+    ['content.style.overflowAnchor = "none";', "projects/jsy-angular/src/row-window.ts"],
     ['content.style.overflow = "auto";', rows],
     ["content.style.top = place.top;", rows],
     ['part.style.overflowAnchor = "none";', "projects/jsy-angular/src/position.ts"],

@@ -8,6 +8,7 @@ import {
   input,
   signal,
 } from "@angular/core";
+import { QuickEnter } from "./quick-enter";
 import { SafariFocus } from "./safari-focus";
 
 export type JsyButtonVariant = "default" | "primary" | "quiet" | "negative";
@@ -69,10 +70,13 @@ export class JsyButton {
 
   constructor() {
     inject(SafariFocus);
+    const { drawNow } = inject(QuickEnter);
     // A listener of its own, because Angular joins all others on the element into one.
     this.element.addEventListener?.(
       "click",
       (event) => {
+        // A press right after the last letter comes before the page says that the button can be used.
+        if (this.idle()) drawNow();
         if (!this.idle()) return;
         event.preventDefault();
         event.stopImmediatePropagation();

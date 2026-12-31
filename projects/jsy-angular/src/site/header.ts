@@ -23,6 +23,7 @@ import { Router } from "@angular/router";
 import { JsyButton } from "../button";
 import { currentMark } from "../current-page";
 import { FocusPlace } from "../focus-place";
+import { focusShown } from "../focus-shown";
 import { JsyIcon, type JsyIconData } from "../icon";
 import { uniqueId } from "../ids";
 import { injectLabels, type JsySiteHeaderLabels } from "../labels";
@@ -321,7 +322,7 @@ export class JsySiteHeader {
 
   protected arrive(event: Event) {
     const { newState, target } = event as ToggleEvent;
-    if (newState === "open") (target as HTMLElement).querySelector("input")?.focus();
+    if (newState === "open") focusShown((target as HTMLElement).querySelector("input"));
   }
 
   protected submit(event: Event, field: HTMLInputElement) {

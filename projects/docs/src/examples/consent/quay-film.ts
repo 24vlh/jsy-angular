@@ -5,13 +5,16 @@ import { Component } from "@angular/core";
   selector: "quay-film",
   imports: [JsyConsentGate],
   template: `
-    <jsy-consent-gate purpose="films" heading="This film waits for your permission">
-      <ng-template>
-        <div class="jsy-media">
-          <video controls src="films/south-quay.webm" aria-label="A day at South quay"></video>
-        </div>
-      </ng-template>
-    </jsy-consent-gate>
+    <!-- 30rem wide and 16 to 9, so the film is 16.875rem high and nothing below it moves. -->
+    <div class="jsy-measure" [style.--jsy-measure]="'30rem'">
+      <jsy-consent-gate purpose="films" heading="This film waits for your permission" height="16.875rem">
+        <ng-template>
+          <div class="jsy-media">
+            <video controls width="960" height="540" src="films/south-quay.webm" aria-label="A day at South quay"></video>
+          </div>
+        </ng-template>
+      </jsy-consent-gate>
+    </div>
   `,
 })
 export class QuayFilm {}

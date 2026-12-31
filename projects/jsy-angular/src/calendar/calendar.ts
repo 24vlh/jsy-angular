@@ -15,6 +15,7 @@ import {
 } from "@angular/core";
 import { JsyButton } from "../button";
 import { injectDrawNow } from "../draw-now";
+import { focusShown } from "../focus-shown";
 import { JsyIcon, type JsyIconData } from "../icon";
 import { uniqueId } from "../ids";
 import type { JsyCalendarLabels } from "../labels";
@@ -213,7 +214,7 @@ export class JsyCalendar {
   focus() {
     untracked(() => {
       afterNextRender(
-        () => this.host.querySelector<HTMLElement>(`[data-day="${this.place()}"]`)?.focus(),
+        () => focusShown(this.host.querySelector<HTMLElement>(`[data-day="${this.place()}"]`)),
         { injector: this.injector },
       );
     });

@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.0.0-rc.2
+
+31 December 2026. The second release candidate. It stands on JSY CSS 1.0.0-rc.4, build 219. No name, input or event of a control changed since rc.1, so replace both packages together and nothing else.
+
+**What is better**
+
+- Choosing among thousands of pictures answers at once. With 2,000 pictures one tick in Firefox shows after about 0.06 seconds and not after 0.6. For one choice the library looked at every picture nine times. Now it looks once, and a key that only moves looks at one picture. The new JSY CSS removed its own part of the wait.
+- In Safari 17 and 18.0 messages appear, and in Safari 17 the picture before a film fills its frame.
+- Keys that come faster than the page is drawn do what they would do on a quick computer. Enter right after the last letter sends a form, a press right after it reaches a button that has just become usable, a step of a guided form keeps the letter that came last, and Shift + Tab returns to the tool, the day or the line where somebody was.
+- A long list of choices stays where it is when more rows arrive above and below at the same moment.
+- `JsyLoadMore` says how many entries came only after somebody asked for more, and no longer when a filter is cleared.
+- After "Stop" in the queue of films the focus returns to a button that can be used at once.
+- The length of a film no longer touches its play sign on a phone with large and wide letters. The new JSY CSS makes the sign smaller in a small picture.
+- With compact density a pressed quiet button stays inside its card, and the first entry of a table of contents keeps clear of the words above it. Both come from the new JSY CSS.
+- A calendar, a menu or the search of the header that opens again just as it closes takes the focus. Chromium had refused it for that moment, and the focus stayed on the button.
+- A log keeps showing the newest line, and a paused one keeps its place, when it scrolls in the moment in which the window changes its width.
+- A row of a long table stays in its place to the pixel when all others come back.
+- The disk sample says when it refuses a connection, because the facts changed while somebody confirmed.
+- The README works in a new Angular application, and a check follows it there word for word. It also explains the warning about 500 kB.
+
+**What it costs**
+
+- A page with one button loads 2.9 KB of the library. In rc.1 it was 2.3 KB. The difference is what looks after Enter and an early press.
+
+**How it was tested**
+
+- The complete test of exactly this package ran on computers of GitHub with Linux. It has 390 checks of single controls and 425 checks of the guide with every page wide and on a phone. Both sample applications also ran from start to end, and the README was followed word for word in a new Angular application, in each of the three browsers. Before that, 380 rule tests passed.
+
+  | Browser                         | Passed     | Failed | Left out |
+  | ------------------------------- | ---------- | ------ | -------- |
+  | Chromium 161                    | 815 of 815 | 0      | 0        |
+  | Firefox 162                     | 807 of 815 | 0      | 8        |
+  | WebKit 27, the engine of Safari | 806 of 815 | 0      | 9        |
+
+- Left out are touches of a finger or a pen that the test tool cannot make in that browser. All of them passed in Chromium.
+- Four clean applications installed the package and were built with it. A server rendered every control.
+- Built twice, with the same files both times.
+
+**What to know**
+
+- It works with exactly one build of JSY CSS, 1.0.0-rc.4. `pnpm peers check` says when another one is installed.
+- "Select all" among very many pictures is still slow in WebKit, the engine of Safari: about 3 seconds with 2,000 pictures, and the page does not answer meanwhile. In Chromium it needs about 0.25 seconds and in Firefox about 0.4. A single key needs less than 0.25 seconds in all three. These are times of a quiet computer. The cause lies in JSY CSS.
+- In a picture narrower than 320 pixels, with the text at 200 % and wide letters, the length of a film can still reach over its play sign. The cause lies in JSY CSS.
+- In your own table every row in the body of a `.jsy-table` is now the anchor for what stands in it with `position: absolute`. The controls of this library need no change.
+- Pasting into the text editor brings the words and the bullets of a list. Bold words and headings of another page arrive as plain words.
+- Firefox shows the sign of its own calendar beside the one of a date field and offers no way to hide it. Both work.
+- Printing a long table puts every row into the page. 1,000 rows need little. 50,000 rows need 2 to 4 GB of memory and up to a minute.
+- In browsers of early 2024, such as Chrome 123, Firefox 125 and Safari 17.5, a menu or a calendar opens in the middle of the window and not beside its button.
+- Firefox 125 does not find the place in a long grid of pictures after a return. Firefox 162 does.
+- All of these runs were on Linux. An earlier build passed on Windows 11, this one has not run there yet.
+- Not tried yet: Safari itself, a real phone, a real passkey, a real film service, a person who works with a screen reader and printing on real paper.
+
 ## 1.0.0-rc.1
 
 30 December 2026. The first release candidate.

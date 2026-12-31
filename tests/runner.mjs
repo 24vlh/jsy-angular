@@ -72,6 +72,51 @@ export const drawn = (page) =>
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
   );
 
+/**
+ * From now on the page draws only what a control asks for by itself, as on a computer that is busy with
+ * something else. Real keys and presses arrive all the same. Call the result to let the page go on.
+ */
+export async function holdDrawing(page) {
+  await drawn(page);
+  await page.evaluate(() => {
+    const { requestAnimationFrame: frame, setTimeout: timer } = window;
+    const { cancelAnimationFrame: dropFrame, clearTimeout: dropTimer } = window;
+    const held = new Map();
+    const begun = new Map();
+    // The browser counts its own upwards, so these never meet one of them.
+    let last = 0;
+    const hold = (begin) => {
+      last -= 1;
+      held.set(last, begin);
+      return last;
+    };
+    const drop = (own) => (id) => {
+      if (id < 0) {
+        held.delete(id);
+        begun.get(id)?.();
+      } else own.call(window, id);
+    };
+    window.requestAnimationFrame = (act) =>
+      hold(() => {
+        const id = frame.call(window, act);
+        return () => dropFrame.call(window, id);
+      });
+    window.setTimeout = (act, wait, ...words) =>
+      hold(() => {
+        const id = timer.call(window, act, wait, ...words);
+        return () => dropTimer.call(window, id);
+      });
+    window.cancelAnimationFrame = drop(dropFrame);
+    window.clearTimeout = drop(dropTimer);
+    window.goOn = () => {
+      Object.assign(window, { requestAnimationFrame: frame, setTimeout: timer });
+      for (const [id, begin] of held) begun.set(id, begin());
+      held.clear();
+    };
+  });
+  return () => page.evaluate(() => window.goOn());
+}
+
 /** JSY_BROWSER chooses the browser of a run: chromium, firefox or webkit. */
 export const browserName = process.env.JSY_BROWSER ?? "chromium";
 const engine = { chromium, firefox, webkit }[browserName];

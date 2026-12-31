@@ -14,7 +14,7 @@ A small application to copy. It has a frame with navigation, a list with search,
 3. Install the packages, then run the test and the application.
 
    ```sh
-   pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.2.build.214.tgz ./jsy-angular-1.0.0-rc.1.build.141.tgz
+   pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.4.build.219.tgz ./jsy-angular-1.0.0-rc.2.build.153.tgz
    pnpm add --save-dev @angular/cdk@22
    pnpm exec ng test --watch=false
    pnpm exec ng serve

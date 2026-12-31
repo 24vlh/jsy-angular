@@ -14,6 +14,7 @@ import {
   signal,
   untracked,
 } from "@angular/core";
+import { injectDrawNow } from "../draw-now";
 import { SafariFocus } from "../safari-focus";
 
 /** Return this exact request to finishReview when the host's check completes. */
@@ -84,6 +85,7 @@ export class JsyGuidedForm {
   protected readonly steps = contentChildren(JsyFormStep);
   private readonly form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
   private readonly destroy = inject(DestroyRef);
+  private readonly drawNow = injectDrawNow();
   private readonly invalidAttempt = signal(0);
   private readonly request = linkedSignal<JsyReviewRequest | null>(() => {
     this.currentId();
@@ -130,6 +132,8 @@ export class JsyGuidedForm {
 
   requestReview() {
     untracked(() => {
+      // Enter right after the last letter asks for a check of that letter too.
+      this.drawNow();
       if (!this.current() || !this.canReview() || this.pending()) return;
       const request = { stepId: this.currentId(), revision: this.revision() };
       this.request.set(request);

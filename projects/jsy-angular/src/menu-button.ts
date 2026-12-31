@@ -15,6 +15,7 @@ import {
 } from "@angular/core";
 import { JsyButton, type JsyButtonVariant } from "./button";
 import { composes } from "./composing";
+import { focusShown } from "./focus-shown";
 import { JsyIcon, type JsyIconData } from "./icon";
 import { uniqueId } from "./ids";
 import { injectLabels, type JsyMenuLabels } from "./labels";
@@ -146,7 +147,7 @@ export class JsyMenuButton {
       // A replacement row must never inherit an in-flight command.
       const option = this.options()[index]?.nativeElement;
       if (!option) return this.close();
-      if (!this.popup().nativeElement.matches(":focus-within")) option.focus();
+      if (!this.popup().nativeElement.matches(":focus-within")) focusShown(option);
     });
   }
 

@@ -36,7 +36,7 @@ export function checkTemplate(source) {
 // places is written there, never a look.
 const places = {
   "projects/jsy-angular/src/position.ts": /^(?:left|top)$/,
-  "projects/jsy-angular/src/row-window.ts": /^overflowAnchor$/,
+  "projects/jsy-angular/src/hold-rows.ts": /^overflowAnchor$/,
 };
 
 export function checkCode(source, name = "") {

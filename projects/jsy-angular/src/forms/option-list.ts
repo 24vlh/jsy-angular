@@ -11,6 +11,7 @@ import {
   output,
   signal,
 } from "@angular/core";
+import { holdOwnRows } from "../hold-rows";
 import type { JsySearchSelectLabels } from "../labels";
 import {
   type JsySearchOption,
@@ -263,11 +264,13 @@ export class JsyOptionList {
   readonly chosen = input<ReadonlySet<string>>(new Set());
   readonly blocked = input<(option: JsySearchOption) => boolean>(({ disabled }) => !!disabled);
   readonly picked = output<NewOption>();
-  /** The distance to the end of the list, while rows arrive above the visible ones. */
-  private below: number | null = null;
+  /** The first row that somebody sees and its place in the list, while others arrive above it. */
+  private kept: { readonly row: Element; readonly place: number } | null = null;
 
   constructor() {
     const popup = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const placeOf = (row: Element) =>
+      row.getBoundingClientRect().top - popup.getBoundingClientRect().top + popup.scrollTop;
     afterRenderEffect(() => {
       if (!this.list().opened()) {
         if (popup.popover && popup.matches(":popover-open")) popup.hidePopover();
@@ -282,9 +285,9 @@ export class JsyOptionList {
     });
     afterRenderEffect(() => {
       this.list().groups();
-      if (this.below === null) return;
-      popup.scrollTop = popup.scrollHeight - this.below;
-      this.below = null;
+      const { kept } = this;
+      this.kept = null;
+      if (kept?.row.isConnected) popup.scrollTop += placeOf(kept.row) - kept.place;
     });
     afterRenderEffect(() => {
       const list = this.list();
@@ -294,9 +297,14 @@ export class JsyOptionList {
     });
     afterRenderEffect((cleanup) => {
       const list = this.list();
+      // Rows can come at both ends before the page is drawn, so only a row itself knows its place.
+      holdOwnRows(popup);
       const grow = () => {
-        const below = popup.scrollHeight - popup.scrollTop;
-        if (list.grow(popup)) this.below = below;
+        if (!list.grow(popup) || this.kept) return;
+        const row = Array.from(popup.querySelectorAll("[role=option]")).find(
+          (it) => placeOf(it) + it.clientHeight > popup.scrollTop,
+        );
+        if (row) this.kept = { row, place: placeOf(row) };
       };
       popup.addEventListener("scroll", grow, { passive: true });
       cleanup(() => popup.removeEventListener("scroll", grow));

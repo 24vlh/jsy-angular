@@ -1,7 +1,7 @@
 // Searching a log that goes on and saving its lines, on /log.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { called, cutOff, inWindow, is } from "../../runner.mjs";
+import { called, cutOff, drawn, inWindow, is } from "../../runner.mjs";
 
 const log = (page) => page.locator("jsy-live-log").first();
 const field = (page) => page.getByRole("textbox", { name: "Search the log" });
@@ -226,6 +226,40 @@ export const checks = {
     assert.equal(await log(page).locator("[aria-current]").count(), 0);
   },
 
+  // A browser reports a scroll before the new size of a box, and by then the lines have their new height.
+  async "a log keeps its place when it scrolls while the window changes"({ page, open }) {
+    await open("/log");
+    const box = log(page).getByRole("log");
+    const wide = page.viewportSize();
+    const widths = [390, wide.width];
+    await box.evaluate((node) =>
+      addEventListener("resize", () => {
+        node.scrollTop -= 1;
+        node.dispatchEvent(new Event("scroll"));
+      }),
+    );
+    // Nobody reads, so the newest line stays on show.
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: wide.height });
+      await is(() => box.evaluate((node) => node.clientWidth <= innerWidth), true);
+      await drawn(page);
+      assert.equal(await button(page, "Pause").count(), 1, `The log stopped at ${width}`);
+      const end = (node) => node.scrollHeight - node.clientHeight - node.scrollTop <= 1;
+      await is(() => box.evaluate(end), true);
+    }
+    await button(page, "Pause").click();
+    await box.evaluate((node) => {
+      node.scrollTop = node.scrollHeight / 2;
+    });
+    await is(async () => Math.abs((await read(page)).numbers[0] - 500) < 100, true);
+    await drawn(page);
+    const [first] = (await read(page)).numbers;
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: wide.height });
+      await drawn(page);
+      await is(async () => (await read(page)).numbers[0], first);
+    }
+  },
   async "a log on hold keeps its place on a narrower window"({ page, open }) {
     await open("/log");
     await button(page, "Pause").click();

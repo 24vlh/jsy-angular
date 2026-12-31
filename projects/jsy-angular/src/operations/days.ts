@@ -8,6 +8,7 @@ import {
   linkedSignal,
   viewChildren,
 } from "@angular/core";
+import { injectDrawNow } from "../draw-now";
 import { injectLabels, type JsyDaysLabels } from "../labels";
 import { dayName, daysCount, dayTone, type JsyDay } from "./days-state";
 
@@ -65,8 +66,11 @@ export class JsyDays {
   /** The newest day, until someone moves. */
   protected readonly stop = linkedSignal(() => this.days().length - 1);
   private readonly marks = viewChildren<ElementRef<HTMLElement>>("mark");
+  private readonly drawNow = injectDrawNow();
 
   protected move(event: KeyboardEvent) {
+    // The way back leads to this day, also when the page is not drawn yet.
+    if (event.key === "Tab") return this.drawNow();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const forward = (event.target as HTMLElement).matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
     const last = this.days().length - 1;
