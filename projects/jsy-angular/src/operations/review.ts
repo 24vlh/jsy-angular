@@ -15,6 +15,7 @@ import {
 } from "@angular/core";
 import { JsyButton, type JsyButtonVariant } from "../button";
 import { JsyDialog, JsyDialogTitle } from "../dialog";
+import { injectDrawNow } from "../draw-now";
 import { JsyField, JsyFieldControl } from "../forms/field";
 import { uniqueId } from "../ids";
 import { injectLabels, type JsyReviewLabels } from "../labels";
@@ -141,6 +142,7 @@ export class JsyReview implements OnChanges {
   });
   private readonly inspecting = signal<string | null>(null);
   private readonly warning = viewChild<ElementRef<HTMLElement>>("warning");
+  private readonly drawNow = injectDrawNow();
   private timer?: ReturnType<typeof setTimeout>;
 
   protected readonly unavailable = computed(() => {
@@ -192,6 +194,8 @@ export class JsyReview implements OnChanges {
   }
 
   protected activate() {
+    // The facts can have changed a moment ago. What opens has to be what is true now.
+    this.drawNow();
     if (this.opened() || this.unavailable()) return;
     const attempt = this.attempt();
     if (attempt) {
@@ -223,6 +227,7 @@ export class JsyReview implements OnChanges {
 
   protected confirm(event: Event) {
     event.preventDefault();
+    this.drawNow();
     const review = this.opened();
     if (!review || !this.ready()) return;
     if (!sameReview(review, this.snapshot())) return this.invalidate("stale");

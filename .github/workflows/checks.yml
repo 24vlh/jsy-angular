@@ -9,6 +9,10 @@ on:
         description: The browsers as a list, such as ["chromium", "webkit"]
         type: string
         required: true
+      systems:
+        description: The computers as a list. Windows draws letters, controls and scroll bars in its own way
+        type: string
+        default: '["ubuntu-latest"]'
 
 permissions:
   contents: read
@@ -59,13 +63,14 @@ jobs:
           retention-days: 7
 
   part:
-    name: ${{ matrix.browser }}, ${{ matrix.part.name }}
+    name: ${{ matrix.browser }}${{ matrix.system == 'windows-latest' && ' on Windows' || '' }}, ${{ matrix.part.name }}
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.system }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        system: ${{ fromJSON(inputs.systems) }}
         browser: ${{ fromJSON(inputs.browsers) }}
         part:
           - { name: controls 1 of 3, test: parts, share: 0/3 }
@@ -74,6 +79,11 @@ jobs:
           - { name: guide 1 of 2, test: guide, share: 0/2 }
           - { name: guide 2 of 2, test: guide, share: 1/2 }
           - { name: sample applications, test: samples }
+        # Safari does not exist on Windows.
+        exclude: [{ system: windows-latest, browser: webkit }]
+    defaults:
+      run:
+        shell: bash
     env:
       JSY_BROWSER: ${{ matrix.browser }}
       TEST: ${{ matrix.part.test }}
@@ -112,7 +122,7 @@ jobs:
         if: ${{ matrix.part.share && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: results-${{ matrix.browser }}-${{ matrix.part.test }}-${{ strategy.job-index }}
+          name: ${{ matrix.system == 'windows-latest' && 'windows-' || '' }}results-${{ matrix.browser }}-${{ matrix.part.test }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/results
           if-no-files-found: error
           retention-days: 7
@@ -135,9 +145,23 @@ jobs:
         with:
           pattern: results-*
           path: ${{ runner.temp }}/results
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ contains(inputs.systems, 'windows') }}
+        with:
+          pattern: windows-results-*
+          path: ${{ runner.temp }}/windows
       - name: Put the parts together
         env:
           BROWSERS: ${{ inputs.browsers }}
           RESULTS: ${{ runner.temp }}/results
         run: node tests/together.mjs "$RESULTS" "$BROWSERS" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Put the parts of Windows together
+        if: ${{ !cancelled() && contains(inputs.systems, 'windows') }}
+        env:
+          BROWSERS: ${{ inputs.browsers }}
+          RESULTS: ${{ runner.temp }}/windows
+        run: |
+          echo "## Windows" >> "$GITHUB_STEP_SUMMARY"
+          node tests/together.mjs "$RESULTS" "$(jq -c '. - ["webkit"]' <<< "$BROWSERS")" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

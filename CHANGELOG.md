@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.0.0-rc.4
+
+31 December 2026. The fourth release candidate. It stands on JSY CSS 1.0.0-rc.5, build 221, like rc.3. No name, input or event of a control changed since rc.3, so replace the package of JSY Angular and nothing else.
+
+**What is better**
+
+- A review that opens right after a change shows the facts of now. In rc.3 `JsyReview` could open with the facts from before, say "The facts changed while this was open" and ask to start again, when its button was pressed before the page had drawn the change.
+- "Confirm" in the same moment as a change approves nothing any more that is out of date. The dialog says that the facts changed. Before, your application got the old `reviewId` and had to refuse it itself. Keep that check, because the facts can also change on the way to your server.
+
+**What it costs**
+
+- Nothing that we know of. A page with one button loads as much of the library as in rc.3.
+
+**How it was tested**
+
+- The complete test of exactly this package ran on computers of GitHub with Linux. It has 392 checks of single controls and 425 checks of the guide with every page wide and on a phone. Both sample applications also ran from start to end, and the README was followed word for word in a new Angular application, in each of the three browsers. Before that, 380 rule tests passed.
+
+  | Browser                         | Passed     | Failed | Left out |
+  | ------------------------------- | ---------- | ------ | -------- |
+  | Chromium 161                    | 817 of 817 | 0      | 0        |
+  | Firefox 162                     | 809 of 817 | 0      | 8        |
+  | WebKit 27, the engine of Safari | 808 of 817 | 0      | 9        |
+
+- Left out are touches of a finger or a pen that the test tool cannot make in that browser. All of them passed in Chromium.
+- Four clean applications installed the package and were built with it. A server rendered every control.
+- Built twice, with the same files both times.
+- The new check of the review changes the facts and presses in one and the same moment. It fails with rc.3 in all three browsers.
+
+**What to know**
+
+- It works with exactly one build of JSY CSS, 1.0.0-rc.5. `pnpm peers check` says when another one is installed.
+- "Select all" among very many pictures is still slow in WebKit: about 3 seconds with 2,000 pictures, and the page does not answer meanwhile. In Chromium it needs about 0.25 seconds and in Firefox about 0.4 to 0.6. A single key needs less than 0.3 seconds in all three. These are times of a quiet computer. The cause lies in JSY CSS.
+- In the menu "More" of the application shell a word beside a warning sign stands at the right edge. The last point of a chart reaches 6 pixels over the edge of its field when it is the newest value. Both were so in rc.3, and both lie in JSY CSS.
+- In your own table every row in the body of a `.jsy-table` is now the anchor for what stands in it with `position: absolute`. The controls of this library need no change.
+- Pasting into the text editor brings the words and the bullets of a list. Bold words and headings of another page arrive as plain words.
+- Firefox shows the sign of its own calendar beside the one of a date field and offers no way to hide it. Both work.
+- Printing a long table puts every row into the page. 1,000 rows need little. 50,000 rows need 2 to 4 GB of memory and up to a minute.
+- In browsers of early 2024, such as Chrome 123, Firefox 125 and Safari 17.5, a menu or a calendar opens in the middle of the window and not beside its button.
+- Firefox 125 does not find the place in a long grid of pictures after a return. Firefox 162 does.
+- All of these runs were on Linux. An earlier build passed on Windows 11, this one has not run there yet.
+- Not tried yet: Safari itself, a real phone, a real passkey, a real film service, a person who works with a screen reader and printing on real paper.
+
 ## 1.0.0-rc.3
 
 31 December 2026. The third release candidate. It stands on JSY CSS 1.0.0-rc.5, build 221. No name, input or event of a control changed since rc.2, so replace both packages together and nothing else.

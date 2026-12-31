@@ -1,4 +1,4 @@
-# Every check in Chromium, Firefox and WebKit, the engine of Safari. Somebody starts it by hand before each version. It
+# Every check in Chromium, Firefox and WebKit, the engine of Safari, on Linux, and in the first two also on Windows. Somebody starts it by hand before each version. It
 # never publishes, tags or commits.
 name: Complete test
 
@@ -23,6 +23,7 @@ jobs:
     uses: ./.github/workflows/checks.yml
     with:
       browsers: ${{ inputs.browsers }}
+      systems: '["ubuntu-latest", "windows-latest"]'
 
   new-application:
     name: the README in an application of today

@@ -2,7 +2,7 @@
 
 JSY Angular gives Angular applications ready controls with the look of [JSY CSS](https://github.com/24vlh/jsy-css): dialogs, menus, tabs, searchable lists, forms, a text editor, tables, live logs, charts, video and more. Each control works with keyboard, touch and screen readers. Your application keeps its data and its decisions.
 
-> **This is 1.0.0-rc.3, a release candidate.** Everything planned for 1.0.0 is in it. Its files carry the number of the build that was tested, `1.0.0-rc.3.build.155`. How it was tested and what nobody has tried yet stands in the [changelog](CHANGELOG.md).
+> **This is 1.0.0-rc.4, a release candidate.** Everything planned for 1.0.0 is in it. Its files carry the number of the build that was tested, `1.0.0-rc.4.build.156`. How it was tested and what nobody has tried yet stands in the [changelog](CHANGELOG.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/pictures/guide-dark.png">
@@ -14,14 +14,14 @@ JSY Angular gives Angular applications ready controls with the look of [JSY CSS]
 You need Angular 22.3.3 or a later version 22. JSY Angular works with one exact build of JSY CSS, so install both together. Download these three files into your application folder.
 
 - [jsy-css-1.0.0-rc.5.build.221.tgz](https://github.com/24vlh/jsy-css/releases/download/v1.0.0-rc.5/jsy-css-1.0.0-rc.5.build.221.tgz)
-- [jsy-angular-1.0.0-rc.3.build.155.tgz](https://github.com/24vlh/jsy-angular/releases/download/v1.0.0-rc.3/jsy-angular-1.0.0-rc.3.build.155.tgz)
-- [SHA256SUMS.txt](https://github.com/24vlh/jsy-angular/releases/download/v1.0.0-rc.3/SHA256SUMS.txt), which knows both packages
+- [jsy-angular-1.0.0-rc.4.build.156.tgz](https://github.com/24vlh/jsy-angular/releases/download/v1.0.0-rc.4/jsy-angular-1.0.0-rc.4.build.156.tgz)
+- [SHA256SUMS.txt](https://github.com/24vlh/jsy-angular/releases/download/v1.0.0-rc.4/SHA256SUMS.txt), which knows both packages
 
 The first command says whether the packages are complete and unchanged. The second one installs them.
 
 ```sh
 sha256sum --check SHA256SUMS.txt
-pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.5.build.221.tgz ./jsy-angular-1.0.0-rc.3.build.155.tgz
+pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.5.build.221.tgz ./jsy-angular-1.0.0-rc.4.build.156.tgz
 ```
 
 When the two do not fit, pnpm names `@24vlh/jsy-css` among the peer dependencies with issues, and `pnpm peers check` says which version does. In a new Angular application it can also name `@emnapi/core` and `@emnapi/runtime`. They belong to the build tools of Angular and change nothing here. Leave out `--strict-peer-dependencies` there, because it then refuses every package.

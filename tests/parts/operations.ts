@@ -85,7 +85,8 @@ const line = (number: number): JsyLogLine => ({
       <output>{{ outcome() }}</output>
     </section>
     <section id="review">
-      <jsy-review [snapshot]="plan" [attempt]="attempt()" (confirmRequested)="approve()"/>
+      <jsy-review [snapshot]="plan()" [attempt]="attempt()" (confirmRequested)="approve()"/>
+      <button type="button" class="other" (click)="minutes.set(minutes() - 1)">Other facts</button>
       <button type="button" class="refuse" (click)="attempt.set(null)">Refuse</button>
       <output>{{ approvals() }}</output>
     </section>
@@ -149,11 +150,12 @@ export class Operations {
     ],
   }));
 
-  readonly plan = {
-    reviewId: 1,
+  readonly minutes = signal(5);
+  readonly plan = computed(() => ({
+    reviewId: 6 - this.minutes(),
     target: "Station",
-    changes: [{ label: "Interval", current: "10 min", proposed: "5 min" }],
-  };
+    changes: [{ label: "Interval", current: "10 min", proposed: `${this.minutes()} min` }],
+  }));
   readonly attempt = signal<JsyReviewAttempt | null>(null);
   readonly approvals = signal(0);
 

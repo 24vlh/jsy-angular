@@ -451,6 +451,33 @@ export const checks = {
     await is(async () => focusedText(page), "Review the change");
     await is(async () => part.locator("output").textContent(), "2");
   },
+  // The page had no time to draw the new facts. What shows and what gets approved still has to be true.
+  async "a review pressed right after a change shows the new facts and never approves the old"({
+    page,
+    open,
+  }) {
+    await open("/operations");
+    const part = page.locator("#review");
+    const changeAnd = (words) =>
+      page.evaluate((name) => {
+        document.querySelector("#review .other").click();
+        const buttons = [...document.querySelectorAll("#review jsy-review button")];
+        buttons.find((one) => one.textContent.trim() === name).click();
+      }, words);
+    await changeAnd("Review the change");
+    const dialog = page.getByRole("dialog", { name: "Review the change" });
+    await dialog.getByText("4 min").waitFor();
+    await is(async () => dialog.getByRole("alert").count(), 0);
+    await is(async () => button(dialog, "Confirm").isEnabled(), true);
+    await changeAnd("Confirm");
+    await dialog.getByRole("alert").getByText("The facts changed while this was open.").waitFor();
+    await is(async () => part.locator("output").textContent(), "0");
+    await button(dialog, "Cancel").click();
+    await button(part, "Review the change").click();
+    await dialog.getByText("3 min").waitFor();
+    await button(dialog, "Confirm").click();
+    await part.locator("output", { hasText: "1" }).waitFor();
+  },
   async "a finding opens, explains itself and gives the focus back"({ page, open }) {
     await open("/operations");
     const part = page.locator("#inspection");

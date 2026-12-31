@@ -13,7 +13,7 @@
   <h2>Install</h2>
   <p>Download JSY CSS, JSY Angular and the list of their checksums from the releases on GitHub. Put the three files into the folder of your application. The first command says whether the packages are complete and unchanged.</p>
   <pre class="jsy-code jsy-code__source"><code>sha256sum --check SHA256SUMS.txt
-pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.5.build.221.tgz ./jsy-angular-1.0.0-rc.3.build.155.tgz</code></pre>
+pnpm add --ignore-scripts ./jsy-css-1.0.0-rc.5.build.221.tgz ./jsy-angular-1.0.0-rc.4.build.156.tgz</code></pre>
   <p>Each build of JSY Angular works with one build of JSY CSS, so update both together. When the two do not fit, pnpm names <code>&#64;24vlh/jsy-css</code> among the peer dependencies with issues, and <code>pnpm peers check</code> says which version does. In a new Angular application it can also name <code>&#64;emnapi/core</code> and <code>&#64;emnapi/runtime</code>. They belong to the build tools of Angular and change nothing here. Leave out <code>--strict-peer-dependencies</code> there, because it then refuses every package.</p>
   <h2>Load the styles</h2>
   <p>Add this to the global stylesheet of your application. The second line brings the typeface IBM Plex Sans and is not required.</p>
