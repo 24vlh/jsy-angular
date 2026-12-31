@@ -1,5 +1,5 @@
-# Every check in Chromium, Firefox and WebKit, the engine of Safari, on Linux, and in the first two also on Windows. Somebody starts it by hand before each version. It
-# never publishes, tags or commits.
+# Every check in Chromium, Firefox and WebKit, the engine of Safari, on Linux, and in the first two also on Windows.
+# Somebody starts it by hand before each version. It never publishes, tags or commits.
 name: Complete test
 
 on:

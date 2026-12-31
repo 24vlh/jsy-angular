@@ -1,6 +1,15 @@
 // The live log, measurements, results, reviews and code on /operations.
 import assert from "node:assert/strict";
-import { clipboard, copying, copyRights, drawn, is, newTab, resting } from "../../runner.mjs";
+import {
+  clipboard,
+  copying,
+  copyRights,
+  drawn,
+  is,
+  newTab,
+  resting,
+  selected,
+} from "../../runner.mjs";
 import { countSteps, steps, tooMuch, work } from "../../work.mjs";
 
 const until = (page, check, argument) => page.waitForFunction(check, argument);
@@ -503,10 +512,7 @@ export const checks = {
     await is(async () => part.getByText("reading.ts copied").count(), 0);
     await button(part, "Copy Setup").click();
     await part.getByText("Selected. Press Ctrl+C to copy.").waitFor();
-    assert.equal(
-      await page.evaluate(() => getSelection().toString()),
-      "sudo setup # once\n\nsetup --check\n",
-    );
+    assert.equal(await selected(page), "sudo setup # once\n\nsetup --check\n");
     await is(async () => part.locator(".refused .jsy-code__comment").count(), 0);
   }),
   async "a handbook opens a page and leaves a new tab to the browser"({ page, open }) {

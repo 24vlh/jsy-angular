@@ -187,7 +187,8 @@ export async function profileChecks(tools) {
   await click(clipboard, copy);
   await text(clipboard, "Selected. Press Ctrl+C to copy.");
   assert.equal(
-    await clipboard.evaluate(() => getSelection().toString()),
+    // Firefox gives a selection the line ends of the system.
+    (await clipboard.evaluate(() => getSelection().toString())).replaceAll("\r\n", "\n"),
     await listing(clipboard).textContent(),
   );
   // Keep the keyboard selection while advancing the wall clock without a render.

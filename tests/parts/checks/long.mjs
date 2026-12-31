@@ -46,6 +46,7 @@ const read = (page) =>
       getComputedStyle(table.tHead).position === "sticky" ? head.bottom : 0,
     );
     const to = Math.min(innerHeight, bottom);
+    const reaches = area.scrollHeight > area.clientHeight + 1 ? bottom : to;
     const rows = [...table.tBodies[0].rows]
       .map((row) => ({ row, place: row.getBoundingClientRect() }))
       .filter(({ place }) => place.bottom > from + 1 && place.top < to - 1);
@@ -55,6 +56,13 @@ const read = (page) =>
       // The last of these rows is not cut.
       ends: rows.length > 0 && rows.at(-1).place.bottom <= to + 1,
       numbers: rows.map(({ row }) => Number(row.getAttribute("aria-rowindex")) - 1),
+      // Of a table that scrolls by itself, the line above it counts the rows down to its own edge,
+      // also when that edge lies below the window.
+      lowest: Math.max(
+        ...[...table.tBodies[0].rows]
+          .filter((row) => row.getBoundingClientRect().top < reaches - 1)
+          .map((row) => Number(row.getAttribute("aria-rowindex")) - 1),
+      ),
       names: rows.map(({ row }) => row.querySelector("th")?.textContent ?? "empty"),
     };
   });
@@ -671,7 +679,8 @@ export const checks = {
       await still(page);
       const numbers = await whole(page);
       assert.equal(numbers[0], expected, name);
-      await is(() => line(page), `Rows ${said(numbers[0])} to ${said(numbers.at(-1))} of 50,000`);
+      const { lowest } = await read(page);
+      await is(() => line(page), `Rows ${said(numbers[0])} to ${said(lowest)} of 50,000`);
     };
     const sizes = async (expected) => {
       await page.setViewportSize({ width: 620, height: wide.height });

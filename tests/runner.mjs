@@ -209,6 +209,10 @@ export const copying = (check) => async (tools) => {
 export const clipboard = async (page) =>
   (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
 
+/** What is selected. Firefox gives it the line ends of the system. */
+export const selected = async (page) =>
+  (await page.evaluate(() => getSelection().toString())).replaceAll("\r\n", "\n");
+
 /**
  * Everything that a page can keep, as one text. An entry named "key" hides behind the method of that
  * name, so each one is read by its number.

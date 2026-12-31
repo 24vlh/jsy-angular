@@ -1,4 +1,4 @@
-import { clipboard, copying, is } from "../runner.mjs";
+import { clipboard, copying, is, selected } from "../runner.mjs";
 
 export const checks = {
   "an address and a command are copied whole": copying(async ({ page, example }) => {
@@ -29,14 +29,11 @@ export const checks = {
     await is(() => command.locator(".jsy-whole", { hasText: "--include-missing" }).count(), 1);
     await is(torn, []);
     // What a person selects by hand has the same spaces and lines as the source.
-    const selected = await command.locator("pre code").evaluate((code) => {
-      getSelection().selectAllChildren(code);
-      const text = getSelection().toString();
-      getSelection().removeAllRanges();
-      return text;
-    });
+    await command.locator("pre code").evaluate((code) => getSelection().selectAllChildren(code));
+    const byHand = await selected(page);
+    await page.evaluate(() => getSelection().removeAllRanges());
     await command.getByRole("button", { name: "Copy Export the readings" }).click();
-    await is(() => clipboard(page), selected);
+    await is(() => clipboard(page), byHand);
   }),
   "the arrow keys change the file": copying(async ({ page, example }) => {
     const files = example("sample-pair");
@@ -53,7 +50,7 @@ export const checks = {
     await copy.click();
     await settings.getByText("Selected. Press Ctrl+C to copy.").waitFor();
     await is(
-      () => page.evaluate(() => getSelection().toString()),
+      () => selected(page),
       "[export]\ntitle = North pier\n\n[columns]\ninclude = station,time,temperature\n",
     );
     await is(() => copy.evaluate((node) => node === document.activeElement), true);

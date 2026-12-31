@@ -15,13 +15,15 @@
 
 **How it was tested**
 
-- The complete test of exactly this package ran on computers of GitHub with Linux. It has 392 checks of single controls and 425 checks of the guide with every page wide and on a phone. Both sample applications also ran from start to end, and the README was followed word for word in a new Angular application, in each of the three browsers. Before that, 380 rule tests passed.
+- The complete test of exactly this package ran on computers of GitHub with Linux, and in Chromium and Firefox also with Windows Server. It has 392 checks of single controls and 425 checks of the guide with every page wide and on a phone. Both sample applications also ran from start to end, and the README was followed word for word in a new Angular application, in each of the three browsers. Before that, 380 rule tests passed.
 
   | Browser                         | Passed     | Failed | Left out |
   | ------------------------------- | ---------- | ------ | -------- |
   | Chromium 161                    | 817 of 817 | 0      | 0        |
   | Firefox 162                     | 809 of 817 | 0      | 8        |
   | WebKit 27, the engine of Safari | 808 of 817 | 0      | 9        |
+  | Chromium 161 on Windows         | 817 of 817 | 0      | 0        |
+  | Firefox 162 on Windows          | 809 of 817 | 0      | 8        |
 
 - Left out are touches of a finger or a pen that the test tool cannot make in that browser. All of them passed in Chromium.
 - Four clean applications installed the package and were built with it. A server rendered every control.
@@ -39,7 +41,7 @@
 - Printing a long table puts every row into the page. 1,000 rows need little. 50,000 rows need 2 to 4 GB of memory and up to a minute.
 - In browsers of early 2024, such as Chrome 123, Firefox 125 and Safari 17.5, a menu or a calendar opens in the middle of the window and not beside its button.
 - Firefox 125 does not find the place in a long grid of pictures after a return. Firefox 162 does.
-- All of these runs were on Linux. An earlier build passed on Windows 11, this one has not run there yet.
+- The runs on Windows used Windows Server 2025. An earlier build passed on Windows 11.
 - Not tried yet: Safari itself, a real phone, a real passkey, a real film service, a person who works with a screen reader and printing on real paper.
 
 ## 1.0.0-rc.3
