@@ -243,7 +243,6 @@ export class OptionSearch {
       @for (row of rows; track row.option.id) {
         <div role="option" [id]="list().optionId(row.place)" [attr.aria-selected]="chosen().has(row.option.id)"
           [class.jsy-tag-field__new]="row.option.fresh"
-          [attr.data-jsy-active]="row.place === list().active() ? '' : null"
           [attr.aria-disabled]="blocked()(row.option) ? 'true' : null"
           [attr.aria-setsize]="list().partial() ? list().total() : null"
           [attr.aria-posinset]="list().partial() ? row.place + 1 : null" (click)="picked.emit(row.option)">
@@ -266,6 +265,7 @@ export class JsyOptionList {
   readonly picked = output<NewOption>();
   /** The first row that somebody sees and its place in the list, while others arrive above it. */
   private kept: { readonly row: Element; readonly place: number } | null = null;
+  private marked: Element | null = null;
 
   constructor() {
     const popup = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -289,11 +289,23 @@ export class JsyOptionList {
       this.kept = null;
       if (kept?.row.isConnected) popup.scrollTop += placeOf(kept.row) - kept.place;
     });
+    // A mark in the template would let every key check all rows again.
+    afterRenderEffect(() => {
+      const list = this.list();
+      list.groups();
+      const place = list.active();
+      const row =
+        place === null ? null : popup.querySelector(`#${CSS.escape(list.optionId(place))}`);
+      if (row === this.marked) return;
+      this.marked?.removeAttribute("data-jsy-active");
+      row?.setAttribute("data-jsy-active", "");
+      this.marked = row;
+    });
     afterRenderEffect(() => {
       const list = this.list();
       list.found();
       if (list.active() === null) popup.scrollTop = 0;
-      else popup.querySelector("[data-jsy-active]")?.scrollIntoView({ block: "nearest" });
+      else this.marked?.scrollIntoView({ block: "nearest" });
     });
     afterRenderEffect((cleanup) => {
       const list = this.list();

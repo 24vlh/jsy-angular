@@ -51,6 +51,19 @@ export const checks = {
     const picture = await notes.locator("[jsySpots]").boundingBox();
     assert.ok(Math.abs((area.x - picture.x) / picture.width - 0.2625) < 0.01);
     assert.ok(Math.abs(area.width / picture.width - 0.345) < 0.01);
+    // The panel leaves free what it speaks about.
+    await is(async () => {
+      const [mine, marked] = [
+        await card.boundingBox(),
+        await notes.locator(".jsy-spot--area").boundingBox(),
+      ];
+      return (
+        mine.x + mine.width <= marked.x + 1 ||
+        marked.x + marked.width <= mine.x + 1 ||
+        mine.y + mine.height <= marked.y + 1 ||
+        marked.y + marked.height <= mine.y + 1
+      );
+    }, true);
     await number(card, "Settled").click();
     // The open panel follows its record.
     await number(card, "Open again").waitFor();

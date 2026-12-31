@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { browserName, copying, cutOff, is, keptBy } from "../../runner.mjs";
+import { countSteps, steps, tooMuch, work } from "../../work.mjs";
 
 const part = (page, id) => page.locator(`jsy-editor#${id}`);
 const text = (page, id) => part(page, id).locator("textarea");
@@ -561,32 +562,77 @@ const letter = (page) =>
       }),
   );
 
-export const speed = {
-  async "a letter in twenty thousand words is there at once"({ page, open }) {
-    await open("/editor");
-    await page.locator("#book").click();
-    // The end is somewhere else before the page has drawn the book.
-    await is(async () => (await text(page, "report").inputValue()).length > 100_000, true);
-    await text(page, "report").press("ControlOrMeta+End");
+/** Goes to the end of a text of twenty thousand words, first alone and then beside its preview. */
+const inBook = async ({ page, open }, look) => {
+  await open("/editor");
+  await page.locator("#book").click();
+  // The end is somewhere else before the page has drawn the book.
+  await is(async () => (await text(page, "report").inputValue()).length > 100_000, true);
+  await text(page, "report").press("ControlOrMeta+End");
+  await look("text");
+  await tool(page, "report", "Preview").click();
+  // The letters typed before stand in a paragraph of their own at the end.
+  await is(() => preview(page, "report").locator("p").count(), 742);
+  await text(page, "report").focus();
+  await look("preview");
+};
+
+/** Real times, by hand on a quiet computer: PARTS_TIMES=1. Another program would decide about them. */
+const times = {
+  async "the time that a letter in twenty thousand words needs"(tools) {
+    const { page } = tools;
     const times = {};
-    for (const view of ["text", "preview"]) {
-      if (view === "preview") {
-        await tool(page, "report", "Preview").click();
-        // The letters typed before stand in a paragraph of their own at the end.
-        await is(() => preview(page, "report").locator("p").count(), 742);
-        await text(page, "report").focus();
-      }
+    await inBook(tools, async (view) => {
       const all = [];
       for (let turn = 0; turn < 15; turn += 1) {
         all.push(await letter(page));
         await page.waitForTimeout(60);
       }
       times[view] = all.sort((a, b) => a - b)[7];
-    }
+    });
     console.log(
       `A letter in 20,000 words: ${times.text.toFixed(0)} ms, with the preview ${times.preview.toFixed(0)} ms`,
     );
     assert.ok(times.text < 100, `${times.text} ms`);
     assert.ok(times.preview < 200, `${times.preview} ms`);
   },
+};
+
+export const speed = {
+  async "a letter in twenty thousand words is there at once"(tools) {
+    const { page } = tools;
+    // Every letter reads the lines of the whole text, but only the paragraph with the letter is new.
+    const limits = {
+      text: { changed: 10, styled: 60, steps: 26_000 },
+      preview: { changed: 80, styled: 100, steps: 230_000 },
+    };
+    // The preview is drawn after the letter, so a letter ends when it stands there too.
+    const whole = async (view) => {
+      await letter(page);
+      if (view === "text") return;
+      const last = (await text(page, "report").inputValue()).split("\n").at(-1);
+      await is(() => preview(page, "report").locator("p").last().innerText(), last);
+    };
+    await countSteps(page);
+    await inBook(tools, async (view) => {
+      await whole(view);
+      const { changed, styled } = await work(page, () => whole(view));
+      const count = async () => (await steps(page, () => whole(view))) ?? 0;
+      const done = { changed, styled, steps: await count() };
+      console.log(`   a letter in 20,000 words, ${view}:`, JSON.stringify(done));
+      assert.deepEqual(tooMuch(done, limits[view]), [], view);
+      if (view === "text" || browserName !== "chromium") return;
+      // A slow version. The numbers above prove nothing unless it is noticed.
+      await text(page, "report").evaluate((it) =>
+        it.addEventListener("input", () => {
+          let words = 0;
+          for (const word of it.value.split(" ")) words += word ? 1 : 0;
+          it.dataset.words = words;
+        }),
+      );
+      const slow = { steps: await count() };
+      assert.ok(tooMuch(slow, { steps: limits.preview.steps }).length, JSON.stringify(slow));
+    });
+  },
+  ...(process.env.PARTS_TIMES ? times : {}),
 };

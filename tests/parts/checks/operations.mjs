@@ -1,6 +1,7 @@
 // The live log, measurements, results, reviews and code on /operations.
 import assert from "node:assert/strict";
-import { clipboard, copying, copyRights, is, newTab, resting } from "../../runner.mjs";
+import { clipboard, copying, copyRights, drawn, is, newTab, resting } from "../../runner.mjs";
+import { countSteps, steps, tooMuch, work } from "../../work.mjs";
 
 const until = (page, check, argument) => page.waitForFunction(check, argument);
 const button = (scope, name) => scope.getByRole("button", { name, exact: true });
@@ -49,9 +50,9 @@ const frames = (page) =>
       }),
   );
 
-/** Speed says something only on a quiet computer, so these run alone after all the others. */
-export const speed = {
-  async "a busy log leaves the page free for the person"(tools) {
+/** Real times, by hand on a quiet computer: PARTS_TIMES=1. Another program would decide about them. */
+const times = {
+  async "the time that a busy log leaves for the person"(tools) {
     const { page } = tools;
     const { part } = await log(tools);
     await part.locator(".busy").click();
@@ -68,6 +69,46 @@ export const speed = {
     assert.ok(Math.min(...measured.map(({ usual }) => usual)) < 100, `Slow frames: ${said}`);
     assert.ok(Math.min(...measured.map(({ pause }) => pause)) < 300, `A long pause: ${said}`);
   },
+};
+
+export const speed = {
+  async "a busy log leaves the page free for the person"(tools) {
+    const { page } = tools;
+    await countSteps(page);
+    const { part, lastLine } = await log(tools);
+    await lastLine("Line 100000");
+    const press = (name) => part.locator(name).evaluate((it) => it.click());
+    const add = async () => {
+      await press(".add");
+      await drawn(page);
+    };
+    // About thirty lines are drawn. A new one may cost as much as these and never as much as the log.
+    const limits = { changed: 200, styled: 600, steps: 30_000 };
+    for (const lines of ["all lines", "only checks"]) {
+      if (lines === "only checks") {
+        await press(".filter");
+        await drawn(page);
+      }
+      // The first line may still move the view to the end.
+      await add();
+      const { changed, styled } = await work(page, add);
+      const done = { changed, styled, steps: (await steps(page, add)) ?? 0 };
+      console.log(`   one more among 100,000, ${lines}:`, JSON.stringify(done));
+      assert.deepEqual(tooMuch(done, limits), [], lines);
+    }
+    // Fifty batches a second, each with two lines.
+    await press(".filter");
+    const busy = await steps(page, async () => {
+      await press(".busy");
+      await until(page, () => {
+        const last = [...document.querySelectorAll("#log .jsy-log__entry")].at(-1);
+        return Number(last.textContent.match(/Line (\d+)/)[1]) >= 100_150;
+      });
+    });
+    console.log("   steps for each batch of a busy log:", busy && Math.round(busy / 70));
+    if (busy) assert.ok(busy / 70 < limits.steps, `${busy} steps for about 70 batches`);
+  },
+  ...(process.env.PARTS_TIMES ? times : {}),
 };
 
 export const checks = {

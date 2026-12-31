@@ -78,15 +78,19 @@ const says = (page, name) => is(async () => (await look(field(page, name))).word
 /** Leaves the first field while a press of the mouse is on that never ends for the page. */
 async function endless(page) {
   // The press belongs to the mouse of this browser. Firefox gives it another number beside a screen that takes fingers.
-  const number = page.evaluate(
-    () =>
-      new Promise((done) => {
-        addEventListener("pointermove", ({ pointerId }) => done(pointerId), { once: true });
-      }),
-  );
-  await page.mouse.move(310, 310);
-  await page.mouse.move(320, 320);
-  const mouse = await number;
+  await page.evaluate(() => {
+    addEventListener("pointermove", ({ pointerId }) => {
+      window.mouseNumber = pointerId;
+    });
+  });
+  // A page that is not drawn yet misses a move, so the mouse goes on until the page has noticed it.
+  let place = 310;
+  await is(async () => {
+    place = place === 310 ? 320 : 310;
+    await page.mouse.move(place, place);
+    return page.evaluate(() => typeof window.mouseNumber);
+  }, "number");
+  const mouse = await page.evaluate(() => window.mouseNumber);
   await field(page, "text button")
     .locator("input")
     .evaluate((input, pointerId) => {

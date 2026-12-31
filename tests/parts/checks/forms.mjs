@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { pageFaults } from "../../page-check.mjs";
 import { drawn, is } from "../../runner.mjs";
+import { tooMuch, work } from "../../work.mjs";
 
 const text = (page, selector) => page.locator(selector).textContent();
 const shows = (page, selector, wanted) =>
@@ -18,6 +19,25 @@ const inView = (locator, frame) =>
     const box = node.closest(query).getBoundingClientRect();
     return row.top >= box.top - 1 && row.bottom <= box.bottom + 1;
   }, frame);
+
+export const speed = {
+  async "an arrow key in a long list concerns two of its options"({ page, open }) {
+    await open("/forms");
+    await page.getByRole("combobox", { name: "Parcel" }).focus();
+    const press = () => work(page, () => page.keyboard.press("ArrowDown"));
+    await press();
+    const option = (name) => page.getByRole("option", { name, exact: true });
+    await option("Parcel 2500").waitFor();
+    // The key that brings a hundred more options is not one of these.
+    for (const number of [2501, 2502, 2503]) {
+      const done = await press();
+      console.log("   an arrow key among 5,000 options:", JSON.stringify(done));
+      assert.deepEqual(tooMuch(done, { changed: 10, read: 10, styled: 60 }), []);
+      await is(() => option(`Parcel ${number}`).getAttribute("data-jsy-active"), "");
+      await is(() => page.locator("[role=option][data-jsy-active]").count(), 1);
+    }
+  },
+};
 
 export const checks = {
   async "what was chosen stands below its field and not at its edge"({ page, open }) {

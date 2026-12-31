@@ -3,8 +3,8 @@
     <div jsySpots [width]="screen.width" [height]="screen.height">
       <img alt="The settings of South quay with a name, an interval and the buttons Save and Discard."
         [src]="screen.src" [width]="screen.width" [height]="screen.height">
-      @if (area(); as place) { <span look="area" [jsySpot]="place"></span> }
       @for (note of placed(); track note.id) {
+        @if (note.id === reading() && note.place?.width) { <span look="area" [jsySpot]="note.place"></span> }
         <button type="button" look="number" [jsySpot]="note.place" [settled]="note.settled"
           [attr.aria-label]="name(note)" [jsyPopover]="card" [jsyPopoverLabel]="'Note ' + note.id"
             [jsyPopoverContext]="{ $implicit: note }"

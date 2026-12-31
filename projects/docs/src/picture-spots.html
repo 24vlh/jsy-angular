@@ -19,7 +19,7 @@
     <guide-implementation example="picture-spots" entry="station-steps.ts"/>
     <h2>Full implementation</h2>
     <!-- biome-ignore lint/a11y/useValidAnchor: RouterLink writes the native href. -->
-    <p>Build <strong>Read the notes on a screen</strong>. Each number is a button with a <a class="jsy-link" routerLink="/hints">panel</a>. Numbers that would cover each other move to the side by themselves, also after the picture gets another size. A mark that someone is just placing keeps its exact point: give it the class <code>jsy-spot jsy-spot--number</code> without <code>jsySpot</code>.</p>
+    <p>Build <strong>Read the notes on a screen</strong>. Each number is a button with a <a class="jsy-link" routerLink="/hints">panel</a>. Write the marked area directly before its number, as the example does. The panel then opens beside the area and not on it. Numbers that would cover each other move to the side by themselves, also after the picture gets another size. A mark that someone is just placing keeps its exact point: give it the class <code>jsy-spot jsy-spot--number</code> without <code>jsySpot</code>.</p>
     <guide-implementation example="picture-spots" entry="station-notes.component.ts"/>
     <h2>Find the numbers of a place</h2>
     <p>Measure the corner of the place in the picture file and divide by its size. A button that begins at pixel 210 of 800 has <code>x: 26.25</code>. A program that takes the pictures knows the box of each element and can write the places beside them.</p>

@@ -17,7 +17,7 @@ import library from "../projects/jsy-angular/package.json" with { type: "json" }
 export const cssArchive = resolve(".cache/jsy-css.tgz");
 // The one build of JSY CSS that this source was made and tested with.
 export const cssVersion = library.peerDependencies["@24vlh/jsy-css"];
-const expected = "f4dcd05dd61f199f26d30c4542e3a4799e4dbdd854213c71a7f3488f4f66f5a2";
+const expected = "2abec24d7912946ba4aa52f0bd42d19c4bdcefad568ca0a9d5f7634ac9915b9f";
 const guideStyle = resolve(".cache/guide/guide.css");
 const guideDigest = "f6128551a22a8b35546713e312cce6ba480cb50e432228a11574dc00c462107f";
 

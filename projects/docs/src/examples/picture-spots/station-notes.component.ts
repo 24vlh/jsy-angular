@@ -55,10 +55,6 @@ export class StationNotes {
   readonly open = computed(() => this.notes().filter(({ settled }) => !settled).length);
   /** The note that somebody reads now. Its area is marked. */
   readonly reading = signal<number | null>(null);
-  readonly area = computed(() => {
-    const place = this.notes().find(({ id }) => id === this.reading())?.place;
-    return place?.width ? place : null;
-  });
 
   name({ id, settled, place }: Note) {
     return `Note ${id}${place ? "" : " about the whole screen"}${settled ? ", settled" : ""}`;

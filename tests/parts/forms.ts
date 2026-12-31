@@ -19,6 +19,7 @@ import { JsonPipe } from "@angular/common";
 import { Component, signal } from "@angular/core";
 import { FormControl, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { FormField, form, max, maxLength, min, required } from "@angular/forms/signals";
+import { read } from "./read";
 
 interface Visit {
   readonly name: string;
@@ -158,7 +159,9 @@ export class Forms {
   /** Long enough to show that a list is drawn in parts. */
   readonly parcels = Array.from({ length: 5000 }, (_, index) => ({
     id: `p${index + 1}`,
-    label: `Parcel ${index + 1}`,
+    get label() {
+      return read(`Parcel ${index + 1}`);
+    },
   }));
   readonly parcel = signal<string | null>("p2500");
   readonly harbours = [

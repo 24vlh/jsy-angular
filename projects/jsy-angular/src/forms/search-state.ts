@@ -81,8 +81,10 @@ export interface OptionPart {
 const STEP = 100;
 
 /** The part grows towards a near option and moves to a far one. */
-export function optionPart({ from, to }: OptionPart, place: number, total: number): OptionPart {
-  if (place >= from && place < to) return { from, to };
+export function optionPart(part: OptionPart, place: number, total: number): OptionPart {
+  const { from, to } = part;
+  // The same object, because another one would build all rows again at every key.
+  if (place >= from && place < to) return part;
   if (place >= to && place < to + STEP) return { from, to: Math.min(total, to + STEP) };
   if (place < from && place >= from - STEP) return { from: Math.max(0, from - STEP), to };
   const start = Math.max(0, place - STEP / 2);

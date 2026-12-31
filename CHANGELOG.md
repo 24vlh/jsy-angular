@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.0.0-rc.3
+
+31 December 2026. The third release candidate. It stands on JSY CSS 1.0.0-rc.5, build 221. No name, input or event of a control changed since rc.2, so replace both packages together and nothing else.
+
+**What is better**
+
+- An arrow key in a long list of choices concerns only the two rows between which it moves. Before, every row that was built was checked again at each key, about 100 of them.
+- The note of a place on a picture opens beside the marked area and no longer covers it. This comes from the new JSY CSS and needs one thing from you: write the area directly before its number, as the example "Read the notes on a screen" does now. With another order the note opens at its number as before.
+- The length of a film stays clear of its play sign in pictures from 160 pixels on, also with the text at 200 % and wide letters. In rc.2 this was so from 320 pixels. This comes from the new JSY CSS too.
+- "Select all" among 2,000 pictures takes about 2.9 seconds in WebKit, the engine of Safari, and not 3.1.
+
+**What it costs**
+
+- Nothing that we know of. A page with one button loads as much of the library as in rc.2.
+
+**How it was tested**
+
+- The complete test of exactly this package ran on computers of GitHub with Linux. It has 391 checks of single controls and 425 checks of the guide with every page wide and on a phone. Both sample applications also ran from start to end, and the README was followed word for word in a new Angular application, in each of the three browsers. Before that, 380 rule tests passed.
+
+  | Browser                         | Passed     | Failed | Left out |
+  | ------------------------------- | ---------- | ------ | -------- |
+  | Chromium 161                    | 816 of 816 | 0      | 0        |
+  | Firefox 162                     | 808 of 816 | 0      | 8        |
+  | WebKit 27, the engine of Safari | 807 of 816 | 0      | 9        |
+
+- Left out are touches of a finger or a pen that the test tool cannot make in that browser. All of them passed in Chromium.
+- Four clean applications installed the package and were built with it. A server rendered every control.
+- Built twice, with the same files both times.
+- Two checks of speed now count what the browser has to do and no longer the seconds, so a busy computer cannot decide about them. Each one was shown a slow version and noticed it.
+
+**What to know**
+
+- It works with exactly one build of JSY CSS, 1.0.0-rc.5. `pnpm peers check` says when another one is installed.
+- "Select all" among very many pictures is still slow in WebKit: about 3 seconds with 2,000 pictures, and the page does not answer meanwhile. In Chromium it needs about 0.25 seconds and in Firefox about 0.4 to 0.6. A single key needs less than 0.3 seconds in all three. These are times of a quiet computer. The cause lies in JSY CSS.
+- In the menu "More" of the application shell a word beside a warning sign stands at the right edge. The last point of a chart reaches 6 pixels over the edge of its field when it is the newest value. Both were so in rc.2, and both lie in JSY CSS.
+- In your own table every row in the body of a `.jsy-table` is now the anchor for what stands in it with `position: absolute`. The controls of this library need no change.
+- Pasting into the text editor brings the words and the bullets of a list. Bold words and headings of another page arrive as plain words.
+- Firefox shows the sign of its own calendar beside the one of a date field and offers no way to hide it. Both work.
+- Printing a long table puts every row into the page. 1,000 rows need little. 50,000 rows need 2 to 4 GB of memory and up to a minute.
+- In browsers of early 2024, such as Chrome 123, Firefox 125 and Safari 17.5, a menu or a calendar opens in the middle of the window and not beside its button.
+- Firefox 125 does not find the place in a long grid of pictures after a return. Firefox 162 does.
+- All of these runs were on Linux. An earlier build passed on Windows 11, this one has not run there yet.
+- Not tried yet: Safari itself, a real phone, a real passkey, a real film service, a person who works with a screen reader and printing on real paper.
+
 ## 1.0.0-rc.2
 
 31 December 2026. The second release candidate. It stands on JSY CSS 1.0.0-rc.4, build 219. No name, input or event of a control changed since rc.1, so replace both packages together and nothing else.
